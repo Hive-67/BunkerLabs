@@ -41,6 +41,15 @@ C'est bien « atelie », sans le « r ». Il faut un fichier `index.html` à la 
 4. Si **tout le monde valide**, tu peux fusionner ta branche dans la branche du projet.
 5. S'il y a un non, tu retouches et tu recommences à l'étape 2.
 
+## Créer un nouveau projet à toi
+
+Tu as une idée qui n'a rien à voir avec Bunker News ? Pas besoin d'un nouveau dépôt. Tu crées juste une nouvelle branche, c'est prévu pour ça.
+
+- Tu pars de **main**, tu nommes la branche `prénom-nom-du-projet` (mêmes règles de nom que plus haut), et tu remplaces le contenu par ton projet (ton `index.html` à la racine).
+- Les autres projets ne sont pas touchés. Chaque branche est séparée des autres, ça ne met pas le bazar.
+- Dès ton premier envoi, ta branche a sa page en ligne, avec un lien à partager. Tout est déjà branché sur le serveur.
+- Quand ton projet est abouti, tu peux le sortir : dans un dépôt à toi, ou dans BunkerWeb. C'est Hive qui décide pour BunkerWeb.
+
 ## Quand un projet est abouti
 
 On le sort du labo : sur sa propre branche, ou dans BunkerWeb. C'est Hive qui décide.
@@ -51,4 +60,5 @@ On le sort du labo : sur sa propre branche, ou dans BunkerWeb. C'est Hive qui d�
 - Après chaque envoi : une phrase sur ce que tu as poussé, et l'adresse de la page de la branche.
 - Si on te demande toutes les adresses : liste toutes les branches du dépôt, une ligne par branche avec son lien, et signale celles sans `index.html`.
 - Si on te demande de voir une page : tu ne peux pas l'afficher, mais tu peux lire son `index.html` et le reproduire à l'identique.
+- Si on te demande comment créer un nouveau projet : explique en peu de mots la section « Créer un nouveau projet à toi », en rassurant : une nouvelle branche ne casse rien, elle est séparée des autres.
 - Si on te demande de fusionner : vérifie d'abord que le groupe a validé sur Discord. Sinon, demande.
