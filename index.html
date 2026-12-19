@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bunker Labs · l'atelier du Bunker</title>
+<style>
+:root{--bg:#0d0f14;--card:#161a22;--ln:#252b38;--tx:#eef0f6;--mut:#9aa1b5;--o:#ffb23e;--o2:#ff7a3c;--ok:#4ade80}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--o)}
+main{max-width:720px;margin:0 auto;padding:0 18px 70px}
+.hero{padding:64px 0 30px;text-align:center;position:relative}
+.hero:before{content:"";position:absolute;inset:-40px 0 auto;height:300px;background:radial-gradient(60% 60% at 50% 0,rgba(255,178,62,.22),transparent 70%);z-index:-1}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--o);border:1px solid rgba(255,178,62,.4);border-radius:99px;padding:6px 14px}
+h1{font-size:clamp(2.6rem,12vw,4rem);line-height:1;margin:18px 0 12px;background:linear-gradient(100deg,var(--o),var(--o2),#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:1.1rem;max-width:26em;margin:0 auto}
+h2{font-size:1.5rem;margin:46px 0 14px}
+.grid{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px 18px}
+.card b{display:block;font-size:1.05rem;margin-bottom:2px}
+.card span.i{font-size:1.5rem;display:block;margin-bottom:4px}
+.card p{margin:0;color:var(--mut)}
+.steps{counter-reset:s;display:grid;gap:12px;padding:0;list-style:none;margin:0}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px 16px 14px 62px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--o2));color:#1a1200;font-weight:800;display:grid;place-items:center}
+.steps li b{display:block}
+.steps li p{margin:2px 0 0;color:var(--mut)}
+.tool{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px 18px;margin-top:14px}
+.tool label{font-weight:700;display:block;margin-bottom:8px}
+.tool input{width:100%;font:inherit;color:var(--tx);background:#0d1118;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;min-height:48px}
+.tool input:focus{outline:2px solid var(--o);outline-offset:1px}
+.out{margin-top:12px;color:var(--mut);word-break:break-all}
+.out b{color:var(--tx)}
+.out .ad{display:block;margin-top:6px;background:#0d1118;border:1px dashed var(--ln);border-radius:10px;padding:10px 12px;color:var(--o)}
+.warn{color:#fbbf24}
+.proj{border-color:rgba(255,178,62,.45)}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:3px 10px;margin-left:6px;vertical-align:middle;background:rgba(74,222,128,.15);color:var(--ok)}
+.btn{display:inline-block;margin-top:12px;background:linear-gradient(135deg,var(--o),var(--o2));color:#1a1200;font-weight:800;text-decoration:none;border-radius:12px;padding:12px 18px;min-height:46px}
+.rules{padding-left:20px;margin:0}
+.rules li{margin:8px 0}
+.empty{border-style:dashed;text-align:center;color:var(--mut)}
+code{background:#0d1118;border:1px solid var(--ln);border-radius:6px;padding:1px 6px;font-size:.92em;color:var(--o)}
+footer{margin-top:50px;color:var(--mut);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<span class="tag">Le Bunker</span>
+<h1>Bunker Labs</h1>
+<p class="lead">L'atelier où on s'entraîne, on crée et on montre ce qu'on a fait.</p>
+</section>
+
+<h2>À quoi ça sert</h2>
+<div class="grid">
+<div class="card"><span class="i">🧪</span><b>S'entraîner</b><p>On essaie, on rate, on recommence. Ici, une erreur ne casse rien.</p></div>
+<div class="card"><span class="i">🛠️</span><b>Créer</b><p>On construit de vrais projets avec l'IA : apps, pages, outils.</p></div>
+<div class="card"><span class="i">👀</span><b>Montrer</b><p>Chaque travail a sa page en ligne. Tout le monde peut la voir et dire ce qu'il en pense.</p></div>
+</div>
+
+<h2>Comment ça marche</h2>
+<p style="color:var(--mut);margin-top:-6px">Un seul dépôt, plein de projets. Chaque projet vit sur sa propre branche. Tu travailles sur ta branche à toi, jamais sur celle d'un autre.</p>
+<ol class="steps">
+<li><b>Choisis un projet</b><p>Pour l'instant : Bunker News (branche <code>bunker-news</code>).</p></li>
+<li><b>Crée ta branche</b><p>Tu pars de la branche du projet et tu la nommes <code>prénom-ce-que-tu-changes</code>.</p></li>
+<li><b>Travaille avec Muse</b><p>Tu changes ce que tu veux. Tu envoies souvent, même si ce n'est pas fini.</p></li>
+<li><b>Regarde ta page</b><p>Une minute après chaque envoi, ta branche a son adresse en ligne.</p></li>
+<li><b>Montre sur Discord</b><p>Tu postes le lien dans la conversation prévue. Chacun regarde et dit oui ou non.</p></li>
+<li><b>Tout le monde valide ? On met à jour</b><p>Si tout le monde dit oui, tu fusionnes ta branche dans celle du projet. Sinon, tu retouches.</p></li>
+</ol>
+
+<div class="tool">
+<label for="bn">Teste le nom de ta branche</label>
+<input id="bn" type="text" placeholder="ex : qamar fond sombre" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div class="out" id="out">Écris ce que tu veux changer, je te donne le bon nom et l'adresse.</div>
+</div>
+
+<h2>Les projets</h2>
+<div class="card proj">
+<b>Bunker News <span class="pill">en cours</span></b>
+<p>Une appli de news de jeux vidéo avec trois thèmes. Elle marche. Maintenant, on la peaufine : plus jolie, plus pratique, plus complète.</p>
+<p style="margin-top:8px">Branche : <code>bunker-news</code></p>
+<a class="btn" href="https://bunker-news--atelie-staff.netlify.app" target="_blank" rel="noopener">Voir l'appli</a>
+</div>
+<div class="card empty" style="margin-top:12px">La suite arrive. Chaque nouveau projet aura sa branche et sa carte ici.</div>
+
+<h2>Les règles en bref</h2>
+<ul class="rules">
+<li>Tu ne touches jamais à <code>main</code>, ni à la branche d'un autre.</li>
+<li>Jamais de clé ni de mot de passe dans un fichier.</li>
+<li>Le nom de ta branche : minuscules, sans accent, avec des tirets, 30 caractères maximum.</li>
+<li>Pour mettre à jour un projet, il faut le oui de tout le groupe sur Discord.</li>
+<li>Un projet abouti sort du labo : sa propre branche, ou BunkerWeb. C'est Hive qui décide.</li>
+</ul>
+<p style="color:var(--mut)">Les règles complètes sont dans le fichier <code>REGLES.md</code> du dépôt.</p>
+
+<footer>Bunker Labs · l'atelier du Bunker</footer>
+</main>
+<script>
+(function(){
+var i=document.getElementById('bn'),o=document.getElementById('out');
+function clean(v){
+  v=v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  v=v.replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+  return v.slice(0,30).replace(/-$/,'');
+}
+function show(){
+  var raw=i.value.trim();
+  if(!raw){o.textContent="Écris ce que tu veux changer, je te donne le bon nom et l'adresse.";return;}
+  var n=clean(raw);
+  if(!n){o.innerHTML='<span class="warn">Il faut au moins une lettre ou un chiffre.</span>';return;}
+  var msg='Nom de branche : <b></b>';
+  o.innerHTML=msg+'<span class="ad"></span>';
+  o.querySelector('b').textContent=n;
+  o.querySelector('.ad').textContent='https://'+n+'--atelie-staff.netlify.app';
+  if(n!==raw){var w=document.createElement('div');w.className='warn';w.style.marginTop='6px';w.textContent="J'ai corrigé : minuscules, sans accent, tirets, 30 caractères maximum.";o.appendChild(w);}
+}
+i.addEventListener('input',show);
+})();
+</script>
+</body>
+</html>
