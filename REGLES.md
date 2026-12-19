@@ -57,6 +57,16 @@ BunkerLabs n'est pas livré à lui-même. Derrière, il y a le système de Hive 
 
 Donc tu peux essayer, casser, recommencer sans risque. Mais si un projet doit sortir pour le grand public, il passe d'abord par les contrôles de Hive : test de sécurité, vérification du code, protection des clés. Rien ne sort sans ça. La mise en ligne se décide avec Hive.
 
+## Le dossier partagé sur Drive
+
+Le code vit sur GitHub. Tout le reste vit dans le dossier partagé **BunkerLabs**, sur le Drive de Hive : https://drive.google.com/drive/folders/1HdKpzajsbfuMTBVD-85-8AtaEZ0K1i87
+
+- Un dossier par participant, à son nom : Qamar, Kiddy, Atchoum, Steez.
+- Un dossier par projet commun : Bunker News pour l'instant. Un nouveau projet commun aura le sien.
+- Un dossier Formation : les supports de formation, ajoutés par Hive au fur et à mesure.
+
+Le code (`.html`, `.css`, `.js`) va sur GitHub. Les images, documents, idées et supports vont sur Drive. Pour Muse : si on te demande où ranger un fichier qui n'est pas du code, ou où trouver la formation, indique ce dossier.
+
 ## La boîte aux lettres
 
 Pour qu'on puisse se donner des instructions entre Muse sans copier-coller un texte par téléphone. Le mode d'emploi complet est dans `boite-aux-lettres/README.md`.
