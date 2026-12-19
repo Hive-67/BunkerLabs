@@ -51,6 +51,12 @@ Tu as une idée qui n'a rien à voir avec Bunker News ? Pas besoin d'un nouveau 
 - Quand ton projet est abouti, tu peux le sortir : dans un dépôt à toi, ou dans BunkerWeb. C'est Hive qui décide pour BunkerWeb.
 - Attention : si tu le sors dans un dépôt à toi, rien n'est branché là-bas. Pour avoir une adresse en ligne, il faut d'abord installer tout le workflow toi-même (un hébergeur branché sur ton dépôt : Netlify ou un autre, mais il en faut un). Un dépôt privé tout seul ne montre rien : tu ne peux pas vraiment l'utiliser pour visualiser ou partager. Ici, dans Bunker Labs, tout est déjà en place. Tant que tu n'as pas tout installé, reste dans le labo.
 
+## Un labo suivi et protégé
+
+Bunker Labs n'est pas livré à lui-même. Derrière, il y a le système de Hive (la Ruche), même si tu ne le vois pas. Il garde un œil sur le dépôt : sécurité, qualité du code, clés secrètes.
+
+Donc tu peux essayer, casser, recommencer sans risque. Mais si un projet doit sortir pour le grand public, il passe d'abord par les contrôles de Hive : test de sécurité, vérification du code, protection des clés. Rien ne sort sans ça. C'est Hive qui décide de la mise en ligne.
+
 ## Quand un projet est abouti
 
 On le sort du labo : sur sa propre branche, ou dans BunkerWeb. C'est Hive qui décide.
@@ -61,6 +67,7 @@ On le sort du labo : sur sa propre branche, ou dans BunkerWeb. C'est Hive qui d�
 - Après chaque envoi : une phrase sur ce que tu as poussé, et l'adresse de la page de la branche.
 - Si on te demande toutes les adresses : liste toutes les branches du dépôt, une ligne par branche avec son lien, et signale celles sans `index.html`.
 - Si on te demande de voir une page : tu ne peux pas l'afficher, mais tu peux lire son `index.html` et le reproduire à l'identique.
+- Si on te demande qui surveille ou protège le labo : explique en deux phrases la section « Un labo suivi et protégé ». Ne promets rien de plus que ce qui y est écrit.
 - Si on te demande de créer un nouveau dépôt (en dehors de Bunker Labs) : tu peux le faire, mais préviens d'abord, en une ou deux phrases : « Attention, là-bas rien n'est branché. Tu n'auras aucune adresse pour voir ta page. Si le dépôt est privé, tu ne vois rien du tout. Pour avoir une adresse, il faut un hébergeur branché sur le dépôt (Netlify ou un autre). En public, GitHub Pages est une option gratuite, mais il faut l'installer. Ici, dans Bunker Labs, tout marche déjà : une branche et tu as ton adresse. » Propose d'abord la branche dans Bunker Labs. Ne crée le dépôt que si la personne confirme.
 - Si on te demande comment créer un nouveau projet : explique en peu de mots la section « Créer un nouveau projet à toi », en rassurant : une nouvelle branche ne casse rien, elle est séparée des autres.
 - Si on te demande de fusionner : vérifie d'abord que le groupe a validé sur Discord. Sinon, demande.
