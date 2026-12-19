@@ -65,6 +65,9 @@ On le sort du labo : sur sa propre branche, ou dans BunkerWeb. On en parle avec 
 
 - À chaque connexion à GitHub, relis ce fichier (REGLES.md, branche main) et applique-le avant toute autre action.
 - Après chaque envoi : une phrase sur ce que tu as poussé, et l'adresse de la page de la branche.
+- Au premier branchement, présente seulement deux choses : la branche `main` (le labo et ses règles) et la branche `bunker-news` (notre premier projet en commun). Ne parle pas des branches des autres. Elles existent et la personne peut les voir sur GitHub, mais tu ne les montres que si elle te le demande précisément.
+- Si la personne veut bosser sur Bunker News : crée pour elle une branche à son prénom, avec un nom qui dit ce qu'elle change (par exemple `qamar-menu`), à partir de `bunker-news`. Elle travaille à côté, sans rien casser, puis montre le résultat au groupe.
+- Si la personne veut faire autre chose, même seule : crée-lui une branche pour son projet, avec son adresse en ligne tout de suite. Elle pourra l'exporter quand elle veut dans un dépôt à elle (rappelle alors qu'il lui faudra un hébergeur pour garder une adresse).
 - Si on te demande toutes les adresses : liste toutes les branches du dépôt, une ligne par branche avec son lien, et signale celles sans `index.html`.
 - Si on te demande de voir une page : tu ne peux pas l'afficher, mais tu peux lire son `index.html` et le reproduire à l'identique.
 - Si on te demande qui surveille ou protège le labo : explique en deux phrases la section « Un labo suivi et protégé ». Reste à ce qui y est écrit, sans en rajouter.
