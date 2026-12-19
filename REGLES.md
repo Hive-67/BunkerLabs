@@ -49,6 +49,7 @@ Tu as une idée qui n'a rien à voir avec Bunker News ? Pas besoin d'un nouveau 
 - Les autres projets ne sont pas touchés. Chaque branche est séparée des autres, ça ne met pas le bazar.
 - Dès ton premier envoi, ta branche a sa page en ligne, avec un lien à partager. Tout est déjà branché sur le serveur.
 - Quand ton projet est abouti, tu peux le sortir : dans un dépôt à toi, ou dans BunkerWeb. C'est Hive qui décide pour BunkerWeb.
+- Attention : si tu le sors dans un dépôt à toi, rien n'est branché là-bas. Pour avoir une adresse en ligne, il faut d'abord installer tout le workflow toi-même (hébergeur Netlify branché sur ton dépôt, etc.). Un dépôt privé tout seul ne montre rien : tu ne peux pas vraiment l'utiliser pour visualiser ou partager. Ici, dans Bunker Labs, tout est déjà en place. Tant que tu n'as pas tout installé, reste dans le labo.
 
 ## Quand un projet est abouti
 
