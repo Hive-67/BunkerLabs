@@ -41,4 +41,4 @@ Le relais n'accepte que certains flux RSS : Jeuxvideo.com et Gamekult marchent, 
 
 ## Voir l'appli
 
-Ouvrir `index.html` dans un navigateur suffit. Si Netlify publie cette branche comme les autres, l'adresse est **https://bunker-news--atelier-staff.netlify.app** (nom de la branche, deux tirets, atelier-staff).
+En ligne : **https://bunker-news--atelie-staff.netlify.app** (nom de la branche, deux tirets, `atelie-staff` sans r, `.netlify.app`). L'adresse se met à jour toute seule environ une minute après chaque envoi. On peut aussi ouvrir `index.html` directement dans un navigateur.
