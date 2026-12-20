@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Module 1 · GitHub, sans se perdre</title>
-<meta name="claude:search" content="Module 1 · GitHub, sans se perdre. Module de formation animé en français : 6 étapes avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
+<meta name="claude:search" content="Module 1 · GitHub, sans se perdre. Module de formation animé en français : 7 étapes avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
 <style>
 :root{--bg:#0f1117;--card:#181b24;--ln:#2a2f3d;--tx:#eceef4;--mut:#9aa1b5;--o:#f472b6;--o2:#fb7185;--ok:#4cd694;--ko:#ff6b6b;--bl:#5aa9ff}
 @media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--card:#fff;--ln:#e3ddd0;--tx:#1b1d26;--mut:#5d6477;--o:#be185d;--o2:#9f1239;--ok:#12805a;--ko:#c92a2a;--bl:#1c6fd1}}
@@ -78,7 +78,7 @@ details.sv .bd2 p{margin:6px 0}
 <div class="in">
 <span class="i-k">Le Bunker · Formation IA</span>
 <h1 class="i-t"><span class="w"><i>GitHub,</i></span> <span class="w"><i>sans se</i></span><br><span class="w"><i>perdre</i></span></h1>
-<p class="i-sub">Là où on range les projets, et les consignes de l'IA. Les fichiers, les photos du projet, les branches, les droits.</p>
+<p class="i-sub">Là où on range les projets, et les consignes de l'IA. Les fichiers, les photos du projet, les branches, les droits, la boîte aux lettres.</p>
 <div class="i-who"><small>Module</small><b id="who"></b><i></i></div>
 </div>
 <a class="i-go" href="#start">Commencer<span>⌄</span></a>
@@ -316,8 +316,45 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <p>Pour voir ton travail : choisis <b>ta branche</b> en haut, puis ouvre <b>l'historique</b>.</p></div>
 </section>
 <section class="step reveal" id="e7">
+<span class="n">Étape 7</span> <span class="lv es">🎯 À retenir</span><h2>La boîte aux lettres</h2>
+<p class="big">Pour écrire directement des consignes à la <b>Muse de quelqu'un d'autre</b>, par exemple celle de Hive. Pas besoin de copier-coller un texte d'un téléphone à l'autre.</p>
+<style>
+.ghm{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px}
+.ghmf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;text-align:center;font-size:.8rem;font-weight:700}
+.ghmf div{border:1.5px solid var(--ln);border-radius:12px;padding:10px 4px;background:var(--bg);transition:border-color .3s,box-shadow .3s,transform .3s}
+.ghmf div span{display:block;font-size:1.4rem;margin-bottom:2px}
+.ghmf div small{display:block;font-weight:600;color:var(--mut);font-size:.72rem;overflow-wrap:anywhere}
+.ghmf i{font-style:normal;color:var(--mut);font-size:1.1rem;transition:color .3s}
+.ghmf div.on{border-color:var(--o);box-shadow:0 0 18px rgba(244,114,182,.25);transform:translateY(-2px)}
+.ghmf i.on{color:var(--o)}
+.ghm .ghs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#ghmt{min-height:4.5em;margin:4px 0 0}
+@media (prefers-reduced-motion:reduce){.ghmf div{transition:none}.ghmf div.on{transform:none}}
+</style>
+<div class="ghm">
+<div class="ghmf" aria-hidden="true">
+ <div id="ghm1"><span>🙋</span>Toi<small>et ta Muse</small></div><i id="ghma1">→</i>
+ <div id="ghm2"><span>📬</span>La boîte<small>hive/</small></div><i id="ghma2">→</i>
+ <div id="ghm3"><span>👑</span>Hive<small>et sa Muse</small></div>
+</div>
+<div class="ghs" id="ghms"><button class="btn" data-s="1">Demander</button><button class="btn" data-s="2">Déposer</button><button class="btn" data-s="3">Lire</button><button class="btn" data-s="4">Valider</button></div>
+<p id="ghmt" aria-live="polite"></p>
+</div>
+<div class="box"><h3>📁 Comment elle est rangée</h3>
+<p>Elle vit sur sa propre branche, <code>boite-aux-lettres</code>. Un dossier par personne, un fichier par message. Le nom du fichier dit la date, l'heure et qui l'envoie.</p>
+<pre class="code">boite-aux-lettres/
+  hive/
+    2026-12-20-1430-de-qamar.md
+  qamar/
+  kiddy/</pre></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p><b>Pour envoyer</b> : dis à ta Muse ce que l'autre Muse doit faire. Elle le dépose dans la boîte de la personne, tu n'as rien à copier.</p>
+<p><b>Pour recevoir</b> : dis à ta Muse <b>« va lire les instructions de »</b> suivi du prénom. Elle te dit ce que contient le message, puis <b>attend ton oui</b>. Tu valides, ou pas.</p>
+<p>Jamais de clé ni d'info privée dans un message : tout le groupe peut les lire.</p></div>
+</section>
+<section class="step reveal" id="e8">
 <span class="n">Quiz</span><h2>Questions-réponses</h2>
-<p class="big">8 questions. Touche ta réponse, tu sais tout de suite si c'est bon et pourquoi.</p>
+<p class="big">9 questions. Touche ta réponse, tu sais tout de suite si c'est bon et pourquoi.</p>
 <style>
 .q{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
 .q .cnt{color:var(--mut);font-size:.85rem;font-weight:700}
@@ -338,8 +375,8 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 (function(){
 var MOD='1 / 4';document.getElementById('who').textContent=MOD;
 // ---- barre de navigation
-var steps=['e1','e2','e3','e4','e5','e6','e7'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
-steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<6?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
+var steps=['e1','e2','e3','e4','e5','e6','e7','e8'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
+steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<7?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
 var seen={};
 function upd(){
   var best=null,y=window.innerHeight*0.35;
@@ -397,6 +434,16 @@ var GHT=[['<li>📁 boite-aux-lettres</li><li>📄 index.html</li><li>📄 READM
  ['<li>Retour au menu<small>Muse, il y a 2 min</small></li><li>Menu en haut de page<small>Muse, il y a 1 h</small></li><li>Création de qamar-menu<small>Muse, hier</small></li>','<b>Commits</b> : l\'historique de la branche. Qui a fait quoi, et quand.']];
 function ght(i){document.querySelectorAll('#ghtb button').forEach(function(b,k){b.classList.toggle('on',k===i)});document.getElementById('ghpl').innerHTML=GHT[i][0];document.getElementById('ghpt').innerHTML=GHT[i][1]}
 document.getElementById('ghtb').onclick=function(e){var b=e.target.closest('button');if(b)ght(+b.dataset.t)};ght(0);
+// ---- GH boîte aux lettres
+var GHM={0:"Tu veux que la Muse de Hive fasse quelque chose pour toi, par exemple ajouter ton idée de menu à Bunker News. Touche <b>Demander</b>.",
+ 1:"<b>Demander.</b> Tu dis à ta Muse : « Écris à la Muse de Hive : ajoute mon idée de menu à Bunker News. »",
+ 2:"<b>Déposer.</b> Ta Muse écrit un fichier dans le dossier <code>hive/</code> de la boîte aux lettres, et te donne son nom. Tu n'as rien à copier-coller.",
+ 3:"<b>Lire.</b> Hive dit à sa Muse : « va lire les instructions de » suivi de ton prénom. Sa Muse lui dit ce que contient ton message.",
+ 4:"<b>Valider.</b> Hive dit oui ou non. Oui : sa Muse fait le travail, puis marque le message FAIT, avec la date. Non : elle ne fait rien."};
+var GHML={1:['ghm1'],2:['ghm1','ghma1','ghm2'],3:['ghm2','ghma2','ghm3'],4:['ghm3']};
+function ghms(n){['ghm1','ghma1','ghm2','ghma2','ghm3'].forEach(function(id){document.getElementById(id).classList.toggle('on',(GHML[n]||[]).indexOf(id)>-1)});document.querySelectorAll('#ghms .btn').forEach(function(x){x.classList.toggle('on',+x.dataset.s===n)});document.getElementById('ghmt').innerHTML=GHM[n]}
+document.getElementById('ghms').onclick=function(e){var x=e.target.closest('.btn');if(x)ghms(+x.dataset.s)};
+ghms(0);
 // ---- quiz
 var Q=[
 ["GitHub sert à…", ["Héberger des vidéos", "Ranger un projet en ligne, avec tout son historique", "Discuter en groupe"], 1, "GitHub garde les fichiers d’un projet et chaque version, pour travailler à plusieurs."],
@@ -406,12 +453,13 @@ var Q=[
 ["Le dernier commit a cassé la page. Que se passe-t-il ?", ["On revient à une photo d’avant, rien n’est perdu", "Tout est perdu", "Il faut recréer le dépôt"], 0, "Revenir en arrière ajoute une nouvelle photo. Les autres restent là."],
 ["Fusionner une branche, c’est…", ["Supprimer la branche", "Ramener ses changements dans la ligne principale", "Copier le dépôt chez soi"], 1, "Tant qu’on ne fusionne pas, la ligne principale ne bouge pas."],
 ["BunkerLabs est privé. Qui le voit ?", ["Tout le monde", "Personne, même pas Hive", "Hive et les collaborateurs invités"], 2, "Privé : seuls le propriétaire et les invités entrent."],
-["Pourquoi jamais de clé secrète dans un dépôt ?", ["Elle reste dans l’historique, même effacée ensuite", "Ça ralentit la page", "GitHub refuse ces fichiers"], 0, "Les anciennes photos gardent tout. Une clé envoyée une fois est à changer."]
+["Pourquoi jamais de clé secrète dans un dépôt ?", ["Elle reste dans l’historique, même effacée ensuite", "Ça ralentit la page", "GitHub refuse ces fichiers"], 0, "Les anciennes photos gardent tout. Une clé envoyée une fois est à changer."],
+["Tu veux donner une consigne à la Muse de Hive. Comment fais-tu ?", ["Tu lui envoies le texte sur Discord, pour qu’il le colle", "Tu demandes à ta Muse de le déposer dans la boîte aux lettres de Hive", "Tu modifies toi-même la branche de Hive"], 1, "Ta Muse dépose le message dans le dossier hive/. Hive dit « va lire les instructions de » suivi de ton prénom, sa Muse lui dit ce qu’il contient, et il valide ou pas."]
 ];
 var qz=document.getElementById('qz'),qi=0,sc=0,qbi=document.getElementById('qbi');
 function showQ(){
   qbi.style.width=(qi/Q.length*100)+'%';
-  if(qi>=Q.length){var m=sc>=7?'Tu as tout compris. 🔥':sc>=5?'Solide. Relis juste ce qui t\'a échappé.':sc>=4?'Pas mal. Reprends les étapes où tu as hésité.':'Rien de grave : refais le parcours doucement et réessaie.';
+  if(qi>=Q.length){var m=sc>=8?'Tu as tout compris. 🔥':sc>=6?'Solide. Relis juste ce qui t\'a échappé.':sc>=4?'Pas mal. Reprends les étapes où tu as hésité.':'Rien de grave : refais le parcours doucement et réessaie.';
     qz.innerHTML='<div class="q score"><div class="sc">'+sc+' / '+Q.length+'</div><p class="big">'+m+'</p><button class="btn fill" id="qre">Rejouer le quiz</button></div>';
     document.getElementById('qre').onclick=function(){qi=0;sc=0;showQ()};return}
   var q=Q[qi];
