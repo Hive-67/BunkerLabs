@@ -74,6 +74,22 @@
   .th-carte { position: relative; }
   .th-carte__texte { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
+
+  /* Panneau résumé Bungie : lecture dans l'appli, sans sortir */
+  .panneau { position: fixed; inset: 0; z-index: 90; overflow-y: auto; background: var(--couleur-fond); color: var(--couleur-texte); font-family: var(--police-texte); }
+  .panneau-contenu { max-width: 760px; margin: 0 auto; padding: 14px 16px 48px; display: grid; gap: 14px; }
+  .panneau-barre { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 0; background: var(--couleur-fond); }
+  .panneau-fermer { min-height: 44px; padding: 10px 16px; cursor: pointer; font: 700 15px/1 var(--police-texte); color: var(--couleur-sur-accent); background: var(--couleur-accent); border: 1px solid var(--couleur-accent); border-radius: var(--rayon-pastille); }
+  .panneau-media { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--rayon-grand); background: var(--degrade-cat-1); }
+  .panneau-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .panneau-titre { font-family: var(--police-titre); font-weight: var(--graisse-titre); font-size: clamp(26px, 6vw, 42px); line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
+  .panneau-meta { margin: 0; color: var(--couleur-texte-doux); }
+  .panneau-texte { display: grid; gap: 12px; font-size: 1.05em; line-height: 1.65; }
+  .panneau-texte p { margin: 0; overflow-wrap: anywhere; }
+  .panneau-note { margin: 0; padding: 12px 14px; border: 1px dashed var(--couleur-bordure-forte); border-radius: var(--rayon-carte); color: var(--couleur-texte-doux); background: var(--couleur-surface); }
+  .panneau-lien { justify-self: start; }
+  body.panneau-ouvert { overflow: hidden; }
+
   .vide { padding: 40px 16px; text-align: center; border: 1px dashed var(--couleur-bordure-forte); border-radius: var(--rayon-carte); }
   .plus { display: flex; justify-content: center; margin-top: 22px; }
   .pied { margin: 40px 0 30px; padding-top: 14px; border-top: var(--bordure-section); display: grid; gap: 6px; }
@@ -132,10 +148,25 @@
 
   <footer class="pied th-etiquette">
     <p>Sources : Bungie (news officielles), Steam (actus Destiny 2) et Jeuxvideo.com (flux RSS), via le relais de la formation.</p>
-    <p>Thèmes : qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News). Aucune clé dans ce code.</p>
+    <p>Thèmes : qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News). Résumés complets Bungie écrits chaque matin à 6 h, lisibles dans l’appli. Aucune clé dans ce code.</p>
   </footer>
 </main>
 
+<div class="panneau" id="panneau" hidden role="dialog" aria-modal="true" aria-labelledby="panneau-titre">
+  <div class="panneau-contenu">
+    <div class="panneau-barre">
+      <button type="button" class="panneau-fermer" id="panneau-fermer">← Retour aux news</button>
+    </div>
+    <div class="panneau-media" id="panneau-media"></div>
+    <p class="th-etiquette panneau-meta" id="panneau-meta"></p>
+    <h2 class="panneau-titre" id="panneau-titre"></h2>
+    <div class="panneau-texte" id="panneau-texte"></div>
+    <p class="panneau-note" id="panneau-note" hidden></p>
+    <a class="th-bouton panneau-lien" id="panneau-lien" href="#" target="_blank" rel="noopener">Lire l’article d’origine chez Bungie →</a>
+  </div>
+</div>
+
+<script src="https://hive-resumes--atelie-staff.netlify.app/resumes-bungie.js"></script>
 <script>
 (function () {
   "use strict";
@@ -150,7 +181,7 @@
   var PAR_PAGE = 12;
   var RAFRAICHIR_MS = 10 * 60 * 1000; /* le relais garde ses réponses 10 minutes */
 
-  var etat = { news: [], filtre: "tout", montrees: PAR_PAGE, erreurs: [], majA: null, enCours: false };
+  var etat = { news: [], filtre: "tout", montrees: PAR_PAGE, erreurs: [], majA: null, enCours: false, une: null, retourFocus: null };
   var root = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -308,11 +339,16 @@
     media(m, n);
     var meta = $("une-meta"); meta.replaceChildren(el("span", "th-pastille th-pastille--alerte", "À la une"),
       el("span", "", n.source.nom + " · " + quand(n.date)));
+    etat.une = n;
     $("une-titre").textContent = n.titre;
     $("une-resume").textContent = n.resume;
     var a = $("une-lien");
     a.hidden = !n.lien;
-    if (n.lien) { a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; }
+    if (n.lien && n.source.id === "bungie") {
+      a.href = "#"; a.removeAttribute("target"); a.textContent = "Lire le résumé complet →";
+    } else if (n.lien) {
+      a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Lire l’article →";
+    }
   }
 
   function afficherFiltres() {
@@ -337,10 +373,15 @@
     var meta = el("p", "th-etiquette", n.source.nom + " · " + quand(n.date)); meta.style.margin = "0";
     corps.appendChild(meta);
     var h = el("h3", "th-carte__titre");
-    if (n.lien) { var a = el("a", "", n.titre); a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a); }
+    if (n.lien && n.source.id === "bungie") {
+      var a = el("a", "", n.titre); a.href = "#"; a.setAttribute("aria-label", n.titre + " : lire le résumé complet dans l’appli");
+      a.addEventListener("click", function (e) { e.preventDefault(); ouvrirPanneau(n, a); });
+      h.appendChild(a);
+    } else if (n.lien) { var a = el("a", "", n.titre); a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a); }
     else h.textContent = n.titre;
     corps.appendChild(h);
     if (n.resume) corps.appendChild(el("p", "th-carte__texte", n.resume));
+    if (n.source.id === "bungie") corps.appendChild(el("p", "th-etiquette", "Résumé complet dans l’appli →"));
     var pied = el("div", "th-carte__meta");
     pied.appendChild(el("span", "th-pastille th-pastille--accent", n.source.nom));
     if (n.auteur && n.auteur !== n.source.nom) pied.appendChild(el("span", "th-pastille", court(n.auteur, 28)));
@@ -390,6 +431,50 @@
     g.replaceChildren.apply(g, cartes);
   }
 
+
+  /* ---------- Panneau résumé Bungie ---------- */
+  function ouvrirPanneau(n, declencheur) {
+    etat.retourFocus = declencheur || document.activeElement;
+    var donnees = (window.BUNKER_RESUMES_BUNGIE || {})[n.lien];
+    var m = $("panneau-media"); m.replaceChildren(); media(m, n);
+    $("panneau-meta").textContent = n.source.nom + " · " + quand(n.date) + (n.auteur && n.auteur !== n.source.nom ? " · " + n.auteur : "");
+    $("panneau-titre").textContent = n.titre;
+    var texte = $("panneau-texte"); texte.replaceChildren();
+    var note = $("panneau-note");
+    if (donnees && donnees.resume) {
+      String(donnees.resume).split(/\n\s*\n/).forEach(function (par) {
+        par = par.trim(); if (par) texte.appendChild(el("p", "", par));
+      });
+      if (donnees.complet === false) {
+        note.textContent = "Résumé partiel pour l’instant : l’article entier n’a pas pu être lu. Il sera complété au prochain passage de 6 h.";
+        note.hidden = false;
+      } else note.hidden = true;
+    } else {
+      if (n.resume) texte.appendChild(el("p", "", n.resume));
+      note.textContent = "Le résumé complet de cet article arrive au passage de 6 h. En attendant, voici le résumé donné par Bungie.";
+      note.hidden = false;
+    }
+    var lien = $("panneau-lien");
+    lien.hidden = !n.lien;
+    if (n.lien) lien.href = n.lien;
+    $("panneau").hidden = false;
+    $("panneau").scrollTop = 0;
+    document.body.classList.add("panneau-ouvert");
+    $("panneau-fermer").focus();
+  }
+  function fermerPanneau() {
+    $("panneau").hidden = true;
+    document.body.classList.remove("panneau-ouvert");
+    if (etat.retourFocus && etat.retourFocus.focus) etat.retourFocus.focus();
+  }
+  $("panneau-fermer").addEventListener("click", fermerPanneau);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("panneau").hidden) fermerPanneau();
+  });
+  $("une-lien").addEventListener("click", function (e) {
+    if (etat.une && etat.une.source.id === "bungie") { e.preventDefault(); ouvrirPanneau(etat.une, $("une-lien")); }
+  });
+
   /* ---------- Actions ---------- */
   $("filtres").addEventListener("click", function (e) {
     var b = e.target.closest("[data-filtre]"); if (!b) return;
@@ -409,8 +494,14 @@
 <script type="application/json" id="bl-lots">
 {
  "version": "v1.0",
- "branche": "bunker-news",
+ "branche": "hive-resume-bungie",
  "lots": [
+  {
+   "lot": 2,
+   "qui": "Hive",
+   "date": "20/12/2026",
+   "quoi": "Les articles Bungie se lisent en résumé complet dans l’appli, sans sortir."
+  },
   {
    "lot": 1,
    "qui": "Hive",
