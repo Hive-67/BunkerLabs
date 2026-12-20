@@ -94,13 +94,13 @@ Les participants : **Hive** (le propriétaire), **Qamar**, **KIDDY**, **Atchoum*
 ├─ 📁 Atchoum
 ├─ 📁 Steez
 ├─ 📁 Bunker News        un dossier par projet commun
-└─ 📁 Formation          le PDF de la formation, avec le lien de chaque module
+└─ 📁 Formation          la fiche de la formation, avec le lien de chaque module
 ```
 
 - Le code (`.html`, `.css`, `.js`) va sur GitHub. Les images, documents, idées et supports vont sur Drive.
 - Tes fichiers à toi vont dans ton dossier. Ceux d'un projet commun vont dans le dossier du projet.
 - Un nouveau projet commun a son dossier ici, avec le même nom que sur la page d'accueil.
-- Les modules de formation sont en ligne, sur la branche formation : https://formation--atelie-staff.netlify.app. Le dossier Formation du Drive contient un PDF avec le plan du dépôt et le lien de chaque module.
+- Les modules de formation sont en ligne, sur la branche formation : https://formation--atelie-staff.netlify.app. Le dossier Formation du Drive contient une fiche avec le plan du dépôt et le lien de chaque module.
 
 ## La boîte aux lettres
 
