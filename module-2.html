@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 2 · Les bases, depuis zéro</title>
+<meta name="claude:search" content="Module 2 · Les bases, depuis zéro. Module de formation animé en français : 7 étapes avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
+<style>
+:root{--bg:#0f1117;--card:#181b24;--ln:#2a2f3d;--tx:#eceef4;--mut:#9aa1b5;--o:#ffb23e;--o2:#ff7a3c;--ok:#4cd694;--ko:#ff6b6b;--bl:#5aa9ff}
+@media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--card:#fff;--ln:#e3ddd0;--tx:#1b1d26;--mut:#5d6477;--o:#b86a00;--o2:#d9480f;--ok:#12805a;--ko:#c92a2a;--bl:#1c6fd1}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px;overflow-x:clip}
+.hero{padding:44px 0 18px;text-align:center}
+.hero .k{color:var(--o);font-weight:800;letter-spacing:.12em;font-size:.8rem;text-transform:uppercase}
+.hero h1{font-size:clamp(1.9rem,8vw,2.8rem);line-height:1.1;margin:8px 0 10px}
+.hero h1 span{background:linear-gradient(90deg,var(--o),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:0 auto;max-width:34em}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--ln)}
+.bar .dots{display:flex;gap:6px;justify-content:center}
+.bar a{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:.8rem;color:var(--mut);text-decoration:none;font-weight:700}
+.bar a.on{background:var(--o);border-color:var(--o);color:#1a1200}
+.bar a.done{border-color:var(--o);color:var(--o)}
+.bar .pg{height:3px;background:var(--ln);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .4s}
+</style>
+<div class="wrap">
+<style>
+.intro{position:relative;min-height:100svh;margin:0 -16px;display:grid;place-items:center;text-align:center;overflow:hidden;padding:30px 20px 70px;background:radial-gradient(120% 80% at 50% 0%,#241a0c 0%,#0f1117 60%)}
+.intro::before{content:"";position:absolute;inset:-50%;background-image:linear-gradient(rgba(255,178,62,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,178,62,.07) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(58deg) translateY(-10%);animation:grid 8s linear infinite;mask-image:radial-gradient(closest-side,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent 80%)}
+@keyframes grid{to{background-position:0 44px}}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:fl 9s ease-in-out infinite}
+.orb.a{width:260px;height:260px;background:#ff7a3c;left:-70px;top:12%}.orb.b{width:220px;height:220px;background:#ffb23e;right:-60px;bottom:14%;animation-delay:-4s}
+@keyframes fl{50%{transform:translate(30px,-34px) scale(1.15)}}
+.sym{position:absolute;font-family:ui-monospace,Menlo,monospace;font-weight:800;color:rgba(255,178,62,.28);animation:rise linear infinite;user-select:none}
+@keyframes rise{from{transform:translateY(40px);opacity:0}15%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
+.intro .in{position:relative;z-index:2;max-width:640px}
+.i-k{display:inline-block;color:#ffb23e;font-weight:800;letter-spacing:.3em;font-size:.78rem;text-transform:uppercase;opacity:0;animation:up .8s .2s forwards;border:1px solid rgba(255,178,62,.4);padding:6px 14px;border-radius:999px}
+.i-t{font-size:clamp(2.3rem,12vw,4.6rem);line-height:1.02;margin:22px 0 6px;font-weight:900;color:#eceef4;letter-spacing:-.02em}
+.i-t .w{display:inline-block;overflow:hidden;vertical-align:bottom}.i-t .w i{display:inline-block;font-style:normal;transform:translateY(110%);animation:rv .9s cubic-bezier(.2,.9,.2,1) forwards}
+.i-t .w:nth-child(1) i{animation-delay:.6s}.i-t .w:nth-child(2) i{animation-delay:.75s}.i-t .w:nth-child(3) i{animation-delay:.9s}
+@keyframes rv{to{transform:none}}
+.i-sub{color:#9aa1b5;margin:12px auto 0;max-width:26em;opacity:0;animation:up .9s 1.5s forwards}
+.i-who{margin:26px 0 0;opacity:0;animation:up .9s 1.9s forwards}
+.i-who small{display:block;color:#9aa1b5;letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;margin-bottom:6px}
+.i-who b{font-size:clamp(2rem,11vw,3.6rem);font-weight:900;background:linear-gradient(100deg,#ffb23e,#ff7a3c,#ffe27a,#ffb23e);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
+@keyframes sh{to{background-position:-250% 0}}
+.i-who i{display:block;height:3px;width:0;margin:10px auto 0;background:linear-gradient(90deg,transparent,#ffb23e,transparent);animation:ln 1.2s 2.4s forwards}
+@keyframes ln{to{width:min(70%,300px)}}
+.i-go{position:absolute;z-index:2;left:0;right:0;bottom:22px;text-align:center;color:#ffb23e;font-weight:700;text-decoration:none;opacity:0;animation:up .8s 3s forwards}
+.i-go span{display:block;font-size:1.5rem;animation:bnc 1.4s infinite}
+@keyframes bnc{50%{transform:translateY(7px)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.badge.es{background:var(--o);color:#1a1200}
+.badge.sv{background:transparent;color:var(--bl);border:1px solid var(--bl)}
+.legend{display:grid;gap:8px;margin:18px 0 4px}
+.legend div{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.legend p{margin:0;font-size:.95rem}
+details.sv{background:var(--card);border:1px dashed var(--bl);border-radius:14px;margin:14px 0;padding:0}
+details.sv summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;min-height:48px}
+details.sv summary::-webkit-details-marker{display:none}
+details.sv summary::after{content:"＋";margin-left:auto;color:var(--bl)}
+details.sv[open] summary::after{content:"－"}
+details.sv .bd2{padding:0 14px 14px;color:var(--mut)}
+details.sv .bd2 p{margin:6px 0}
+.box.sv{border-style:dashed;border-color:var(--bl)}
+.box.sv h3{color:var(--bl)}
+</style>
+<section class="intro" aria-label="Ouverture">
+<div class="orb a"></div><div class="orb b"></div>
+<span class="sym" style="left:8%;font-size:2rem;animation-duration:11s">&lt;/&gt;</span><span class="sym" style="left:26%;font-size:1.4rem;animation-duration:9s;animation-delay:-3s">{ }</span><span class="sym" style="left:48%;font-size:2.4rem;animation-duration:13s;animation-delay:-6s">;</span><span class="sym" style="left:68%;font-size:1.6rem;animation-duration:10s;animation-delay:-2s">#</span><span class="sym" style="left:86%;font-size:2rem;animation-duration:12s;animation-delay:-8s">=&gt;</span>
+<div class="in">
+<span class="i-k">Le Bunker · Formation IA</span>
+<h1 class="i-t"><span class="w"><i>Les</i></span> <span class="w"><i>bases,</i></span><br><span class="w"><i>depuis zéro</i></span></h1>
+<p class="i-sub">On part de rien. Tu lis, tu touches, tu testes. Pas besoin de tout retenir.</p>
+<div class="i-who"><small>Module</small><b id="who"></b><i></i></div>
+</div>
+<a class="i-go" href="#start">Commencer<span>⌄</span></a>
+</section>
+<div id="start"></div>
+<div class="legend2">
+<div class="a"><b>🎯 À retenir</b> : un cadre brillant comme celui-ci. C'est la seule chose à garder en tête.</div>
+<div class="b"><b>👀 Survol</b> : le reste. Tu regardes, tu testes, tu t'amuses. Rien à apprendre par cœur.</div>
+</div>
+<style>
+.lv{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;margin-left:6px}
+.lv.es{background:var(--o);color:#1a1200}
+.lv.sv{background:transparent;color:var(--mut);border:1px solid var(--ln)}
+.step .brief{color:var(--mut);font-size:.98rem}
+.key{background:linear-gradient(135deg,rgba(255,178,62,.16),rgba(255,122,60,.1));border:1.5px solid var(--o);border-radius:16px;padding:14px 16px;margin:16px 0;box-shadow:0 0 28px rgba(255,178,62,.12)}
+.key h3{margin:0 0 6px;color:var(--o);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.key p{margin:8px 0}
+.legend2{display:grid;gap:8px;margin:18px 0 4px}
+.legend2 div{border-radius:14px;padding:12px 14px;font-size:.95rem}
+.legend2 .a{border:1.5px solid var(--o);background:rgba(255,178,62,.1)}
+.legend2 .b{border:1px solid var(--ln);background:var(--card);color:var(--mut)}
+.legend2 b{color:var(--tx)}
+</style>
+<style>
+.part{color:var(--o);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 10px;padding:6px 0;border-top:1px solid var(--ln)}
+.bar .dots{gap:3px}.bar a{width:22px;height:22px;font-size:.66rem}
+</style>
+<nav class="bar" id="bar"><div class="dots" id="dots"></div><div class="pg"><i id="pgi"></i></div></nav>
+
+<style>
+.step{padding:34px 0 6px;scroll-margin-top:70px}
+.step .n{display:inline-block;background:var(--o);color:#1a1200;font-weight:800;border-radius:999px;padding:2px 12px;font-size:.85rem}
+.step h2{font-size:1.65rem;line-height:1.2;margin:8px 0 6px}
+.step p{margin:8px 0}
+.big{font-size:1.1rem}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.box h3{margin:0 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--o)}
+.tip{border-left:3px solid var(--o);padding:2px 0 2px 12px;margin:14px 0;color:var(--mut)}
+.tip b{color:var(--tx)}
+code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code{background:#0b0d12;color:#d7dbe8;border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:.88rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:3em;margin:0}
+.code .t{color:#ff9c5b}.code .a{color:#7fd1ff}.code .s{color:#8ee08e}.code .c{color:#7d8499}.code .p{color:#ffd166}
+.btn{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--o);background:transparent;color:var(--o);padding:10px 14px;min-height:46px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.fill{background:var(--o);color:#1a1200}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cols{display:grid;gap:10px}
+@media(min-width:620px){.cols.c2{grid-template-columns:1fr 1fr}}
+.pill{display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:.85rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+</style>
+
+<!-- ÉTAPE 1 -->
+<section class="step reveal" id="e1">
+<span class="n">Étape 1</span> <span class="lv sv">👀 Survol</span><h2>C'est quoi un éditeur de code ?</h2>
+<p class="big">Un site, une appli, un jeu : tout ça, c'est du texte écrit dans des fichiers. Un éditeur de code est le bloc-notes pour l'écrire. Le plus connu : <b>VS Code</b>.</p>
+<style>
+.ed{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:#0b0d12;margin:14px 0}
+.ed .tb{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#141824;border-bottom:1px solid var(--ln);color:#9aa1b5;font-size:.8rem}
+.ed .tb i{width:10px;height:10px;border-radius:50%;background:#ff5f56}.ed .tb i:nth-child(2){background:#ffbd2e}.ed .tb i:nth-child(3){background:#27c93f}
+.ed .tb span{margin-left:8px;font-family:ui-monospace,Menlo,monospace}
+.ed .bd{display:flex;padding:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;line-height:1.7;min-height:130px}
+.ed .ln{color:#555c70;text-align:right;padding:0 10px;user-select:none;white-space:pre}
+.ed .tx{color:#d7dbe8;white-space:pre-wrap;word-break:break-word;padding-right:10px}
+.cur{display:inline-block;width:8px;height:1.1em;background:var(--o);vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+</style>
+<div class="ed"><div class="tb"><i></i><i></i><i></i><span>index.html</span></div><div class="bd"><div class="ln" id="edln">1</div><div class="tx" id="edtx"></div></div></div>
+<p class="brief">Il met des couleurs, numérote les lignes et te montre les fautes. Et aujourd'hui, tu n'es plus obligé de taper le code toi-même : sur ton téléphone, Muse est un éditeur avec une IA dedans.</p>
+</section>
+<section class="step reveal" id="e2">
+<span class="n">Étape 2</span> <span class="lv sv">👀 Survol</span><h2>C'est quoi un langage ?</h2>
+<p class="big">Un ordinateur ne comprend que des 0 et des 1. Un <b>langage de programmation</b>, c'est une façon d'écrire des consignes <b>presque comme un humain</b> : un outil les traduit pour la machine.</p>
+<style>
+.tl{display:grid;gap:8px;margin:14px 0}
+.tl div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.tl b{color:var(--o)}
+</style>
+<div class="tl"><div><b>Pourquoi il y en a plusieurs ?</b><br>Comme des outils dans une boîte : un marteau, un tournevis… Chaque langage est fait pour un travail.</div>
+<div><b>Pour le web, il y en a trois, et c'est le plus simple.</b><br>🧱 <b>HTML</b> : ce qu'il y a sur la page.<br>🎨 <b>CSS</b> : à quoi ça ressemble.<br>⚡ <b>JavaScript</b> : ce qui bouge.</div>
+<div><b>Pourquoi on commence par eux ?</b><br>Rien à installer : un navigateur suffit. Tu vois le résultat tout de suite et tu le mets en ligne avec un lien.</div></div>
+<p class="brief">Les autres langages marchent pareil : Python pour l'IA et les scripts, Kotlin pour Android, Swift pour iPhone. Pour les écrire, il fallait les apprendre. Aujourd'hui, ce n'est plus obligé : avec l'IA, tu décris ce que tu veux et tu vas beaucoup plus vite.</p>
+</section>
+<section class="step reveal" id="e3">
+<span class="n">Étape 3</span> <span class="lv es">🎯 À retenir</span><h2>HTML : le squelette</h2>
+<p class="big">Tu as vu un peu de HTML à l'étape 1 : du texte avec des signes <code>&lt; &gt;</code>. À toi d'essayer.</p>
+<style>
+.mini{border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin:14px 0;background:#0b0d12}
+.mini .tb{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#141824;border-bottom:1px solid var(--ln);color:#9aa1b5;font-size:.8rem}
+.mini .tb i{width:10px;height:10px;border-radius:50%;background:#ff5f56}.mini .tb i:nth-child(2){background:#ffbd2e}.mini .tb i:nth-child(3){background:#27c93f}.mini .tb span{margin-left:8px;font-family:ui-monospace,Menlo,monospace}
+.mini .g{display:grid}
+@media(min-width:620px){.mini .g{grid-template-columns:1fr 1fr}}
+.mini textarea{width:100%;min-height:230px;border:0;resize:vertical;background:#0b0d12;color:#d7dbe8;font:16px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:12px;outline:none;tab-size:2}
+.mini .pv{background:#fff;color:#1b1d26;min-height:230px;padding:0;overflow:auto;border-top:1px solid var(--ln)}
+@media(min-width:620px){.mini .pv{border-top:0;border-left:1px solid var(--ln)}}
+.mini .lab{padding:6px 10px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#9aa1b5;background:#141824}
+.chal{margin:8px 0 0;padding-left:20px}.chal li{margin:4px 0}
+</style>
+<div class="box"><h3>À toi : ton mini éditeur</h3>
+<p style="margin-top:0">Écris à gauche. Le résultat se met à jour <b>tout seul</b> à droite. Change le titre, le texte, une couleur.</p>
+<div class="mini"><div class="tb"><i></i><i></i><i></i><span>ma-page.html</span></div>
+<div class="g"><div><div class="lab">Code</div><textarea id="mcode" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+<div><div class="lab" style="background:#e9e6df;color:#555">Résultat</div><div class="pv" id="mpv"></div></div></div></div>
+<div class="row"><button class="btn" id="mreset">↺ Remettre le code de départ</button></div>
+<p style="margin:6px 0 0"><b>Défis :</b></p>
+<ol class="chal"><li>Change « Mon premier titre » par ton prénom.</li><li>Remplace <code>orange</code> par <code>blue</code> ou <code>red</code>.</li><li>Ajoute une ligne : <code>&lt;p&gt;Je code !&lt;/p&gt;</code></li><li>Casse le code (efface un <code>&gt;</code>) et regarde : le navigateur essaie de comprendre quand même.</li></ol>
+<p style="margin:8px 0 0;color:var(--mut);font-size:.9rem">Ici, le JavaScript ne tourne pas, mais HTML et CSS oui.</p></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p><b>À gauche : du HTML.</b> Du texte avec des <b>balises</b> : <code>&lt;h1&gt;</code> pour un titre, <code>&lt;p&gt;</code> pour un paragraphe. Chaque balise dit à quoi sert le morceau.</p>
+<p><b>À droite : le navigateur</b> (Chrome, Safari…). Il <b>lit ton code</b> et en fait une vraie page. Toute la technologie web marche comme ça.</p></div>
+</section>
+<section class="step reveal" id="e4">
+<span class="n">Étape 4</span> <span class="lv sv">👀 Survol</span><h2>CSS : la déco</h2>
+<p class="big">HTML seul, c'est moche. <b>CSS</b> règle l'apparence : couleurs, formes, tailles.</p>
+<style>
+.cssbox{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.cssbox label{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 2px}
+.cssbox input[type=range]{width:100%}
+.sw{display:flex;gap:8px}.sw button{width:42px;height:42px;border-radius:50%;border:2px solid var(--ln);cursor:pointer}
+.cstage{background:#fff;border-radius:12px;padding:18px;display:grid;place-items:center;min-height:150px;margin:10px 0}
+#ccard{background:#eee;color:#222;padding:16px;font-weight:700;transition:all .25s;max-width:100%;text-align:center}
+</style>
+<div class="cssbox"><div class="sw" id="csw"><button style="background:#eee" data-c="#eeeeee"></button><button style="background:#ffb23e" data-c="#ffb23e"></button><button style="background:#ff6b6b" data-c="#ff6b6b"></button><button style="background:#5aa9ff" data-c="#5aa9ff"></button><button style="background:#4cd694" data-c="#4cd694"></button></div>
+<label>Coins arrondis : <b id="rv">0</b> px</label><input type="range" id="crad" min="0" max="50" value="0">
+<label>Taille du texte : <b id="sv">16</b> px</label><input type="range" id="csz" min="12" max="34" value="16">
+<div class="cstage"><div id="ccard">Ma carte</div></div>
+<pre class="code" id="ccode"></pre></div>
+</section>
+<section class="step reveal" id="e5">
+<span class="n">Étape 5</span> <span class="lv sv">👀 Survol</span><h2>JavaScript : le cerveau</h2>
+<p class="big">HTML et CSS restent figés. <b>JavaScript</b> fait <b>réagir</b> la page : un clic, un compteur, des news qui se chargent.</p>
+<style>
+.jsb{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#jn{font-size:2.6rem;font-weight:800;color:var(--o);min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+#jmsg{color:var(--mut);min-height:1.6em}
+</style>
+<div class="box"><div class="jsb"><div id="jn">0</div><button class="btn fill" id="jplus">+1</button><button class="btn" id="jraz">Remettre à 0</button></div>
+<p id="jmsg"></p></div>
+<p class="brief">Rien à voir avec Java : juste le nom.</p>
+</section>
+<section class="step reveal" id="e6">
+<span class="n">Étape 6</span> <span class="lv sv">👀 Survol</span><h2>Les trois ensemble</h2>
+<p class="big">Une page web, c'est une maison. HTML = les murs, CSS = la peinture, JavaScript = l'électricité. Touche chaque partie.</p>
+<style>
+.house{display:block;width:100%;max-width:420px;margin:10px auto}
+.hp{cursor:pointer;transition:all .4s}
+.hp.off{opacity:.12}
+.lgd{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.lgd button{font:inherit;font-weight:700;border-radius:999px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:8px 14px;min-height:44px;cursor:pointer}
+.lgd button.on{border-color:var(--o);color:var(--o)}
+#hexp{text-align:center;min-height:3.2em}
+@keyframes lt{50%{opacity:.35}}.lamp{animation:lt 1.4s infinite}
+</style>
+<div class="lgd" id="hlg"><button data-p="html">🧱 HTML</button><button data-p="css">🎨 CSS</button><button data-p="js">⚡ JavaScript</button><button data-p="all" class="on">Tout</button></div>
+<svg class="house" viewBox="0 0 400 270" role="img" aria-label="Une maison : murs, peinture, électricité">
+<g id="gh" class="hp"><rect x="80" y="120" width="240" height="120" fill="none" stroke="#9aa1b5" stroke-width="4"/><polygon points="60,125 200,40 340,125" fill="none" stroke="#9aa1b5" stroke-width="4"/><rect x="175" y="170" width="50" height="70" fill="none" stroke="#9aa1b5" stroke-width="4"/><rect x="105" y="150" width="45" height="40" fill="none" stroke="#9aa1b5" stroke-width="4"/><rect x="250" y="150" width="45" height="40" fill="none" stroke="#9aa1b5" stroke-width="4"/></g>
+<g id="gc" class="hp"><rect x="82" y="122" width="236" height="116" fill="#ffb23e" opacity=".55"/><polygon points="64,123 200,44 336,123" fill="#ff7a3c" opacity=".7"/><rect x="177" y="172" width="46" height="66" fill="#5aa9ff" opacity=".7"/></g>
+<g id="gj" class="hp"><circle class="lamp" cx="127" cy="170" r="14" fill="#ffe27a"/><circle class="lamp" cx="272" cy="170" r="14" fill="#ffe27a"/><path d="M200 78 l-9 18 h12 l-7 18 l16 -24 h-12 l8 -12z" fill="#fff3a0"/></g>
+</svg>
+<p id="hexp" class="big"></p>
+</section>
+<section class="step reveal" id="e7">
+<span class="n">Étape 7</span> <span class="lv es">🎯 À retenir</span><h2>Un fichier ou plusieurs ?</h2>
+<p class="big">Le HTML, le CSS et le JavaScript peuvent tenir dans <b>un seul fichier</b>. Ou être rangés dans <b>plusieurs</b>, qui s'appellent entre eux.</p>
+<style>
+.bft{display:flex;gap:6px;margin-bottom:12px}
+.bft button{flex:1;font:inherit;font-weight:800;min-height:46px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer}
+.bft button.on{border-color:var(--o);background:rgba(255,178,62,.12);color:var(--o)}
+.bfg{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.bfg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+.bftr{list-style:none;margin:0;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);font-family:ui-monospace,Menlo,monospace;font-size:.86rem}
+.bftr li{padding:6px 8px;border-radius:8px;transition:background .25s,color .25s}
+.bftr li.in{padding-left:24px}
+.bftr li.hl{background:rgba(255,178,62,.18);color:var(--o);font-weight:700}
+.bfc .ln{display:block;border-radius:6px;padding:0 4px;transition:background .25s}
+.bfc .ln[data-f]{cursor:pointer;box-shadow:inset 3px 0 0 var(--o)}
+.bfc .ln.hl{background:rgba(255,178,62,.22)}
+.bfgood{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--ok);background:rgba(76,214,148,.08);border-radius:0 10px 10px 0}
+#bfh{font-size:.82rem;color:var(--mut);margin:6px 0 0}
+</style>
+<div class="kt"><div class="bft" id="bft"><button data-v="0" class="on">📄 Un seul fichier</button><button data-v="1">🗂️ Plusieurs fichiers</button></div>
+<div class="bfg"><ul class="bftr" id="bftr"></ul><div><pre class="code bfc" id="bfc"></pre><p id="bfh"></p></div></div>
+<p id="bfx"></p><div class="bfgood" id="bfg"></div></div>
+<div class="box"><h3>⚠️ Deux pièges</h3>
+<p>Dans un projet en plusieurs fichiers, les noms doivent être <b>exacts</b>. Si index.html appelle <code>style.css</code> et que le fichier s'appelle <code>Style.css</code>, il n'est pas trouvé : la page s'affiche sans ses couleurs.</p>
+<p>La page d'entrée s'appelle <b>toujours</b> <code>index.html</code>. C'est elle que Netlify ouvre en premier.</p></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p><b>Un seul fichier</b> : tout est dans index.html. Pratique pour démarrer, un outil, une petite page.</p>
+<p><b>Plusieurs fichiers</b> : un fichier par rôle, reliés par leurs noms. Mieux pour un projet qui grandit, à plusieurs.</p></div>
+</section>
+<section class="step reveal" id="e8">
+<span class="n">Quiz</span><h2>Questions-réponses</h2>
+<p class="big">8 questions. Touche ta réponse, tu sais tout de suite si c'est bon et pourquoi.</p>
+<style>
+.q{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
+.q .cnt{color:var(--mut);font-size:.85rem;font-weight:700}
+.q h3{margin:6px 0 12px;font-size:1.15rem;line-height:1.35}
+.q .o{display:block;width:100%;text-align:left;font:inherit;background:transparent;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0;min-height:48px;cursor:pointer}
+.q .o.ok{border-color:var(--ok);background:rgba(76,214,148,.12)}.q .o.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.q .ex{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,178,62,.1);display:none}
+.q .ex.show{display:block}
+.qb{height:6px;background:var(--ln);border-radius:6px;overflow:hidden}.qb i{display:block;height:100%;width:0;background:var(--o);transition:width .3s}
+.score{text-align:center;padding:26px 16px}.score .sc{font-size:3rem;font-weight:800;color:var(--o)}
+</style>
+<div class="qb"><i id="qbi"></i></div>
+<div id="qz"></div>
+</section>
+</div>
+
+<script>
+(function(){
+var MOD='2 / 4';document.getElementById('who').textContent=MOD;
+// ---- barre de navigation
+var steps=['e1','e2','e3','e4','e5','e6','e7','e8'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
+steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<7?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
+var seen={};
+function upd(){
+  var best=null,y=window.innerHeight*0.35;
+  steps.forEach(function(id){var r=document.getElementById(id).getBoundingClientRect();if(r.top<y){best=id;seen[id]=1}});
+  dots.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.id===best);a.classList.toggle('done',!!seen[a.dataset.id]&&a.dataset.id!==best)});
+  var h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);pgi.style.width=Math.min(100,Math.max(0,p*100))+'%';
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+// ---- apparition
+try{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.05});
+document.querySelectorAll('.reveal').forEach(function(s){io.observe(s)})}catch(e){document.querySelectorAll('.reveal').forEach(function(s){s.classList.add('in')})}
+// ---- étape 1 : écriture animée
+var edL=['<!DOCTYPE html>','<html>','  <body>','    <h1>Bonjour le Bunker</h1>','    <p>Ma première page.</p>','  </body>','</html>'].join('\n');
+var edtx=document.getElementById('edtx'),edln=document.getElementById('edln'),edT=null;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function paint(s){
+  var h=esc(s).replace(/(&lt;\/?)(\w+)/g,'$1<span style="color:#ff9c5b">$2</span>').replace(/(&lt;!DOCTYPE)/,'<span style="color:#7d8499">$1</span>');
+  edtx.innerHTML=h+'<span class="cur"></span>';
+  var n=s.split('\n').length,t='';for(var i=1;i<=n;i++)t+=i+(i<n?'\n':'');edln.textContent=t;
+}
+function typeIt(){clearInterval(edT);var i=0;edT=setInterval(function(){i++;paint(edL.slice(0,i));if(i>=edL.length)clearInterval(edT)},45)}
+var started=false;try{new IntersectionObserver(function(es,o){if(es[0].isIntersecting&&!started){started=true;typeIt();o.disconnect()}}).observe(document.getElementById('edtx'))}catch(e){paint(edL)}
+// ---- mini éditeur
+var START='<h1>Mon premier titre</h1>\n<p>Écris ici ce que tu veux.</p>\n\n<style>\n  h1 { color: orange; }\n  p  { font-size: 20px; }\n</style>';
+var mc=document.getElementById('mcode'),mpv=document.getElementById('mpv'),sh;
+try{sh=mpv.attachShadow({mode:'open'})}catch(e){sh=mpv}
+function mrun(){var h=mc.value.replace(/<script[\s\S]*?(<\/script>|$)/gi,'');sh.innerHTML='<div style="padding:14px;font-family:system-ui,sans-serif;color:#1b1d26;line-height:1.5">'+h+'</div>'}
+mc.value=START;mc.oninput=mrun;mrun();
+document.getElementById('mreset').onclick=function(){mc.value=START;mrun()};
+// ---- étape 3 : CSS
+var col='#eeeeee',card=document.getElementById('ccard');
+function css(){
+  var r=document.getElementById('crad').value,s=document.getElementById('csz').value;
+  card.style.background=col;card.style.borderRadius=r+'px';card.style.fontSize=s+'px';
+  document.getElementById('rv').textContent=r;document.getElementById('sv').textContent=s;
+  document.getElementById('ccode').innerHTML='<span class="t">.carte</span> {\n  <span class="a">background</span>: <span class="s">'+col+'</span>;\n  <span class="a">border-radius</span>: <span class="p">'+r+'px</span>;\n  <span class="a">font-size</span>: <span class="p">'+s+'px</span>;\n}';
+}
+document.querySelectorAll('#csw button').forEach(function(b){b.onclick=function(){col=b.dataset.c;css()}});
+document.getElementById('crad').oninput=css;document.getElementById('csz').oninput=css;css();
+// ---- étape 4 : JS
+var n=0,msgs={5:'Tu viens de faire réagir une page. 🎉',10:'Dix clics : le code se souvient de ton score.',20:'Là, tu t'+"'"+'amuses.'};
+var jn=document.getElementById('jn'),jm=document.getElementById('jmsg');
+document.getElementById('jplus').onclick=function(){n++;jn.textContent=n;jm.textContent=msgs[n]||jm.textContent};
+document.getElementById('jraz').onclick=function(){n=0;jn.textContent=0;jm.textContent=''};
+// ---- étape 5 : maison
+var ex={html:'🧱 HTML : les murs. Sans lui, il n'+"'"+'y a rien. Mais c'+"'"+'est tout gris et rien ne bouge.',css:'🎨 CSS : la peinture. Couleurs, formes, tailles. La maison a enfin de l'+"'"+'allure.',js:'⚡ JavaScript : l'+"'"+'électricité. La lumière s'+"'"+'allume, les choses réagissent.',all:'Les trois ensemble : une vraie page, belle et vivante.'};
+function house(p){
+  ['gh','gc','gj'].forEach(function(id){var k={gh:'html',gc:'css',gj:'js'}[id];document.getElementById(id).classList.toggle('off',p!=='all'&&p!==k)});
+  document.querySelectorAll('#hlg button').forEach(function(b){b.classList.toggle('on',b.dataset.p===p)});
+  document.getElementById('hexp').textContent=ex[p];
+}
+document.querySelectorAll('#hlg button').forEach(function(b){b.onclick=function(){house(b.dataset.p)}});house('all');
+// ---- bases : un fichier ou plusieurs
+var BFV=[
+ {tr:[['index.html','📄 index.html','']],
+  code:[['','<span class="t">&lt;html&gt;</span>'],['','  <span class="t">&lt;style&gt;</span>'],['','    <span class="a">h1</span> { color: <span class="s">orange</span>; }'],['','  <span class="t">&lt;/style&gt;</span>'],['','  <span class="t">&lt;h1&gt;</span>Bunker News<span class="t">&lt;/h1&gt;</span>'],['','  <span class="t">&lt;script&gt;</span>'],['','    <span class="k">alert</span>(<span class="s">"Salut"</span>);'],['','  <span class="t">&lt;/script&gt;</span>'],['','<span class="t">&lt;/html&gt;</span>']],
+  x:"Tout est dedans : le HTML, le CSS dans <style>, le JavaScript dans <script>. Un seul fichier à envoyer, à copier, à ouvrir.",
+  g:"Bon pour : une petite page, un outil, un premier essai. C'est souvent ce que l'IA te fabrique d'abord.",h:''},
+ {tr:[['index.html','📄 index.html',''],['style.css','🎨 style.css',''],['script.js','⚙️ script.js',''],['images','📁 images/',''],['logo','🖼️ logo.png','in']],
+  code:[['','<span class="t">&lt;html&gt;</span>'],['style.css','  <span class="t">&lt;link</span> href=<span class="s">"style.css"</span><span class="t">&gt;</span>'],['','  <span class="t">&lt;h1&gt;</span>Bunker News<span class="t">&lt;/h1&gt;</span>'],['logo','  <span class="t">&lt;img</span> src=<span class="s">"images/logo.png"</span><span class="t">&gt;</span>'],['script.js','  <span class="t">&lt;script</span> src=<span class="s">"script.js"</span><span class="t">&gt;&lt;/script&gt;</span>'],['','<span class="t">&lt;/html&gt;</span>']],
+  x:"Chaque rôle a son fichier. index.html les appelle par leur nom : le CSS avec <link>, le JavaScript avec <script src>, les images avec <img src>.",
+  g:"Bon pour : un vrai projet qui grandit, à plusieurs. Chacun touche son fichier, c'est plus clair. Bunker News marche comme ça : index.html et un thème .css par personne.",h:"Touche une ligne marquée d'un trait : le fichier qu'elle appelle s'allume à côté."}];
+var bfv=0;
+function bfDraw(){var o=BFV[bfv];
+ document.getElementById('bftr').innerHTML=o.tr.map(function(t){return '<li data-f="'+t[0]+'" class="'+t[2]+'">'+t[1]+'</li>'}).join('');
+ document.getElementById('bfc').innerHTML=o.code.map(function(c){return '<span class="ln"'+(c[0]?' data-f="'+c[0]+'"':'')+'>'+c[1]+'</span>'}).join('');
+ document.getElementById('bfx').textContent=o.x;document.getElementById('bfg').textContent=o.g;document.getElementById('bfh').textContent=o.h;
+ document.querySelectorAll('#bft button').forEach(function(b){b.classList.toggle('on',+b.dataset.v===bfv)})}
+function bfHl(f){document.querySelectorAll('#bftr li,#bfc .ln').forEach(function(e){e.classList.toggle('hl',!!f&&e.dataset.f===f)})}
+document.getElementById('bft').onclick=function(e){var b=e.target.closest('button');if(!b)return;bfv=+b.dataset.v;bfDraw()};
+document.getElementById('bfc').onclick=function(e){var l=e.target.closest('.ln[data-f]');bfHl(l?l.dataset.f:null)};
+document.getElementById('bftr').onclick=function(e){var l=e.target.closest('li');bfHl(l?l.dataset.f:null)};
+bfDraw();
+// ---- quiz
+var Q=[
+["Un éditeur de code, c’est…", ["Un logiciel pour écrire du texte de code proprement", "Un site pour regarder des vidéos", "Un jeu vidéo"], 0, "Le code est du texte dans des fichiers. L’éditeur aide à l’écrire : couleurs, lignes numérotées, fautes signalées."],
+["Pourquoi existe-t-il plusieurs langages de programmation ?", ["Chacun est fait pour un travail différent, comme des outils", "Pour compliquer la vie des débutants", "Un seul marche, les autres sont des copies"], 0, "Comme des outils dans une boîte. Pour le web, on en utilise trois : HTML, CSS et JavaScript."],
+["Quel langage décrit ce qu’il y a sur la page (titre, texte, bouton) ?", ["CSS", "HTML", "JavaScript"], 1, "HTML = le contenu et sa structure, les murs de la maison."],
+["Que fait le navigateur (Chrome, Safari…) ?", ["Il lit le code et l’affiche en vraie page", "Il écrit le code à ta place", "Il met le site en ligne"], 0, "Le navigateur lit ton HTML et dessine la page. Toute la technologie web marche comme ça."],
+["Tu veux un bouton orange avec des coins arrondis. Tu utilises…", ["HTML", "CSS", "Python"], 1, "CSS gère l’apparence : couleurs, formes, tailles."],
+["Que fait JavaScript ?", ["Il décide des couleurs", "Il fait réagir la page : clics, compteurs, chargement de news", "Il stocke le code sur GitHub"], 1, "JavaScript, c’est les actions. C’est lui qui va chercher les news et les affiche."],
+["Aujourd’hui, pour écrire du code, tu es obligé de tout taper à la main.", ["Vrai", "Faux, l’IA peut l’écrire à partir de ta demande"], 1, "Tu décris ce que tu veux, l’IA écrit. Comprendre les bases sert à mieux demander et à corriger."],
+["Dans un projet en plusieurs fichiers, comment index.html trouve style.css ?", ["Netlify le colle dedans", "Il l’appelle par son nom exact, avec une balise link", "Il le devine tout seul"], 1, "Les fichiers se répondent par leur nom. Une faute de nom, et le fichier n’est pas trouvé."]
+];
+var qz=document.getElementById('qz'),qi=0,sc=0,qbi=document.getElementById('qbi');
+function showQ(){
+  qbi.style.width=(qi/Q.length*100)+'%';
+  if(qi>=Q.length){var m=sc>=7?'Tu as tout compris. 🔥':sc>=5?'Solide. Relis juste ce qui t\'a échappé.':sc>=4?'Pas mal. Reprends les étapes où tu as hésité.':'Rien de grave : refais le parcours doucement et réessaie.';
+    qz.innerHTML='<div class="q score"><div class="sc">'+sc+' / '+Q.length+'</div><p class="big">'+m+'</p><button class="btn fill" id="qre">Rejouer le quiz</button></div>';
+    document.getElementById('qre').onclick=function(){qi=0;sc=0;showQ()};return}
+  var q=Q[qi];
+  qz.innerHTML='<div class="q"><div class="cnt">Question '+(qi+1)+' / '+Q.length+'</div><h3></h3><div id="qo"></div><div class="ex" id="qx"></div><div class="row"><button class="btn fill" id="qn" style="display:none">Suivant ➜</button></div></div>';
+  qz.querySelector('h3').textContent=q[0];
+  q[1].forEach(function(t,i){var b=document.createElement('button');b.className='o';b.textContent=t;b.onclick=function(){answer(i)};document.getElementById('qo').appendChild(b)});
+}
+function answer(i){
+  var q=Q[qi],bs=document.querySelectorAll('#qo .o');if(bs[0].disabled)return;
+  bs.forEach(function(b,k){b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===i)b.classList.add('ko')});
+  if(i===q[2])sc++;
+  var x=document.getElementById('qx');x.textContent=(i===q[2]?'✅ Bonne réponse. ':'❌ Pas tout à fait. ')+q[3];x.classList.add('show');
+  var nb=document.getElementById('qn');nb.style.display='';nb.textContent=qi===Q.length-1?'Voir mon score':'Suivant ➜';nb.onclick=function(){qi++;showQ()};
+}
+showQ();
+})();
+</script>
+</body>
+</html>
