@@ -26,7 +26,7 @@ export async function creer(app, options = {}) {
 class Vaisseau extends Exploration {
   constructor(app) {
     super(app, 'vaisseau');
-    this.bloom = { force: 0.5, rayon: 0.55, seuil: 0.92 }; this.exposition = 1.0; this.vignette = 0.95;
+    this.bloom = { force: 0.42, rayon: 0.5, seuil: 1.0 }; this.exposition = 1.0; this.vignette = 0.95;
     this.objets = new Map(); this.animes = []; this.mode = null; this.declencheurs = plan.declencheurs;
     this.scene3d.background = new THREE.Color(0x020304); this.scene3d.fog = new THREE.FogExp2(0x040609, 0.02);
   }
@@ -46,7 +46,7 @@ class Vaisseau extends Exploration {
     for (const piece of plan.pieces) if (piece.gabarit === 'chambre') defs.push(...this._chambre(piece));
     for (const def of defs) {
       if (def.type === 'caissons') { this._caissons(def, obstacles, aInscrire); continue; }
-      if (def.type === 'porte_etoiles') { this._porteEtoiles(def, obstacles, aInscrire); continue; }
+      if (def.type === 'porte_etoiles') { this._porteEtoiles(def, obstacles); continue; }
       const r = fab.creer(def), zone = archi.zones.get(archi.pieces.get(def.piece).zone);
       if (def.mur) { r.objet.position.set(def.mur[0], def.mur[1], def.mur[2]); r.objet.rotation.set(0, (def.rot || 0) * RAD, 0); }
       zone.groupe.add(r.objet); r.def = def; r.zone = zone.id;
@@ -144,26 +144,27 @@ class Vaisseau extends Exploration {
         boite: new THREE.Box3(new THREE.Vector3(k.x - 0.7, 0, k.z - 0.7), new THREE.Vector3(k.x + 0.7, 2.6, k.z + 0.7)) });
     }
   }
-  _porteEtoiles(def, obstacles, aInscrire) {
+  _porteEtoiles(def, obstacles) {
     const m = this.mat, porte = this.porte = new PorteEtoiles({ metal: m.metalCoupe, sombre: m.sombreCoupe, laiton: m.laitonCoupe }, { rayon: 2.5, pied: 0.3 });
-    porte.groupe.position.set(def.pos[0], 0.3, def.pos[1]); porte.groupe.rotation.y = def.rot * RAD;
+    porte.groupe.position.set(def.pos[0], 0.3, def.pos[1]); porte.groupe.rotation.y = (def.rot || 0) * RAD;
     this.archi.zones.get('embarquement').groupe.add(porte.groupe);
-    obstacles.push({ x0: def.pos[0] - 0.4, z0: def.pos[1] - 4.4, x1: def.pos[0] + 0.4, z1: def.pos[1] + 4.4, h: 3 });
-    this._defPorte = def; void aInscrire;
+    obstacles.push({ x0: def.pos[0] - 4.4, z0: def.pos[1] - 0.4, x1: def.pos[0] + 4.4, z1: def.pos[1] + 0.4, h: 3 });
+    this._defPorte = def;
   }
+  /** Plateforme et rampe devant la porte. La porte regarde le sud : la rampe monte vers le nord. */
   _plateforme() {
     const m = this.mat, g = this.archi.zones.get('embarquement').groupe, X = this._defPorte.pos[0], Z = this._defPorte.pos[1];
-    const plat = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.3, 8.4), m.sol); plat.position.set(X + 0.2, 0.15, Z); plat.receiveShadow = true; plat.castShadow = true;
-    const uv = plat.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 3.2, uv.getY(i) * 4.2); g.add(plat);
-    // Rampe : une pente douce vers l'anneau.
-    const f = new THREE.Shape(); f.moveTo(0, 0); f.lineTo(3, 0); f.lineTo(3, 0.3); f.closePath();
-    const rampe = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 4.2, bevelEnabled: false }), m.metal); rampe.position.set(X - 6.0, 0, Z - 2.1); rampe.receiveShadow = true; g.add(rampe);
-    for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.05, 0.12), lueur('#ffb060', 0.9)); b.position.set(X - 4.5, 0.17, Z + s * 1.95); b.rotation.z = Math.atan2(0.3, 3); g.add(b); this._bandesRampe = (this._bandesRampe || []).concat(b); }
-    this.rampe = { x0: X - 6.0, x1: X - 3.0, x2: X + 3.4, z0: Z - 4.2, z1: Z + 4.2, zr0: Z - 2.1, zr1: Z + 2.1 };
+    const zNord = this.archi.pieces.get('embarquement').rect[1], prof = Z + 2.4 - zNord;
+    const plat = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.3, prof), m.sol); plat.position.set(X, 0.15, zNord + prof / 2); plat.receiveShadow = true;
+    const uv = plat.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4.7, uv.getY(i) * (prof / 2)); g.add(plat);
+    const f = new THREE.Shape(); f.moveTo(0, 0); f.lineTo(3, 0); f.lineTo(0, 0.3); f.closePath();
+    const rampe = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 4.2, bevelEnabled: false }), m.sol); rampe.rotation.y = -Math.PI / 2; rampe.position.set(X + 2.1, 0, Z + 2.4); rampe.receiveShadow = true; g.add(rampe);
+    for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 3.0), lueur('#ffb060', 0.9)); b.position.set(X + s * 1.95, 0.17, Z + 3.9); b.rotation.x = Math.atan2(0.3, 3); g.add(b); }
+    this.rampe = { x0: X - 4.7, x1: X + 4.7, xr0: X - 2.1, xr1: X + 2.1, zPlat: Z + 2.4, zBas: Z + 5.4 };
   }
   solEn(x, z) {
-    const r = this.rampe; if (!r || x < r.x0 || x > r.x2 || z < r.z0 || z > r.z1) return 0;
-    if (x >= r.x1) return 0.3; if (z < r.zr0 || z > r.zr1) return 0; return 0.3 * (x - r.x0) / (r.x1 - r.x0);
+    const r = this.rampe; if (!r || x < r.x0 || x > r.x1 || z > r.zBas) return 0;
+    if (z <= r.zPlat) return 0.3; if (x < r.xr0 || x > r.xr1) return 0; return 0.3 * (r.zBas - z) / (r.zBas - r.zPlat);
   }
   /** La grande baie vitrée de la salle de contrôle, et la galaxie derrière. */
   _baie() {
@@ -216,8 +217,8 @@ class Vaisseau extends Exploration {
   }
   _inscrirePorteEtoiles() {
     const def = this._defPorte, X = def.pos[0], Z = def.pos[1];
-    this.ajouterInteractif({ id: 'porte_etoiles', objetId: 'porte_etoiles', objet3D: this.porte.groupe, contour: [this.porte.anneau], position: new THREE.Vector3(X, 2.8, Z), approche: { x: X - 1.6, z: Z }, zone: 'embarquement',
-      boite: new THREE.Box3(new THREE.Vector3(X - 0.6, 0.3, Z - 3.2), new THREE.Vector3(X + 0.6, 6, Z + 3.2)) });
+    this.ajouterInteractif({ id: 'porte_etoiles', objetId: 'porte_etoiles', objet3D: this.porte.groupe, contour: [this.porte.anneau], position: new THREE.Vector3(X, 2.8, Z), approche: { x: X, z: Z + 1.5 }, zone: 'embarquement',
+      boite: new THREE.Box3(new THREE.Vector3(X - 3.2, 0.3, Z - 0.6), new THREE.Vector3(X + 3.2, 6, Z + 0.6)) });
   }
 
   /** Change l'éclairage du vaisseau : appliques, bandes au sol, carte de lumière. */
@@ -231,14 +232,14 @@ class Vaisseau extends Exploration {
       l.gresille = mode !== 'stable' && l.base === 'gresille' && l.force > 0; void R;
     }
     const pieces = [...a.pieces.values()].map((p) => ({ rect: p.rect, fond: mode === 'secours' ? (p.zone === 'stases' ? '#160505' : a.zones.get(p.zone).fond) : mode === 'normal' ? '#0b0a09' : '#12100e' }));
-    const lampes = a.lampes.map((l) => ({ x: l.x, z: l.z, rayon: l.rayon, couleur: mode === 'secours' && l.zone === 'stases' ? '#4a7fd0' : l.couleur, force: l.force * 0.9, piece: l.piece.rect }));
+    const lampes = a.lampes.map((l) => ({ x: l.x, z: l.z, rayon: l.rayon, couleur: mode === 'secours' && l.zone === 'stases' ? '#4a7fd0' : l.couleur, force: l.force * 0.55, piece: l.piece.rect }));
     // Quelques sources en plus : la baie vitrée, l'horizon de la porte, les écrans.
-    lampes.push({ x: 0, z: -30, rayon: 9, couleur: '#3f8f9a', force: 0.5, piece: a.pieces.get('controle').rect });
+    lampes.push({ x: 0, z: -30, rayon: 10, couleur: '#3f8f9a', force: 0.32, piece: a.pieces.get('controle').rect });
     this.carte.dessiner(pieces, lampes);
     const c = new THREE.Color();
     a.lampes.forEach((l) => { c.set(l.couleur).multiplyScalar(l.force * 3.4); a.imAppliques.setColorAt(l.indice, c); }); a.imAppliques.instanceColor.needsUpdate = true;
     for (const [zid, m] of a.matBandes) reglerLueur(m, mode === 'secours' ? 0.55 : mode === 'normal' ? 1.2 : 1.5, a.zones.get(zid).lampe);
-    const M = MODES[mode]; this.hemi.intensity = 1.1 * M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = mode === 'secours' ? 4.5 : 5.5;
+    const M = MODES[mode]; this.hemi.intensity = 1.1 * M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = mode === 'secours' ? 5.0 : mode === 'normal' ? 4.6 : 5.4;
     for (const r of this.animes) if (r.ecran) r.ecran.userData.force = mode === 'secours' ? 0.75 : 1;
   }
 
@@ -355,13 +356,13 @@ class Vaisseau extends Exploration {
     this.joueur.regarder(X, Z);
     const duree = { detente: 1500, normal: 900, tendu: 600 }[this.app.reglages.lire('jeu.compteARebours')] || 900;
     // Le compteur mural s'allume avant la porte.
-    await this.travelling(this.poseJeu(), { pos: new V(19.5, 2.4, -3.5), cible: new V(22, 2.1, -9.8), fov: 36 }, 1.8);
+    const pc = cpt.def.pos; await this.travelling(this.poseJeu(), { pos: new V(pc[0] - 1.5, 2.3, pc[1] + 6.5), cible: new V(pc[0], 2.2, pc[1]), fov: 36 }, 1.8);
     cpt.dessiner(formatDuree(duree), true); this.audio.jouer('alerte_temps', { volume: 0.7 });
     await attendre(1500);
-    const vue = { pos: new V(X - 9.5, 2.0, Z + 4.4), cible: new V(X, 2.9, Z), fov: 40 };
-    await this.travelling({ pos: new V(19.5, 2.4, -3.5), cible: new V(22, 2.1, -9.8), fov: 36 }, vue, 1.6);
+    const vue = { pos: new V(X - 4.6, 2.0, Z + 10.5), cible: new V(X, 2.9, Z), fov: 40 };
+    await this.travelling({ pos: this.camCine.pos.clone(), cible: this.camCine.cible.clone(), fov: 36 }, vue, 1.6);
     const seq = this.porte.sequenceActivation(this.audio, { pas: 880 });
-    this.travelling(vue, { pos: new V(X - 7.6, 1.7, Z + 1.6), cible: new V(X, 2.8, Z), fov: 38 }, 9.5, { lisse: false });
+    this.travelling(vue, { pos: new V(X - 1.6, 1.7, Z + 8.2), cible: new V(X, 2.8, Z), fov: 38 }, 9.5, { lisse: false });
     await seq; this.secousse = 0.8; vibrer([300], this.app.reglages);
     await attendre(600);
     await this.travelling({ pos: this.camCine.pos.clone(), cible: this.camCine.cible.clone(), fov: 38 }, this.poseJeu(), 1.8);
@@ -373,7 +374,7 @@ class Vaisseau extends Exploration {
     this.verrouiller(true); this.scene3d.add(k); this.audio.jouer('kino', { volume: 0.8 });
     const de = new THREE.Vector3(j.x, 1.4, j.z), vers = new THREE.Vector3(X, 2.8, Z), t0 = this.moteur.temps;
     j.regarder(X, Z);
-    while (this.vivante) { const t = Math.min(1, (this.moteur.temps - t0) / 2.4), e = t * t * (3 - 2 * t); k.position.lerpVectors(de, vers, e); k.position.y += Math.sin(t * Math.PI) * 0.8 + Math.sin(t * 30) * 0.02; k.rotation.y = -Math.PI / 2 + Math.sin(t * 9) * 0.2; if (t >= 1) break; await attendre(16); }
+    while (this.vivante) { const t = Math.min(1, (this.moteur.temps - t0) / 2.4), e = t * t * (3 - 2 * t); k.position.lerpVectors(de, vers, e); k.position.y += Math.sin(t * Math.PI) * 0.8 + Math.sin(t * 30) * 0.02; k.rotation.y = Math.PI + Math.sin(t * 9) * 0.2; if (t >= 1) break; await attendre(16); }
     this.scene3d.remove(k); this.audio.jouer('goutte', { volume: 0.7, hauteur: 0.5 }); await attendre(500);
     this.verrouiller(false);
   }
@@ -385,7 +386,7 @@ class Vaisseau extends Exploration {
   }
   async _cine_retour_vaisseau() {
     const cpt = this.objets.get('compteur_mural');
-    this.verrouiller(true); this.joueur.regarder(0, -1);
+    this.verrouiller(true); this.joueur.regarder(this.joueur.x, 20);
     await attendre(900);
     this._sequencePorte = true; this.porte._boucle = this._boucleHorizon || this.porte._boucle; this.porte.fermer(this.audio); this._boucleHorizon = null;
     cpt.dessiner('-- : --', false);
@@ -461,7 +462,7 @@ class Vaisseau extends Exploration {
       const l = p.lampe; p.fondu = amortir(p.fondu ?? 0, l ? 1 : 0, 4, dt);
       let k = l ? l.force : 0;
       if (l?.gresille) { const n = Math.sin(t * 23 + l.phase) * Math.sin(t * 7.3 + l.phase * 2); k *= n > 0.55 ? 0.15 : n < -0.8 ? 0 : 1; c.set(l.couleur).multiplyScalar(k * 3.4); this.archi.imAppliques.setColorAt(l.indice, c); touche = true; }
-      p.l.intensity = k * 70 * p.fondu;
+      p.l.intensity = k * 42 * p.fondu;
     }
     if (touche) this.archi.imAppliques.instanceColor.needsUpdate = true;
   }

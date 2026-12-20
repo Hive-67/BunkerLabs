@@ -187,8 +187,10 @@ export function construireArchitecture(plan, mat) {
   for (const p of pieces.values()) {
     const zone = zones.get(p.zone), [x0, z0, x1, z1] = p.rect;
     const cotes = [['h', z0, x0, x1, 1], ['h', z1, x0, x1, -1], ['v', x0, z0, z1, 1], ['v', x1, z0, z1, -1]];
+    // Budget : environ une lampe pour 26 m², réparties sur les murs les plus longs.
+    const aire = (x1 - x0) * (z1 - z0), budget = Math.max(1, Math.round(aire / 26)), perim = 2 * (x1 - x0 + z1 - z0), ecart = Math.max(4.2, perim / budget);
     for (const [type, coord, a, b, dedans] of cotes) {
-      const L = b - a, n = Math.max(1, Math.round(L / 4.6));
+      const L = b - a, n = L < Math.min(x1 - x0, z1 - z0) + 0.01 && budget < 3 && type === 'h' ? 0 : Math.max(aire < 40 ? 0 : 1, Math.round(L / ecart));
       for (let i = 0; i < n; i++) {
         const c = a + (L / n) * (i + 0.5);
         // Pas de lampe sur une porte ni sur la baie.
@@ -197,7 +199,7 @@ export function construireArchitecture(plan, mat) {
         const h = R(), base = h < 0.16 ? 'morte' : h < 0.34 ? 'gresille' : 'ok';
         const mx = type === 'h' ? c : coord + dedans * (EP / 2 + 0.035), mz = type === 'h' ? coord + dedans * (EP / 2 + 0.035) : c;
         const lx = type === 'h' ? c : coord + dedans * 1.5, lz = type === 'h' ? coord + dedans * 1.5 : c;
-        const lampe = { x: lx, z: lz, mx, mz, type, piece: p, zone: p.zone, couleur: zone.lampe, base, force: 0, rayon: Math.min(5.2, Math.max(3.2, Math.min(x1 - x0, z1 - z0) * 0.9)), secours: (lampes.length % 3) === 0, indice: appliques.length, phase: R() * 100 };
+        const lampe = { x: lx, z: lz, mx, mz, type, piece: p, zone: p.zone, couleur: zone.lampe, base, force: 0, rayon: Math.min(5.5, Math.max(3.4, Math.min(x1 - x0, z1 - z0) * 0.8)), secours: (lampes.length % 3) === 0, indice: appliques.length, phase: R() * 100 };
         lampes.push(lampe); zone.lampes.push(lampe); appliques.push(lampe);
       }
       if (p.bandes) {

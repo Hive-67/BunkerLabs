@@ -33,7 +33,7 @@ export function brancher(mat, { coupe = false, carte = true, bouchon = false } =
       uniform sampler2D uCarteLum; uniform vec4 uCarteRect;`);
     if (coupe) f = f.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       { float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir);
-        float hC = mix(uCoupeBas, uCoupeHaut, smoothstep(-1.6, 0.9, dC));
+        float sC = smoothstep(-1.6, 0.9, dC); float hC = mix(uCoupeBas, uCoupeHaut, sC) + step(0.999, sC) * 100.0;
         if (uCoupeActif > 0.5 && vPosM.y > hC) discard; }`);
     if (carte) f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 cL = texture2D(uCarteLum, (vPosM.xz - uCarteRect.xy) * uCarteRect.zw).rgb;
@@ -54,8 +54,8 @@ export function creerMatieres({ sol, mur }) {
     sol: brancher(std(sol, { normalScale: new THREE.Vector2(1.1, 1.1) })),
     mur: brancher(std(mur, { normalScale: new THREE.Vector2(1.2, 1.2) }), { coupe: true, bouchon: true }),
     // Métal uni du vaisseau, pour tout ce qui est fabriqué par le jeu (cadres, pilastres, socles).
-    metal: brancher(new THREE.MeshStandardMaterial({ color: 0x3a342d, metalness: 0.85, roughness: 0.48, envMapIntensity: 0.9 })),
-    metalCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x3a342d, metalness: 0.85, roughness: 0.48, envMapIntensity: 0.9 }), { coupe: true, bouchon: true }),
+    metal: brancher(new THREE.MeshStandardMaterial({ color: 0x6a5c4c, metalness: 0.72, roughness: 0.5, envMapIntensity: 0.9 })),
+    metalCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x6a5c4c, metalness: 0.72, roughness: 0.5, envMapIntensity: 0.9 }), { coupe: true, bouchon: true }),
     sombre: brancher(new THREE.MeshStandardMaterial({ color: 0x151412, metalness: 0.7, roughness: 0.6 })),
     sombreCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x151412, metalness: 0.7, roughness: 0.6 }), { coupe: true, bouchon: true }),
     laiton: brancher(new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 0.9, roughness: 0.36, envMapIntensity: 1.1 })),
@@ -82,7 +82,7 @@ export function lueur(couleur, intensite = 2, { coupe = false } = {}) {
           vPosM = (modelMatrix * pm).xyz; }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vPosM; uniform vec2 uCoupeCentre, uCoupeDir; uniform float uCoupeBas, uCoupeHaut, uCoupeActif;`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        { float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir); float hC = mix(uCoupeBas, uCoupeHaut, smoothstep(-1.6, 0.9, dC)); if (uCoupeActif > 0.5 && vPosM.y > hC) discard; }`);
+        { float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir); float sC = smoothstep(-1.6, 0.9, dC); float hC = mix(uCoupeBas, uCoupeHaut, sC) + step(0.999, sC) * 100.0; if (uCoupeActif > 0.5 && vPosM.y > hC) discard; }`);
     };
     m.customProgramCacheKey = () => 'lueur-coupe';
   }

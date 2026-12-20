@@ -1,159 +1,264 @@
 {
-  "_": "Plan du Destinée (V1). Unités : mètres. x vers l'est, z vers le sud. rect = [x0, z0, x1, z1]. rot en degrés : 0 = face au sud, 90 = est, 180 = nord, 270 = ouest.",
-  "hauteurMur": 3.2,
-  "zones": {
-    "stases": { "nom": "Salle des stases", "fond": "#04070c", "lampe": "#5fa8ff", "sombre": 0.35 },
-    "filtres": { "nom": "Salle des filtres", "fond": "#040806", "lampe": "#7fd6a0", "sombre": 0.5 },
-    "couloir": { "nom": "Couloir principal", "fond": "#070605", "lampe": "#ffb060", "sombre": 0.55 },
-    "quartiers": { "nom": "Quartiers d'équipage", "fond": "#050505", "lampe": "#ffc890", "sombre": 0.8 },
-    "controle": { "nom": "Salle de contrôle", "fond": "#030608", "lampe": "#6fe3e1", "sombre": 0.45 },
-    "refectoire": { "nom": "Réfectoire", "fond": "#070605", "lampe": "#ffcf9a", "sombre": 0.4 },
-    "armurerie": { "nom": "Armurerie", "fond": "#05070a", "lampe": "#bcd8ff", "sombre": 0.4 },
-    "embarquement": { "nom": "Salle d'embarquement", "fond": "#060606", "lampe": "#ffb060", "sombre": 0.5 }
+ "_": "Plan du Destinée (V1). Unités : mètres. x vers l'est, z vers le sud. rect = [x0, z0, x1, z1]. rot en degrés : 0 = face au sud, 90 = est, 180 = nord, 270 = ouest.",
+ "hauteurMur": 3.2,
+ "zones": {
+  "stases": {
+   "nom": "Salle des stases",
+   "fond": "#04070c",
+   "lampe": "#5fa8ff",
+   "sombre": 0.35
   },
-  "pieces": [
-    { "id": "stases", "zone": "stases", "rect": [-10, 16, 10, 30] },
-    { "id": "filtres", "zone": "filtres", "rect": [10, 18, 20, 28] },
-    { "id": "couloir", "zone": "couloir", "rect": [-2.5, -20, 2.5, 16], "bandes": true },
-    { "id": "couloir_est", "zone": "couloir", "rect": [2.5, -3, 13, 1], "bandes": true },
-    { "id": "controle", "zone": "controle", "rect": [-9, -32, 9, -20], "baie": "nord" },
-    { "id": "quartiers", "zone": "quartiers", "rect": [-14, -8, -10, 24], "bandes": true },
-    { "id": "liaison", "zone": "quartiers", "rect": [-10, -8, -2.5, -4], "bandes": true },
-    { "id": "ch_eli", "zone": "quartiers", "rect": [-21, 19, -14, 24], "gabarit": "chambre", "occupant": "eli" },
-    { "id": "ch_rush", "zone": "quartiers", "rect": [-21, 14, -14, 19], "gabarit": "chambre", "occupant": "rush" },
-    { "id": "ch_young", "zone": "quartiers", "rect": [-21, 9, -14, 14], "gabarit": "chambre", "occupant": "young" },
-    { "id": "ch_chloe", "zone": "quartiers", "rect": [-21, 4, -14, 9], "gabarit": "chambre", "occupant": "chloe" },
-    { "id": "ch_tj", "zone": "quartiers", "rect": [-21, -1, -14, 4], "gabarit": "chambre", "occupant": "tj" },
-    { "id": "ch_greer", "zone": "quartiers", "rect": [-21, -6, -14, -1], "gabarit": "chambre", "occupant": "greer" },
-    { "id": "refectoire", "zone": "refectoire", "rect": [2.5, 1, 13, 11] },
-    { "id": "armurerie", "zone": "armurerie", "rect": [2.5, -11, 13, -3] },
-    { "id": "embarquement", "zone": "embarquement", "rect": [13, -10, 31, 8] }
-  ],
-  "portes": [
-    { "id": "p_stases_couloir", "pieces": ["stases", "couloir"], "pos": [0, 16], "sens": "x", "largeur": 2.4, "etat": "auto" },
-    { "id": "p_stases_quartiers", "pieces": ["stases", "quartiers"], "pos": [-10, 21.5], "sens": "z", "largeur": 2.0, "etat": "auto" },
-    { "id": "p_stases_filtres", "pieces": ["stases", "filtres"], "pos": [10, 23], "sens": "z", "largeur": 2.0, "etat": "auto" },
-    { "id": "p_morte", "pieces": ["couloir", "controle"], "pos": [0, -20], "sens": "x", "largeur": 2.6, "etat": "morte", "interaction": "porte_morte" },
-    { "id": "p_liaison", "pieces": ["liaison", "couloir"], "pos": [-2.5, -6], "sens": "z", "largeur": 2.0, "etat": "morte", "interaction": "porte_liaison" },
-    { "id": "p_arche_liaison", "pieces": ["quartiers", "liaison"], "pos": [-10, -6], "sens": "z", "largeur": 2.6, "etat": "arche" },
-    { "id": "p_ch_eli", "pieces": ["quartiers", "ch_eli"], "pos": [-14, 21.5], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "E. WALLACE" },
-    { "id": "p_ch_rush", "pieces": ["quartiers", "ch_rush"], "pos": [-14, 16.5], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "N. RUSH" },
-    { "id": "p_ch_young", "pieces": ["quartiers", "ch_young"], "pos": [-14, 11.5], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "E. YOUNG" },
-    { "id": "p_ch_chloe", "pieces": ["quartiers", "ch_chloe"], "pos": [-14, 6.5], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "C. ARMSTRONG" },
-    { "id": "p_ch_tj", "pieces": ["quartiers", "ch_tj"], "pos": [-14, 1.5], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "T. JOHANSEN" },
-    { "id": "p_ch_greer", "pieces": ["quartiers", "ch_greer"], "pos": [-14, -3.5], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "R. GREER" },
-    { "id": "p_ch_v2a", "pieces": ["quartiers", null], "pos": [-10, 10], "sens": "z", "largeur": 1.6, "etat": "verrouillee", "interaction": "porte_plus_tard" },
-    { "id": "p_ch_v2b", "pieces": ["quartiers", null], "pos": [-10, 3], "sens": "z", "largeur": 1.6, "etat": "verrouillee", "interaction": "porte_plus_tard" },
-    { "id": "p_arche_est", "pieces": ["couloir", "couloir_est"], "pos": [2.5, -1], "sens": "z", "largeur": 3.0, "etat": "arche" },
-    { "id": "p_refectoire", "pieces": ["couloir_est", "refectoire"], "pos": [7.5, 1], "sens": "x", "largeur": 2.2, "etat": "auto" },
-    { "id": "p_armurerie", "pieces": ["couloir_est", "armurerie"], "pos": [7.5, -3], "sens": "x", "largeur": 2.2, "etat": "auto" },
-    { "id": "p_embarquement", "pieces": ["couloir_est", "embarquement"], "pos": [13, -1], "sens": "z", "largeur": 3.0, "etat": "auto" },
-    { "id": "p_infirmerie", "pieces": ["couloir", null], "pos": [-2.5, 9], "sens": "z", "largeur": 2.0, "etat": "verrouillee", "interaction": "porte_v2", "etiquette": "INFIRMERIE" },
-    { "id": "p_serres", "pieces": ["couloir", null], "pos": [-2.5, -14], "sens": "z", "largeur": 2.0, "etat": "verrouillee", "interaction": "porte_v2", "etiquette": "SERRES" },
-    { "id": "p_observatoire", "pieces": ["couloir", null], "pos": [2.5, -16], "sens": "z", "largeur": 2.0, "etat": "verrouillee", "interaction": "porte_v2", "etiquette": "OBSERVATOIRE" }
-  ],
-  "declencheurs": [
-    { "id": "devant_porte_morte", "pos": [0, -17.4], "rayon": 2.8 },
-    { "id": "pied_rampe", "pos": [20.5, -1], "rayon": 3.5 }
-  ],
-  "depart": { "pos": [-6.2, 27.4], "cap": 180 },
-  "objets": [
-    { "type": "caissons", "piece": "stases", "rangees": [
-      { "z": 29.25, "rot": 180, "x": [-8.4, -6.2, -4.0, -1.8, 0.4, 2.6, 4.8, 7.0], "ouvert": 1 },
-      { "z": 16.75, "rot": 0, "x": [-8.4, -6.2, -4.0, 4.0, 6.2, 8.4] } ] },
-    { "id": "console_stases", "type": "pupitre", "piece": "stases", "pos": [0.6, 22.2], "rot": 0, "ecran": "erreurs", "interaction": "console_stases" },
-    { "type": "k:space-station-kit/container-tall", "piece": "stases", "pos": [9.0, 28.6], "rot": 20 },
-    { "type": "k:space-station-kit/container", "piece": "stases", "pos": [8.9, 27.2], "rot": 70 },
-    { "type": "k:survival-kit/box-large", "piece": "stases", "pos": [-9.0, 17.4], "rot": 10 },
-    { "type": "cables", "piece": "stases", "pos": [3.4, 20.2], "longueur": 3.2, "rot": 30 },
-    { "type": "cables", "piece": "stases", "pos": [-3.5, 25.5], "longueur": 2.6, "rot": 110 },
-    { "type": "vapeur", "piece": "stases", "pos": [-6.2, 28.6], "dir": 180 },
-    { "type": "vapeur", "piece": "stases", "pos": [8.6, 17.2], "dir": 270 },
-    { "type": "debris", "piece": "stases", "pos": [5.5, 25.5], "rayon": 2.2, "nb": 14 },
-    { "type": "panneau_tombe", "piece": "stases", "pos": [-8.6, 23.6], "rot": 75 },
-
-    { "type": "reservoir", "piece": "filtres", "pos": [18.4, 20.4] },
-    { "type": "reservoir", "piece": "filtres", "pos": [18.4, 23.0] },
-    { "type": "reservoir", "piece": "filtres", "pos": [18.4, 25.6] },
-    { "id": "module_filtres", "type": "module_filtres", "piece": "filtres", "pos": [14.6, 19.1], "rot": 0, "interaction": "module_filtres" },
-    { "type": "k:space-station-kit/pipe-ring", "piece": "filtres", "pos": [11.2, 26.8] },
-    { "type": "k:survival-kit/barrel", "piece": "filtres", "pos": [11.3, 19.2] },
-    { "type": "k:survival-kit/barrel-open", "piece": "filtres", "pos": [12.4, 19.0], "rot": 40 },
-    { "type": "vapeur", "piece": "filtres", "pos": [17.6, 21.7], "dir": 270 },
-    { "type": "debris", "piece": "filtres", "pos": [14.5, 25.5], "rayon": 1.8, "nb": 9 },
-
-    { "type": "panneau_tombe", "piece": "couloir", "pos": [1.5, 8.2], "rot": 20 },
-    { "type": "debris", "piece": "couloir", "pos": [0.8, 7.2], "rayon": 1.6, "nb": 12 },
-    { "type": "vapeur", "piece": "couloir", "pos": [-2.2, 3.0], "dir": 90 },
-    { "type": "cables", "piece": "couloir", "pos": [1.2, -9.5], "longueur": 2.8, "rot": 80 },
-    { "type": "debris", "piece": "couloir", "pos": [-1.0, -12.5], "rayon": 1.3, "nb": 8 },
-    { "type": "k:survival-kit/box", "piece": "couloir", "pos": [1.8, 13.6], "rot": 30 },
-    { "type": "k:survival-kit/metal-panel", "piece": "couloir", "pos": [-2.1, -4.2], "rot": 96, "incline": 14 },
-    { "type": "vapeur", "piece": "couloir", "pos": [2.2, -18.2], "dir": 270 },
-    { "type": "k:space-station-kit/container-wide", "piece": "couloir_est", "pos": [11.6, 0.2], "rot": 12 },
-    { "type": "debris", "piece": "couloir_est", "pos": [5.2, -0.6], "rayon": 1.1, "nb": 6 },
-
-    { "type": "fauteuil", "piece": "controle", "pos": [0, -24.6], "rot": 180 },
-    { "id": "console_controle", "type": "pupitre", "piece": "controle", "pos": [0, -26.9], "rot": 0, "large": true, "ecran": "alerte", "interaction": "console_controle" },
-    { "type": "pupitre", "piece": "controle", "pos": [-4.6, -28.6], "rot": 0, "ecran": "donnees", "interaction": "console_annexe" },
-    { "type": "pupitre", "piece": "controle", "pos": [4.6, -28.6], "rot": 0, "ecran": "donnees", "interaction": "console_annexe" },
-    { "type": "pupitre", "piece": "controle", "pos": [-7.9, -24.5], "rot": 90, "ecran": "erreurs", "interaction": "console_annexe" },
-    { "type": "pupitre", "piece": "controle", "pos": [7.9, -24.5], "rot": 270, "ecran": "erreurs", "interaction": "console_annexe" },
-    { "type": "k:space-station-kit/table-display-planet", "piece": "controle", "pos": [-5.6, -22.0] },
-    { "type": "k:space-station-kit/chair-cushion", "piece": "controle", "pos": [-4.6, -27.2], "rot": 190 },
-    { "type": "k:space-station-kit/chair", "piece": "controle", "pos": [4.9, -27.0], "rot": 150 },
-    { "type": "cables", "piece": "controle", "pos": [6.2, -21.4], "longueur": 2.4, "rot": 10 },
-    { "type": "debris", "piece": "controle", "pos": [3.5, -22.5], "rayon": 1.5, "nb": 8 },
-
-    { "id": "console_piratage", "type": "pupitre", "piece": "quartiers", "pos": [-12, -7.25], "rot": 0, "ecran": "piratage", "interaction": "console_piratage" },
-    { "type": "debris", "piece": "quartiers", "pos": [-12.4, 13.2], "rayon": 1.2, "nb": 8 },
-    { "type": "k:survival-kit/bedroll-packed", "piece": "quartiers", "pos": [-10.7, 18.2], "rot": 60 },
-    { "type": "cables", "piece": "quartiers", "pos": [-13.2, 4.6], "longueur": 2.2, "rot": 100 },
-    { "type": "k:survival-kit/box-open", "piece": "liaison", "pos": [-8.6, -7.2], "rot": 15 },
-    { "type": "panneau_tombe", "piece": "liaison", "pos": [-5.2, -4.8], "rot": 95 },
-
-    { "type": "tablee", "piece": "refectoire", "pos": [5.6, 4.0], "rot": 0 },
-    { "type": "tablee", "piece": "refectoire", "pos": [5.6, 8.2], "rot": 0, "renversee": true },
-    { "type": "tablee", "piece": "refectoire", "pos": [9.4, 6.1], "rot": 90 },
-    { "id": "distributeur", "type": "distributeur", "piece": "refectoire", "pos": [12.55, 6.0], "rot": 270, "interaction": "distributeur" },
-    { "type": "k:survival-kit/barrel", "piece": "refectoire", "pos": [3.4, 10.2] },
-    { "type": "k:survival-kit/bucket", "piece": "refectoire", "pos": [4.4, 10.3], "rot": 30 },
-    { "type": "k:food-kit/bowl", "piece": "refectoire", "pos": [5.2, 4.1], "y": 0.82 },
-    { "type": "k:food-kit/cup", "piece": "refectoire", "pos": [6.2, 3.8], "y": 0.82 },
-    { "type": "k:food-kit/plate", "piece": "refectoire", "pos": [9.5, 5.6], "y": 0.82 },
-    { "type": "debris", "piece": "refectoire", "pos": [6.4, 8.6], "rayon": 1.6, "nb": 10 },
-
-    { "type": "ratelier", "piece": "armurerie", "pos": [7.2, -10.55], "rot": 0, "largeur": 6.4 },
-    { "type": "k:space-station-kit/table-inset", "piece": "armurerie", "pos": [7.4, -6.6] },
-    { "type": "k:space-station-kit/container-tall", "piece": "armurerie", "pos": [12.2, -9.8] },
-    { "type": "k:space-station-kit/container-tall", "piece": "armurerie", "pos": [12.2, -8.5], "rot": 8 },
-    { "type": "k:blaster-kit/crate-wide", "piece": "armurerie", "pos": [11.9, -4.4], "rot": 96 },
-    { "type": "k:blaster-kit/crate-medium", "piece": "armurerie", "pos": [3.6, -9.6], "rot": 10 },
-    { "id": "sac", "type": "sac", "piece": "armurerie", "pos": [6.6, -6.5], "y": 0.82, "interaction": "sac" },
-    { "id": "gourde", "type": "k:survival-kit/bottle-large", "piece": "armurerie", "pos": [8.3, -6.8], "y": 0.82, "interaction": "gourde" },
-    { "id": "arme", "type": "k:blaster-kit/blaster-a", "piece": "armurerie", "pos": [5.2, -10.25], "y": 1.25, "rot": 90, "couche": true, "interaction": "arme" },
-    { "id": "kit_analyse", "type": "kit_analyse", "piece": "armurerie", "pos": [11.85, -4.45], "y": 0.52, "interaction": "kit_analyse" },
-    { "id": "conteneurs", "type": "conteneurs", "piece": "armurerie", "pos": [4.2, -4.6], "interaction": "conteneurs" },
-
-    { "id": "porte_etoiles", "type": "porte_etoiles", "piece": "embarquement", "pos": [27.2, -1], "rot": 270, "interaction": "porte_etoiles" },
-    { "id": "kino", "type": "kino_caisse", "piece": "embarquement", "pos": [19.4, 1.6], "rot": 20, "interaction": "kino" },
-    { "id": "console_porte", "type": "pupitre", "piece": "embarquement", "pos": [18.4, -4.6], "rot": 290, "ecran": "porte", "interaction": "console_porte" },
-    { "type": "pupitre", "piece": "embarquement", "pos": [18.4, 2.9], "rot": 250, "ecran": "donnees", "interaction": "console_annexe" },
-    { "id": "compteur_mural", "type": "compteur_mural", "piece": "embarquement", "pos": [22, -9.82], "rot": 0 },
-    { "type": "k:space-station-kit/container-wide", "piece": "embarquement", "pos": [14.6, 6.6], "rot": 30 },
-    { "type": "k:space-station-kit/container", "piece": "embarquement", "pos": [15.9, 7.0], "rot": 80 },
-    { "type": "k:survival-kit/box-large", "piece": "embarquement", "pos": [14.4, -8.6], "rot": 12 },
-    { "type": "k:survival-kit/box", "piece": "embarquement", "pos": [15.7, -9.0], "rot": 50 },
-    { "type": "k:blaster-kit/crate-medium", "piece": "embarquement", "pos": [29.6, 6.4], "rot": 40 },
-    { "type": "cables", "piece": "embarquement", "pos": [24.5, 5.4], "longueur": 3.6, "rot": 160 },
-    { "type": "debris", "piece": "embarquement", "pos": [17.5, -7.2], "rayon": 1.8, "nb": 10 }
-  ],
-  "chambres": {
-    "eli": { "objet": "tablette", "interaction": "tablette_eli", "extras": ["photo", "calculs", "vetements"] },
-    "rush": { "objet": "carnet", "interaction": "carnet_rush", "extras": ["calculs"] },
-    "young": { "objet": "plaque", "interaction": "plaque_young", "extras": [] },
-    "chloe": { "objet": "carnet_dessins", "interaction": "carnet_chloe", "extras": ["dessins"] },
-    "tj": { "objet": "trousse", "interaction": "trousse_tj", "extras": ["photo"] },
-    "greer": { "objet": "halteres", "interaction": "halteres_greer", "extras": ["bottes"] }
+  "filtres": {
+   "nom": "Salle des filtres",
+   "fond": "#040806",
+   "lampe": "#7fd6a0",
+   "sombre": 0.5
+  },
+  "couloir": {
+   "nom": "Couloir principal",
+   "fond": "#070605",
+   "lampe": "#ffb060",
+   "sombre": 0.55
+  },
+  "quartiers": {
+   "nom": "Quartiers d'équipage",
+   "fond": "#050505",
+   "lampe": "#ffc890",
+   "sombre": 0.8
+  },
+  "controle": {
+   "nom": "Salle de contrôle",
+   "fond": "#030608",
+   "lampe": "#6fe3e1",
+   "sombre": 0.45
+  },
+  "refectoire": {
+   "nom": "Réfectoire",
+   "fond": "#070605",
+   "lampe": "#ffcf9a",
+   "sombre": 0.4
+  },
+  "armurerie": {
+   "nom": "Armurerie",
+   "fond": "#05070a",
+   "lampe": "#bcd8ff",
+   "sombre": 0.4
+  },
+  "embarquement": {
+   "nom": "Salle d'embarquement",
+   "fond": "#060606",
+   "lampe": "#ffb060",
+   "sombre": 0.5
   }
+ },
+ "pieces": [
+  { "id": "stases", "zone": "stases", "rect": [ -10, 16, 10, 30 ] },
+  { "id": "filtres", "zone": "filtres", "rect": [ 10, 18, 20, 28 ] },
+  { "id": "couloir", "zone": "couloir", "rect": [ -2.5, -20, 2.5, 16 ], "bandes": true },
+  { "id": "couloir_est", "zone": "couloir", "rect": [ 2.5, -3, 13, 1 ], "bandes": true },
+  { "id": "controle", "zone": "controle", "rect": [ -9, -32, 9, -20 ], "baie": "nord" },
+  { "id": "quartiers", "zone": "quartiers", "rect": [ -14, -8, -10, 24 ], "bandes": true },
+  { "id": "liaison", "zone": "quartiers", "rect": [ -10, -8, -2.5, -4 ], "bandes": true },
+  { "id": "ch_eli", "zone": "quartiers", "rect": [ -21, 19, -14, 24 ], "gabarit": "chambre", "occupant": "eli" },
+  { "id": "ch_rush", "zone": "quartiers", "rect": [ -21, 14, -14, 19 ], "gabarit": "chambre", "occupant": "rush" },
+  { "id": "ch_young", "zone": "quartiers", "rect": [ -21, 9, -14, 14 ], "gabarit": "chambre", "occupant": "young" },
+  { "id": "ch_chloe", "zone": "quartiers", "rect": [ -21, 4, -14, 9 ], "gabarit": "chambre", "occupant": "chloe" },
+  { "id": "ch_tj", "zone": "quartiers", "rect": [ -21, -1, -14, 4 ], "gabarit": "chambre", "occupant": "tj" },
+  { "id": "ch_greer", "zone": "quartiers", "rect": [ -21, -6, -14, -1 ], "gabarit": "chambre", "occupant": "greer" },
+  { "id": "refectoire", "zone": "refectoire", "rect": [ 2.5, 1, 13, 11 ] },
+  { "id": "armurerie", "zone": "armurerie", "rect": [ 2.5, -11, 13, -3 ] },
+  { "id": "embarquement", "zone": "embarquement", "rect": [ 13, -10, 31, 8 ] }
+ ],
+ "portes": [
+  { "id": "p_stases_couloir", "pieces": [ "stases", "couloir" ], "pos": [ 0, 16 ], "sens": "x", "largeur": 2.4, "etat": "auto" },
+  { "id": "p_stases_quartiers", "pieces": [ "stases", "quartiers" ], "pos": [ -10, 21.5 ], "sens": "z", "largeur": 2.0, "etat": "auto" },
+  { "id": "p_stases_filtres", "pieces": [ "stases", "filtres" ], "pos": [ 10, 23 ], "sens": "z", "largeur": 2.0, "etat": "auto" },
+  { "id": "p_morte", "pieces": [ "couloir", "controle" ], "pos": [ 0, -20 ], "sens": "x", "largeur": 2.6, "etat": "morte", "interaction": "porte_morte" },
+  { "id": "p_liaison", "pieces": [ "liaison", "couloir" ], "pos": [ -2.5, -6 ], "sens": "z", "largeur": 2.0, "etat": "morte", "interaction": "porte_liaison" },
+  { "id": "p_arche_liaison", "pieces": [ "quartiers", "liaison" ], "pos": [ -10, -6 ], "sens": "z", "largeur": 2.6, "etat": "arche" },
+  { "id": "p_ch_eli", "pieces": [ "quartiers", "ch_eli" ], "pos": [ -14, 21.5 ], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "E. WALLACE" },
+  { "id": "p_ch_rush", "pieces": [ "quartiers", "ch_rush" ], "pos": [ -14, 16.5 ], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "N. RUSH" },
+  { "id": "p_ch_young", "pieces": [ "quartiers", "ch_young" ], "pos": [ -14, 11.5 ], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "E. YOUNG" },
+  { "id": "p_ch_chloe", "pieces": [ "quartiers", "ch_chloe" ], "pos": [ -14, 6.5 ], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "C. ARMSTRONG" },
+  { "id": "p_ch_tj", "pieces": [ "quartiers", "ch_tj" ], "pos": [ -14, 1.5 ], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "T. JOHANSEN" },
+  { "id": "p_ch_greer", "pieces": [ "quartiers", "ch_greer" ], "pos": [ -14, -3.5 ], "sens": "z", "largeur": 1.6, "etat": "auto", "etiquette": "R. GREER" },
+  { "id": "p_ch_v2a", "pieces": [ "quartiers", null ], "pos": [ -10, 10 ], "sens": "z", "largeur": 1.6, "etat": "verrouillee", "interaction": "porte_plus_tard" },
+  { "id": "p_ch_v2b", "pieces": [ "quartiers", null ], "pos": [ -10, 3 ], "sens": "z", "largeur": 1.6, "etat": "verrouillee", "interaction": "porte_plus_tard" },
+  { "id": "p_arche_est", "pieces": [ "couloir", "couloir_est" ], "pos": [ 2.5, -1 ], "sens": "z", "largeur": 3.0, "etat": "arche" },
+  { "id": "p_refectoire", "pieces": [ "couloir_est", "refectoire" ], "pos": [ 7.5, 1 ], "sens": "x", "largeur": 2.2, "etat": "auto" },
+  { "id": "p_armurerie", "pieces": [ "couloir_est", "armurerie" ], "pos": [ 7.5, -3 ], "sens": "x", "largeur": 2.2, "etat": "auto" },
+  { "id": "p_embarquement", "pieces": [ "couloir_est", "embarquement" ], "pos": [ 13, -1 ], "sens": "z", "largeur": 3.0, "etat": "auto" },
+  { "id": "p_infirmerie", "pieces": [ "couloir", null ], "pos": [ -2.5, 9 ], "sens": "z", "largeur": 2.0, "etat": "verrouillee", "interaction": "porte_v2", "etiquette": "INFIRMERIE" },
+  { "id": "p_serres", "pieces": [ "couloir", null ], "pos": [ -2.5, -14 ], "sens": "z", "largeur": 2.0, "etat": "verrouillee", "interaction": "porte_v2", "etiquette": "SERRES" },
+  { "id": "p_observatoire", "pieces": [ "couloir", null ], "pos": [ 2.5, -16 ], "sens": "z", "largeur": 2.0, "etat": "verrouillee", "interaction": "porte_v2", "etiquette": "OBSERVATOIRE" }
+ ],
+ "declencheurs": [
+  { "id": "devant_porte_morte", "pos": [ 0, -17.4 ], "rayon": 2.8 },
+  { "id": "pied_rampe", "pos": [ 22, -1.2 ], "rayon": 3.5 }
+ ],
+ "depart": {
+  "pos": [
+   -6.2,
+   27.4
+  ],
+  "cap": 180
+ },
+ "objets": [
+  {
+   "type": "caissons",
+   "piece": "stases",
+   "rangees": [
+    {
+     "z": 29.25,
+     "rot": 180,
+     "x": [
+      -8.4,
+      -6.2,
+      -4.0,
+      -1.8,
+      0.4,
+      2.6,
+      4.8,
+      7.0
+     ],
+     "ouvert": 1
+    },
+    {
+     "z": 16.75,
+     "rot": 0,
+     "x": [
+      -8.4,
+      -6.2,
+      -4.0,
+      4.0,
+      6.2,
+      8.4
+     ]
+    }
+   ]
+  },
+  { "id": "console_stases", "type": "pupitre", "piece": "stases", "pos": [ 0.6, 22.2 ], "rot": 0, "ecran": "erreurs", "interaction": "console_stases" },
+  { "type": "k:space-station-kit/container-tall", "piece": "stases", "pos": [ 9.0, 28.6 ], "rot": 20 },
+  { "type": "k:space-station-kit/container", "piece": "stases", "pos": [ 8.9, 27.2 ], "rot": 70 },
+  { "type": "k:survival-kit/box-large", "piece": "stases", "pos": [ -9.0, 17.4 ], "rot": 10 },
+  { "type": "cables", "piece": "stases", "pos": [ 3.4, 20.2 ], "longueur": 3.2, "rot": 30 },
+  { "type": "cables", "piece": "stases", "pos": [ -3.5, 25.5 ], "longueur": 2.6, "rot": 110 },
+  { "type": "vapeur", "piece": "stases", "pos": [ -6.2, 28.6 ], "dir": 180 },
+  { "type": "vapeur", "piece": "stases", "pos": [ 8.6, 17.2 ], "dir": 270 },
+  { "type": "debris", "piece": "stases", "pos": [ 5.5, 25.5 ], "rayon": 2.2, "nb": 14 },
+  { "type": "panneau_tombe", "piece": "stases", "pos": [ -8.6, 23.6 ], "rot": 75 },
+  { "type": "reservoir", "piece": "filtres", "pos": [ 18.4, 20.4 ] },
+  { "type": "reservoir", "piece": "filtres", "pos": [ 18.4, 23.0 ] },
+  { "type": "reservoir", "piece": "filtres", "pos": [ 18.4, 25.6 ] },
+  { "id": "module_filtres", "type": "module_filtres", "piece": "filtres", "pos": [ 14.6, 19.1 ], "rot": 0, "interaction": "module_filtres" },
+  { "type": "k:space-station-kit/pipe-ring", "piece": "filtres", "pos": [ 11.2, 26.8 ] },
+  { "type": "k:survival-kit/barrel", "piece": "filtres", "pos": [ 11.3, 19.2 ] },
+  { "type": "k:survival-kit/barrel-open", "piece": "filtres", "pos": [ 12.4, 19.0 ], "rot": 40 },
+  { "type": "vapeur", "piece": "filtres", "pos": [ 17.6, 21.7 ], "dir": 270 },
+  { "type": "debris", "piece": "filtres", "pos": [ 14.5, 25.5 ], "rayon": 1.8, "nb": 9 },
+  { "type": "panneau_tombe", "piece": "couloir", "pos": [ 1.5, 8.2 ], "rot": 20 },
+  { "type": "debris", "piece": "couloir", "pos": [ 0.8, 7.2 ], "rayon": 1.6, "nb": 12 },
+  { "type": "vapeur", "piece": "couloir", "pos": [ -2.2, 3.0 ], "dir": 90 },
+  { "type": "cables", "piece": "couloir", "pos": [ 1.2, -9.5 ], "longueur": 2.8, "rot": 80 },
+  { "type": "debris", "piece": "couloir", "pos": [ -1.0, -12.5 ], "rayon": 1.3, "nb": 8 },
+  { "type": "k:survival-kit/box", "piece": "couloir", "pos": [ 1.8, 13.6 ], "rot": 30 },
+  { "type": "k:survival-kit/metal-panel", "piece": "couloir", "pos": [ -2.1, -4.2 ], "rot": 96, "incline": 14 },
+  { "type": "vapeur", "piece": "couloir", "pos": [ 2.2, -18.2 ], "dir": 270 },
+  { "type": "k:space-station-kit/container-wide", "piece": "couloir_est", "pos": [ 11.6, 0.2 ], "rot": 12 },
+  { "type": "debris", "piece": "couloir_est", "pos": [ 5.2, -0.6 ], "rayon": 1.1, "nb": 6 },
+  { "type": "fauteuil", "piece": "controle", "pos": [ 0, -24.6 ], "rot": 180 },
+  { "id": "console_controle", "type": "pupitre", "piece": "controle", "pos": [ 0, -26.9 ], "rot": 0, "large": true, "ecran": "alerte", "interaction": "console_controle" },
+  { "type": "pupitre", "piece": "controle", "pos": [ -4.6, -28.6 ], "rot": 0, "ecran": "donnees", "interaction": "console_annexe" },
+  { "type": "pupitre", "piece": "controle", "pos": [ 4.6, -28.6 ], "rot": 0, "ecran": "donnees", "interaction": "console_annexe" },
+  { "type": "pupitre", "piece": "controle", "pos": [ -7.9, -24.5 ], "rot": 90, "ecran": "erreurs", "interaction": "console_annexe" },
+  { "type": "pupitre", "piece": "controle", "pos": [ 7.9, -24.5 ], "rot": 270, "ecran": "erreurs", "interaction": "console_annexe" },
+  { "type": "k:space-station-kit/table-display-planet", "piece": "controle", "pos": [ -5.6, -22.0 ] },
+  { "type": "k:space-station-kit/chair-cushion", "piece": "controle", "pos": [ -4.6, -27.2 ], "rot": 190 },
+  { "type": "k:space-station-kit/chair", "piece": "controle", "pos": [ 4.9, -27.0 ], "rot": 150 },
+  { "type": "cables", "piece": "controle", "pos": [ 6.2, -21.4 ], "longueur": 2.4, "rot": 10 },
+  { "type": "debris", "piece": "controle", "pos": [ 3.5, -22.5 ], "rayon": 1.5, "nb": 8 },
+  { "id": "console_piratage", "type": "pupitre", "piece": "quartiers", "pos": [ -12, -7.25 ], "rot": 0, "ecran": "piratage", "interaction": "console_piratage" },
+  { "type": "debris", "piece": "quartiers", "pos": [ -12.4, 13.2 ], "rayon": 1.2, "nb": 8 },
+  { "type": "k:survival-kit/bedroll-packed", "piece": "quartiers", "pos": [ -10.7, 18.2 ], "rot": 60 },
+  { "type": "cables", "piece": "quartiers", "pos": [ -13.2, 4.6 ], "longueur": 2.2, "rot": 100 },
+  { "type": "k:survival-kit/box-open", "piece": "liaison", "pos": [ -8.6, -7.2 ], "rot": 15 },
+  { "type": "panneau_tombe", "piece": "liaison", "pos": [ -5.2, -4.8 ], "rot": 95 },
+  { "type": "tablee", "piece": "refectoire", "pos": [ 5.6, 4.0 ], "rot": 0 },
+  { "type": "tablee", "piece": "refectoire", "pos": [ 5.6, 8.2 ], "rot": 0, "renversee": true },
+  { "type": "tablee", "piece": "refectoire", "pos": [ 9.4, 6.1 ], "rot": 90 },
+  { "id": "distributeur", "type": "distributeur", "piece": "refectoire", "pos": [ 12.55, 6.0 ], "rot": 270, "interaction": "distributeur" },
+  { "type": "k:survival-kit/barrel", "piece": "refectoire", "pos": [ 3.4, 10.2 ] },
+  { "type": "k:survival-kit/bucket", "piece": "refectoire", "pos": [ 4.4, 10.3 ], "rot": 30 },
+  { "type": "k:food-kit/bowl", "piece": "refectoire", "pos": [ 5.2, 4.1 ], "y": 0.82 },
+  { "type": "k:food-kit/cup", "piece": "refectoire", "pos": [ 6.2, 3.8 ], "y": 0.82 },
+  { "type": "k:food-kit/plate", "piece": "refectoire", "pos": [ 9.5, 5.6 ], "y": 0.82 },
+  { "type": "debris", "piece": "refectoire", "pos": [ 6.4, 8.6 ], "rayon": 1.6, "nb": 10 },
+  { "type": "ratelier", "piece": "armurerie", "pos": [ 7.2, -10.55 ], "rot": 0, "largeur": 6.4 },
+  { "type": "k:space-station-kit/table-inset", "piece": "armurerie", "pos": [ 7.4, -6.6 ] },
+  { "type": "k:space-station-kit/container-tall", "piece": "armurerie", "pos": [ 12.2, -9.8 ] },
+  { "type": "k:space-station-kit/container-tall", "piece": "armurerie", "pos": [ 12.2, -8.5 ], "rot": 8 },
+  { "type": "k:blaster-kit/crate-wide", "piece": "armurerie", "pos": [ 11.9, -4.4 ], "rot": 96 },
+  { "type": "k:blaster-kit/crate-medium", "piece": "armurerie", "pos": [ 3.6, -9.6 ], "rot": 10 },
+  { "id": "sac", "type": "sac", "piece": "armurerie", "pos": [ 6.6, -6.5 ], "y": 0.82, "interaction": "sac" },
+  { "id": "gourde", "type": "k:survival-kit/bottle-large", "piece": "armurerie", "pos": [ 8.3, -6.8 ], "y": 0.82, "interaction": "gourde" },
+  { "id": "arme", "type": "k:blaster-kit/blaster-a", "piece": "armurerie", "pos": [ 5.2, -10.25 ], "y": 1.25, "rot": 90, "couche": true, "interaction": "arme" },
+  { "id": "kit_analyse", "type": "kit_analyse", "piece": "armurerie", "pos": [ 11.85, -4.45 ], "y": 0.52, "interaction": "kit_analyse" },
+  { "id": "conteneurs", "type": "conteneurs", "piece": "armurerie", "pos": [ 4.2, -4.6 ], "interaction": "conteneurs" },
+  { "id": "porte_etoiles", "type": "porte_etoiles", "piece": "embarquement", "pos": [ 22, -7.0 ], "rot": 0, "interaction": "porte_etoiles" },
+  { "id": "kino", "type": "kino_caisse", "piece": "embarquement", "pos": [ 18.6, -0.6 ], "rot": 20, "interaction": "kino" },
+  { "id": "console_porte", "type": "pupitre", "piece": "embarquement", "pos": [ 27.6, -3.4 ], "rot": 0, "ecran": "porte", "interaction": "console_porte" },
+  { "type": "pupitre", "piece": "embarquement", "pos": [ 16.4, -3.4 ], "rot": 0, "ecran": "donnees", "interaction": "console_annexe" },
+  { "id": "compteur_mural", "type": "compteur_mural", "piece": "embarquement", "pos": [ 28.4, -9.82 ], "rot": 0 },
+  { "type": "k:space-station-kit/container-wide", "piece": "embarquement", "pos": [ 14.6, 6.6 ], "rot": 30 },
+  { "type": "k:space-station-kit/container", "piece": "embarquement", "pos": [ 15.9, 7.0 ], "rot": 80 },
+  { "type": "k:survival-kit/box-large", "piece": "embarquement", "pos": [ 29.6, -0.6 ], "rot": 12 },
+  { "type": "k:survival-kit/box", "piece": "embarquement", "pos": [ 29.9, 0.8 ], "rot": 50 },
+  { "type": "k:blaster-kit/crate-medium", "piece": "embarquement", "pos": [ 29.6, 6.4 ], "rot": 40 },
+  { "type": "cables", "piece": "embarquement", "pos": [ 24.5, 5.4 ], "longueur": 3.6, "rot": 160 },
+  { "type": "debris", "piece": "embarquement", "pos": [ 16.5, 4.2 ], "rayon": 1.8, "nb": 10 }
+ ],
+ "chambres": {
+  "eli": {
+   "objet": "tablette",
+   "interaction": "tablette_eli",
+   "extras": [
+    "photo",
+    "calculs",
+    "vetements"
+   ]
+  },
+  "rush": {
+   "objet": "carnet",
+   "interaction": "carnet_rush",
+   "extras": [
+    "calculs"
+   ]
+  },
+  "young": {
+   "objet": "plaque",
+   "interaction": "plaque_young",
+   "extras": []
+  },
+  "chloe": {
+   "objet": "carnet_dessins",
+   "interaction": "carnet_chloe",
+   "extras": [
+    "dessins"
+   ]
+  },
+  "tj": {
+   "objet": "trousse",
+   "interaction": "trousse_tj",
+   "extras": [
+    "photo"
+   ]
+  },
+  "greer": {
+   "objet": "halteres",
+   "interaction": "halteres_greer",
+   "extras": [
+    "bottes"
+   ]
+  }
+ }
 }

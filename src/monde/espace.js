@@ -60,7 +60,7 @@ const CIEL_FRAG = /* glsl */`
       c += colCoeur * exp(-r * 9.0) * 0.3 * uForce;
       // Pouponnières d'étoiles : petites taches roses le long des bras.
       float hii = smoothstep(0.80, 0.97, n2(vec2(q.x, q.y * 0.42) * 120.0)) * pow(0.5 + 0.5 * bras, 4.0) * disque;
-      c += vec3(1.0, 0.36, 0.5) * hii * 1.6 * uForce;
+      c += vec3(1.0, 0.36, 0.5) * hii * 0.5 * uForce;
       // Halo d'étoiles serrées du disque.
       c += etoiles(d, 420.0, 0.72, 0.35) * disque * 1.6;
     }

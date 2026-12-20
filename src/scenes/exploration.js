@@ -19,7 +19,7 @@ function matiereContour() {
         vec4 mv = viewMatrix * pm; vec3 n = normalize(normalMatrix * normal);
         mv.xyz += n * uEp * (0.6 + 0.05 * -mv.z); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: /* glsl */`uniform float uForce, uCoupeBas, uCoupeHaut, uCoupeActif; uniform vec3 uCouleur; uniform vec2 uCoupeCentre, uCoupeDir; varying vec3 vPosM;
-      void main(){ float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir); float hC = mix(uCoupeBas, uCoupeHaut, smoothstep(-1.6, 0.9, dC));
+      void main(){ float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir); float sC = smoothstep(-1.6, 0.9, dC); float hC = mix(uCoupeBas, uCoupeHaut, sC) + step(0.999, sC) * 100.0;
         if (uCoupeActif > 0.5 && vPosM.y > hC - 0.05) discard; gl_FragColor = vec4(uCouleur * uForce, uForce); }`,
   });
 }
