@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 4 · Mettre en ligne</title>
+<meta name="claude:search" content="Module 4 · Mettre en ligne. Module de formation animé en français : 4 étapes avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
+<style>
+:root{--bg:#0f1117;--card:#181b24;--ln:#2a2f3d;--tx:#eceef4;--mut:#9aa1b5;--o:#2dd4bf;--o2:#22c55e;--ok:#4cd694;--ko:#ff6b6b;--bl:#5aa9ff}
+@media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--card:#fff;--ln:#e3ddd0;--tx:#1b1d26;--mut:#5d6477;--o:#0f766e;--o2:#15803d;--ok:#12805a;--ko:#c92a2a;--bl:#1c6fd1}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px;overflow-x:clip}
+.hero{padding:44px 0 18px;text-align:center}
+.hero .k{color:var(--o);font-weight:800;letter-spacing:.12em;font-size:.8rem;text-transform:uppercase}
+.hero h1{font-size:clamp(1.9rem,8vw,2.8rem);line-height:1.1;margin:8px 0 10px}
+.hero h1 span{background:linear-gradient(90deg,var(--o),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:0 auto;max-width:34em}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--ln)}
+.bar .dots{display:flex;gap:6px;justify-content:center}
+.bar a{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:.8rem;color:var(--mut);text-decoration:none;font-weight:700}
+.bar a.on{background:var(--o);border-color:var(--o);color:#1a1200}
+.bar a.done{border-color:var(--o);color:var(--o)}
+.bar .pg{height:3px;background:var(--ln);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .4s}
+</style>
+<div class="wrap">
+<style>
+.intro{position:relative;min-height:100svh;margin:0 -16px;display:grid;place-items:center;text-align:center;overflow:hidden;padding:30px 20px 70px;background:radial-gradient(120% 80% at 50% 0%,#0b2420 0%,#0f1117 60%)}
+.intro::before{content:"";position:absolute;inset:-50%;background-image:linear-gradient(rgba(45,212,191,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(45,212,191,.07) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(58deg) translateY(-10%);animation:grid 8s linear infinite;mask-image:radial-gradient(closest-side,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent 80%)}
+@keyframes grid{to{background-position:0 44px}}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:fl 9s ease-in-out infinite}
+.orb.a{width:260px;height:260px;background:#22c55e;left:-70px;top:12%}.orb.b{width:220px;height:220px;background:#2dd4bf;right:-60px;bottom:14%;animation-delay:-4s}
+@keyframes fl{50%{transform:translate(30px,-34px) scale(1.15)}}
+.sym{position:absolute;font-family:ui-monospace,Menlo,monospace;font-weight:800;color:rgba(45,212,191,.28);animation:rise linear infinite;user-select:none}
+@keyframes rise{from{transform:translateY(40px);opacity:0}15%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
+.intro .in{position:relative;z-index:2;max-width:640px}
+.i-k{display:inline-block;color:#2dd4bf;font-weight:800;letter-spacing:.3em;font-size:.78rem;text-transform:uppercase;opacity:0;animation:up .8s .2s forwards;border:1px solid rgba(45,212,191,.4);padding:6px 14px;border-radius:999px}
+.i-t{font-size:clamp(2.3rem,12vw,4.6rem);line-height:1.02;margin:22px 0 6px;font-weight:900;color:#eceef4;letter-spacing:-.02em}
+.i-t .w{display:inline-block;overflow:hidden;vertical-align:bottom}.i-t .w i{display:inline-block;font-style:normal;transform:translateY(110%);animation:rv .9s cubic-bezier(.2,.9,.2,1) forwards}
+.i-t .w:nth-child(1) i{animation-delay:.6s}.i-t .w:nth-child(2) i{animation-delay:.75s}.i-t .w:nth-child(3) i{animation-delay:.9s}
+@keyframes rv{to{transform:none}}
+.i-sub{color:#9aa1b5;margin:12px auto 0;max-width:26em;opacity:0;animation:up .9s 1.5s forwards}
+.i-who{margin:26px 0 0;opacity:0;animation:up .9s 1.9s forwards}
+.i-who small{display:block;color:#9aa1b5;letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;margin-bottom:6px}
+.i-who b{font-size:clamp(2rem,11vw,3.6rem);font-weight:900;background:linear-gradient(100deg,#2dd4bf,#22c55e,#a7f3d0,#2dd4bf);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
+@keyframes sh{to{background-position:-250% 0}}
+.i-who i{display:block;height:3px;width:0;margin:10px auto 0;background:linear-gradient(90deg,transparent,#2dd4bf,transparent);animation:ln 1.2s 2.4s forwards}
+@keyframes ln{to{width:min(70%,300px)}}
+.i-go{position:absolute;z-index:2;left:0;right:0;bottom:22px;text-align:center;color:#2dd4bf;font-weight:700;text-decoration:none;opacity:0;animation:up .8s 3s forwards}
+.i-go span{display:block;font-size:1.5rem;animation:bnc 1.4s infinite}
+@keyframes bnc{50%{transform:translateY(7px)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.badge.es{background:var(--o);color:#1a1200}
+.badge.sv{background:transparent;color:var(--bl);border:1px solid var(--bl)}
+.legend{display:grid;gap:8px;margin:18px 0 4px}
+.legend div{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.legend p{margin:0;font-size:.95rem}
+details.sv{background:var(--card);border:1px dashed var(--bl);border-radius:14px;margin:14px 0;padding:0}
+details.sv summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;min-height:48px}
+details.sv summary::-webkit-details-marker{display:none}
+details.sv summary::after{content:"＋";margin-left:auto;color:var(--bl)}
+details.sv[open] summary::after{content:"－"}
+details.sv .bd2{padding:0 14px 14px;color:var(--mut)}
+details.sv .bd2 p{margin:6px 0}
+.box.sv{border-style:dashed;border-color:var(--bl)}
+.box.sv h3{color:var(--bl)}
+</style>
+<section class="intro" aria-label="Ouverture">
+<div class="orb a"></div><div class="orb b"></div>
+<span class="sym" style="left:8%;font-size:2rem;animation-duration:11s">&lt;/&gt;</span><span class="sym" style="left:26%;font-size:1.4rem;animation-duration:9s;animation-delay:-3s">{ }</span><span class="sym" style="left:48%;font-size:2.4rem;animation-duration:13s;animation-delay:-6s">;</span><span class="sym" style="left:68%;font-size:1.6rem;animation-duration:10s;animation-delay:-2s">#</span><span class="sym" style="left:86%;font-size:2rem;animation-duration:12s;animation-delay:-8s">=&gt;</span>
+<div class="in">
+<span class="i-k">Le Bunker · Formation IA</span>
+<h1 class="i-t"><span class="w"><i>Mettre</i></span> <span class="w"><i>en</i></span><br><span class="w"><i>ligne</i></span></h1>
+<p class="i-sub">Un lien pour montrer ton travail à tout le monde. Ça coûte presque rien.</p>
+<div class="i-who"><small>Module</small><b id="who"></b><i></i></div>
+</div>
+<a class="i-go" href="#start">Commencer<span>⌄</span></a>
+</section>
+<div id="start"></div>
+<div class="legend2">
+<div class="a"><b>🎯 À retenir</b> : un cadre brillant comme celui-ci. C'est la seule chose à garder en tête.</div>
+<div class="b"><b>👀 Survol</b> : le reste. Tu regardes, tu testes, tu t'amuses. Rien à apprendre par cœur.</div>
+</div>
+<style>
+.lv{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;margin-left:6px}
+.lv.es{background:var(--o);color:#1a1200}
+.lv.sv{background:transparent;color:var(--mut);border:1px solid var(--ln)}
+.step .brief{color:var(--mut);font-size:.98rem}
+.key{background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(34,197,94,.1));border:1.5px solid var(--o);border-radius:16px;padding:14px 16px;margin:16px 0;box-shadow:0 0 28px rgba(45,212,191,.12)}
+.key h3{margin:0 0 6px;color:var(--o);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.key p{margin:8px 0}
+.legend2{display:grid;gap:8px;margin:18px 0 4px}
+.legend2 div{border-radius:14px;padding:12px 14px;font-size:.95rem}
+.legend2 .a{border:1.5px solid var(--o);background:rgba(45,212,191,.1)}
+.legend2 .b{border:1px solid var(--ln);background:var(--card);color:var(--mut)}
+.legend2 b{color:var(--tx)}
+</style>
+<style>
+.part{color:var(--o);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 10px;padding:6px 0;border-top:1px solid var(--ln)}
+.bar .dots{gap:3px}.bar a{width:22px;height:22px;font-size:.66rem}
+</style>
+<nav class="bar" id="bar"><div class="dots" id="dots"></div><div class="pg"><i id="pgi"></i></div></nav>
+
+<style>
+.step{padding:34px 0 6px;scroll-margin-top:70px}
+.step .n{display:inline-block;background:var(--o);color:#1a1200;font-weight:800;border-radius:999px;padding:2px 12px;font-size:.85rem}
+.step h2{font-size:1.65rem;line-height:1.2;margin:8px 0 6px}
+.step p{margin:8px 0}
+.big{font-size:1.1rem}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.box h3{margin:0 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--o)}
+.tip{border-left:3px solid var(--o);padding:2px 0 2px 12px;margin:14px 0;color:var(--mut)}
+.tip b{color:var(--tx)}
+code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code{background:#0b0d12;color:#d7dbe8;border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:.88rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:3em;margin:0}
+.code .t{color:#ff9c5b}.code .a{color:#7fd1ff}.code .s{color:#8ee08e}.code .c{color:#7d8499}.code .p{color:#ffd166}
+.btn{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--o);background:transparent;color:var(--o);padding:10px 14px;min-height:46px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.fill{background:var(--o);color:#1a1200}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cols{display:grid;gap:10px}
+@media(min-width:620px){.cols.c2{grid-template-columns:1fr 1fr}}
+.pill{display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:.85rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+</style>
+
+<!-- ÉTAPE 1 -->
+<section class="step reveal" id="e1">
+<span class="n">Étape 1</span> <span class="lv es">🎯 À retenir</span><h2>L'hébergement : mettre en ligne</h2>
+<p class="big">Un site sur ton téléphone, personne d'autre ne le voit. Un <b>hébergeur</b> garde tes fichiers sur un ordinateur toujours allumé et leur donne une <b>adresse publique</b>. Chez nous : <b>Netlify</b>.</p>
+<style>
+.pipe{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.pipe .ln2{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:6px 0 12px}
+.pipe .nd2{flex:1;text-align:center;border:1px solid var(--ln);border-radius:12px;padding:10px 2px;font-size:.78rem;font-weight:700;transition:all .4s;min-width:0}
+.pipe .nd2 span{display:block;font-size:1.4rem}
+.pipe .nd2.on{border-color:var(--o);color:var(--o);box-shadow:0 0 18px rgba(45,212,191,.3);transform:translateY(-3px)}
+.pipe .ar2{color:var(--ln);transition:color .4s}.pipe .ar2.on{color:var(--o)}
+.pipe .url{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:var(--ok);min-height:1.5em;word-break:break-all}
+.hosts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.hosts span{border:1px solid var(--ln);border-radius:999px;padding:3px 12px;font-size:.88rem;color:var(--mut)}
+.srv{display:grid;gap:6px;margin:10px 0}
+.srv div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:.95rem}
+.srv .k{border-color:var(--o)}
+</style>
+<div class="pipe"><div class="ln2" id="ppl"><div class="nd2"><span>📱</span>Ton code</div><div class="ar2">➜</div><div class="nd2"><span>🐙</span>GitHub</div><div class="ar2">➜</div><div class="nd2"><span>🚀</span>Netlify</div><div class="ar2">➜</div><div class="nd2"><span>🌍</span>Le monde</div></div>
+<div class="url" id="purl"></div><div class="row" style="justify-content:center"><button class="btn fill" id="pgo2">🚀 Mettre en ligne</button></div></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p><b>Mettre en ligne coûte très peu.</b> Pour démarrer, c'est souvent gratuit. Un nom de domaine à toi (monsite.fr) ne coûte que quelques euros par an. Les offres payantes ne servent que si le site grossit.</p>
+<p><b>Les clés secrètes restent côté serveur.</b> Une petite <b>fonction</b> hébergée chez Netlify va chercher les infos ou appelle l'IA à ta place. La clé est rangée dans les réglages de l'hébergeur, jamais dans la page.</p>
+<p>C'est ce qui permet de travailler <b>proprement</b> : une page, un lien, une fonction, et beaucoup plus de possibilités.</p></div>
+<div class="srv"><div class="k"><b>🔑 Chez nous :</b> les news du Bunker passent par une fonction Netlify. La clé reste dans Netlify. La page ne la voit jamais. Même principe pour mettre une IA dans une appli.</div></div>
+<p class="brief">Pour survoler, d'autres hébergeurs font la même chose :</p>
+<div class="hosts"><span>Netlify</span><span>Vercel</span><span>Cloudflare Pages</span><span>GitHub Pages</span></div>
+</section>
+<section class="step reveal" id="e2">
+<span class="n">Étape 2</span> <span class="lv es">🎯 À retenir</span><h2>Une adresse pour voir sa page</h2>
+<p class="big">Ton code est sur GitHub. Mais GitHub <b>range des fichiers</b>, il n'affiche pas une vraie page. Pour la voir, il faut une <b>adresse web</b>. Il y a deux techniques.</p>
+<div class="kt"><div class="tg" id="atg"><button data-k="gh" class="on">GitHub Pages</button><button data-k="host">Un hébergeur</button></div>
+<div class="ln3" id="afl"></div><p id="atx"></p></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p><b>GitHub Pages</b> : gratuit si le dépôt est <b>public</b>. Dépôt <b>privé</b> : il faut un abonnement GitHub payant.</p>
+<p><b>Un hébergeur</b> (Netlify…) : tu le branches sur ton dépôt, même privé. Souvent gratuit au début.</p></div>
+<div class="srv"><div class="k"><b>🔑 Chez nous :</b> Netlify. Chaque branche GitHub a sa propre adresse de test, c'est ce qui nous permet de voir le résultat juste après un envoi.</div></div>
+</section>
+<section class="step reveal" id="e3">
+<span class="n">Étape 3</span> <span class="lv es">🎯 À retenir</span><h2>Les clés secrètes</h2>
+<p class="big">Une page web est <b>publique</b> : n'importe qui peut lire son code. Une clé secrète écrite dedans, c'est un mot de passe écrit sur la vitrine.</p>
+<style>
+.kt{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.kt .tg{display:flex;gap:8px;margin-bottom:10px}
+.kt .tg button{flex:1;font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);padding:10px 6px;min-height:46px;cursor:pointer}
+.kt .tg button.on{border-color:var(--o);color:var(--o);background:rgba(45,212,191,.1)}
+.kt .ln3{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.kt .nd3{border:1px solid var(--ln);border-radius:12px;padding:8px 10px;text-align:center;font-size:.8rem;font-weight:700}
+.kt .nd3 span{display:block;font-size:1.3rem}
+#ktx{min-height:3.4em;color:var(--mut);margin:8px 0 0}
+.leak{color:var(--ko)}.safe{color:var(--ok)}
+</style>
+<div class="kt"><div class="tg" id="ktg"><button data-k="bad" class="on">❌ Clé dans la page</button><button data-k="good">✅ Clé côté serveur</button></div>
+<pre class="code" id="kcode"></pre>
+<div class="ln3" id="kfl"></div><p id="ktx"></p></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>La clé reste <b>côté serveur</b>, dans les réglages de l'hébergeur. Une petite <b>fonction</b> l'utilise à la place de la page.</p>
+<p>C'est aussi comme ça qu'on branche <b>une IA dans une appli</b> : la page pose la question à la fonction, la fonction parle à l'IA avec la clé, la page ne reçoit que la réponse.</p></div>
+<div class="srv"><div class="k"><b>🔑 Chez nous :</b> les news du Bunker passent par une fonction Netlify. La clé Bungie est dans Netlify. La page ne la voit jamais.</div></div>
+</section>
+<section class="step reveal" id="e4">
+<span class="n">Étape 4</span> <span class="lv es">🎯 À retenir</span><h2>Notre chaîne de travail</h2>
+<p class="big">Touche chaque case.</p>
+<style>
+.chain{display:grid;gap:8px;margin:12px 0}
+.cs{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;cursor:pointer;transition:all .25s}
+.cs b{display:flex;align-items:center;gap:10px}.cs b span{background:var(--o);color:#1a1200;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:.85rem;flex:none}
+.cs p{margin:6px 0 0 38px;color:var(--mut);display:none}
+.cs.open{border-color:var(--o)}.cs.open p{display:block}
+</style>
+<div class="chain" id="chain">
+<div class="cs"><b><span>1</span>Tu parles à Muse</b><p>Tu décris ce que tu veux. Muse écrit le code.</p></div>
+<div class="cs"><b><span>2</span>Il l'envoie sur GitHub</b><p>Le coffre où le code est rangé. Chacun a sa branche, sa copie à lui.</p></div>
+<div class="cs"><b><span>3</span>Netlify met en ligne</b><p>Une minute plus tard, tu as un lien pour voir ta page pour de vrai.</p></div>
+<div class="cs"><b><span>4</span>Tu testes, tu corriges</b><p>Tu dis à Muse ce qu'il faut changer, et on recommence.</p></div>
+</div>
+<div class="key"><h3>🎯 À retenir</h3><p><b>Jamais de mot de passe ni de clé</b> dans un fichier, un message ou une conversation avec une IA. Si ça arrive, la clé est perdue : on la refait.</p></div>
+</section>
+<section class="step reveal" id="e5">
+<span class="n">Quiz</span><h2>Questions-réponses</h2>
+<p class="big">6 questions. Touche ta réponse, tu sais tout de suite si c'est bon et pourquoi.</p>
+<style>
+.q{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
+.q .cnt{color:var(--mut);font-size:.85rem;font-weight:700}
+.q h3{margin:6px 0 12px;font-size:1.15rem;line-height:1.35}
+.q .o{display:block;width:100%;text-align:left;font:inherit;background:transparent;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0;min-height:48px;cursor:pointer}
+.q .o.ok{border-color:var(--ok);background:rgba(76,214,148,.12)}.q .o.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.q .ex{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(45,212,191,.1);display:none}
+.q .ex.show{display:block}
+.qb{height:6px;background:var(--ln);border-radius:6px;overflow:hidden}.qb i{display:block;height:100%;width:0;background:var(--o);transition:width .3s}
+.score{text-align:center;padding:26px 16px}.score .sc{font-size:3rem;font-weight:800;color:var(--o)}
+</style>
+<div class="qb"><i id="qbi"></i></div>
+<div id="qz"></div>
+</section>
+</div>
+
+<script>
+(function(){
+var MOD='4 / 4';document.getElementById('who').textContent=MOD;
+// ---- barre de navigation
+var steps=['e1','e2','e3','e4','e5'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
+steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<4?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
+var seen={};
+function upd(){
+  var best=null,y=window.innerHeight*0.35;
+  steps.forEach(function(id){var r=document.getElementById(id).getBoundingClientRect();if(r.top<y){best=id;seen[id]=1}});
+  dots.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.id===best);a.classList.toggle('done',!!seen[a.dataset.id]&&a.dataset.id!==best)});
+  var h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);pgi.style.width=Math.min(100,Math.max(0,p*100))+'%';
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+// ---- apparition
+try{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.05});
+document.querySelectorAll('.reveal').forEach(function(s){io.observe(s)})}catch(e){document.querySelectorAll('.reveal').forEach(function(s){s.classList.add('in')})}
+// ---- hébergement
+var pT=null;
+document.getElementById('pgo2').onclick=function(){clearInterval(pT);var nd=document.querySelectorAll('#ppl .nd2'),ar=document.querySelectorAll('#ppl .ar2'),u=document.getElementById('purl');nd.forEach(function(n){n.classList.remove('on')});ar.forEach(function(n){n.classList.remove('on')});u.textContent='';var i=0;pT=setInterval(function(){if(i>0&&ar[i-1])ar[i-1].classList.add('on');if(i<nd.length)nd[i].classList.add('on');i++;if(i>nd.length){clearInterval(pT);u.textContent='https://ma-page--atelier-staff.netlify.app'}},650)};
+// ---- adresse
+var AD={gh:{fl:[['📦','Dépôt<br>GitHub'],['➜',''],['🌐','GitHub<br>Pages'],['➜',''],['🔗','Adresse']],tx:'Simple, tout reste chez GitHub. Gratuit seulement si le dépôt est public (tout le monde peut lire le code). Privé : abonnement payant.'},host:{fl:[['📦','Dépôt<br>GitHub'],['➜',''],['🚀','Hébergeur<br>(Netlify)'],['➜',''],['🔗','Adresse']],tx:'Fonctionne aussi avec un dépôt privé. Une adresse par branche pour tester, et des fonctions côté serveur possibles.'}};
+function aset(k){var o=AD[k];document.getElementById('afl').innerHTML=o.fl.map(function(f){return f[1]?'<div class="nd3"><span>'+f[0]+'</span>'+f[1]+'</div>':'<div>'+f[0]+'</div>'}).join('');document.getElementById('atx').textContent=o.tx;document.querySelectorAll('#atg button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)})}
+document.querySelectorAll('#atg button').forEach(function(b){b.onclick=function(){aset(b.dataset.k)}});aset('gh');
+// ---- chaîne
+document.querySelectorAll('#chain .cs').forEach(function(c){c.onclick=function(){c.classList.toggle('open')}});
+document.querySelector('#chain .cs').classList.add('open');
+// ---- clés
+var KT={bad:{code:'<span class="c">// dans la page : visible par tous</span>\nconst CLE = <span class="s">"ma-cle-secrete"</span>;\nfetch("https://service.com?cle=" + CLE);',fl:[['📱','Page<br>(avec la clé)'],['➜',''],['🛰️','Service']],tx:'N\'importe qui ouvre le code de la page et copie la clé. Elle est perdue.',cls:'leak'},good:{code:'<span class="c">// dans la page : plus de clé</span>\nfetch("/api/news");\n\n<span class="c">// dans la fonction Netlify (côté serveur)</span>\nconst CLE = process.env.MA_CLE;',fl:[['📱','Page<br>(sans clé)'],['➜',''],['⚙️','Fonction<br>🔑 cachée'],['➜',''],['🛰️','Service']],tx:'La clé reste dans les réglages de Netlify. La page ne reçoit que la réponse.',cls:'safe'}};
+function kset(k){var o=KT[k];document.getElementById('kcode').innerHTML=o.code;document.getElementById('kfl').innerHTML=o.fl.map(function(f){return f[1]?'<div class="nd3"><span>'+f[0]+'</span>'+f[1]+'</div>':'<div>'+f[0]+'</div>'}).join('');var t=document.getElementById('ktx');t.textContent=o.tx;t.className=o.cls;document.querySelectorAll('#ktg button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)})}
+document.querySelectorAll('#ktg button').forEach(function(b){b.onclick=function(){kset(b.dataset.k)}});kset('bad');
+// ---- quiz
+var Q=[
+["À quoi sert un hébergeur comme Netlify ?", ["À donner à ton site une adresse publique, toujours accessible", "À écrire le code à ta place", "À rendre le téléphone plus rapide"], 0, "Il garde tes fichiers sur un ordinateur toujours allumé et leur donne un lien que tout le monde peut ouvrir."],
+["Mettre un site en ligne, ça coûte…", ["Très peu : souvent gratuit au début, quelques euros par an pour un nom de domaine", "Très cher dès le premier jour", "Rien, et c’est illimité pour toujours"], 0, "Les offres payantes ne servent que si le site grossit."],
+["Ton dépôt GitHub est privé. Comment avoir une adresse pour voir ta page sans abonnement GitHub ?", ["C’est impossible", "Brancher un hébergeur comme Netlify sur le dépôt", "Copier le code dans un message"], 1, "GitHub Pages est gratuit seulement pour un dépôt public. Un hébergeur se branche aussi sur un dépôt privé."],
+["Où doit-on ranger une clé secrète ?", ["Dans la page, pour la retrouver facilement", "Dans les réglages de l’hébergeur, côté serveur", "Dans la conversation avec l’IA"], 1, "Une fonction côté serveur utilise la clé. La page ne la voit jamais."],
+["Dans notre chaîne de travail, qui met la page en ligne et donne un lien ?", ["Muse", "GitHub", "Netlify"], 2, "Muse écrit, GitHub range, Netlify met en ligne et donne l’adresse."],
+["Peux-tu mettre une clé secrète directement dans un fichier de ton projet ?", ["Oui, c’est pratique", "Non, jamais : un fichier peut être vu par d’autres", "Oui, si le fichier est petit"], 1, "Une clé qui se retrouve dans un fichier ou dans une conversation est à considérer comme perdue : il faut la refaire."]
+];
+var qz=document.getElementById('qz'),qi=0,sc=0,qbi=document.getElementById('qbi');
+function showQ(){
+  qbi.style.width=(qi/Q.length*100)+'%';
+  if(qi>=Q.length){var m=sc>=5?'Tu as tout compris. 🔥':sc>=3?'Solide. Relis juste ce qui t\'a échappé.':sc>=3?'Pas mal. Reprends les étapes où tu as hésité.':'Rien de grave : refais le parcours doucement et réessaie.';
+    qz.innerHTML='<div class="q score"><div class="sc">'+sc+' / '+Q.length+'</div><p class="big">'+m+'</p><button class="btn fill" id="qre">Rejouer le quiz</button></div>';
+    document.getElementById('qre').onclick=function(){qi=0;sc=0;showQ()};return}
+  var q=Q[qi];
+  qz.innerHTML='<div class="q"><div class="cnt">Question '+(qi+1)+' / '+Q.length+'</div><h3></h3><div id="qo"></div><div class="ex" id="qx"></div><div class="row"><button class="btn fill" id="qn" style="display:none">Suivant ➜</button></div></div>';
+  qz.querySelector('h3').textContent=q[0];
+  q[1].forEach(function(t,i){var b=document.createElement('button');b.className='o';b.textContent=t;b.onclick=function(){answer(i)};document.getElementById('qo').appendChild(b)});
+}
+function answer(i){
+  var q=Q[qi],bs=document.querySelectorAll('#qo .o');if(bs[0].disabled)return;
+  bs.forEach(function(b,k){b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===i)b.classList.add('ko')});
+  if(i===q[2])sc++;
+  var x=document.getElementById('qx');x.textContent=(i===q[2]?'✅ Bonne réponse. ':'❌ Pas tout à fait. ')+q[3];x.classList.add('show');
+  var nb=document.getElementById('qn');nb.style.display='';nb.textContent=qi===Q.length-1?'Voir mon score':'Suivant ➜';nb.onclick=function(){qi++;showQ()};
+}
+showQ();
+})();
+</script>
+</body>
+</html>

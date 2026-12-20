@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 3 · L'IA, sans le jargon</title>
+<meta name="claude:search" content="Module 3 · L'IA, sans le jargon. Module de formation animé en français : 4 étapes avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
+<style>
+:root{--bg:#0f1117;--card:#181b24;--ln:#2a2f3d;--tx:#eceef4;--mut:#9aa1b5;--o:#a78bfa;--o2:#6d8bff;--ok:#4cd694;--ko:#ff6b6b;--bl:#5aa9ff}
+@media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--card:#fff;--ln:#e3ddd0;--tx:#1b1d26;--mut:#5d6477;--o:#6d4bd8;--o2:#3b5bdb;--ok:#12805a;--ko:#c92a2a;--bl:#1c6fd1}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px;overflow-x:clip}
+.hero{padding:44px 0 18px;text-align:center}
+.hero .k{color:var(--o);font-weight:800;letter-spacing:.12em;font-size:.8rem;text-transform:uppercase}
+.hero h1{font-size:clamp(1.9rem,8vw,2.8rem);line-height:1.1;margin:8px 0 10px}
+.hero h1 span{background:linear-gradient(90deg,var(--o),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:0 auto;max-width:34em}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--ln)}
+.bar .dots{display:flex;gap:6px;justify-content:center}
+.bar a{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:.8rem;color:var(--mut);text-decoration:none;font-weight:700}
+.bar a.on{background:var(--o);border-color:var(--o);color:#1a1200}
+.bar a.done{border-color:var(--o);color:var(--o)}
+.bar .pg{height:3px;background:var(--ln);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .4s}
+</style>
+<div class="wrap">
+<style>
+.intro{position:relative;min-height:100svh;margin:0 -16px;display:grid;place-items:center;text-align:center;overflow:hidden;padding:30px 20px 70px;background:radial-gradient(120% 80% at 50% 0%,#1a1233 0%,#0f1117 60%)}
+.intro::before{content:"";position:absolute;inset:-50%;background-image:linear-gradient(rgba(167,139,250,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.07) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(58deg) translateY(-10%);animation:grid 8s linear infinite;mask-image:radial-gradient(closest-side,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent 80%)}
+@keyframes grid{to{background-position:0 44px}}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:fl 9s ease-in-out infinite}
+.orb.a{width:260px;height:260px;background:#6d8bff;left:-70px;top:12%}.orb.b{width:220px;height:220px;background:#a78bfa;right:-60px;bottom:14%;animation-delay:-4s}
+@keyframes fl{50%{transform:translate(30px,-34px) scale(1.15)}}
+.sym{position:absolute;font-family:ui-monospace,Menlo,monospace;font-weight:800;color:rgba(167,139,250,.28);animation:rise linear infinite;user-select:none}
+@keyframes rise{from{transform:translateY(40px);opacity:0}15%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
+.intro .in{position:relative;z-index:2;max-width:640px}
+.i-k{display:inline-block;color:#a78bfa;font-weight:800;letter-spacing:.3em;font-size:.78rem;text-transform:uppercase;opacity:0;animation:up .8s .2s forwards;border:1px solid rgba(167,139,250,.4);padding:6px 14px;border-radius:999px}
+.i-t{font-size:clamp(2.3rem,12vw,4.6rem);line-height:1.02;margin:22px 0 6px;font-weight:900;color:#eceef4;letter-spacing:-.02em}
+.i-t .w{display:inline-block;overflow:hidden;vertical-align:bottom}.i-t .w i{display:inline-block;font-style:normal;transform:translateY(110%);animation:rv .9s cubic-bezier(.2,.9,.2,1) forwards}
+.i-t .w:nth-child(1) i{animation-delay:.6s}.i-t .w:nth-child(2) i{animation-delay:.75s}.i-t .w:nth-child(3) i{animation-delay:.9s}
+@keyframes rv{to{transform:none}}
+.i-sub{color:#9aa1b5;margin:12px auto 0;max-width:26em;opacity:0;animation:up .9s 1.5s forwards}
+.i-who{margin:26px 0 0;opacity:0;animation:up .9s 1.9s forwards}
+.i-who small{display:block;color:#9aa1b5;letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;margin-bottom:6px}
+.i-who b{font-size:clamp(2rem,11vw,3.6rem);font-weight:900;background:linear-gradient(100deg,#a78bfa,#6d8bff,#c4b5fd,#a78bfa);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
+@keyframes sh{to{background-position:-250% 0}}
+.i-who i{display:block;height:3px;width:0;margin:10px auto 0;background:linear-gradient(90deg,transparent,#a78bfa,transparent);animation:ln 1.2s 2.4s forwards}
+@keyframes ln{to{width:min(70%,300px)}}
+.i-go{position:absolute;z-index:2;left:0;right:0;bottom:22px;text-align:center;color:#a78bfa;font-weight:700;text-decoration:none;opacity:0;animation:up .8s 3s forwards}
+.i-go span{display:block;font-size:1.5rem;animation:bnc 1.4s infinite}
+@keyframes bnc{50%{transform:translateY(7px)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.badge.es{background:var(--o);color:#1a1200}
+.badge.sv{background:transparent;color:var(--bl);border:1px solid var(--bl)}
+.legend{display:grid;gap:8px;margin:18px 0 4px}
+.legend div{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.legend p{margin:0;font-size:.95rem}
+details.sv{background:var(--card);border:1px dashed var(--bl);border-radius:14px;margin:14px 0;padding:0}
+details.sv summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;min-height:48px}
+details.sv summary::-webkit-details-marker{display:none}
+details.sv summary::after{content:"＋";margin-left:auto;color:var(--bl)}
+details.sv[open] summary::after{content:"－"}
+details.sv .bd2{padding:0 14px 14px;color:var(--mut)}
+details.sv .bd2 p{margin:6px 0}
+.box.sv{border-style:dashed;border-color:var(--bl)}
+.box.sv h3{color:var(--bl)}
+</style>
+<section class="intro" aria-label="Ouverture">
+<div class="orb a"></div><div class="orb b"></div>
+<span class="sym" style="left:8%;font-size:2rem;animation-duration:11s">&lt;/&gt;</span><span class="sym" style="left:26%;font-size:1.4rem;animation-duration:9s;animation-delay:-3s">{ }</span><span class="sym" style="left:48%;font-size:2.4rem;animation-duration:13s;animation-delay:-6s">;</span><span class="sym" style="left:68%;font-size:1.6rem;animation-duration:10s;animation-delay:-2s">#</span><span class="sym" style="left:86%;font-size:2rem;animation-duration:12s;animation-delay:-8s">=&gt;</span>
+<div class="in">
+<span class="i-k">Le Bunker · Formation IA</span>
+<h1 class="i-t"><span class="w"><i>L'IA,</i></span> <span class="w"><i>sans le</i></span><br><span class="w"><i>jargon</i></span></h1>
+<p class="i-sub">Comment ça marche vraiment, en version courte. Retiens juste les cadres.</p>
+<div class="i-who"><small>Module</small><b id="who"></b><i></i></div>
+</div>
+<a class="i-go" href="#start">Commencer<span>⌄</span></a>
+</section>
+<div id="start"></div>
+<div class="legend2">
+<div class="a"><b>🎯 À retenir</b> : un cadre brillant comme celui-ci. C'est la seule chose à garder en tête.</div>
+<div class="b"><b>👀 Survol</b> : le reste. Tu regardes, tu testes, tu t'amuses. Rien à apprendre par cœur.</div>
+</div>
+<style>
+.lv{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;margin-left:6px}
+.lv.es{background:var(--o);color:#1a1200}
+.lv.sv{background:transparent;color:var(--mut);border:1px solid var(--ln)}
+.step .brief{color:var(--mut);font-size:.98rem}
+.key{background:linear-gradient(135deg,rgba(167,139,250,.16),rgba(109,139,255,.1));border:1.5px solid var(--o);border-radius:16px;padding:14px 16px;margin:16px 0;box-shadow:0 0 28px rgba(167,139,250,.12)}
+.key h3{margin:0 0 6px;color:var(--o);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.key p{margin:8px 0}
+.legend2{display:grid;gap:8px;margin:18px 0 4px}
+.legend2 div{border-radius:14px;padding:12px 14px;font-size:.95rem}
+.legend2 .a{border:1.5px solid var(--o);background:rgba(167,139,250,.1)}
+.legend2 .b{border:1px solid var(--ln);background:var(--card);color:var(--mut)}
+.legend2 b{color:var(--tx)}
+</style>
+<style>
+.part{color:var(--o);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 10px;padding:6px 0;border-top:1px solid var(--ln)}
+.bar .dots{gap:3px}.bar a{width:22px;height:22px;font-size:.66rem}
+</style>
+<nav class="bar" id="bar"><div class="dots" id="dots"></div><div class="pg"><i id="pgi"></i></div></nav>
+
+<style>
+.step{padding:34px 0 6px;scroll-margin-top:70px}
+.step .n{display:inline-block;background:var(--o);color:#1a1200;font-weight:800;border-radius:999px;padding:2px 12px;font-size:.85rem}
+.step h2{font-size:1.65rem;line-height:1.2;margin:8px 0 6px}
+.step p{margin:8px 0}
+.big{font-size:1.1rem}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.box h3{margin:0 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--o)}
+.tip{border-left:3px solid var(--o);padding:2px 0 2px 12px;margin:14px 0;color:var(--mut)}
+.tip b{color:var(--tx)}
+code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code{background:#0b0d12;color:#d7dbe8;border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:.88rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:3em;margin:0}
+.code .t{color:#ff9c5b}.code .a{color:#7fd1ff}.code .s{color:#8ee08e}.code .c{color:#7d8499}.code .p{color:#ffd166}
+.btn{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--o);background:transparent;color:var(--o);padding:10px 14px;min-height:46px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.fill{background:var(--o);color:#1a1200}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cols{display:grid;gap:10px}
+@media(min-width:620px){.cols.c2{grid-template-columns:1fr 1fr}}
+.pill{display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:.85rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+</style>
+
+<!-- ÉTAPE 1 -->
+<section class="step reveal" id="e1">
+<span class="n">Étape 1</span> <span class="lv es">🎯 À retenir</span><h2>L'IA : le LLM</h2>
+<p class="big">Claude, Muse, ChatGPT… ce sont des <b>LLM</b> : de « grands modèles de langage ». Ils ont lu énormément de textes et de code. Leur seul truc : <b>deviner le mot suivant</b>, très bien, encore et encore.</p>
+<style>
+.pred{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.pred .sn{font-size:1.15rem;margin-bottom:10px}.pred .sn u{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--o);color:var(--o);text-align:center;text-decoration:none;font-weight:800}
+.pr{display:grid;grid-template-columns:5.5em 1fr 3em;gap:8px;align-items:center;margin:6px 0;font-size:.95rem}
+.pr i{display:block;height:12px;border-radius:8px;background:var(--ln);overflow:hidden}.pr i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.pr span:last-child{color:var(--mut);text-align:right}
+</style>
+<div class="pred"><div class="sn">Le chat boit du <u id="pw">…</u></div>
+<div id="pbars"></div>
+<div class="row"><button class="btn fill" id="pgo">🔮 Deviner la suite</button><button class="btn" id="pnx">Autre phrase</button></div></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>L'IA <b>ne réfléchit pas comme un humain</b> : elle choisit la suite la plus probable. Elle peut donc <b>se tromper avec aplomb</b>. C'est toi qui testes et qui vérifies.</p>
+<p>Ta phrase s'appelle un <b>prompt</b> : plus il est précis, meilleur est le résultat.</p></div>
+<p class="brief">Pour survoler : elle ne connaît que ce qu'elle a lu avant son entraînement. Pour du récent, il lui faut une recherche sur internet.</p>
+</section>
+<section class="step reveal" id="e2">
+<span class="n">Étape 2</span> <span class="lv es">🎯 À retenir</span><h2>L'IA et les langages</h2>
+<p class="big">Avant, pour faire un site il fallait <b>apprendre</b> HTML, CSS et JavaScript, ouvrir un éditeur et tout taper. Maintenant, ce n'est plus obligé : tu <b>décris</b>, l'IA écrit.</p>
+<style>
+.gen{display:grid;gap:10px;margin:14px 0}
+@media(min-width:620px){.gen{grid-template-columns:1fr 1fr}}
+.gen .pm{background:var(--card);border:1px solid var(--o);border-radius:14px;padding:12px;font-weight:700}
+.gen .pm small{display:block;color:var(--o);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+</style>
+<div class="gen"><div class="pm"><small>Ta demande</small>« Un bouton orange qui dit Salut, avec des coins bien ronds. »</div>
+<pre class="code" id="gcode" style="min-height:8.5em"></pre></div>
+<div class="res2" id="gres" style="background:#fff;border-radius:12px;min-height:70px;display:grid;place-items:center;padding:12px"><span style="color:#8a90a2;font-style:italic">Le résultat s'affichera ici</span></div>
+<div class="row"><button class="btn fill" id="ggo">🤖 Demander à l'IA</button></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>L'IA a lu du code dans <b>tous les langages</b>. Elle les connaît pour toi. Toi, tu dois savoir <b>ce que tu veux</b>, et reconnaître si le résultat est bon.</p>
+<p>Comprendre les bases (HTML, CSS, JS) sert à <b>mieux demander</b> et à <b>corriger</b>, pas à tout taper à la main.</p></div>
+</section>
+<section class="step reveal" id="e3">
+<span class="n">Étape 3</span> <span class="lv es">🎯 À retenir</span><h2>MCP : les branchements</h2>
+<p class="big">Un LLM seul ne fait que parler. Le <b>MCP</b> (Model Context Protocol) est une <b>prise standard</b> : elle permet à l'IA de se brancher à tes outils (GitHub, Drive, Netlify…) et d'<b>agir</b> dedans.</p>
+<style>
+.mcp{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.mcp .hub{text-align:center;font-weight:800;margin-bottom:8px}
+.mcp .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mcp .tabs button{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);padding:10px 14px;min-height:46px;cursor:pointer}
+.mcp .tabs button.on{border-color:var(--o);color:var(--o);box-shadow:0 0 16px rgba(167,139,250,.25)}
+.mcp .cord{height:26px;margin:2px auto;width:4px;background:linear-gradient(var(--o),transparent);animation:pl2 1.6s infinite}
+@keyframes pl2{50%{opacity:.3}}
+#mcpx{text-align:center;min-height:4.5em;color:var(--mut)}
+</style>
+<div class="mcp"><div class="hub">🤖 L'IA</div><div class="cord"></div>
+<div class="tabs" id="mtabs"><button data-m="gh" class="on">GitHub</button><button data-m="dr">Drive</button><button data-m="nl">Netlify</button><button data-m="dc">Discord</button></div>
+<p id="mcpx"></p></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>Sans MCP, l'IA <b>parle</b>. Avec MCP, elle <b>fait</b> : elle lit tes fichiers, envoie du code, met en ligne.</p>
+<p>Plus elle a de pouvoir, plus il faut de <b>prudence</b> : tu choisis ce que tu branches, et tu ne donnes jamais ton mot de passe.</p></div>
+</section>
+<section class="step reveal" id="e4">
+<span class="n">Étape 4</span> <span class="lv es">🎯 À retenir</span><h2>L'IA en local</h2>
+<p class="big">Claude tourne sur les serveurs d'Anthropic : c'est le <b>cloud</b>. Mais on peut aussi faire tourner un modèle <b>chez soi</b>, sur son PC : c'est l'IA <b>en local</b>.</p>
+<style>
+.loc{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.loc .sw2{display:flex;gap:8px;margin-bottom:10px}
+.loc .sw2 button{flex:1;font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);padding:10px;min-height:46px;cursor:pointer}
+.loc .sw2 button.on{border-color:var(--o);color:var(--o);background:rgba(167,139,250,.1)}
+.loc table td:first-child{color:var(--mut);width:36%}
+</style>
+<div class="loc"><div class="sw2" id="lsw"><button data-l="cl" class="on">☁️ Cloud</button><button data-l="lo">💻 Local</button></div><table id="ltb"></table></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p><b>Cloud</b> = le plus puissant, mais il faut internet et tes données partent chez quelqu'un d'autre.</p>
+<p><b>Local</b> = privé et sans internet, mais plus faible et il demande une machine costaude.</p></div>
+<p class="brief">Pour survoler : des outils comme Ollama ou LM Studio permettent de lancer un modèle en local.</p>
+</section>
+<section class="step reveal" id="e5">
+<span class="n">Quiz</span><h2>Questions-réponses</h2>
+<p class="big">6 questions. Touche ta réponse, tu sais tout de suite si c'est bon et pourquoi.</p>
+<style>
+.q{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
+.q .cnt{color:var(--mut);font-size:.85rem;font-weight:700}
+.q h3{margin:6px 0 12px;font-size:1.15rem;line-height:1.35}
+.q .o{display:block;width:100%;text-align:left;font:inherit;background:transparent;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0;min-height:48px;cursor:pointer}
+.q .o.ok{border-color:var(--ok);background:rgba(76,214,148,.12)}.q .o.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.q .ex{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(167,139,250,.1);display:none}
+.q .ex.show{display:block}
+.qb{height:6px;background:var(--ln);border-radius:6px;overflow:hidden}.qb i{display:block;height:100%;width:0;background:var(--o);transition:width .3s}
+.score{text-align:center;padding:26px 16px}.score .sc{font-size:3rem;font-weight:800;color:var(--o)}
+</style>
+<div class="qb"><i id="qbi"></i></div>
+<div id="qz"></div>
+</section>
+</div>
+
+<script>
+(function(){
+var MOD='3 / 4';document.getElementById('who').textContent=MOD;
+// ---- barre de navigation
+var steps=['e1','e2','e3','e4','e5'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
+steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<4?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
+var seen={};
+function upd(){
+  var best=null,y=window.innerHeight*0.35;
+  steps.forEach(function(id){var r=document.getElementById(id).getBoundingClientRect();if(r.top<y){best=id;seen[id]=1}});
+  dots.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.id===best);a.classList.toggle('done',!!seen[a.dataset.id]&&a.dataset.id!==best)});
+  var h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);pgi.style.width=Math.min(100,Math.max(0,p*100))+'%';
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+// ---- apparition
+try{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.05});
+document.querySelectorAll('.reveal').forEach(function(s){io.observe(s)})}catch(e){document.querySelectorAll('.reveal').forEach(function(s){s.classList.add('in')})}
+// ---- LLM : deviner la suite
+var PS=[['Le chat boit du',[['lait',72],['café',9],['sang',6],['vin',4]],'lait'],['Paris est la capitale de la',[['France',95],['mode',2],['joie',1],['Chine',1]],'France'],['Il pleut, prends ton',[['parapluie',81],['manteau',10],['vélo',4],['passeport',1]],'parapluie']],pi=0;
+function psetup(){var p=PS[pi];document.querySelector('.pred .sn').innerHTML=p[0]+' <u id="pw">…</u>';var h='';p[1].forEach(function(o){h+='<div class="pr"><span>'+o[0]+'</span><i><b data-w="'+o[1]+'"></b></i><span>'+o[1]+' %</span></div>'});document.getElementById('pbars').innerHTML=h}
+document.getElementById('pgo').onclick=function(){document.querySelectorAll('#pbars b').forEach(function(b){b.style.width=b.dataset.w+'%'});document.getElementById('pw').textContent=PS[pi][2]};
+document.getElementById('pnx').onclick=function(){pi=(pi+1)%PS.length;psetup()};psetup();
+// ---- IA qui écrit du code
+var GC='<span class="t">&lt;button</span> <span class="a">style</span>=<span class="s">"background:orange;\n  border-radius:30px;\n  border:0; padding:12px 24px;"</span><span class="t">&gt;</span>\nSalut\n<span class="t">&lt;/button&gt;</span>';
+var gT=null;
+document.getElementById('ggo').onclick=function(){clearInterval(gT);var c=document.getElementById('gcode'),r=document.getElementById('gres');c.innerHTML='<span class="c">L\'IA écrit…</span>';r.innerHTML='<span style="color:#8a90a2;font-style:italic">…</span>';var plain=GC.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>');var i=0;gT=setInterval(function(){i+=4;c.textContent=plain.slice(0,i);if(i>=plain.length){clearInterval(gT);c.innerHTML=GC;r.innerHTML='<button style="background:orange;border-radius:30px;border:0;padding:12px 24px;font:inherit;font-weight:700;color:#1b1d26">Salut</button>'}},30)};
+// ---- MCP
+var MX={gh:'GitHub : l\'IA lit ton code, le modifie et l\'envoie sur ta branche.',dr:'Drive : l\'IA retrouve tes fichiers et en crée de nouveaux.',nl:'Netlify : l\'IA met ta page en ligne et te donne le lien.',dc:'Discord : l\'IA peut lire et écrire dans un salon, si tu lui en donnes le droit.'};
+function mset(k){document.getElementById('mcpx').textContent=MX[k];document.querySelectorAll('#mtabs button').forEach(function(b){b.classList.toggle('on',b.dataset.m===k)})}
+document.querySelectorAll('#mtabs button').forEach(function(b){b.onclick=function(){mset(b.dataset.m)}});mset('gh');
+// ---- local vs cloud
+var LT={cl:[['Puissance','Très forte'],['Internet','Obligatoire'],['Tes données','Envoyées au service'],['Prix','Abonnement'],['Matériel','Un simple téléphone']],lo:[['Puissance','Plus faible'],['Internet','Pas besoin'],['Tes données','Restent chez toi'],['Prix','Gratuit, mais ton PC chauffe'],['Matériel','Un PC costaud']]};
+function lset(k){document.getElementById('ltb').innerHTML=LT[k].map(function(r){return '<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td></tr>'}).join('');document.querySelectorAll('#lsw button').forEach(function(b){b.classList.toggle('on',b.dataset.l===k)})}
+document.querySelectorAll('#lsw button').forEach(function(b){b.onclick=function(){lset(b.dataset.l)}});lset('cl');
+// ---- quiz
+var Q=[
+["Un LLM, comment choisit-il ses mots ?", ["Il devine la suite la plus probable", "Il cherche la vérité dans une encyclopédie", "Il réfléchit comme un humain"], 0, "Il prédit la suite la plus probable, d’où le risque de se tromper avec aplomb."],
+["L’IA te donne un résultat faux. Que fais-tu ?", ["Tu lui dis précisément ce qui ne va pas pour qu’elle corrige", "Tu abandonnes", "Tu lui donnes ton mot de passe"], 0, "Tu es le chef : tu testes, tu expliques le problème, elle corrige. Et jamais de mot de passe."],
+["Pourquoi comprendre HTML, CSS et JavaScript si l’IA écrit le code ?", ["Pour mieux demander et pour corriger", "Pour tout retaper à la main", "C’est inutile"], 0, "Tu dois savoir ce que tu veux et reconnaître un bon résultat."],
+["À quoi sert un MCP ?", ["À brancher l’IA à tes outils pour qu’elle puisse agir", "À rendre l’IA plus rapide", "À copier des fichiers sur le PC"], 0, "C’est la prise standard : l’IA lit, écrit, met en ligne dans GitHub, Drive, Netlify…"],
+["Quel est l’avantage d’une IA en local ?", ["Elle est plus puissante que le cloud", "Tes données restent chez toi, et pas besoin d’internet", "Elle ne se trompe jamais"], 1, "Local = privé et hors ligne, mais plus faible que les gros modèles du cloud."],
+["Plus on donne de pouvoir à l’IA (MCP), plus il faut…", ["De la prudence : tu choisis ce que tu branches", "De vitesse", "De mots de passe partagés"], 0, "Tu contrôles ce que tu branches, et tu ne donnes jamais ton mot de passe."]
+];
+var qz=document.getElementById('qz'),qi=0,sc=0,qbi=document.getElementById('qbi');
+function showQ(){
+  qbi.style.width=(qi/Q.length*100)+'%';
+  if(qi>=Q.length){var m=sc>=5?'Tu as tout compris. 🔥':sc>=3?'Solide. Relis juste ce qui t\'a échappé.':sc>=3?'Pas mal. Reprends les étapes où tu as hésité.':'Rien de grave : refais le parcours doucement et réessaie.';
+    qz.innerHTML='<div class="q score"><div class="sc">'+sc+' / '+Q.length+'</div><p class="big">'+m+'</p><button class="btn fill" id="qre">Rejouer le quiz</button></div>';
+    document.getElementById('qre').onclick=function(){qi=0;sc=0;showQ()};return}
+  var q=Q[qi];
+  qz.innerHTML='<div class="q"><div class="cnt">Question '+(qi+1)+' / '+Q.length+'</div><h3></h3><div id="qo"></div><div class="ex" id="qx"></div><div class="row"><button class="btn fill" id="qn" style="display:none">Suivant ➜</button></div></div>';
+  qz.querySelector('h3').textContent=q[0];
+  q[1].forEach(function(t,i){var b=document.createElement('button');b.className='o';b.textContent=t;b.onclick=function(){answer(i)};document.getElementById('qo').appendChild(b)});
+}
+function answer(i){
+  var q=Q[qi],bs=document.querySelectorAll('#qo .o');if(bs[0].disabled)return;
+  bs.forEach(function(b,k){b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===i)b.classList.add('ko')});
+  if(i===q[2])sc++;
+  var x=document.getElementById('qx');x.textContent=(i===q[2]?'✅ Bonne réponse. ':'❌ Pas tout à fait. ')+q[3];x.classList.add('show');
+  var nb=document.getElementById('qn');nb.style.display='';nb.textContent=qi===Q.length-1?'Voir mon score':'Suivant ➜';nb.onclick=function(){qi++;showQ()};
+}
+showQ();
+})();
+</script>
+</body>
+</html>
