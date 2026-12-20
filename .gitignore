@@ -4,3 +4,4 @@ public/_packs
 test-results
 playwright-report
 .DS_Store
+.cache

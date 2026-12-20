@@ -10,7 +10,8 @@
     "test": "playwright test --trace off",
     "captures": "node scripts/captures.mjs",
     "mesures": "node scripts/mesures.mjs",
-    "modeles": "node scripts/modeles.mjs"
+    "modeles": "node scripts/modeles.mjs",
+    "textures": "node scripts/textures.mjs"
   },
   "dependencies": {
     "recast-navigation": "^0.44.0",

@@ -17,7 +17,7 @@ export const PROFILS = {
 // Passe finale : vignette, grain, vue trouble (faim, panique), chaleur (planète), désaturation (souvenirs).
 const PasseFinale = {
   uniforms: {
-    tDiffuse: { value: null }, uTemps: { value: 0 }, uVignette: { value: 0.9 }, uGrain: { value: 0.045 },
+    tDiffuse: { value: null }, uTemps: { value: 0 }, uVignette: { value: 0.9 }, uGrain: { value: 0.028 },
     uTrouble: { value: 0 }, uChaleur: { value: 0 }, uDesat: { value: 0 }, uPouls: { value: 0 },
     uTeinte: { value: new THREE.Vector3(1, 1, 1) }, uAspect: { value: 1 },
   },

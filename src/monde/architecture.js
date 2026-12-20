@@ -1,0 +1,246 @@
+// Construit le vaisseau à partir du plan (donnees/vaisseau.json) : sols, murs, pilastres, portes, lampes.
+// Les pièces répétées (modules de mur, pilastres, bandes, appliques) sont dessinées en instancing.
+import * as THREE from 'three';
+import { alea } from '../noyau/outils.js';
+import { lueur, reglerLueur } from './materiaux.js';
+
+const EP = 0.32;          // épaisseur des murs
+const H_PORTE = 2.5;      // hauteur du passage des portes
+const MODULE = 2;         // largeur d'un module de mur (la texture fait 2 m)
+
+function boiteMur(H) {
+  const g = new THREE.BoxGeometry(MODULE, H, EP); g.translate(0, H / 2, 0);
+  // Faces +x, -x, +y, -y : on les envoie dans un coin sombre de la texture (ce sont les tranches).
+  const uv = g.attributes.uv;
+  for (let face = 0; face < 6; face++) {
+    if (face === 4 || face === 5) continue; // +z et -z gardent la texture entière
+    for (let k = 0; k < 4; k++) { const i = face * 4 + k; uv.setXY(i, 0.01 + uv.getX(i) * 0.02, 0.02 + uv.getY(i) * 0.03); }
+  }
+  return g;
+}
+
+/** Texte peint au sol devant une porte (lisible vu de dessus). */
+function etiquetteSol(texte, couleur = '#ffb454') {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const c = cv.getContext('2d');
+  c.fillStyle = couleur; c.globalAlpha = 0.85; c.font = '600 44px "Exo 2 Variable", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(texte.split('').join('\u200a'), 256, 52);
+  c.globalAlpha = 0.5; c.fillRect(40, 10, 432, 3); c.fillRect(40, 84, 432, 3);
+  // Usure : on gratte la peinture.
+  c.globalCompositeOperation = 'destination-out'; const R = alea(texte.length * 97 + texte.charCodeAt(0));
+  for (let i = 0; i < 260; i++) { c.globalAlpha = R() * 0.7; c.fillRect(R() * 512, R() * 96, 1 + R() * 14, 1 + R() * 3); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.36), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, color: new THREE.Color(1.6, 1.6, 1.6) }));
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 2;
+  return m;
+}
+
+/** Une porte coulissante à deux battants (ou une simple arche, ou une façade condamnée). */
+export class Porte {
+  constructor(def, plan, mat, pieces) {
+    this.def = def; this.id = def.id; this.etat = def.etat; this.largeur = def.largeur; this.sens = def.sens;
+    this.x = def.pos[0]; this.z = def.pos[1]; this.ouverture = this.etat === 'arche' ? 1 : 0; this.cible = this.ouverture;
+    this.facade = def.pieces[1] === null; this.interaction = def.interaction || null;
+    const g = this.groupe = new THREE.Group(); g.position.set(this.x, 0, this.z); if (this.sens === 'z') g.rotation.y = Math.PI / 2;
+    g.name = 'porte:' + this.id;
+    const L = this.largeur, H = plan.hauteurMur;
+    // Façade condamnée : posée contre le mur, du côté de la pièce.
+    let dec = 0;
+    if (this.facade) { const p = pieces.get(def.pieces[0]), cx = (p.rect[0] + p.rect[2]) / 2, cz = (p.rect[1] + p.rect[3]) / 2; const cote = this.sens === 'z' ? Math.sign(cx - this.x) : Math.sign(cz - this.z); dec = (this.sens === 'z' ? -cote : cote) * (EP / 2 + 0.03); this.cote = cote; }
+    const cadre = new THREE.Group(); cadre.position.z = dec; g.add(cadre);
+    const prof = this.facade ? 0.14 : EP + 0.18;
+    for (const s of [-1, 1]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, H_PORTE + 0.1, prof), mat.metalCoupe); m.position.set(s * (L / 2 + 0.12), (H_PORTE + 0.1) / 2, 0); m.castShadow = true; cadre.add(m);
+      const filet = new THREE.Mesh(new THREE.BoxGeometry(0.05, H_PORTE, prof + 0.02), mat.laitonCoupe); filet.position.set(s * (L / 2 + 0.005), H_PORTE / 2, 0); cadre.add(filet);
+    }
+    const linteau = new THREE.Mesh(new THREE.BoxGeometry(L + 0.48, H - H_PORTE, prof), mat.metalCoupe); linteau.position.set(0, H_PORTE + (H - H_PORTE) / 2, 0); cadre.add(linteau);
+    // Voyant : une barre lumineuse au-dessus du passage, et deux témoins sur les montants.
+    this.matVoyant = lueur('#6fe3e1', 2, { coupe: true });
+    const barre = new THREE.Mesh(new THREE.BoxGeometry(L * 0.5, 0.06, prof + 0.04), this.matVoyant); barre.position.set(0, H_PORTE + 0.16, 0); cadre.add(barre);
+    for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, prof + 0.04), this.matVoyant); t.position.set(s * (L / 2 + 0.12), 0.72, 0); cadre.add(t); }
+    // Seuil au sol.
+    const seuil = new THREE.Mesh(new THREE.BoxGeometry(L, 0.03, EP + 0.3), mat.laiton); seuil.position.y = 0.015; if (!this.facade) g.add(seuil);
+    this.battants = [];
+    if (this.etat !== 'arche') {
+      for (const s of [-1, 1]) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(L / 2, H_PORTE, 0.1), mat.porte); b.position.set(s * L / 4, H_PORTE / 2, dec); b.castShadow = true;
+        const uv = b.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.26 + uv.getX(i) * 0.22, 0.09 + uv.getY(i) * 0.2);
+        const joint = new THREE.Mesh(new THREE.BoxGeometry(0.04, H_PORTE * 0.86, 0.13), mat.laitonCoupe); joint.position.set(-s * (L / 4 - 0.06), 0, 0); b.add(joint);
+        b.userData.cote = s; g.add(b); this.battants.push(b);
+      }
+    }
+    if (def.etiquette) {
+      const e = etiquetteSol(def.etiquette, this.etat === 'verrouillee' ? '#ff6a5a' : '#ffb454');
+      // L'étiquette est peinte dans le couloir, juste devant la porte.
+      const p = pieces.get(def.pieces[0]), cx = (p.rect[0] + p.rect[2]) / 2, cz = (p.rect[1] + p.rect[3]) / 2;
+      const vx = this.sens === 'z' ? Math.sign(cx - this.x) : 0, vz = this.sens === 'x' ? Math.sign(cz - this.z) : 0;
+      e.position.set(this.x + vx * 1.15, 0.012, this.z + vz * 0.8);
+      // Sur une porte de côté, le texte est tourné pour se lire dans le sens du couloir.
+      if (this.sens === 'z') e.rotation.z = Math.PI / 2 * -vx;
+      this.etiquette = e; this.pieceEtiquette = def.pieces[0];
+    }
+    this.majVoyant();
+  }
+  majVoyant() {
+    const c = { auto: ['#6fe3e1', 1.6], ouverte: ['#6fe3e1', 1.6], morte: ['#3a1a10', 0.25], verrouillee: ['#ff4a3a', 1.8], fermee: ['#ffb454', 1.4], arche: ['#ffb454', 0.8] }[this.etat] || ['#ffffff', 1];
+    reglerLueur(this.matVoyant, c[1], c[0]);
+  }
+  definirEtat(etat) { this.etat = etat; if (etat === 'ouverte') this.cible = 1; if (etat === 'fermee' || etat === 'morte' || etat === 'verrouillee') this.cible = 0; this.majVoyant(); }
+  /** Vrai si on ne peut pas passer (porte fermée ou façade). */
+  get bloque() { return this.facade || this.ouverture < 0.55; }
+  /** Segment de la porte dans le plan, pour couper les chemins. */
+  get segment() { const d = this.largeur / 2 + 0.2; return this.sens === 'x' ? [this.x - d, this.z, this.x + d, this.z] : [this.x, this.z - d, this.x, this.z + d]; }
+  maj(dt, joueur, audio) {
+    if (this.etat === 'auto' && joueur) {
+      const d = Math.hypot(joueur.x - this.x, joueur.z - this.z), veut = d < 2.7 ? 1 : d > 3.6 ? 0 : this.cible;
+      if (veut !== this.cible) { this.cible = veut; audio?.jouer(veut ? 'porte_ouvre' : 'porte_ferme', { volume: 0.5, hasard: 0.06 }); }
+    }
+    if (this.ouverture !== this.cible) {
+      const v = this.etat === 'ouverte' && this.lente ? 0.36 : 1.5;
+      this.ouverture = this.cible > this.ouverture ? Math.min(this.cible, this.ouverture + dt * v) : Math.max(this.cible, this.ouverture - dt * v);
+      const e = this.ouverture * this.ouverture * (3 - 2 * this.ouverture);
+      for (const b of this.battants) b.position.x = b.userData.cote * (this.largeur / 4 + e * (this.largeur / 2 - 0.04));
+    }
+  }
+}
+
+/**
+ * @returns l'architecture complète : groupes par zone, portes, lampes, murs (pour la navigation), fonctions utiles.
+ */
+export function construireArchitecture(plan, mat) {
+  const H = plan.hauteurMur, R = alea(2026);
+  const racine = new THREE.Group(); racine.name = 'vaisseau';
+  const pieces = new Map(), zones = new Map();
+  for (const [id, z] of Object.entries(plan.zones)) { const g = new THREE.Group(); g.name = 'zone:' + id; racine.add(g); zones.set(id, { id, ...z, groupe: g, pieces: [], voisines: new Set(), lampes: [], murs: [] }); }
+  for (const p of plan.pieces) { const piece = { ...p, cx: (p.rect[0] + p.rect[2]) / 2, cz: (p.rect[1] + p.rect[3]) / 2 }; pieces.set(p.id, piece); zones.get(p.zone).pieces.push(piece); }
+  for (const d of plan.portes) { const [a, b] = d.pieces; if (a && b) { const za = pieces.get(a).zone, zb = pieces.get(b).zone; if (za !== zb) { zones.get(za).voisines.add(zb); zones.get(zb).voisines.add(za); } } }
+
+  // ----- Sols -----
+  for (const p of pieces.values()) {
+    const [x0, z0, x1, z1] = p.rect, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); g.translate(p.cx, 0, p.cz);
+    const pos = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 2, pos.getZ(i) / 2);
+    const m = new THREE.Mesh(g, mat.sol); m.receiveShadow = true; m.name = 'sol:' + p.id; m.userData.sol = true;
+    zones.get(p.zone).groupe.add(m); p.sol = m;
+  }
+
+  // ----- Murs : on découpe chaque ligne de mur en tronçons, on retire les portes -----
+  const lignes = new Map();
+  const ajouter = (type, coord, a, b, piece) => { const k = type + ':' + coord; if (!lignes.has(k)) lignes.set(k, { type, coord, inter: [] }); lignes.get(k).inter.push({ a, b, piece }); };
+  for (const p of pieces.values()) { const [x0, z0, x1, z1] = p.rect; ajouter('h', z0, x0, x1, p); ajouter('h', z1, x0, x1, p); ajouter('v', x0, z0, z1, p); ajouter('v', x1, z0, z1, p); }
+  const troncons = []; // { type, coord, a, b, pieces:[...], baie }
+  for (const l of lignes.values()) {
+    const bornes = [...new Set(l.inter.flatMap((i) => [i.a, i.b]))].sort((x, y) => x - y);
+    for (let i = 0; i < bornes.length - 1; i++) {
+      const a = bornes[i], b = bornes[i + 1], mi = (a + b) / 2, prop = l.inter.filter((t) => t.a < mi && t.b > mi).map((t) => t.piece);
+      if (!prop.length) continue;
+      // Les ouvertures (portes qui traversent) sur ce tronçon.
+      const trous = plan.portes.filter((d) => d.pieces[1] !== null && (d.sens === 'x' ? 'h' : 'v') === l.type && Math.abs((l.type === 'h' ? d.pos[1] : d.pos[0]) - l.coord) < 0.01)
+        .map((d) => { const c = l.type === 'h' ? d.pos[0] : d.pos[1]; return [c - d.largeur / 2 - 0.24, c + d.largeur / 2 + 0.24]; }).filter(([ta, tb]) => tb > a && ta < b).sort((x, y) => x[0] - y[0]);
+      let debut = a; const baie = prop.some((p) => (p.baie === 'nord' && l.type === 'h' && l.coord === p.rect[1]));
+      for (const [ta, tb] of trous) { if (ta > debut + 0.05) troncons.push({ type: l.type, coord: l.coord, a: debut, b: ta, pieces: prop, baie }); debut = Math.max(debut, tb); }
+      if (b > debut + 0.05) troncons.push({ type: l.type, coord: l.coord, a: debut, b, pieces: prop, baie });
+    }
+  }
+  // Modules par groupe de zones (un mur mitoyen appartient à deux zones).
+  const lots = new Map(), murs = [], modules = [];
+  for (const t of troncons) {
+    const zs = [...new Set(t.pieces.map((p) => p.zone))].sort(), cle = zs.join('|');
+    if (!lots.has(cle)) lots.set(cle, { zones: zs, murs: [], pilastres: [], baies: [] });
+    const lot = lots.get(cle), L = t.b - t.a, n = Math.max(1, Math.round(L / MODULE)), pas = L / n;
+    murs.push(t.type === 'h' ? { x0: t.a, z0: t.coord - EP / 2, x1: t.b, z1: t.coord + EP / 2, baie: t.baie } : { x0: t.coord - EP / 2, z0: t.a, x1: t.coord + EP / 2, z1: t.b, baie: t.baie });
+    for (let i = 0; i < n; i++) {
+      const c = t.a + pas * (i + 0.5), mod = { type: t.type, x: t.type === 'h' ? c : t.coord, z: t.type === 'h' ? t.coord : c, long: pas, pieces: t.pieces, baie: t.baie };
+      (t.baie ? lot.baies : lot.murs).push(mod); modules.push(mod);
+      if (i > 0 && !t.baie) lot.pilastres.push({ type: t.type, x: t.type === 'h' ? t.a + pas * i : t.coord, z: t.type === 'h' ? t.coord : t.a + pas * i });
+    }
+  }
+  const gMur = boiteMur(H), gPil = new THREE.BoxGeometry(0.26, H, EP + 0.16); gPil.translate(0, H / 2, 0);
+  const gAllege = new THREE.BoxGeometry(MODULE, 0.85, EP + 0.1); gAllege.translate(0, 0.425, 0);
+  const gMeneau = new THREE.BoxGeometry(0.01, 0.01, 0.01); // les montants de la baie sont posés par la scène
+  const tmp = new THREE.Object3D();
+  const instancier = (geo, matiere, liste, placer) => { if (!liste.length) return null; const im = new THREE.InstancedMesh(geo, matiere, liste.length); liste.forEach((e, i) => { placer(e); tmp.updateMatrix(); im.setMatrixAt(i, tmp.matrix); }); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; return im; };
+  const groupesMurs = [];
+  for (const lot of lots.values()) {
+    const g = new THREE.Group(); g.name = 'murs:' + lot.zones.join('|');
+    const a = instancier(gMur, mat.mur, lot.murs, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(m.long / MODULE, 1, 1); });
+    const b = instancier(gPil, mat.metalCoupe, lot.pilastres, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(1, 1, 1); });
+    const c = instancier(gAllege, mat.metal, lot.baies, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(m.long / MODULE, 1, 1); });
+    const d = instancier(gMeneau, mat.metalCoupe, lot.baies, (m) => { tmp.position.set(m.x - m.long / 2, 0, m.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1, 1, 1); });
+    for (const o of [a, b, c, d]) if (o) g.add(o);
+    racine.add(g); groupesMurs.push({ groupe: g, zones: lot.zones });
+  }
+
+  // ----- Portes -----
+  const portes = new Map(), groupePortes = new THREE.Group(); groupePortes.name = 'portes'; racine.add(groupePortes);
+  for (const d of plan.portes) {
+    const p = new Porte(d, plan, mat, pieces); portes.set(d.id, p); groupePortes.add(p.groupe);
+    if (p.etiquette) zones.get(pieces.get(p.pieceEtiquette).zone).groupe.add(p.etiquette);
+    p.zones = [...new Set(d.pieces.filter(Boolean).map((id) => pieces.get(id).zone))];
+    if (!p.facade) { // les montants gênent le passage : on les signale à la navigation
+      const e = p.largeur / 2 + 0.12;
+      for (const s of [-1, 1]) murs.push(p.sens === 'x' ? { x0: p.x + s * e - 0.12, z0: p.z - 0.25, x1: p.x + s * e + 0.12, z1: p.z + 0.25 } : { x0: p.x - 0.25, z0: p.z + s * e - 0.12, x1: p.x + 0.25, z1: p.z + s * e + 0.12 });
+    }
+  }
+
+  // ----- Lampes : appliques sur les murs, et bandes lumineuses au sol dans les couloirs -----
+  const lampes = [], appliques = [], bandes = new Map();
+  const gApplique = new THREE.BoxGeometry(0.62, 0.09, 0.07), gBande = new THREE.BoxGeometry(1, 0.025, 0.06);
+  for (const p of pieces.values()) {
+    const zone = zones.get(p.zone), [x0, z0, x1, z1] = p.rect;
+    const cotes = [['h', z0, x0, x1, 1], ['h', z1, x0, x1, -1], ['v', x0, z0, z1, 1], ['v', x1, z0, z1, -1]];
+    for (const [type, coord, a, b, dedans] of cotes) {
+      const L = b - a, n = Math.max(1, Math.round(L / 4.6));
+      for (let i = 0; i < n; i++) {
+        const c = a + (L / n) * (i + 0.5);
+        // Pas de lampe sur une porte ni sur la baie.
+        const surPorte = plan.portes.some((d) => (d.sens === 'x' ? 'h' : 'v') === type && Math.abs((type === 'h' ? d.pos[1] : d.pos[0]) - coord) < 0.01 && Math.abs((type === 'h' ? d.pos[0] : d.pos[1]) - c) < d.largeur / 2 + 0.7);
+        if (surPorte || (p.baie === 'nord' && type === 'h' && coord === z0)) continue;
+        const h = R(), base = h < 0.16 ? 'morte' : h < 0.34 ? 'gresille' : 'ok';
+        const mx = type === 'h' ? c : coord + dedans * (EP / 2 + 0.035), mz = type === 'h' ? coord + dedans * (EP / 2 + 0.035) : c;
+        const lx = type === 'h' ? c : coord + dedans * 1.5, lz = type === 'h' ? coord + dedans * 1.5 : c;
+        const lampe = { x: lx, z: lz, mx, mz, type, piece: p, zone: p.zone, couleur: zone.lampe, base, force: 0, rayon: Math.min(5.2, Math.max(3.2, Math.min(x1 - x0, z1 - z0) * 0.9)), secours: (lampes.length % 3) === 0, indice: appliques.length, phase: R() * 100 };
+        lampes.push(lampe); zone.lampes.push(lampe); appliques.push(lampe);
+      }
+      if (p.bandes) {
+        // Bandes au sol le long de ce côté, interrompues par les portes.
+        const trous = plan.portes.filter((d) => (d.sens === 'x' ? 'h' : 'v') === type && Math.abs((type === 'h' ? d.pos[1] : d.pos[0]) - coord) < 0.01).map((d) => { const cc = type === 'h' ? d.pos[0] : d.pos[1]; return [cc - d.largeur / 2 - 0.3, cc + d.largeur / 2 + 0.3]; }).sort((u, v) => u[0] - v[0]);
+        let debut = a + 0.3; const fin = b - 0.3, segs = [];
+        for (const [ta, tb] of trous) { if (ta > debut + 0.2) segs.push([debut, Math.min(ta, fin)]); debut = Math.max(debut, tb); }
+        if (fin > debut + 0.2) segs.push([debut, fin]);
+        if (!bandes.has(p.zone)) bandes.set(p.zone, []);
+        for (const [sa, sb] of segs) bandes.get(p.zone).push({ type, x: type === 'h' ? (sa + sb) / 2 : coord + dedans * (EP / 2 + 0.2), z: type === 'h' ? coord + dedans * (EP / 2 + 0.2) : (sa + sb) / 2, long: sb - sa });
+      }
+    }
+  }
+  const matApplique = lueur('#ffffff', 1, { coupe: true });
+  const imAppliques = new THREE.InstancedMesh(gApplique, matApplique, appliques.length); imAppliques.frustumCulled = false;
+  appliques.forEach((l, i) => { tmp.position.set(l.mx, 2.25, l.mz); tmp.rotation.set(0, l.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(1, 1, 1); tmp.updateMatrix(); imAppliques.setMatrixAt(i, tmp.matrix); imAppliques.setColorAt(i, new THREE.Color(0, 0, 0)); });
+  racine.add(imAppliques);
+  const matBandes = new Map();
+  for (const [zid, liste] of bandes) {
+    const m = lueur(zones.get(zid).lampe, 0.5); matBandes.set(zid, m);
+    const im = instancier(gBande, m, liste, (s) => { tmp.position.set(s.x, 0.014, s.z); tmp.rotation.set(0, s.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(s.long, 1, 1); });
+    im.castShadow = false; zones.get(zid).groupe.add(im);
+  }
+
+  /** La pièce qui contient le point (x, z), ou null. */
+  const pieceEn = (x, z) => { for (const p of pieces.values()) { const r = p.rect; if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return p; } return null; };
+
+  /** Géométrie d'entrée pour le calcul du maillage de navigation : sols + murs (boîtes) + obstacles. */
+  const geometrieNav = (obstacles = []) => {
+    const pos = [], idx = [];
+    const quad = (x0, z0, x1, z1, y) => { const b = pos.length / 3; pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1); idx.push(b, b + 2, b + 1, b, b + 3, b + 2); };
+    const boite = (x0, z0, x1, z1, h) => {
+      const b = pos.length / 3; pos.push(x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1, x0, h, z0, x1, h, z0, x1, h, z1, x0, h, z1);
+      for (const [a, c, d, e] of [[4, 7, 6, 5], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]) idx.push(b + a, b + c, b + d, b + a, b + d, b + e);
+    };
+    for (const p of pieces.values()) quad(p.rect[0], p.rect[1], p.rect[2], p.rect[3], 0);
+    for (const m of murs) boite(m.x0, m.z0, m.x1, m.z1, H);
+    for (const o of obstacles) boite(o.x0, o.z0, o.x1, o.z1, o.h ?? 1.2);
+    return { positions: new Float32Array(pos), indices: new Uint32Array(idx) };
+  };
+
+  const limites = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const p of pieces.values()) { limites[0] = Math.min(limites[0], p.rect[0]); limites[1] = Math.min(limites[1], p.rect[1]); limites[2] = Math.max(limites[2], p.rect[2]); limites[3] = Math.max(limites[3], p.rect[3]); }
+
+  return { racine, pieces, zones, portes, lampes, murs, modules, groupesMurs, imAppliques, matBandes, pieceEn, geometrieNav, limites: [limites[0] - 2, limites[1] - 2, limites[2] + 2, limites[3] + 2], H, EP };
+}

@@ -106,6 +106,12 @@ moteur.chaqueImage((dt) => {
   const m = moteur.mesures(); ips.textContent = `${m.ips} i/s · ${m.appels} appels · ${(m.triangles / 1000).toFixed(0)}k tri · ×${m.densite}`;
 });
 
+// Mode debug caché : taper « kino », ou cinq touchers rapides dans le coin en haut à gauche.
+let frappe = '', coups = [];
+const ouvrirDebug = async () => { const { activerDebug } = await import('./debug.js'); const d = activerDebug(app); d.panneau.hidden = false; };
+window.addEventListener('keydown', (e) => { frappe = (frappe + e.key).slice(-4).toLowerCase(); if (frappe === 'kino') ouvrirDebug(); });
+conteneur.addEventListener('pointerdown', (e) => { const r = conteneur.getBoundingClientRect(); if (e.clientX - r.left > 70 || e.clientY - r.top > 70) { coups = []; return; } const t = performance.now(); coups = coups.filter((x) => t - x < 2500); coups.push(t); if (coups.length >= 5) { coups = []; ouvrirDebug(); } }, true);
+
 // Empêche le zoom et le menu du navigateur pendant le jeu.
 conteneur.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -115,6 +121,12 @@ async function demarrer() {
   moteur.demarrer();
   const params = new URLSearchParams(location.search);
   if (params.has('debug')) { const { activerDebug } = await import('./debug.js'); activerDebug(app); }
+  if (params.has('net')) moteur.sansAdaptation = true; // captures : pas de baisse automatique de résolution
+  if (params.has('debug') && params.get('etape')) {
+    // Raccourci de test : ?debug&etape=7 ouvre directement le jeu au début de l'étape 7.
+    app.chargement(null); window.__destinePret = true;
+    await window.__debug.aller(+params.get('etape')); return;
+  }
   app.chargement(0.6, 'Calcul de la galaxie');
   await attendre(30);
   try { await document.fonts.load('300 20px "Exo 2 Variable"'); } catch { /* la police de secours fera l'affaire */ }

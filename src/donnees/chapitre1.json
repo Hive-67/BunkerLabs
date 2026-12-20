@@ -1,0 +1,1868 @@
+{
+  "_": "Chapitre 1 de DESTINÉ. Toute l'histoire est ici : étapes, objectifs, déclencheurs, textes. Le code ne contient aucun texte d'histoire. Voir CLAUDE.md pour le format.",
+  "titre": "Le réveil",
+  "etapes": [
+    {
+      "id": "reveil",
+      "titre": "Le réveil",
+      "scene": "vaisseau",
+      "depart": [
+        -6.2,
+        27.4,
+        180
+      ],
+      "air": 0.62,
+      "faim": 0.5,
+      "debut": [
+        [
+          "cinematique",
+          "reveil_ouverture"
+        ],
+        [
+          "pensee",
+          "Où je suis ?"
+        ],
+        [
+          "pensee",
+          "Comment je m'appelle ?"
+        ],
+        [
+          "cinematique",
+          "reveil_lever"
+        ],
+        [
+          "tuto",
+          "Touche le sol pour marcher. Deux touchers pour courir."
+        ]
+      ],
+      "objectif": "Comprendre où tu es.",
+      "fin_si": [
+        "interaction:caisson"
+      ]
+    },
+    {
+      "id": "caissons",
+      "titre": "Les caissons",
+      "scene": "vaisseau",
+      "depart": [
+        -4.0,
+        26.6,
+        180
+      ],
+      "air": 0.61,
+      "faim": 0.5,
+      "debut": [
+        [
+          "pensee",
+          "Ils dorment ? Ils sont vivants ?"
+        ]
+      ],
+      "objectif": "Examiner la console des stases.",
+      "fin_si": [
+        "interaction:console_stases:utiliser"
+      ],
+      "acquis": {
+        "drapeaux": [
+          "nom_connu"
+        ]
+      }
+    },
+    {
+      "id": "console",
+      "titre": "La console des stases",
+      "scene": "vaisseau",
+      "depart": [
+        0.6,
+        24.0,
+        180
+      ],
+      "air": 0.6,
+      "faim": 0.48,
+      "debut": [
+        [
+          "drapeau",
+          "jauges"
+        ],
+        [
+          "son",
+          "alerte_temps"
+        ],
+        [
+          "pensee",
+          "Énergie critique. Air dégradé. Il me faut cette salle de contrôle."
+        ]
+      ],
+      "objectif": "Rejoindre la salle de contrôle.",
+      "fin_si": [
+        "zone:devant_porte_morte",
+        "interaction:porte_morte"
+      ],
+      "acquis": {
+        "drapeaux": [
+          "jauges"
+        ]
+      }
+    },
+    {
+      "id": "porte_morte",
+      "titre": "La porte morte",
+      "scene": "vaisseau",
+      "depart": [
+        0,
+        -17,
+        180
+      ],
+      "air": 0.58,
+      "faim": 0.46,
+      "sautable": true,
+      "debut": [
+        [
+          "pensee",
+          "Plus de courant dans cette porte."
+        ],
+        [
+          "pensee",
+          "Il doit y avoir un autre chemin."
+        ],
+        [
+          "drapeau",
+          "indice_quartiers"
+        ]
+      ],
+      "objectif": "Trouver un autre chemin.",
+      "fin_si": [
+        "interaction:tablette_eli:prendre"
+      ],
+      "acquis": {
+        "drapeaux": [
+          "indice_quartiers"
+        ],
+        "souvenirs": [
+          "jeu"
+        ],
+        "competences": [
+          "piratage"
+        ],
+        "inventaire": [
+          "tablette"
+        ]
+      }
+    },
+    {
+      "id": "chambre_eli",
+      "titre": "La chambre d'Eli",
+      "scene": "vaisseau",
+      "depart": [
+        -17.5,
+        21.5,
+        90
+      ],
+      "air": 0.56,
+      "faim": 0.44,
+      "debut": [],
+      "objectif": "Utiliser la console au bout des quartiers.",
+      "fin_si": [
+        "interaction:console_piratage:pirater"
+      ]
+    },
+    {
+      "id": "pirater",
+      "titre": "Pirater le courant",
+      "scene": "vaisseau",
+      "depart": [
+        -12,
+        -5.6,
+        180
+      ],
+      "air": 0.54,
+      "faim": 0.42,
+      "debut": [
+        [
+          "script",
+          "piratage"
+        ]
+      ],
+      "objectif": "Pirater la console.",
+      "fin_si": [
+        "zone:controle"
+      ],
+      "acquis": {
+        "drapeaux": [
+          "courant"
+        ]
+      }
+    },
+    {
+      "id": "controle",
+      "titre": "La salle de contrôle",
+      "scene": "vaisseau",
+      "depart": [
+        0,
+        -21.5,
+        180
+      ],
+      "air": 0.5,
+      "faim": 0.4,
+      "debut": [
+        [
+          "cinematique",
+          "baie_vitree"
+        ],
+        [
+          "pensee",
+          "Je connais pas ces étoiles."
+        ]
+      ],
+      "objectif": "Lire les consoles.",
+      "fin_si": [
+        "zone:embarquement"
+      ],
+      "fin_cond": {
+        "drapeau": "plan"
+      },
+      "acquis": {
+        "drapeaux": [
+          "plan"
+        ]
+      }
+    },
+    {
+      "id": "kino",
+      "titre": "Le kino",
+      "scene": "vaisseau",
+      "depart": [
+        15,
+        -1,
+        90
+      ],
+      "air": 0.47,
+      "faim": 0.38,
+      "debut": [
+        [
+          "pensee",
+          "C'est quoi, ce truc ?"
+        ]
+      ],
+      "objectif": "Trouver une solution pour l'air.",
+      "fin_si": [
+        "interaction:kino:prendre"
+      ],
+      "acquis": {
+        "inventaire": [
+          "kino"
+        ],
+        "drapeaux": [
+          "message_kino"
+        ]
+      }
+    },
+    {
+      "id": "chambres",
+      "titre": "Les chambres de l'équipage",
+      "scene": "vaisseau",
+      "depart": [
+        19,
+        0.4,
+        270
+      ],
+      "air": 0.44,
+      "faim": 0.3,
+      "debut": [],
+      "objectif": "Fouiller le vaisseau.",
+      "fin_si": [
+        "evt:equipage"
+      ],
+      "fin_cond": {
+        "equipage_min": 3
+      },
+      "fin": [
+        [
+          "attendre",
+          0.8
+        ],
+        [
+          "son",
+          "gargouillis"
+        ],
+        [
+          "jauge",
+          "faim",
+          0.08
+        ],
+        [
+          "pensee",
+          "Mon ventre. Depuis quand j'ai rien mangé ?"
+        ]
+      ],
+      "acquis": {
+        "equipage": [
+          "rush",
+          "young",
+          "chloe"
+        ]
+      }
+    },
+    {
+      "id": "refectoire",
+      "titre": "Le réfectoire",
+      "scene": "vaisseau",
+      "depart": [
+        -12,
+        12,
+        0
+      ],
+      "air": 0.42,
+      "faim": 0.08,
+      "debut": [],
+      "objectif": "Manger quelque chose.",
+      "fin_si": [
+        "evt:mange"
+      ],
+      "acquis": {
+        "drapeaux": [
+          "mange"
+        ]
+      }
+    },
+    {
+      "id": "porte_active",
+      "titre": "La porte s'active",
+      "scene": "vaisseau",
+      "depart": [
+        10.5,
+        6,
+        270
+      ],
+      "air": 0.39,
+      "faim": 1,
+      "debut": [
+        [
+          "attendre",
+          0.8
+        ],
+        [
+          "cinematique",
+          "secousse"
+        ],
+        [
+          "pensee",
+          "Qu'est-ce qui se passe ?!"
+        ]
+      ],
+      "objectif": "Salle d'embarquement. Vite.",
+      "fin_si": [
+        "zone:embarquement"
+      ],
+      "fin": [
+        [
+          "cinematique",
+          "activation_porte"
+        ],
+        [
+          "drapeau",
+          "porte_active"
+        ],
+        [
+          "compte",
+          "demarrer"
+        ],
+        [
+          "souvenir",
+          "porte"
+        ],
+        [
+          "competence",
+          "instinct"
+        ],
+        [
+          "pensee",
+          "Je dois y aller. Je le sens."
+        ]
+      ],
+      "acquis": {
+        "drapeaux": [
+          "porte_active"
+        ],
+        "souvenirs": [
+          "porte"
+        ],
+        "competences": [
+          "instinct"
+        ],
+        "compte": true
+      }
+    },
+    {
+      "id": "preparation",
+      "titre": "La préparation",
+      "scene": "vaisseau",
+      "depart": [
+        17,
+        -1,
+        90
+      ],
+      "air": 0.37,
+      "faim": 0.95,
+      "debut": [
+        [
+          "liste",
+          "preparation"
+        ]
+      ],
+      "objectif": "Se préparer.",
+      "fin_si": [
+        "evt:traverse"
+      ],
+      "acquis": {
+        "inventaire": [
+          "sac",
+          "arme",
+          "gourde",
+          "kit_analyse",
+          "conteneurs"
+        ],
+        "drapeaux": [
+          "pret",
+          "kino_envoye"
+        ]
+      }
+    },
+    {
+      "id": "planete",
+      "titre": "La planète des dunes",
+      "scene": "planete",
+      "transition": "vortex",
+      "air": 0.35,
+      "faim": 0.9,
+      "debut": [
+        [
+          "attendre",
+          1.2
+        ],
+        [
+          "pensee",
+          "Du sable. À perte de vue."
+        ],
+        [
+          "pensee",
+          "Les taches blanches. C'est par là qu'il faut chercher."
+        ]
+      ],
+      "objectif": "Trouver du calcaire. Remplir 4 conteneurs.",
+      "fin_si": [
+        "evt:conteneurs_pleins"
+      ],
+      "acquis": {
+        "inventaire": [
+          "calcaire"
+        ],
+        "conteneurs": 4
+      }
+    },
+    {
+      "id": "retour",
+      "titre": "Le retour",
+      "scene": "planete",
+      "air": 0.33,
+      "faim": 0.85,
+      "debut": [
+        [
+          "pensee",
+          "Quatre sur quatre. On rentre."
+        ]
+      ],
+      "objectif": "Retourner à la porte.",
+      "fin_si": [
+        "evt:retour"
+      ]
+    },
+    {
+      "id": "filtres",
+      "titre": "Les filtres",
+      "scene": "vaisseau",
+      "transition": "vortex",
+      "depart": [
+        24.2,
+        -1,
+        270
+      ],
+      "air": 0.31,
+      "faim": 0.8,
+      "debut": [
+        [
+          "cinematique",
+          "retour_vaisseau"
+        ],
+        [
+          "compte",
+          "arreter"
+        ],
+        [
+          "retirer_drapeau",
+          "porte_active"
+        ],
+        [
+          "pensee",
+          "Juste à temps."
+        ]
+      ],
+      "objectif": "Salle des filtres.",
+      "fin_si": [
+        "interaction:module_filtres:verser"
+      ],
+      "acquis": {
+        "drapeaux": [
+          "air_repare"
+        ],
+        "retire": [
+          "porte_active"
+        ]
+      }
+    },
+    {
+      "id": "fin",
+      "titre": "Fin du chapitre 1",
+      "scene": "vaisseau",
+      "depart": [
+        14.6,
+        21.2,
+        180
+      ],
+      "air": 0.96,
+      "faim": 0.75,
+      "debut": [
+        [
+          "attendre",
+          1.5
+        ],
+        [
+          "ecran",
+          "fin_chapitre"
+        ]
+      ],
+      "objectif": "Pour l'instant, plus rien à faire.",
+      "fin_si": []
+    }
+  ],
+  "scripts": {
+    "piratage": [
+      [
+        "minijeu",
+        "piratage"
+      ],
+      [
+        "drapeau",
+        "courant"
+      ],
+      [
+        "cinematique",
+        "courant_revient"
+      ],
+      [
+        "pensee",
+        "Ça, c'était la porte."
+      ],
+      [
+        "objectif",
+        "Rejoindre la salle de contrôle."
+      ]
+    ],
+    "envoi_kino": [
+      [
+        "verifier",
+        {
+          "drapeau": "pret"
+        },
+        "Pas encore. Il me manque du matériel."
+      ],
+      [
+        "cinematique",
+        "envoi_kino"
+      ],
+      [
+        "ecran",
+        "kino_planete"
+      ],
+      [
+        "drapeau",
+        "kino_envoye"
+      ],
+      [
+        "pensee",
+        "Respirable. Chaud, mais respirable. Ok."
+      ],
+      [
+        "objectif",
+        "Traverser."
+      ]
+    ]
+  },
+  "zones": {
+    "quartiers": [
+      {
+        "une_fois": "vu_quartiers",
+        "si": {
+          "drapeau": "jauges"
+        },
+        "script": [
+          [
+            "pensee",
+            "Des chambres. Des noms peints au sol."
+          ]
+        ]
+      }
+    ],
+    "ch_eli": [
+      {
+        "une_fois": "vu_ch_eli",
+        "si": {
+          "drapeau": "nom_connu"
+        },
+        "script": [
+          [
+            "pensee",
+            "E. Wallace. C'est... c'est ma chambre ?"
+          ]
+        ]
+      }
+    ],
+    "filtres": [
+      {
+        "une_fois": "vu_filtres",
+        "si": {
+          "sans": "air_repare"
+        },
+        "script": [
+          [
+            "pensee",
+            "Ça sent le renfermé. Les machines tournent à vide."
+          ]
+        ]
+      }
+    ],
+    "embarquement": [
+      {
+        "une_fois": "vu_embarquement",
+        "si": {
+          "etape_max": 7
+        },
+        "script": [
+          [
+            "pensee",
+            "Un anneau géant. Éteint."
+          ]
+        ]
+      }
+    ],
+    "refectoire": [
+      {
+        "une_fois": "vu_refectoire",
+        "si": {
+          "sans": "mange"
+        },
+        "script": [
+          [
+            "pensee",
+            "Une cantine. Vide depuis longtemps."
+          ]
+        ]
+      }
+    ]
+  },
+  "listes": {
+    "preparation": {
+      "titre": "À emporter",
+      "elements": [
+        "sac",
+        "arme",
+        "gourde",
+        "kit_analyse",
+        "conteneurs"
+      ],
+      "complet": [
+        [
+          "drapeau",
+          "pret"
+        ],
+        [
+          "objectif",
+          "Envoyer le kino par la porte."
+        ],
+        [
+          "pensee",
+          "J'ai tout. Le kino d'abord."
+        ]
+      ]
+    }
+  },
+  "inventaire": {
+    "tablette": {
+      "nom": "Tablette d'Eli",
+      "texte": "Pleine de calculs. Ton écriture.",
+      "objet": "tablette_eli"
+    },
+    "kino": {
+      "nom": "Kino",
+      "texte": "Une petite sphère volante avec une caméra. À envoyer avant de traverser une porte."
+    },
+    "sac": {
+      "nom": "Sac",
+      "texte": "Un sac de sortie."
+    },
+    "arme": {
+      "nom": "Arme de poing",
+      "texte": "Rassurante. Tu espères ne pas t'en servir."
+    },
+    "gourde": {
+      "nom": "Gourde",
+      "texte": "Pleine. Il fait chaud là-bas."
+    },
+    "kit_analyse": {
+      "nom": "Kit d'analyse",
+      "texte": "Tubes, pipette, flacon d'acide chlorhydrique dilué à 10 %."
+    },
+    "conteneurs": {
+      "nom": "4 conteneurs étanches",
+      "texte": "Pour rapporter ce que tu trouves."
+    },
+    "calcaire": {
+      "nom": "Calcaire",
+      "texte": "Quatre conteneurs pleins. De quoi refaire de la chaux."
+    }
+  },
+  "competences": {
+    "piratage": {
+      "nom": "Piratage",
+      "texte": "Tu sais forcer les consoles du vaisseau. Tu l'as toujours su."
+    },
+    "instinct": {
+      "nom": "Instinct de porte",
+      "texte": "Tu sens le temps qu'il reste avant que le vaisseau reparte. Le compte à rebours reste affiché."
+    }
+  },
+  "souvenirs": {
+    "jeu": {
+      "titre": "La nuit du jeu",
+      "duree": 5.5,
+      "decor": "bureau",
+      "lignes": [
+        "Tu as vingt ans. Il fait nuit.",
+        "Une énigme, cachée dans un jeu. Tu la résous.",
+        "L'écran s'illumine. On frappe à ta porte."
+      ]
+    },
+    "porte": {
+      "titre": "Le compte à rebours",
+      "duree": 5.5,
+      "decor": "course",
+      "lignes": [
+        "Des gens courent vers la porte.",
+        "Une voix crie : « Trente secondes ! »",
+        "À zéro, le vaisseau repart. Avec ou sans toi."
+      ]
+    }
+  },
+  "equipage": {
+    "rush": {
+      "nom": "Carnet de Rush",
+      "objet": "Un carnet de calculs serrés. Des pages arrachées.",
+      "pensee": "Ce type écrivait plus vite que moi.",
+      "flash": "Une voix sèche : « Concentre-toi. »",
+      "decor": "voix"
+    },
+    "young": {
+      "nom": "Plaque de Young",
+      "objet": "Une plaque militaire, posée sur l'oreiller.",
+      "pensee": "Colonel. Il commandait, je crois.",
+      "flash": "Un homme en uniforme te tend la main.",
+      "decor": "main"
+    },
+    "chloe": {
+      "nom": "Dessins de Chloé",
+      "objet": "Un carnet de dessins : le vaisseau, des étoiles, des symboles.",
+      "pensee": "Quelqu'un ici dessinait vraiment bien.",
+      "flash": "Un rire. Une silhouette à la baie vitrée.",
+      "decor": "baie"
+    },
+    "tj": {
+      "nom": "Trousse de TJ",
+      "objet": "Une trousse médicale bien rangée. Une photo.",
+      "pensee": "Elle prenait soin de tout le monde.",
+      "flash": "Une voix douce : « Respire. Doucement. »",
+      "decor": "voix"
+    },
+    "greer": {
+      "nom": "Haltères de Greer",
+      "objet": "Des haltères bricolés. Des bottes alignées.",
+      "pensee": "Lui, je suis sûr qu'il me faisait peur.",
+      "flash": "Une main ferme sur ton épaule.",
+      "decor": "main"
+    }
+  },
+  "objets": {
+    "caisson": {
+      "nom": "Caisson de stase",
+      "famille": "caisson",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "pensee_hasard",
+              [
+                "Une silhouette sous le givre. Je la connais pas.",
+                "Il respire ? On dirait qu'il dort.",
+                "Du givre partout. Depuis combien de temps ils sont là ?",
+                "Un visage. Aucun nom qui vient."
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "caisson_ouvert": {
+      "nom": "Caisson ouvert",
+      "famille": "caisson",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "pensee",
+              "C'est de là que je sors. Le couvercle est encore glacé."
+            ]
+          ]
+        }
+      ]
+    },
+    "console_stases": {
+      "nom": "Console des stases",
+      "actions": [
+        {
+          "id": "utiliser",
+          "texte": "Utiliser",
+          "si": {
+            "etape_min": 2
+          },
+          "script": [
+            [
+              "ecran",
+              "stases"
+            ],
+            [
+              "drapeau",
+              "nom_connu"
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "etape_max": 1
+          },
+          "script": [
+            [
+              "pensee",
+              "Un écran plein de symboles. Je regarde d'abord autour de moi."
+            ]
+          ]
+        }
+      ]
+    },
+    "porte_morte": {
+      "nom": "Porte de la salle de contrôle",
+      "actions": [
+        {
+          "id": "ouvrir",
+          "texte": "Ouvrir",
+          "si": {
+            "sans": "courant"
+          },
+          "script": [
+            [
+              "son",
+              "porte_refus"
+            ],
+            [
+              "pensee",
+              "Rien. Elle est morte."
+            ]
+          ]
+        }
+      ]
+    },
+    "porte_liaison": {
+      "nom": "Porte de liaison",
+      "actions": [
+        {
+          "id": "ouvrir",
+          "texte": "Ouvrir",
+          "si": {
+            "sans": "courant"
+          },
+          "script": [
+            [
+              "son",
+              "porte_refus"
+            ],
+            [
+              "pensee",
+              "Pas de courant ici non plus."
+            ]
+          ]
+        }
+      ]
+    },
+    "porte_plus_tard": {
+      "nom": "Chambre verrouillée",
+      "actions": [
+        {
+          "id": "ouvrir",
+          "texte": "Ouvrir",
+          "script": [
+            [
+              "son",
+              "porte_refus"
+            ],
+            [
+              "pensee",
+              "Verrouillée. Pour plus tard."
+            ]
+          ]
+        }
+      ]
+    },
+    "porte_v2": {
+      "nom": "Porte condamnée",
+      "actions": [
+        {
+          "id": "ouvrir",
+          "texte": "Ouvrir",
+          "script": [
+            [
+              "son",
+              "porte_refus"
+            ],
+            [
+              "tuto",
+              "Accès impossible."
+            ],
+            [
+              "pensee",
+              "Accès impossible. Pas aujourd'hui."
+            ]
+          ]
+        }
+      ]
+    },
+    "tablette_eli": {
+      "nom": "Tablette",
+      "actions": [
+        {
+          "id": "prendre",
+          "texte": "Prendre",
+          "script": [
+            [
+              "cacher",
+              "tablette_eli"
+            ],
+            [
+              "donner",
+              "tablette"
+            ],
+            [
+              "pensee",
+              "Une tablette. Des calculs partout... C'est mon écriture."
+            ],
+            [
+              "souvenir",
+              "jeu"
+            ],
+            [
+              "competence",
+              "piratage"
+            ],
+            [
+              "pensee",
+              "Je sais faire ça. Je l'ai toujours su."
+            ]
+          ]
+        }
+      ]
+    },
+    "photo_eli": {
+      "nom": "Photo",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "pensee",
+              "Une femme qui sourit. Je devrais la reconnaître. Rien."
+            ]
+          ]
+        }
+      ]
+    },
+    "console_piratage": {
+      "nom": "Console de dérivation",
+      "actions": [
+        {
+          "id": "pirater",
+          "texte": "Pirater",
+          "si": {
+            "competence": "piratage",
+            "sans": "courant",
+            "etape_max": 5
+          },
+          "script": []
+        },
+        {
+          "id": "pirater",
+          "texte": "Pirater",
+          "si": {
+            "competence": "piratage",
+            "sans": "courant",
+            "etape_min": 6
+          },
+          "script": [
+            [
+              "script",
+              "piratage"
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans_competence": "piratage"
+          },
+          "script": [
+            [
+              "pensee",
+              "Une console verrouillée. Je saurais pas par où commencer."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "drapeau": "courant"
+          },
+          "script": [
+            [
+              "pensee",
+              "Le courant passe. Beau boulot, moi."
+            ]
+          ]
+        }
+      ]
+    },
+    "console_controle": {
+      "nom": "Console de commandement",
+      "actions": [
+        {
+          "id": "utiliser",
+          "texte": "Utiliser",
+          "script": [
+            [
+              "ecran",
+              "controle"
+            ],
+            [
+              "pensee",
+              "De la chaux. Dans l'espace. Super."
+            ],
+            [
+              "drapeau",
+              "plan"
+            ],
+            [
+              "notif",
+              "Plan du vaisseau ajouté au Journal"
+            ],
+            [
+              "objectif_si",
+              7,
+              "Trouver une solution pour l'air."
+            ]
+          ]
+        }
+      ]
+    },
+    "console_annexe": {
+      "nom": "Console",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "pensee_hasard",
+              [
+                "Des colonnes de symboles. Certains me parlent presque.",
+                "Tout clignote en rouge. Mauvais signe.",
+                "Des relevés. Trop pour moi, là, maintenant."
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "kino": {
+      "nom": "Sphère étiquetée « POUR MOI »",
+      "actions": [
+        {
+          "id": "prendre",
+          "texte": "Prendre",
+          "si": {
+            "etape_min": 8,
+            "pas": "kino"
+          },
+          "script": [
+            [
+              "ecran",
+              "message_kino"
+            ],
+            [
+              "donner",
+              "kino"
+            ],
+            [
+              "cacher",
+              "kino"
+            ],
+            [
+              "drapeau",
+              "message_kino"
+            ],
+            [
+              "pensee",
+              "Un message. De moi. Pour moi."
+            ],
+            [
+              "objectif_si",
+              8,
+              "Fouiller le vaisseau."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "etape_max": 7
+          },
+          "script": [
+            [
+              "pensee",
+              "Une sphère de métal. Une étiquette : POUR MOI. Pour qui ?"
+            ]
+          ]
+        }
+      ]
+    },
+    "porte_etoiles": {
+      "nom": "L'anneau",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee_hasard",
+              [
+                "Un anneau géant, debout. Éteint. Ça sert à quoi ?",
+                "Neuf blocs autour de l'anneau. Comme des verrous."
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "kino",
+          "texte": "Envoyer le kino",
+          "si": {
+            "drapeau": "porte_active",
+            "sans": "kino_envoye"
+          },
+          "script": [
+            [
+              "script",
+              "envoi_kino"
+            ]
+          ]
+        },
+        {
+          "id": "traverser",
+          "texte": "Traverser",
+          "si": {
+            "drapeau": "kino_envoye"
+          },
+          "script": [
+            [
+              "evenement",
+              "traverse"
+            ]
+          ]
+        }
+      ]
+    },
+    "console_porte": {
+      "nom": "Console de la porte",
+      "actions": [
+        {
+          "id": "kino",
+          "texte": "Envoyer le kino",
+          "si": {
+            "drapeau": "porte_active",
+            "sans": "kino_envoye"
+          },
+          "script": [
+            [
+              "script",
+              "envoi_kino"
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Des symboles en cercle. Une adresse, peut-être."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "drapeau": "kino_envoye"
+          },
+          "script": [
+            [
+              "pensee",
+              "Le kino tient bon de l'autre côté. À moi."
+            ]
+          ]
+        }
+      ]
+    },
+    "distributeur": {
+      "nom": "Distributeur",
+      "actions": [
+        {
+          "id": "utiliser",
+          "texte": "Se servir",
+          "si": {
+            "sans": "mange"
+          },
+          "script": [
+            [
+              "ecran",
+              "distributeur"
+            ],
+            [
+              "cinematique",
+              "manger"
+            ],
+            [
+              "jauge",
+              "faim",
+              1
+            ],
+            [
+              "drapeau",
+              "mange"
+            ],
+            [
+              "pensee",
+              "C'est ignoble. Et pourtant, j'ai l'impression d'en avoir mangé mille fois."
+            ],
+            [
+              "evenement",
+              "mange"
+            ]
+          ]
+        },
+        {
+          "id": "utiliser",
+          "texte": "Se servir",
+          "si": {
+            "drapeau": "mange"
+          },
+          "script": [
+            [
+              "ecran",
+              "distributeur"
+            ],
+            [
+              "cinematique",
+              "manger"
+            ],
+            [
+              "jauge",
+              "faim",
+              1
+            ],
+            [
+              "pensee",
+              "Toujours aussi ignoble."
+            ]
+          ]
+        }
+      ]
+    },
+    "sac": {
+      "nom": "Sac",
+      "actions": [
+        {
+          "id": "prendre",
+          "texte": "Prendre",
+          "si": {
+            "drapeau": "porte_active",
+            "pas": "sac"
+          },
+          "script": [
+            [
+              "donner",
+              "sac"
+            ],
+            [
+              "cacher",
+              "sac"
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Un sac de sortie. Pour aller où ?"
+            ]
+          ]
+        }
+      ]
+    },
+    "arme": {
+      "nom": "Arme de poing",
+      "actions": [
+        {
+          "id": "prendre",
+          "texte": "Prendre",
+          "si": {
+            "drapeau": "porte_active",
+            "pas": "arme"
+          },
+          "script": [
+            [
+              "donner",
+              "arme"
+            ],
+            [
+              "cacher",
+              "arme"
+            ],
+            [
+              "pensee",
+              "Juste au cas où. J'espère ne pas m'en servir."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Des armes. Je préfère ne pas y toucher."
+            ]
+          ]
+        }
+      ]
+    },
+    "gourde": {
+      "nom": "Gourde",
+      "actions": [
+        {
+          "id": "prendre",
+          "texte": "Prendre",
+          "si": {
+            "drapeau": "porte_active",
+            "pas": "gourde"
+          },
+          "script": [
+            [
+              "donner",
+              "gourde"
+            ],
+            [
+              "cacher",
+              "gourde"
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Une gourde. Pleine."
+            ]
+          ]
+        }
+      ]
+    },
+    "kit_analyse": {
+      "nom": "Kit d'analyse",
+      "actions": [
+        {
+          "id": "prendre",
+          "texte": "Prendre",
+          "si": {
+            "drapeau": "porte_active",
+            "pas": "kit_analyse"
+          },
+          "script": [
+            [
+              "donner",
+              "kit_analyse"
+            ],
+            [
+              "cacher",
+              "kit_analyse"
+            ],
+            [
+              "pensee",
+              "Des tubes, une pipette, de l'acide dilué. Un kit de géologue."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Une mallette. Des tubes et un flacon d'acide."
+            ]
+          ]
+        }
+      ]
+    },
+    "conteneurs": {
+      "nom": "Conteneurs étanches",
+      "actions": [
+        {
+          "id": "prendre",
+          "texte": "Prendre",
+          "si": {
+            "drapeau": "porte_active",
+            "pas": "conteneurs"
+          },
+          "script": [
+            [
+              "donner",
+              "conteneurs"
+            ],
+            [
+              "cacher",
+              "conteneurs"
+            ],
+            [
+              "pensee",
+              "Quatre conteneurs. Ça devra suffire."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Des conteneurs étanches, vides."
+            ]
+          ]
+        }
+      ]
+    },
+    "module_filtres": {
+      "nom": "Module de traitement",
+      "actions": [
+        {
+          "id": "verser",
+          "texte": "Verser le calcaire",
+          "si": {
+            "a": "calcaire",
+            "sans": "air_repare"
+          },
+          "script": [
+            [
+              "cinematique",
+              "verser"
+            ],
+            [
+              "ecran",
+              "filtres"
+            ],
+            [
+              "drapeau",
+              "air_repare"
+            ],
+            [
+              "cinematique",
+              "air_revient"
+            ],
+            [
+              "jauge",
+              "air",
+              0.96
+            ],
+            [
+              "pensee",
+              "On respire. Enfin."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "pas": "calcaire",
+            "sans": "air_repare"
+          },
+          "script": [
+            [
+              "pensee",
+              "« Absorbant épuisé. » Voilà le problème."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "drapeau": "air_repare"
+          },
+          "script": [
+            [
+              "pensee",
+              "Ça tourne. L'air est bon."
+            ]
+          ]
+        }
+      ]
+    },
+    "carnet_rush": {
+      "nom": "Carnet",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "equipage",
+              "rush"
+            ]
+          ]
+        }
+      ]
+    },
+    "plaque_young": {
+      "nom": "Plaque militaire",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "equipage",
+              "young"
+            ]
+          ]
+        }
+      ]
+    },
+    "carnet_chloe": {
+      "nom": "Carnet de dessins",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "equipage",
+              "chloe"
+            ]
+          ]
+        }
+      ]
+    },
+    "trousse_tj": {
+      "nom": "Trousse médicale",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "equipage",
+              "tj"
+            ]
+          ]
+        }
+      ]
+    },
+    "halteres_greer": {
+      "nom": "Haltères",
+      "actions": [
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "script": [
+            [
+              "equipage",
+              "greer"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "ecrans": {
+    "stases": {
+      "titre": "Salle des stases",
+      "pages": [
+        {
+          "glyphes": true,
+          "lignes": [
+            "ERREUR 31 · Horloge interne corrompue",
+            "ERREUR 07 · Séquence de réveil interrompue",
+            "ERREUR 12 · Réserve d'énergie insuffisante"
+          ],
+          "ton": "alerte"
+        },
+        {
+          "lignes": [
+            "Caisson 01 · Young, E. · stable",
+            "Caisson 02 · Rush, N. · stable",
+            "Caisson 03 · Johansen, T. · stable",
+            "Caisson 04 · Armstrong, C. · stable",
+            "Caisson 05 · Greer, R. · stable",
+            "Caisson 06 · Scott, M. · stable",
+            "... 71 autres caissons · stables"
+          ],
+          "accent": "Caisson 14 · Wallace, Eli · cycles de réveil : 127",
+          "pensee": "Eli Wallace... C'est moi ?"
+        },
+        {
+          "lignes": [
+            "Journal système",
+            "Dernier réveil de E. Wallace : il y a 51 ans.",
+            "(estimation · horloge interne corrompue)"
+          ],
+          "pensee": "Non. C'est pas possible."
+        },
+        {
+          "lignes": [
+            "ÉNERGIE CRITIQUE",
+            "SUPPORT DE VIE DÉGRADÉ",
+            "Intervention requise : salle de contrôle."
+          ],
+          "ton": "alerte"
+        }
+      ]
+    },
+    "controle": {
+      "titre": "Commandement",
+      "pages": [
+        {
+          "lignes": [
+            "Énergie · 3 %",
+            "Propulsion supraluminique · indisponible",
+            "Vol · dérive, vitesse normale",
+            "Position · galaxie non répertoriée"
+          ],
+          "ton": "alerte"
+        },
+        {
+          "lignes": [
+            "Recycleurs d'air · saturés",
+            "Absorbant épuisé.",
+            "Remplacement requis : chaux.",
+            "Stock à bord : 0."
+          ],
+          "ton": "alerte",
+          "pensee": "De la chaux. Dans l'espace."
+        },
+        {
+          "lignes": [
+            "Source possible : les planètes à portée de la porte.",
+            "Dernière sortie enregistrée : salle d'embarquement.",
+            "Plan du vaisseau chargé."
+          ]
+        }
+      ]
+    },
+    "message_kino": {
+      "titre": "Enregistrement · kino",
+      "video": true,
+      "pages": [
+        {
+          "voix": "Salut. C'est toi. Enfin... c'est moi."
+        },
+        {
+          "voix": "Si tu regardes ça, la stase a encore abîmé ta mémoire. Ça passe. Ça revient par morceaux."
+        },
+        {
+          "voix": "Ce truc s'appelle un kino. Avant de traverser une porte, envoie-le toujours d'abord."
+        },
+        {
+          "voix": "Il te dira si l'air est respirable. La température. Les dangers."
+        },
+        {
+          "voix": "Et quand la porte s'ouvre, le temps est compté. Ne traîne pas."
+        },
+        {
+          "voix": "Bon courage, Eli."
+        }
+      ]
+    },
+    "distributeur": {
+      "titre": "Distributeur",
+      "doses": [
+        "Petite dose",
+        "Dose normale",
+        "Double dose"
+      ],
+      "attente": "Préparation de la pâte nutritive",
+      "pret": "Récupérer le bol"
+    },
+    "kino_planete": {
+      "titre": "Kino · image en direct",
+      "donnees": [
+        [
+          "Air",
+          "respirable · oxygène 20 %"
+        ],
+        [
+          "Température",
+          "41 °C"
+        ],
+        [
+          "Gravité",
+          "1,04 g"
+        ],
+        [
+          "Vie détectée",
+          "aucune"
+        ]
+      ]
+    },
+    "filtres": {
+      "titre": "Module de traitement",
+      "pages": [
+        {
+          "lignes": [
+            "Four à 900 °C",
+            "CaCO₃ → CaO + CO₂",
+            "Le calcaire devient de la chaux vive.",
+            "Le CO₂ du four est rejeté dans l'espace."
+          ]
+        },
+        {
+          "lignes": [
+            "Recycleurs rechargés",
+            "CaO + CO₂ → CaCO₃",
+            "La chaux capte le CO₂ de l'air du vaisseau.",
+            "Air : en hausse."
+          ],
+          "ton": "ok"
+        }
+      ]
+    },
+    "fin_chapitre": {
+      "titre": "DESTINÉ",
+      "sous_titre": "Chapitre 1 terminé",
+      "suite": "À suivre."
+    },
+    "echec_planete": {
+      "titre": "Le Destinée est reparti sans toi.",
+      "texte": "La porte s'est refermée. Le sable a tout recouvert.",
+      "bouton": "Reprendre avant l'ouverture de la porte"
+    },
+    "echec_vaisseau": {
+      "titre": "La porte s'est refermée.",
+      "texte": "Le Destinée est reparti. Sans calcaire, l'air ne tiendra pas.",
+      "bouton": "Reprendre avant l'ouverture de la porte"
+    }
+  },
+  "planete": {
+    "analyses": {
+      "calcaire": {
+        "resultat": "Ça mousse. Du calcaire.",
+        "equation": "CaCO₃ + 2 HCl → CaCl₂ + H₂O + CO₂",
+        "explication": "Les bulles, c'est du gaz carbonique."
+      },
+      "gypse": {
+        "resultat": "Rien. Pas de calcaire ici.",
+        "explication": "C'est blanc, mais ça ne réagit pas : du gypse."
+      },
+      "sel": {
+        "resultat": "Rien. Pas de calcaire ici.",
+        "explication": "Des cristaux de sel. L'acide n'y fait rien."
+      },
+      "sable": {
+        "resultat": "Rien. Pas de calcaire ici.",
+        "explication": "Du sable ordinaire. Cherche une tache blanche."
+      }
+    },
+    "vieux_kino": [
+      [
+        "pensee",
+        "Un kino. Le même modèle que le mien."
+      ],
+      [
+        "pensee",
+        "J'ai déjà été ici ?"
+      ]
+    ],
+    "pensees_chaleur": [
+      "Quarante et un degrés. Je fonds.",
+      "Le vent efface mes traces.",
+      "Ne perds pas la porte de vue."
+    ]
+  }
+}
