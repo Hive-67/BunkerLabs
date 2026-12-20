@@ -2,6 +2,7 @@
 // Les bruitages sont synthétisés par le jeu (voir DECISIONS.md) : aucun fichier à télécharger,
 // et un fichier déposé dans public/audio/effets/<nom>.ogg|mp3 remplace le son synthétisé du même nom.
 // La musique se dépose dans public/audio/musique/ ; tant qu'un fichier manque, une ambiance générée le remplace.
+import contenu from 'virtual:contenu';
 import { alea, borner, Emetteur } from './outils.js';
 
 const TAUX = 44100;
@@ -128,7 +129,6 @@ export class Audio extends Emetteur {
     this.reglages = reglages; this.ctx = null; this.pret = false;
     this.tampons = new Map(); this._enRendu = new Map(); this._boucles = new Set();
     this._musique = null; this._pisteVoulue = null; this._ambiance = null; this._ambVoulue = null;
-    this._fichiersMusique = new Map();
     reglages.sur('change', (c) => { if (c.startsWith('audio.')) this._volumes(); });
   }
 
@@ -246,12 +246,8 @@ export class Audio extends Emetteur {
   }
 
   // ---------- Musique ----------
-  async _musiqueDisponible(piste) {
-    if (this._fichiersMusique.has(piste)) return this._fichiersMusique.get(piste);
-    let ok = false;
-    try { const r = await fetch(`audio/musique/${piste}.mp3`, { method: 'HEAD' }); ok = r.ok && /audio|mpeg|octet/.test(r.headers.get('content-type') || ''); } catch { ok = false; }
-    this._fichiersMusique.set(piste, ok); return ok;
-  }
+  /** Vrai si le morceau a été déposé dans public/audio/musique/ (liste faite à la construction du site). */
+  async _musiqueDisponible(piste) { return contenu.musiques.includes(`${piste}.mp3`); }
   /** Change de musique : 'menu', 'intro', 'vaisseau', 'planete', 'merveille' ou null. */
   async musique(piste, { fondu = 2.5 } = {}) {
     if (!this.ctx) { this._pisteVoulue = piste; return; }

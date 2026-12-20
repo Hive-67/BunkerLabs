@@ -57,6 +57,7 @@ Le jeu marche sans. Il les prend tout seul dès qu'elles sont là.
 
 - **Images de l'intro** : 13 fichiers WebP dans `public/images/intro/`. Les prompts sont dans IMAGES.md.
 - **Musique** : 4 fichiers MP3 dans `public/audio/musique/`. Les descriptions sont dans MUSIQUE.md.
+- La liste des fichiers présents est faite quand le site est construit : après un dépôt, il suffit d'envoyer (ou de relancer `npm run dev` en local).
 - **Sons et modèles en plus** : voir A-TELECHARGER.md.
 
 ## Les commandes

@@ -3,6 +3,7 @@
 import './intro.css';
 import * as THREE from 'three';
 import intro from '../donnees/intro.json';
+import contenu from 'virtual:contenu';
 import { el, attendre, alea } from '../noyau/outils.js';
 import { Sauvegarde } from '../noyau/sauvegarde.js';
 import { bouton } from '../ui/kit.js';
@@ -10,6 +11,7 @@ import { glyphesHasard, dessinerGlyphe } from '../ui/glyphes.js';
 
 /** Essaie de charger une image de l'intro. Résout l'URL, ou null si elle n'est pas encore là. */
 function chercherImage(nom) {
+  if (!contenu.images.includes(`${nom}.webp`)) return Promise.resolve(null); // pas encore déposée
   return new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 8 ? i.src : null); i.onerror = () => res(null); i.src = `images/intro/${nom}.webp`; });
 }
 
