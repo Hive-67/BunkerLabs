@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bunker News</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" id="theme-css" href="theme-qamar.css">
+<script>
+  /* Avant l'affichage : on remet le thème choisi la dernière fois. */
+  (function () {
+    var themes = ["qamar", "kiddy", "atchoum"];
+    var t = null, clair = false;
+    try { t = localStorage.getItem("bunker-news-theme"); clair = localStorage.getItem("bunker-news-qamar-clair") === "1"; } catch (e) {}
+    if (themes.indexOf(t) < 0) t = "qamar";
+    document.getElementById("theme-css").href = "theme-" + t + ".css";
+    document.documentElement.dataset.appTheme = t;
+    if (t === "qamar" && clair) document.documentElement.dataset.theme = "light";
+  })();
+</script>
+<style>
+  /* Mise en page de l'appli. Tout le style vient des variables du thème actif. */
+  body { min-height: 100vh; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--couleur-accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .entete {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--fond-entete); border-bottom: var(--bordure-section);
+    -webkit-backdrop-filter: var(--flou-verre); backdrop-filter: var(--flou-verre);
+  }
+  .entete .th-conteneur { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 10px; padding-bottom: 10px; }
+  .marque {
+    font-family: var(--police-titre); font-weight: var(--graisse-titre); text-transform: var(--casse-titre);
+    letter-spacing: .05em; font-size: 22px; line-height: 1; margin: 0; white-space: nowrap;
+  }
+  .marque b { color: var(--couleur-accent-texte); font-weight: inherit; }
+  .aujourdhui { margin-left: auto; white-space: nowrap; }
+  .aujourdhui time { color: var(--couleur-texte); }
+  .themes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
+  .themes .th-etiquette { margin-right: 2px; }
+  .themes button {
+    min-height: 34px; padding: 6px 12px; cursor: pointer;
+    font: 600 13px/1 var(--police-texte); letter-spacing: 0; text-transform: none;
+    color: var(--couleur-texte); background: var(--couleur-surface);
+    border: 1px solid var(--couleur-bordure-forte); border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+  }
+  .themes button[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
+  .themes .mode { margin-left: auto; }
+
+  .une { padding: 22px 0 6px; display: grid; gap: 14px; }
+  @media (min-width: 900px) { .une { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 28px; } }
+  .une-media {
+    position: relative; overflow: hidden; aspect-ratio: 16 / 9;
+    border-radius: var(--rayon-grand); clip-path: var(--forme-carte); background: var(--degrade-cat-1);
+  }
+  .une-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .une-media::after { content: ""; position: absolute; inset: 0; background: var(--voile-image); pointer-events: none; }
+  .une-texte { display: grid; gap: 12px; align-content: start; }
+  .une .th-titre-une { font-size: clamp(30px, 6vw, 64px); overflow-wrap: anywhere; }
+  .une-resume { margin: 0; color: var(--couleur-texte-doux); font-size: 1.05em; }
+  .ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .etat { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .etat .erreur { color: var(--couleur-alerte); }
+  .section-tete { margin: 30px 0 14px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+  .th-filtre .nb { opacity: .65; font-size: .8em; margin-left: 4px; }
+
+  .th-carte__media { position: relative; }
+  .th-carte__titre a { color: inherit; text-decoration: none; }
+  .th-carte__titre a:hover { text-decoration: underline; }
+  .th-carte__titre a::after { content: ""; position: absolute; inset: 0; } /* toute la carte est cliquable */
+  .th-carte { position: relative; }
+  .th-carte__texte { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .vide { padding: 40px 16px; text-align: center; border: 1px dashed var(--couleur-bordure-forte); border-radius: var(--rayon-carte); }
+  .plus { display: flex; justify-content: center; margin-top: 22px; }
+  .pied { margin: 40px 0 30px; padding-top: 14px; border-top: var(--bordure-section); display: grid; gap: 6px; }
+  .pied p { margin: 0; }
+
+  /* Squelette pendant le premier chargement */
+  .squelette .th-carte__media, .squelette .barre { background: var(--couleur-surface-2); }
+  .squelette .barre { height: 14px; border-radius: 6px; margin: 4px 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .squelette { animation: clignote 1.2s ease-in-out infinite; }
+    @keyframes clignote { 50% { opacity: .55; } }
+  }
+</style>
+</head>
+<body class="th-page">
+
+<header class="entete">
+  <div class="th-conteneur">
+    <p class="marque">Bunker <b>News</b></p>
+    <p class="th-etiquette aujourdhui" aria-live="off">
+      <span class="th-point-direct"></span>&nbsp; Aujourd’hui · <time id="horloge">--</time>
+    </p>
+    <div class="themes" role="group" aria-label="Thème de l’appli">
+      <span class="th-etiquette">Thème</span>
+      <button type="button" data-theme-choix="qamar" title="RUNNER//FEED, le design de qamar">qamar</button>
+      <button type="button" data-theme-choix="kiddy" title="Bungie News, le design de Kiddy">Kiddy</button>
+      <button type="button" data-theme-choix="atchoum" title="Bunker News, le design d’Atchoum">Atchoum</button>
+      <button type="button" class="mode" id="mode-clair" aria-pressed="false" hidden>Mode clair</button>
+    </div>
+  </div>
+</header>
+
+<main class="th-conteneur">
+  <section class="une" id="une" aria-label="À la une">
+    <div class="une-media squelette" id="une-media"></div>
+    <div class="une-texte">
+      <p class="th-etiquette ligne" id="une-meta"><span class="th-pastille th-pastille--alerte">À la une</span></p>
+      <h1 class="th-titre-une" id="une-titre">Chargement des news…</h1>
+      <p class="une-resume" id="une-resume"></p>
+      <div class="ligne">
+        <a class="th-bouton" id="une-lien" href="#actus" hidden>Lire l’article →</a>
+        <button type="button" class="th-bouton th-bouton--secondaire" id="actualiser">Actualiser</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="th-etiquette etat" id="etat" role="status" aria-live="polite"></p>
+
+  <div class="section-tete" id="actus">
+    <h2 class="th-titre">Dernières news</h2>
+    <div class="ligne" id="filtres" role="group" aria-label="Filtrer les news"></div>
+  </div>
+
+  <div class="th-grille" id="grille"></div>
+  <div class="plus"><button type="button" class="th-bouton th-bouton--secondaire" id="plus" hidden>Afficher plus</button></div>
+
+  <footer class="pied th-etiquette">
+    <p>Sources : Bungie (news officielles), Steam (actus Destiny 2) et Jeuxvideo.com (flux RSS), via le relais de la formation.</p>
+    <p>Thèmes : qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News). Aucune clé dans ce code.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Réglages ---------- */
+  var RELAIS = "https://formation-news--bunkerwebb.netlify.app/api/news";
+  var SOURCES = [
+    { id: "bungie", nom: "Bungie",        params: "source=bungie", cat: 1, doctrine: "solaire" },
+    { id: "steam",  nom: "Steam",         params: "source=steam",  cat: 2, doctrine: "cryo" },
+    { id: "rss",    nom: "Jeuxvideo.com", params: "source=rss&url=" + encodeURIComponent("https://www.jeuxvideo.com/rss/rss-news.xml"), cat: 3, doctrine: "abysse" }
+  ];
+  var PAR_PAGE = 12;
+  var RAFRAICHIR_MS = 10 * 60 * 1000; /* le relais garde ses réponses 10 minutes */
+
+  var etat = { news: [], filtre: "tout", montrees: PAR_PAGE, erreurs: [], majA: null, enCours: false };
+  var root = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Outils ---------- */
+  function el(tag, cls, texte) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texte != null) e.textContent = texte;
+    return e;
+  }
+  function lienSur(url) { /* seulement des liens web, jamais de « javascript: » */
+    try { var u = new URL(url); return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null; } catch (e) { return null; }
+  }
+  function court(t, n) {
+    t = String(t || "").replace(/\s+/g, " ").trim();
+    return t.length > n ? t.slice(0, n).trimEnd() + "…" : t;
+  }
+  function memeJour(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  var fmtHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  var fmtJour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+  var fmtJourAn = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  var fmtAujourdhui = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+  function quand(d) {
+    if (!d) return "";
+    var now = new Date(), hier = new Date(now); hier.setDate(now.getDate() - 1);
+    if (memeJour(d, now)) return "Aujourd’hui · " + fmtHeure.format(d);
+    if (memeJour(d, hier)) return "Hier · " + fmtHeure.format(d);
+    var jour = d.getFullYear() === now.getFullYear() ? fmtJour.format(d) : fmtJourAn.format(d);
+    return jour + " · " + fmtHeure.format(d);
+  }
+
+  /* ---------- Horloge « Aujourd'hui » ---------- */
+  function horloge() {
+    var d = new Date();
+    $("horloge").textContent = fmtAujourdhui.format(d) + " · " + fmtHeure.format(d);
+    $("horloge").dateTime = d.toISOString();
+  }
+  horloge(); setInterval(horloge, 15000);
+
+  /* ---------- Thèmes ---------- */
+  var enAttente = null; /* feuille de style en cours de chargement */
+  function appliquerTheme(t) {
+    var actuel = $("theme-css"), href = "theme-" + t + ".css";
+    root.dataset.appTheme = t;
+    if (t !== "qamar") delete root.dataset.theme;
+    else if (memoire("bunker-news-qamar-clair") === "1") root.dataset.theme = "light";
+    if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
+    if (actuel.getAttribute("href") !== href) {
+      /* on charge le nouveau thème avant de retirer l'ancien : pas de page « nue » */
+      var nouveau = document.createElement("link");
+      nouveau.rel = "stylesheet"; nouveau.href = href;
+      nouveau.onload = function () {
+        if (enAttente !== nouveau) return;
+        actuel.remove(); nouveau.id = "theme-css"; enAttente = null;
+      };
+      enAttente = nouveau;
+      actuel.after(nouveau);
+    }
+    document.querySelectorAll("[data-theme-choix]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.themeChoix === t));
+    });
+    $("mode-clair").hidden = t !== "qamar";
+    $("mode-clair").setAttribute("aria-pressed", String(root.dataset.theme === "light"));
+    $("une-titre").classList.toggle("th-glitch", t === "qamar");
+    memoire("bunker-news-theme", t);
+  }
+  function memoire(cle, valeur) {
+    try {
+      if (valeur === undefined) return localStorage.getItem(cle);
+      localStorage.setItem(cle, valeur);
+    } catch (e) { return null; }
+  }
+  document.querySelector(".themes").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.themeChoix) appliquerTheme(b.dataset.themeChoix);
+    if (b.id === "mode-clair") {
+      var clair = root.dataset.theme !== "light";
+      if (clair) root.dataset.theme = "light"; else delete root.dataset.theme;
+      memoire("bunker-news-qamar-clair", clair ? "1" : "0");
+      b.setAttribute("aria-pressed", String(clair));
+    }
+  });
+  appliquerTheme(root.dataset.appTheme || "qamar");
+
+  /* ---------- Chargement des trois sources ---------- */
+  function chargerSource(s) {
+    return fetch(RELAIS + "?" + s.params, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
+      .then(function (d) {
+        return (Array.isArray(d.items) ? d.items : []).map(function (x) {
+          var date = new Date(x.date);
+          return {
+            source: s, titre: court(x.title, 160) || "Sans titre", resume: court(x.summary, 220),
+            lien: lienSur(x.url), image: lienSur(x.image), auteur: x.author ? String(x.author) : "",
+            date: isNaN(date) ? null : date
+          };
+        });
+      });
+  }
+
+  function charger() {
+    if (etat.enCours) return;
+    etat.enCours = true;
+    $("actualiser").disabled = true; $("actualiser").textContent = "Chargement…";
+    if (!etat.news.length) squelette();
+    Promise.allSettled(SOURCES.map(chargerSource)).then(function (res) {
+      var toutes = [], vus = {}, erreurs = [];
+      res.forEach(function (r, i) {
+        if (r.status === "fulfilled") r.value.forEach(function (n) {
+          var cle = n.lien || (n.source.id + n.titre);
+          if (!vus[cle]) { vus[cle] = true; toutes.push(n); }
+        });
+        else erreurs.push(SOURCES[i].nom);
+      });
+      toutes.sort(function (a, b) { return (b.date || 0) - (a.date || 0); });
+      if (toutes.length || !etat.news.length) etat.news = toutes; /* si tout échoue, on garde l'ancienne liste */
+      etat.erreurs = erreurs; etat.majA = new Date(); etat.montrees = PAR_PAGE;
+      afficher();
+    }).finally(function () {
+      etat.enCours = false;
+      $("actualiser").disabled = false; $("actualiser").textContent = "Actualiser";
+    });
+  }
+
+  /* ---------- Affichage ---------- */
+  function filtrees() {
+    var now = new Date();
+    return etat.news.filter(function (n) {
+      if (etat.filtre === "tout") return true;
+      if (etat.filtre === "aujourdhui") return n.date && memeJour(n.date, now);
+      return n.source.id === etat.filtre;
+    });
+  }
+
+  function media(conteneur, n) {
+    conteneur.style.background = "var(--degrade-cat-" + n.source.cat + ")";
+    if (n.image) {
+      var img = el("img"); img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = function () { img.remove(); };
+      img.src = n.image;
+      conteneur.appendChild(img);
+    }
+  }
+
+  function afficherUne() {
+    var n = filtrees()[0] || etat.news[0];
+    var m = $("une-media"); m.replaceChildren(); m.classList.remove("squelette");
+    if (!n) {
+      $("une-titre").textContent = "Aucune news pour le moment";
+      $("une-resume").textContent = "Touchez « Actualiser » pour réessayer.";
+      $("une-lien").hidden = true;
+      return;
+    }
+    media(m, n);
+    var meta = $("une-meta"); meta.replaceChildren(el("span", "th-pastille th-pastille--alerte", "À la une"),
+      el("span", "", n.source.nom + " · " + quand(n.date)));
+    $("une-titre").textContent = n.titre;
+    $("une-resume").textContent = n.resume;
+    var a = $("une-lien");
+    a.hidden = !n.lien;
+    if (n.lien) { a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; }
+  }
+
+  function afficherFiltres() {
+    var now = new Date();
+    var defs = [{ id: "tout", nom: "Tout" }, { id: "aujourdhui", nom: "Aujourd’hui" }].concat(SOURCES);
+    $("filtres").replaceChildren.apply($("filtres"), defs.map(function (f) {
+      var nb = f.id === "tout" ? etat.news.length
+        : f.id === "aujourdhui" ? etat.news.filter(function (n) { return n.date && memeJour(n.date, now); }).length
+        : etat.news.filter(function (n) { return n.source.id === f.id; }).length;
+      var b = el("button", "th-filtre", f.nom);
+      b.type = "button"; b.dataset.filtre = f.id;
+      b.setAttribute("aria-pressed", String(etat.filtre === f.id));
+      b.appendChild(el("span", "nb", String(nb)));
+      return b;
+    }));
+  }
+
+  function carte(n) {
+    var c = el("article", "th-carte");
+    var m = el("div", "th-carte__media"); media(m, n); c.appendChild(m);
+    var corps = el("div", "th-carte__corps");
+    var meta = el("p", "th-etiquette", n.source.nom + " · " + quand(n.date)); meta.style.margin = "0";
+    corps.appendChild(meta);
+    var h = el("h3", "th-carte__titre");
+    if (n.lien) { var a = el("a", "", n.titre); a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a); }
+    else h.textContent = n.titre;
+    corps.appendChild(h);
+    if (n.resume) corps.appendChild(el("p", "th-carte__texte", n.resume));
+    var pied = el("div", "th-carte__meta");
+    pied.appendChild(el("span", "th-pastille th-pastille--accent", n.source.nom));
+    if (n.auteur && n.auteur !== n.source.nom) pied.appendChild(el("span", "th-pastille", court(n.auteur, 28)));
+    corps.appendChild(pied);
+    c.appendChild(corps);
+    return c;
+  }
+
+  function afficherGrille() {
+    var liste = filtrees(), g = $("grille");
+    if (!liste.length) {
+      var v = el("div", "vide");
+      v.appendChild(el("p", "th-titre", etat.filtre === "aujourdhui" ? "Rien de publié aujourd’hui" : "Aucune news"));
+      v.appendChild(el("p", "th-carte__texte", etat.filtre === "aujourdhui"
+        ? "Les sources n’ont encore rien publié aujourd’hui. Essayez « Tout »." : "Touchez « Actualiser » pour réessayer."));
+      g.replaceChildren(v); $("plus").hidden = true; return;
+    }
+    g.replaceChildren.apply(g, liste.slice(0, etat.montrees).map(carte));
+    $("plus").hidden = liste.length <= etat.montrees;
+  }
+
+  function afficherEtat() {
+    var e = $("etat"); e.replaceChildren();
+    if (etat.majA) e.appendChild(el("span", "", "Mis à jour à " + fmtHeure.format(etat.majA)));
+    SOURCES.forEach(function (s) {
+      var nb = etat.news.filter(function (n) { return n.source.id === s.id; }).length;
+      if (etat.erreurs.indexOf(s.nom) < 0) e.appendChild(el("span", "", s.nom + " : " + nb));
+    });
+    if (etat.erreurs.length) e.appendChild(el("span", "erreur", "Indisponible pour l’instant : " + etat.erreurs.join(", ")));
+  }
+
+  function afficher() {
+    var s = SOURCES.filter(function (x) { return x.id === etat.filtre; })[0];
+    root.dataset.doctrine = s ? s.doctrine : (etat.filtre === "aujourdhui" ? "stase" : "solaire"); /* couleurs du thème Kiddy */
+    afficherUne(); afficherFiltres(); afficherGrille(); afficherEtat();
+  }
+
+  function squelette() {
+    var g = $("grille"), cartes = [];
+    for (var i = 0; i < 6; i++) {
+      var c = el("div", "th-carte squelette"); c.setAttribute("aria-hidden", "true");
+      c.appendChild(el("div", "th-carte__media"));
+      var corps = el("div", "th-carte__corps");
+      corps.appendChild(el("div", "barre")); corps.appendChild(el("div", "barre"));
+      c.appendChild(corps); cartes.push(c);
+    }
+    g.replaceChildren.apply(g, cartes);
+  }
+
+  /* ---------- Actions ---------- */
+  $("filtres").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-filtre]"); if (!b) return;
+    etat.filtre = b.dataset.filtre; etat.montrees = PAR_PAGE; afficher();
+  });
+  $("plus").addEventListener("click", function () { etat.montrees += PAR_PAGE; afficherGrille(); });
+  $("actualiser").addEventListener("click", charger);
+  setInterval(function () { if (!document.hidden) charger(); }, RAFRAICHIR_MS);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && etat.majA && Date.now() - etat.majA > RAFRAICHIR_MS) charger();
+  });
+
+  charger();
+})();
+</script>
+<!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse. -->
+<style>
+.bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:7px 14px;background:#11161c;color:#c9d1d9;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
+.bl-bandeau span,.bl-bandeau a{white-space:nowrap}
+.bl-bandeau b{color:#fff;font-weight:800}
+.bl-bandeau a{color:#7cb0f5;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;white-space:normal}
+</style>
+<script data-branche="bunker-news">
+(function(){
+ var s=document.currentScript,b=(s&&s.getAttribute('data-branche'))||'main',m=location.hostname.match(/^(.+)--atelie-staff\.netlify\.app$/);
+ if(m)b=m[1];else if(location.hostname==='atelie-staff.netlify.app')b='main';
+ var u=b==='main'?'https://atelie-staff.netlify.app':'https://'+b+'--atelie-staff.netlify.app';
+ function bar(r){var d=document.createElement('div');d.className='bl-bandeau';d.setAttribute('role',r);
+  var a=document.createElement('span');a.innerHTML='📦 Dépôt <b></b>';a.querySelector('b').textContent='Hive-67/BunkerLabs';
+  var c=document.createElement('span');c.innerHTML='⎇ Branche <b></b>';c.querySelector('b').textContent=b;
+  var l=document.createElement('a');l.href=u;l.textContent=u.replace('https://','');
+  var w=document.createElement('span');w.textContent='🔗 ';w.appendChild(l);
+  d.appendChild(a);d.appendChild(c);d.appendChild(w);return d}
+ document.body.insertBefore(bar('note'),document.body.firstChild);
+ document.body.appendChild(bar('note'));
+})();
+</script>
+</body>
+</html>
