@@ -1,7 +1,7 @@
 // L'interface en jeu : objectif, jauges, compte à rebours, pensées d'Eli, menu d'actions en cercle,
 // écrans des consoles, souvenirs, journal, pause.
 import './hud.css';
-import { el, attendre, Emetteur, formatDuree, borner } from '../noyau/outils.js';
+import { el, attendre, Emetteur, formatDuree, borner, ecrireTexte } from '../noyau/outils.js';
 import { bouton, montrer, ICONES, confirmer, basculerPleinEcran } from './kit.js';
 import { texteEnGlyphes, glyphesHasard } from './glyphes.js';
 import { DECORS } from './decors.js';
@@ -77,11 +77,7 @@ export class Hud extends Emetteur {
     this.ePensee.classList.toggle('voix', !!p.voix); this.ePensee.replaceChildren(ligne);
     let saute = false; this._passer = () => { saute = true; };
     const pas = 1000 / (42 * v);
-    for (let i = 1; i <= p.texte.length && !saute; i++) {
-      vu.textContent = p.texte.slice(0, i); reste.textContent = p.texte.slice(i);
-      if (i % 3 === 0) this.audio.jouer('texte', { volume: 0.12, hasard: 0.2 });
-      await attendre(pas);
-    }
+    await ecrireTexte(p.texte.length, pas, (i) => { vu.textContent = p.texte.slice(0, i); reste.textContent = p.texte.slice(i); }, () => !saute, () => this.audio.jouer('texte', { volume: 0.12, hasard: 0.2 }));
     vu.textContent = p.texte; reste.textContent = '';
     const tenue = p.duree ? p.duree * 1000 : (1100 + p.texte.length * 38) / Math.sqrt(v);
     const fin = performance.now() + tenue; saute = false;
@@ -176,7 +172,7 @@ export class Hud extends Emetteur {
         suivant.lastChild.textContent = page === def.pages.length - 1 ? 'Fermer' : 'Suivant';
         panneau.classList.toggle('alerte', p.ton === 'alerte'); panneau.classList.toggle('ok', p.ton === 'ok');
         if (def.video) {
-          voix.textContent = ''; for (let i = 1; i <= p.voix.length && moi === jeton; i++) { voix.textContent = p.voix.slice(0, i); if (i % 3 === 0) this.audio.jouer('texte', { volume: 0.1, hauteur: 0.7 }); await attendre(26 / v); }
+          voix.textContent = ''; await ecrireTexte(p.voix.length, 26 / v, (i) => { if (moi === jeton) voix.textContent = p.voix.slice(0, i); }, () => moi === jeton, () => this.audio.jouer('texte', { volume: 0.1, hauteur: 0.7 }));
           return;
         }
         lignes.replaceChildren(); pensee.classList.remove('visible'); pensee.textContent = p.pensee || '';

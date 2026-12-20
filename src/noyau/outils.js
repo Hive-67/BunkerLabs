@@ -77,6 +77,22 @@ export class Emetteur {
   }
 }
 
+/**
+ * Écrit un texte lettre par lettre, calé sur l'horloge : sur un appareil lent, plusieurs lettres arrivent
+ * d'un coup au lieu que le texte ralentisse.
+ * @param afficher (nombreDeLettres) => void   @param continuer () => boolean : faux pour tout afficher tout de suite
+ */
+export async function ecrireTexte(longueur, msParLettre, afficher, continuer = () => true, surTic = null) {
+  const t0 = performance.now(); let vu = 0;
+  while (vu < longueur && continuer()) {
+    const n = Math.min(longueur, Math.max(vu + 1, Math.floor((performance.now() - t0) / msParLettre)));
+    if (surTic && Math.floor(n / 3) > Math.floor(vu / 3)) surTic();
+    vu = n; afficher(vu);
+    if (vu < longueur) await attendre(Math.max(8, msParLettre));
+  }
+  afficher(longueur);
+}
+
 export const estTactile = () => matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 export const estMobile = () => estTactile() && Math.min(screen.width, screen.height) < 900;
 

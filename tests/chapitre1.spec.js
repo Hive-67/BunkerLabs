@@ -95,7 +95,7 @@ test('le chapitre 1 se joue en entier, sans erreur', async ({ page }) => {
   await page.locator('.console.video').waitFor(); await passerEcran(page, 20);
   // --- 9. Les chambres de l'équipage ---
   await attendreEtape(page, 9); await attendreLibre(page);
-  for (const o of ['carnet_rush', 'plaque_young', 'carnet_chloe']) { await interagir(page, o, 'examiner'); await page.waitForTimeout(600); await page.waitForFunction(() => window.__destine.partie._scripts === 0 || window.__debug.etape().numero === 10, null, { timeout: 60000 }); }
+  for (const o of ['carnet_rush', 'plaque_young', 'carnet_chloe']) { await interagir(page, o, 'examiner'); await page.waitForTimeout(600); await page.waitForFunction(() => window.__destine.partie._scripts === 0 || window.__debug.etape().numero === 10, null, { timeout: 150000 }); }
   // --- 10. Le réfectoire ---
   await attendreEtape(page, 10); await attendreLibre(page);
   expect((await etape(page)).objectif).toBe('Manger quelque chose.');

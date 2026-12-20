@@ -4,7 +4,7 @@ import './intro.css';
 import * as THREE from 'three';
 import intro from '../donnees/intro.json';
 import contenu from 'virtual:contenu';
-import { el, attendre, alea } from '../noyau/outils.js';
+import { el, attendre, alea, ecrireTexte } from '../noyau/outils.js';
 import { Sauvegarde } from '../noyau/sauvegarde.js';
 import { bouton } from '../ui/kit.js';
 import { glyphesHasard, dessinerGlyphe } from '../ui/glyphes.js';
@@ -66,12 +66,7 @@ export async function creer(app) {
 
   async function ecrire(cible, phrase) {
     const v = app.reglages.lire('jeu.vitesseTexte');
-    for (let i = 1; i <= phrase.length && vivant; i++) {
-      cible.textContent = phrase.slice(0, i);
-      if (i % 3 === 0) app.audio.jouer('texte', { volume: 0.14, hauteur: 0.8, hasard: 0.2 });
-      if (!accelere) await attendre(26 / v);
-    }
-    cible.textContent = phrase;
+    await ecrireTexte(phrase.length, 26 / v, (i) => { cible.textContent = phrase.slice(0, i); }, () => vivant && !accelere, () => app.audio.jouer('texte', { volume: 0.14, hauteur: 0.8, hasard: 0.2 }));
   }
   async function tenir(ms) { const fin = performance.now() + ms; accelere = false; while (vivant && performance.now() < fin && !accelere) await attendre(50); accelere = false; }
   async function carte(c, i) {
