@@ -2,575 +2,287 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Règles du workflow BunkerLabs</title>
-<meta name="claude:search" content="Règles du workflow BunkerLabs. Guide animé en français : 11 étapes avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Destiny, le réveil</title>
 <style>
-:root{--bg:#0f1117;--card:#181b24;--ln:#2a2f3d;--tx:#eceef4;--mut:#9aa1b5;--o:#60a5fa;--o2:#38bdf8;--ok:#4cd694;--ko:#ff6b6b;--bl:#5aa9ff}
-@media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--card:#fff;--ln:#e3ddd0;--tx:#1b1d26;--mut:#5d6477;--o:#1d4ed8;--o2:#0369a1;--ok:#12805a;--ko:#c92a2a;--bl:#1c6fd1}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#05070d;color:#f2e8d5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh;
+background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1.5px 1.5px at 82% 9%,#fffc,transparent),radial-gradient(1px 1px at 64% 32%,#fff7,transparent),radial-gradient(1px 1px at 28% 76%,#fff6,transparent),radial-gradient(1.5px 1.5px at 92% 64%,#fff9,transparent),radial-gradient(1px 1px at 45% 55%,#fff5,transparent),radial-gradient(900px 500px at 50% -10%,#2a1c08,transparent)}
+main{max-width:520px;margin:0 auto;padding:14px 14px 20px}
+h1{margin:4px 0 2px;font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:#ffb347;text-shadow:0 0 22px #ff950055}
+.sous{margin:0 0 12px;color:#c9b995;font-size:14px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.puce{flex:1 1 auto;background:#10141f;border:1px solid #3a2c14;border-radius:12px;padding:8px 10px;font-size:13px;color:#e8dcc0}
+.puce b{color:#ffb347}
+.barre{height:8px;background:#241a0c;border-radius:99px;overflow:hidden;margin-top:5px}
+.barre i{display:block;height:100%;background:linear-gradient(90deg,#ff9500,#ffc46b);border-radius:99px;transition:width .25s}
+.barre i.bas{background:linear-gradient(90deg,#d93b2b,#ff7a4d)}
+#plateau{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;background:#0a0d16;border:1px solid #3a2c14;border-radius:14px;padding:6px;touch-action:none;user-select:none}
+.case{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4.4vw,20px);line-height:1;position:relative}
+.mur{background:#1a2030;box-shadow:inset 0 0 0 1px #262f47}
+.sol{background:#232b3f}
+.couloir{background:#1b2233}
+.stase{background:#1d2b3a}.passerelle{background:#2b2438}.infirmerie{background:#1c332c}.porte{background:#38291a}
+.sable{background:#4a3a22}.herbe{background:#24402a}.rocher{background:#33302c;box-shadow:inset 0 0 0 1px #4a463f}.eau{background:#173a52}
+.porteCase{background:radial-gradient(circle,#ffe9b0 0 18%,#ffb347 34%,#7a4a12 62%,#2a1c08 100%);box-shadow:0 0 14px #ffb347aa;cursor:pointer}
+.ressource{background:radial-gradient(circle,#d8fbff 0 16%,#57d7e8 45%,#14505c 100%);box-shadow:0 0 12px #57d7e8aa}
+.joueur{font-size:clamp(16px,5.4vw,24px);filter:drop-shadow(0 0 6px #ffb347);z-index:2}
+#message{min-height:66px;background:#10141fee;border:1px solid #3a2c14;border-left:4px solid #ffb347;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}
+#message b{color:#ffb347}
+.fleches{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;margin:6px auto 2px}
+.fleches button{background:#161c2b;color:#ffb347;border:1px solid #3a2c14;border-radius:14px;font-size:22px;cursor:pointer}
+.fleches button:active{background:#2a2113}
+.fleches .vide{visibility:hidden}
+.aide{text-align:center;color:#9c8f73;font-size:13px;margin:8px 0 0}
+.voile{position:fixed;inset:0;background:#04060bd9;display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.voile[hidden]{display:none}
+.carte{max-width:440px;background:#0d111c;border:1px solid #6b4d1c;border-radius:20px;padding:24px 22px;box-shadow:0 0 50px #ff950033}
+.carte h2{margin:0 0 10px;color:#ffb347;letter-spacing:.08em;text-transform:uppercase;font-size:22px}
+.carte p{line-height:1.55;color:#eadfc6;margin:0 0 12px}
+.carte button{width:100%;background:linear-gradient(180deg,#ffb347,#f08c00);color:#241503;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
-<style>
-.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px;overflow-x:clip}
-.hero{padding:44px 0 18px;text-align:center}
-.hero .k{color:var(--o);font-weight:800;letter-spacing:.12em;font-size:.8rem;text-transform:uppercase}
-.hero h1{font-size:clamp(1.9rem,8vw,2.8rem);line-height:1.1;margin:8px 0 10px}
-.hero h1 span{background:linear-gradient(90deg,var(--o),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--mut);margin:0 auto;max-width:34em}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--ln)}
-.bar .dots{display:flex;gap:6px;justify-content:center}
-.bar a{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:.8rem;color:var(--mut);text-decoration:none;font-weight:700}
-.bar a.on{background:var(--o);border-color:var(--o);color:#1a1200}
-.bar a.done{border-color:var(--o);color:var(--o)}
-.bar .pg{height:3px;background:var(--ln);border-radius:3px;margin-top:8px;overflow:hidden}
-.bar .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .4s}
-</style>
-<div class="wrap">
-<style>
-.intro{position:relative;min-height:100svh;margin:0 -16px;display:grid;place-items:center;text-align:center;overflow:hidden;padding:30px 20px 70px;background:radial-gradient(120% 80% at 50% 0%,#0c1a2e 0%,#0f1117 60%)}
-.intro::before{content:"";position:absolute;inset:-50%;background-image:linear-gradient(rgba(96,165,250,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,.07) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(58deg) translateY(-10%);animation:grid 8s linear infinite;mask-image:radial-gradient(closest-side,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent 80%)}
-@keyframes grid{to{background-position:0 44px}}
-.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:fl 9s ease-in-out infinite}
-.orb.a{width:260px;height:260px;background:#38bdf8;left:-70px;top:12%}.orb.b{width:220px;height:220px;background:#60a5fa;right:-60px;bottom:14%;animation-delay:-4s}
-@keyframes fl{50%{transform:translate(30px,-34px) scale(1.15)}}
-.sym{position:absolute;font-family:ui-monospace,Menlo,monospace;font-weight:800;color:rgba(96,165,250,.28);animation:rise linear infinite;user-select:none}
-@keyframes rise{from{transform:translateY(40px);opacity:0}15%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
-.intro .in{position:relative;z-index:2;max-width:640px}
-.i-k{display:inline-block;color:#60a5fa;font-weight:800;letter-spacing:.3em;font-size:.78rem;text-transform:uppercase;opacity:0;animation:up .8s .2s forwards;border:1px solid rgba(96,165,250,.4);padding:6px 14px;border-radius:999px}
-.i-t{font-size:clamp(2.3rem,12vw,4.6rem);line-height:1.02;margin:22px 0 6px;font-weight:900;color:#eceef4;letter-spacing:-.02em}
-.i-t .w{display:inline-block;overflow:hidden;vertical-align:bottom}.i-t .w i{display:inline-block;font-style:normal;transform:translateY(110%);animation:rv .9s cubic-bezier(.2,.9,.2,1) forwards}
-.i-t .w:nth-child(1) i{animation-delay:.6s}.i-t .w:nth-child(2) i{animation-delay:.75s}.i-t .w:nth-child(3) i{animation-delay:.9s}
-@keyframes rv{to{transform:none}}
-.i-sub{color:#9aa1b5;margin:12px auto 0;max-width:26em;opacity:0;animation:up .9s 1.5s forwards}
-.i-who{margin:26px 0 0;opacity:0;animation:up .9s 1.9s forwards}
-.i-who small{display:block;color:#9aa1b5;letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;margin-bottom:6px}
-.i-who b{font-size:clamp(2rem,11vw,3.6rem);font-weight:900;background:linear-gradient(100deg,#60a5fa,#38bdf8,#bfdbfe,#60a5fa);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
-@keyframes sh{to{background-position:-250% 0}}
-.i-who i{display:block;height:3px;width:0;margin:10px auto 0;background:linear-gradient(90deg,transparent,#60a5fa,transparent);animation:ln 1.2s 2.4s forwards}
-@keyframes ln{to{width:min(70%,300px)}}
-.i-go{position:absolute;z-index:2;left:0;right:0;bottom:22px;text-align:center;color:#60a5fa;font-weight:700;text-decoration:none;opacity:0;animation:up .8s 3s forwards}
-.i-go span{display:block;font-size:1.5rem;animation:bnc 1.4s infinite}
-@keyframes bnc{50%{transform:translateY(7px)}}
-@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
-.badge.es{background:var(--o);color:#1a1200}
-.badge.sv{background:transparent;color:var(--bl);border:1px solid var(--bl)}
-.legend{display:grid;gap:8px;margin:18px 0 4px}
-.legend div{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px}
-.legend p{margin:0;font-size:.95rem}
-details.sv{background:var(--card);border:1px dashed var(--bl);border-radius:14px;margin:14px 0;padding:0}
-details.sv summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;min-height:48px}
-details.sv summary::-webkit-details-marker{display:none}
-details.sv summary::after{content:"＋";margin-left:auto;color:var(--bl)}
-details.sv[open] summary::after{content:"－"}
-details.sv .bd2{padding:0 14px 14px;color:var(--mut)}
-details.sv .bd2 p{margin:6px 0}
-.box.sv{border-style:dashed;border-color:var(--bl)}
-.box.sv h3{color:var(--bl)}
-</style>
-<section class="intro" aria-label="Ouverture">
-<div class="orb a"></div><div class="orb b"></div>
-<span class="sym" style="left:8%;font-size:2rem;animation-duration:11s">&lt;/&gt;</span><span class="sym" style="left:26%;font-size:1.4rem;animation-duration:9s;animation-delay:-3s">{ }</span><span class="sym" style="left:48%;font-size:2.4rem;animation-duration:13s;animation-delay:-6s">;</span><span class="sym" style="left:68%;font-size:1.6rem;animation-duration:10s;animation-delay:-2s">#</span><span class="sym" style="left:86%;font-size:2rem;animation-duration:12s;animation-delay:-8s">=&gt;</span>
-<div class="in">
-<span class="i-k">Le Bunker · Collaboration</span>
-<h1 class="i-t"><span class="w"><i>Règles</i></span> <span class="w"><i>du workflow</i></span><br><span class="w"><i>BunkerLabs</i></span></h1>
-<p class="i-sub">Comment on collabore dans le dépôt BunkerLabs. D'abord comment ça marche, puis comment l'utiliser.</p>
-<div class="i-who"><small>Dépôt</small><b id="who"></b><i></i></div>
+<main>
+<h1>Destiny</h1>
+<p class="sous">Le réveil. Prototype jouable, lot 1.</p>
+<div class="hud">
+ <div class="puce">⚡ Énergie <b id="energieTxt">70</b><div class="barre"><i id="energieBarre" style="width:100%"></i></div></div>
+ <div class="puce">📍 <b id="lieu">Salle de stase</b><br><span id="objectif">Explore le vaisseau.</span></div>
 </div>
-<a class="i-go" href="#start">Lire les règles<span>⌄</span></a>
-</section>
-<div id="start"></div>
-<style>
-.lv{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;margin-left:6px}
-.lv.es{background:var(--o);color:#1a1200}
-.lv.sv{background:transparent;color:var(--mut);border:1px solid var(--ln)}
-.step .brief{color:var(--mut);font-size:.98rem}
-.key{background:linear-gradient(135deg,rgba(96,165,250,.16),rgba(56,189,248,.1));border:1.5px solid var(--o);border-radius:16px;padding:14px 16px;margin:16px 0;box-shadow:0 0 28px rgba(96,165,250,.12)}
-.key h3{margin:0 0 6px;color:var(--o);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
-.key p{margin:8px 0}
-.legend2{display:grid;gap:8px;margin:18px 0 4px}
-.legend2 div{border-radius:14px;padding:12px 14px;font-size:.95rem}
-.legend2 .a{border:1.5px solid var(--o);background:rgba(96,165,250,.1)}
-.legend2 .b{border:1px solid var(--ln);background:var(--card);color:var(--mut)}
-.legend2 b{color:var(--tx)}
-</style>
-<style>
-.part{color:var(--o);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 10px;padding:6px 0;border-top:1px solid var(--ln)}
-.bar .dots{gap:3px}.bar a{width:22px;height:22px;font-size:.66rem}
-</style>
-<nav class="bar" id="bar"><div class="dots" id="dots"></div><div class="pg"><i id="pgi"></i></div></nav>
-
-<style>
-.step{padding:34px 0 6px;scroll-margin-top:70px}
-.step .n{display:inline-block;background:var(--o);color:#1a1200;font-weight:800;border-radius:999px;padding:2px 12px;font-size:.85rem}
-.step h2{font-size:1.65rem;line-height:1.2;margin:8px 0 6px}
-.step p{margin:8px 0}
-.big{font-size:1.1rem}
-.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
-.box h3{margin:0 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--o)}
-.tip{border-left:3px solid var(--o);padding:2px 0 2px 12px;margin:14px 0;color:var(--mut)}
-.tip b{color:var(--tx)}
-code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.code{background:#0b0d12;color:#d7dbe8;border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:.88rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:3em;margin:0}
-.code .t{color:#ff9c5b}.code .a{color:#7fd1ff}.code .s{color:#8ee08e}.code .c{color:#7d8499}.code .p{color:#ffd166}
-.btn{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--o);background:transparent;color:var(--o);padding:10px 14px;min-height:46px;cursor:pointer}
-.btn:active{transform:scale(.97)}
-.btn.fill{background:var(--o);color:#1a1200}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.cols{display:grid;gap:10px}
-@media(min-width:620px){.cols.c2{grid-template-columns:1fr 1fr}}
-.pill{display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:.85rem;color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
-th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
-.reveal.in{opacity:1;transform:none}
-</style>
-
-<!-- ÉTAPE 1 -->
-<section class="step reveal" id="e1">
-<div class="part">Comment ça marche</div>
-<h2>Le chemin d'une idée</h2>
-<p class="big">Dans BunkerLabs, une idée suit toujours le même chemin. Personne ne touche à l'original : chacun bosse sur <b>sa copie</b>.</p>
-<style>
-:root{--mu:#c4b5fd;--ex:#ffcf7a}
-@media (prefers-color-scheme:light){:root{--mu:#5b3fc4;--ex:#a85a00}}
-.w4c{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
-.w4ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media(min-width:620px){.w4ch{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.w4n{border:1px solid var(--ln);border-radius:12px;padding:10px 6px;text-align:center;font-size:.8rem;font-weight:700;color:var(--mut);transition:border-color .3s,color .3s,background .3s,transform .3s;cursor:pointer;background:transparent;font-family:inherit}
-.w4n span{display:block;font-size:1.5rem;margin-bottom:2px}
-.w4n.on{border-color:var(--o);color:var(--tx);background:rgba(96,165,250,.12);transform:translateY(-2px)}
-.w4n.done{color:var(--tx)}
-#w4t{min-height:3.2em;margin:12px 0 4px}
-#w4t b{color:var(--o)}
-</style>
-<div class="w4c"><div class="w4ch" id="w4ch"></div><p id="w4t"></p><div class="row"><button class="btn fill" id="w4go">▶ Suivre le chemin</button><button class="btn" id="w4nx">Étape suivante</button></div></div>
-<div class="key"><h3>📌 La règle</h3>
-<p>Une idée = <b>une branche</b> = <b>une adresse</b>.</p>
-<p>Rien ne rejoint le projet sans le <b>oui du groupe</b>. Et comme GitHub garde chaque version, on peut toujours <b>revenir en arrière</b>.</p></div>
-<div class="srv"><div class="k"><b>🔑 Chez nous :</b> le dépôt s'appelle Hive-67/BunkerLabs. Le projet Netlify s'appelle atelie-staff, <b>atelie sans r</b>.</div></div>
-</section>
-<section class="step reveal" id="e2">
-<h2>Les branches : chacun sa copie</h2>
-<p class="big">Une <b>branche</b>, c'est une copie de tout le projet. Tu peux tout changer dedans, l'original ne bouge pas.</p>
-<style>
-.w4tr{list-style:none;margin:0;padding:0}
-.w4tr li{position:relative;padding:8px 0 8px 0;border-bottom:1px dashed var(--ln)}
-.w4tr li:last-child{border-bottom:0}
-.w4tr li.sub{padding-left:26px}
-.w4tr li.sub::before{content:"";position:absolute;left:8px;top:-2px;width:12px;height:22px;border-left:2px solid var(--ln);border-bottom:2px solid var(--ln);border-bottom-left-radius:6px}
-.w4tr code{font-weight:700;color:var(--o)}
-.w4tr small{display:block;color:var(--mut);font-size:.88rem}
-.w4f{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:620px){.w4f{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
-.w4f label{display:block;font-size:.85rem;font-weight:700;color:var(--mut);margin-bottom:4px}
-.w4f select,.w4f input{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;min-height:46px}
-.w4f select:focus,.w4f input:focus{outline:2px solid var(--o);outline-offset:1px}
-.w4out{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
-.w4out .nm{font-family:ui-monospace,Menlo,monospace;font-size:1.05rem;font-weight:700;color:var(--o);overflow-wrap:anywhere}
-.w4out .ad{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:var(--mut);overflow-wrap:anywhere;margin-top:4px}
-.w4out .warn{color:var(--ko);font-size:.9rem;margin-top:6px}
-</style>
-<div class="box"><h3>Le dépôt BunkerLabs</h3>
-<ul class="w4tr">
-<li><code>main</code><small>Le labo : les règles et la page d'accueil. Aucun projet ici.</small></li>
-<li><code>bunker-news</code><small>Le projet commun. On n'y touche jamais directement.</small></li>
-<li class="sub"><code>qamar</code>, <code>Kiddy</code>, <code>Atchoum</code><small>Les branches perso : une copie de bunker-news par personne, pour bosser sur l'appli chacun de son côté.</small></li>
-<li class="sub"><code>qamar-menu</code><small>Exemple : une branche d'idée à part. Elle part de bunker-news.</small></li>
-<li><code>qamar-mon-jeu</code><small>Exemple : un projet perso, sans rapport. Il part de main.</small></li>
-<li><code>boite-aux-lettres</code><small>Les messages entre Muse. On n'y met que ça.</small></li>
-<li><code>formation</code><small>Les 4 modules de formation, en ligne.</small></li>
-<li><code>Steez</code><small>La branche perso de Steez. Pour l'instant, une copie de la page du labo.</small></li>
-</ul></div>
-<div class="key"><h3>📌 La règle</h3>
-<p>Nom de branche : <b>prénom-ce-que-tu-changes</b>. Minuscules, sans accent, sans espace, 30 caractères max.</p>
-<p>Pour <b>Bunker News</b>, ta branche part de <code>bunker-news</code>. Pour <b>un projet à toi</b>, elle part de <code>main</code>.</p></div>
-<div class="tip"><b>Tu n'as rien à taper toi-même :</b> tu dis ce que tu veux, Muse crée la branche avec le bon nom.</div>
-
-</section>
-<section class="step reveal" id="e3">
-<h2>Où on travaille, ce que Muse lit</h2>
-<p class="big">Il y a deux sortes de fichiers. Les reconnaître suffit pour comprendre tout le dépôt.</p>
-<style>
-.w4k .tg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.w4k .tg button{flex:1 1 auto;font:inherit;font-weight:700;font-size:.9rem;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);padding:8px 10px;min-height:44px;cursor:pointer}
-.w4k .tg button.on{border-color:var(--o);color:var(--o);background:rgba(96,165,250,.1)}
-.w4bd{display:inline-block;font-size:.8rem;font-weight:800;padding:2px 10px;border-radius:999px;margin-bottom:8px}
-.w4bd.work{background:rgba(76,214,148,.15);color:var(--ok)}
-.w4bd.muse{background:rgba(167,139,250,.18);color:var(--mu)}
-.w4bd.note{background:rgba(154,161,181,.16);color:var(--mut)}
-#w4kt{margin:10px 0 0}
-</style>
-<div class="kt w4k"><div class="tg" id="w4kg"></div><span class="w4bd" id="w4kb"></span><pre class="code" id="w4kc"></pre><p id="w4kt"></p></div>
-<div class="cols c2">
-<div class="box"><h3>🛠 On travaille ici</h3><p><code>index.html</code>, c'est la page en ligne. Tout ce qu'on voit est dedans. Les <code>.css</code> gèrent l'apparence.</p></div>
-<div class="box"><h3>🤖 Pour Muse</h3><p><code>REGLES.md</code> et la boîte aux lettres. Muse les lit pour savoir comment se comporter. Ils ne s'affichent pas sur la page.</p></div>
+<div id="plateau" aria-label="Plateau de jeu"></div>
+<div id="message"></div>
+<div class="fleches" aria-label="Déplacements">
+ <span class="vide"></span><button data-dir="0,-1" aria-label="Haut">↑</button><span class="vide"></span>
+ <button data-dir="-1,0" aria-label="Gauche">←</button><span class="vide"></span><button data-dir="1,0" aria-label="Droite">→</button>
+ <span class="vide"></span><button data-dir="0,1" aria-label="Bas">↓</button><span class="vide"></span>
 </div>
-<div class="key"><h3>📌 La règle</h3>
-<p>Pour changer ce qu'on <b>voit</b>, Muse modifie <b>index.html</b> (et le <b>.css</b> pour les couleurs).</p>
-<p><b>REGLES.md</b> est le mode d'emploi de Muse. Il le relit à chaque connexion. On n'y code rien.</p></div>
-</section>
-<section class="step reveal" id="e4">
-<h2>Le dossier partagé sur Drive</h2>
-<p class="big">Le code vit sur GitHub. <b>Tout le reste</b> vit dans un dossier partagé <b>BunkerLabs</b>, sur le Drive de Hive, ouvert à tous les participants.</p>
-<style>
-.w4ppl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.w4ppl span{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--ln);background:var(--card);font-weight:700}
-.w4ppl span.hv{border-color:var(--o);color:var(--o)}
-.w4ppl span.nx{border-style:dashed;color:var(--mut);font-weight:600}
-</style>
-<h3 style="margin:14px 0 4px;font-size:1rem">Les participants</h3>
-<div class="w4ppl"><span class="hv">👑 Hive</span><span>Qamar</span><span>KIDDY</span><span>Atchoum</span><span>Steez</span><span class="nx">+ le prochain</span></div>
-<style>
-.w4d{list-style:none;margin:0;padding:0}
-.w4d li{position:relative;padding:9px 0 9px 26px;border-bottom:1px dashed var(--ln)}
-.w4d li:last-child{border-bottom:0}
-.w4d li.top{padding-left:0;font-weight:800}
-.w4d li:not(.top)::before{content:"";position:absolute;left:8px;top:-2px;width:12px;height:22px;border-left:2px solid var(--ln);border-bottom:2px solid var(--ln);border-bottom-left-radius:6px}
-.w4d small{display:block;color:var(--mut);font-size:.88rem;font-weight:400}
-.w4d .grp{display:inline-block;font-size:.72rem;font-weight:800;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
-.grp.p{background:rgba(96,165,250,.15);color:var(--o)}.grp.c{background:rgba(76,214,148,.15);color:var(--ok)}.grp.f{background:rgba(255,170,70,.16);color:var(--ex)}
-.w4vs{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:620px){.w4vs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.w4vs h3{margin:0 0 4px}
-</style>
-<div class="box"><ul class="w4d">
-<li class="top">📁 BunkerLabs <small>Le dossier partagé, sur le Drive de Hive.</small></li>
-<li>📁 Hive, Qamar, Kiddy, Atchoum, Steez <span class="grp p">Un par participant</span><small>Ton dossier à toi, à ton nom. Un nouveau venu aura le sien.</small></li>
-<li>📁 Bunker News <span class="grp c">Un par projet commun</span><small>Les fichiers du projet. Un nouveau projet commun aura le sien.</small></li>
-<li>📁 Formation <span class="grp f">Les supports</span><small>Une fiche avec le plan du dépôt et le lien de chaque module. Les modules sont en ligne : formation--atelie-staff.netlify.app</small></li>
-</ul></div>
-<div class="row"><a class="btn fill" href="https://drive.google.com/drive/folders/1HdKpzajsbfuMTBVD-85-8AtaEZ0K1i87" target="_blank" rel="noopener" style="text-decoration:none">📂 Ouvrir le dossier partagé</a></div>
-<div class="w4vs">
-<div class="box"><h3>📦 GitHub</h3><p>Le code et les pages : <code>.html</code>, <code>.css</code>, <code>.js</code>, les règles de Muse. Avec l'historique et les adresses en ligne.</p></div>
-<div class="box"><h3>🗂️ Drive</h3><p>Tout ce qui n'est pas du code : images, documents, idées, et les supports de formation.</p></div>
-</div>
-<div class="key"><h3>📌 La règle</h3>
-<p>Le <b>code</b> va sur GitHub. Le <b>reste</b> va dans le dossier partagé BunkerLabs.</p>
-<p>Tes fichiers dans <b>ton dossier</b>, ceux d'un projet dans <b>le dossier du projet</b>.</p></div>
-</section>
-<section class="step reveal" id="e5">
-<h2>Muse en action</h2>
-<p class="big">Choisis une situation. Le rond bleu, c'est <b>Muse</b> : regarde ce qu'il ouvre, lit, crée et envoie.</p>
-<style>
-.w4ps{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
-.w4ps::-webkit-scrollbar{display:none}
-.w4ps button{flex:none;font:inherit;font-weight:700;font-size:.9rem;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer;white-space:nowrap}
-.w4ps button[aria-pressed=true]{background:var(--o);border-color:var(--o);color:var(--on)}
-.w4pl{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-.w4map{background:var(--card);border:1px solid var(--ln);border-radius:16px;max-height:min(56vh,540px);overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth}
-.w4in{position:relative;padding:10px 8px}
-.w4r{--s:18px;position:relative;display:flex;align-items:center;gap:7px;min-height:36px;padding:3px 8px 3px calc(var(--d)*var(--s) + 34px);border-radius:9px;cursor:pointer;transition:background .25s,opacity .3s,max-height .35s,min-height .35s,padding .35s}
-@media(max-width:520px){.w4r{--s:12px;gap:5px}}
-.w4r::before{content:"";position:absolute;left:calc(var(--d)*var(--s) + 4px);top:-3px;width:11px;height:calc(50% + 3px);border-left:1.5px solid var(--ln);border-bottom:1.5px solid var(--ln);border-bottom-left-radius:6px}
-.w4r.d0::before{display:none}
-.w4r .ic{flex:none;font-size:.95rem;width:1.2em;text-align:center}
-.w4r .nm{flex:0 1 auto;font-family:ui-monospace,Menlo,monospace;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w4r.br .nm{font-weight:800;color:var(--tx)}
-.w4r .bd{flex:0 4 auto;min-width:4.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.7rem;font-weight:800;padding:1px 7px;border-radius:999px}
-.bd.work{background:rgba(76,214,148,.15);color:var(--ok)}.bd.muse{background:rgba(167,139,250,.18);color:var(--mu)}.bd.note{background:rgba(154,161,181,.16);color:var(--mut)}.bd.exm{background:rgba(255,170,70,.16);color:var(--ex)}
-.w4r .vb{margin-left:auto;flex:none;font-size:.75rem;font-weight:800;color:var(--on);background:var(--o);padding:2px 9px;border-radius:999px;transform:scale(.6);opacity:0;transition:transform .25s,opacity .25s}
-.w4r.act{background:rgba(96,165,250,.14)}
-.w4r.act .vb{transform:scale(1);opacity:1}
-@media(max-width:520px){.w4r.act .bd{display:none}}
-.w4r.sel{background:rgba(76,214,148,.1)}
-.w4r.gh{max-height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0;overflow:hidden;pointer-events:none}
-.w4r.gh.on{max-height:60px;min-height:36px;padding-top:3px;padding-bottom:3px;opacity:1;pointer-events:auto}
-.w4r.gh.on.fr{animation:w4pop .7s}
-@keyframes w4pop{0%{background:rgba(96,165,250,.35)}100%{background:transparent}}
-.w4ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--ln)}
-.w4a{position:relative;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--ln);font-weight:700;font-size:.88rem;transition:border-color .25s,background .25s,padding .3s}
-.w4a.act{padding-left:36px;border-color:var(--o);background:rgba(96,165,250,.12)}
-.w4a .vb{display:none;color:var(--o);font-size:.78rem}
-.w4a.act .vb{display:inline}
-.w4tk{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--o);color:var(--on);font-weight:900;font-size:.85rem;line-height:26px;text-align:center;box-shadow:0 0 0 4px rgba(96,165,250,.28);transition:transform .5s cubic-bezier(.5,0,.2,1);z-index:2;pointer-events:none}
-.w4tk.pl{animation:w4pl 1.6s infinite}
-@keyframes w4pl{50%{box-shadow:0 0 0 10px rgba(96,165,250,0)}}
-.w4cap{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;min-height:160px}
-.w4cap .cn{font-size:.82rem;color:var(--mut);font-weight:700}
-.w4cap h3{font-size:1.5rem;margin:4px 0 6px;color:var(--o)}
-.w4cap h3.i{color:var(--ok)}
-.w4cap p{margin:0;font-size:1.02rem}
-.w4cap .ad{margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:.82rem;color:var(--mut);overflow-wrap:anywhere}
-.w4pg{display:flex;gap:4px;margin-top:12px}
-.w4pg i{flex:1;height:5px;border-radius:3px;background:var(--ln);transition:background .3s}
-.w4pg i.d{background:var(--o)}
-.w4ct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
-.w4ct .btn{padding:8px 4px;font-size:.92rem;white-space:nowrap}
-.w4lg{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:.8rem}
-.w4lg span{padding:1px 8px;border-radius:999px;font-weight:800}
-.w4map:focus-within,.w4r:focus-visible{outline:none}
-.w4r:focus-visible{box-shadow:0 0 0 2px var(--o)}
-@media (prefers-reduced-motion:reduce){.w4r,.w4tk,.w4a,.w4r .vb{transition:none!important;animation:none!important}}
-</style>
-<div class="w4ps" id="w4ps" role="toolbar" aria-label="Situations"></div>
-<div class="w4pl">
- <div class="w4map" id="w4map"><div class="w4in" id="w4in"><div class="w4tk" id="w4tk" aria-hidden="true">M</div><div id="w4tr"></div><div class="w4ac" id="w4ac"></div></div></div>
- <div>
-  <div class="w4cap" aria-live="polite"><div class="cn" id="w4cn"></div><h3 id="w4cv"></h3><p id="w4ct"></p><div class="ad" id="w4ca"></div><div class="w4pg" id="w4pg"></div></div>
-  <div class="w4ct"><button class="btn" id="w4pv" aria-label="Étape précédente">◀</button><button class="btn fill" id="w4pp">▶ Lecture</button><button class="btn" id="w4nx2" aria-label="Étape suivante">▶▶</button><button class="btn" id="w4rs" aria-label="Rejouer">↺</button></div>
-  <div class="w4lg"><span class="bd work">On travaille ici</span><span class="bd muse">Pour Muse</span><span class="bd note">Notes</span><span class="bd exm">Exemple</span></div>
-  <p class="brief">Touche un fichier pour savoir ce que c'est. Les branches marquées Exemple apparaissent quand Muse les crée.</p>
+<p class="aide">Touche une case à côté de toi, glisse sur le plateau, ou utilise les flèches. Chaque pas coûte 1 énergie.</p>
+</main>
+
+<div class="voile" id="voile">
+ <div class="carte">
+  <h2 id="voileTitre">Le réveil</h2>
+  <div id="voileTexte"></div>
+  <button id="voileBouton">Ouvrir les yeux</button>
  </div>
-</div>
-<div class="key"><h3>📌 La règle</h3>
-<p>Muse commence <b>toujours</b> par relire REGLES.md.</p>
-<p>Il ne modifie <b>jamais</b> bunker-news directement : il passe par une copie, et il attend ton oui pour tout ce qui vient de la boîte aux lettres.</p></div>
-</section>
-<section class="step reveal" id="e6">
-<div class="part">Comment l'utiliser</div>
-<h2>Démarrer</h2>
-<p class="big">Une seule fois, au début.</p>
-<style>
-.w4u{list-style:none;counter-reset:u;margin:12px 0;padding:0}
-.w4u li{counter-increment:u;position:relative;padding:10px 0 10px 44px;border-bottom:1px dashed var(--ln)}
-.w4u li:last-child{border-bottom:0}
-.w4u li::before{content:counter(u);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--o);color:var(--on);font-weight:900;display:grid;place-items:center;font-size:.9rem}
-.w4u code{color:var(--o)}
-.w4say{margin:10px 0}
-.w4say small{display:block;color:var(--mut);font-size:.8rem;font-weight:700;margin-bottom:4px}
-.w4say q{display:inline-block;quotes:"« " " »";background:var(--card);border:1px solid var(--o);border-radius:16px 16px 16px 4px;padding:9px 14px;font-weight:600;margin:3px 6px 3px 0}
-.w4two{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:620px){.w4two{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.w4warn{border:1.5px solid var(--ko);border-radius:14px;padding:12px 14px;margin:14px 0;background:rgba(255,107,107,.08)}
-.w4warn b{color:var(--ko)}
-</style>
-<ol class="w4u">
-<li>Dans Muse, crée une nouvelle conversation et appelle-la <b>BunkerLabs</b>.</li>
-<li>Colle le message de départ que Hive t'a envoyé en privé.</li>
-<li>Muse lit les règles et t'explique comment ça marche. Il te montre <code>main</code> et <code>bunker-news</code>, puis il attend.</li>
-<li>Ouvre le dossier partagé <b>BunkerLabs</b> sur Drive : ton dossier, celui de Bunker News, et la formation.</li>
-<li>Fais la formation, un module à la fois, et prends ton temps sur le module 1 : <a href="https://formation--atelie-staff.netlify.app" target="_blank" rel="noopener">formation--atelie-staff.netlify.app</a></li>
-</ol>
-<div class="key"><h3>📌 La règle</h3>
-<p>Une conversation <b>BunkerLabs</b> par personne.</p>
-<p>Muse relit les règles à chaque connexion. Quand Hive les change, tu n'as <b>rien à recoller</b>.</p></div>
-</section>
-<section class="step reveal" id="e7">
-<h2>Améliorer Bunker News</h2>
-<p class="big">Tu as déjà ta copie de Bunker News : ta branche perso, à ton prénom. Tu dis ce que tu veux, Muse bosse dedans.</p>
-<div class="w4say"><small>Tu dis à Muse, par exemple</small><q>Je veux changer le menu de Bunker News.</q><q>Mets le titre plus gros.</q><q>Donne-moi le lien.</q></div>
-<ol class="w4u">
-<li>Muse ouvre ta branche perso (<code>qamar</code>, <code>Kiddy</code>, <code>Atchoum</code>) : c'est ta copie de Bunker News.</li>
-<li>Il modifie la page dans ta branche et te donne le lien.</li>
-<li>Tu regardes, tu redemandes des changements autant que tu veux.</li>
-<li>Quand c'est prêt, tu postes le lien sur Discord.</li>
-<li>Tout le monde dit oui : Muse fait rejoindre ta modif dans <code>bunker-news</code>.</li>
-</ol>
-<p class="brief">Une idée à part que tu veux tester sans toucher à ta copie ? Muse te crée une branche d'idée, par exemple <code>qamar-menu</code>.</p>
-<div class="box"><h3>Ta branche et ton adresse</h3><p class="brief">Muse choisit le nom pour toi. Ici, tu vois à quoi il ressemblera.</p>
-<div class="w4f"><div><label for="w4who">Ton prénom</label><select id="w4who"><option>qamar</option><option>kiddy</option><option>atchoum</option><option>hive</option></select></div>
-<div><label for="w4idea">Ce que tu changes</label><input id="w4idea" type="text" value="Nouveau menu" autocomplete="off" placeholder="ex. couleurs, menu, accueil"></div></div>
-<div class="w4out" aria-live="polite"><div class="nm" id="w4nm"></div><div class="ad" id="w4ad"></div><div class="warn" id="w4wr"></div><div class="row" style="margin-bottom:0"><button class="btn" id="w4cp">Copier l'adresse</button></div></div>
-</div>
-
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#w4who,#w4idea').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
-<div class="key"><h3>📌 La règle</h3>
-<p>On ne demande <b>jamais</b> de modifier <code>bunker-news</code> directement.</p>
-<p>Rien ne rejoint le projet sans le <b>oui du groupe</b>.</p></div>
-</section>
-<section class="step reveal" id="e8">
-<h2>Lancer ton propre projet</h2>
-<p class="big">Une idée sans rapport avec Bunker News, même seul ? Elle a sa place dans le labo.</p>
-<div class="w4say"><small>Tu dis à Muse, par exemple</small><q>Je veux faire mon propre projet : un mini-jeu.</q></div>
-<ol class="w4u">
-<li>Muse crée une branche à partir de <code>main</code>, par exemple <code>qamar-mini-jeu</code>.</li>
-<li>Il remplace <code>index.html</code> par la page de ton projet.</li>
-<li>Tu as ton lien tout de suite. Ton projet est séparé de tout le reste.</li>
-</ol>
-<div class="box"><h3>Le sortir du labo, plus tard</h3><p>Quand il est abouti, ton projet peut partir dans un dépôt à toi, ou dans BunkerWeb. On en parle avec Hive.</p></div>
-<div class="w4warn"><b>⚠️ Le piège du dépôt perso.</b> Là-bas, rien n'est branché. Sans hébergeur (Netlify ou un autre), tu n'as aucune adresse. Un dépôt privé tout seul ne montre rien. Si tu demandes un nouveau dépôt, Muse te prévient et te propose d'abord une branche ici.</div>
-<div class="key"><h3>📌 La règle</h3>
-<p>Ici, tout est <b>déjà branché</b>. Tant que tu n'as pas tout installé ailleurs, <b>reste dans le labo</b>.</p></div>
-</section>
-<section class="step reveal" id="e9">
-<h2>S'écrire des lettres</h2>
-<p class="big">La boîte aux lettres. On écrit une lettre à la personne, et sa Muse la lui lit. Plus besoin de copier-coller un texte d'un téléphone à l'autre.</p>
-<div class="w4two">
-<div class="box"><h3>Pour envoyer</h3><div class="w4say"><q>Écris à Qamar : j'aimerais que tu me montres comment changer les couleurs.</q></div><p>Ta Muse écrit une lettre adressée à Qamar, la range dans son dossier <code>qamar/</code> sur la branche <code>boite-aux-lettres</code>, et te dit où elle l'a mise.</p></div>
-<div class="box"><h3>Pour recevoir</h3><div class="w4say"><q>Va dans ma boîte aux lettres.</q></div><p>Muse lit tes lettres une par une, t'explique ce qu'on te demande et <b>attend ta réponse</b>. Oui : elle fait, puis elle supprime la lettre. Non : elle la supprime aussi. Ta boîte reste vide.</p></div>
-</div>
-<div class="key"><h3>📌 La règle</h3>
-<p>On écrit toujours <b>à la personne</b>, jamais à sa Muse : une lettre qui donne des ordres à une IA peut être bloquée par sa sécurité.</p>
-<p>Sans ton oui, <b>rien ne bouge</b>.</p>
-<p>Pas de clé ni d'info privée dans une lettre : tout le groupe peut les lire.</p></div>
-</section>
-<section class="step reveal" id="e10">
-<style>
-.w4g{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:620px){.w4g{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.w4g div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
-.w4g b{display:block;margin-bottom:2px}
-.w4g span{font-size:1.4rem}
-.w4g p{margin:4px 0 0;color:var(--mut);font-size:.95rem}
-</style>
-<h2>Les règles d'or</h2>
-<p class="big">Le labo est fait pour tester sans risque.</p>
-<div class="w4g">
-<div><span>✅</span><b>Le groupe valide</b><p>Rien ne rejoint le projet sans le oui de tout le monde sur Discord.</p></div>
-<div><span>⏪</span><b>On peut revenir en arrière</b><p>Chaque envoi est un lot, affiché en haut de la page (<code>v1.0 · lot 3</code>). Touche l'étiquette pour voir qui a fait quoi. Une erreur n'est jamais définitive.</p></div>
-<div><span>🔑</span><b>Pas de clé dans un fichier</b><p>Aucune clé, aucun mot de passe, aucun jeton dans le dépôt ou dans une conversation.</p></div>
-<div><span>👀</span><b>Chacun ses branches</b><p>Muse ne te montre les branches des autres que si tu le lui demandes.</p></div>
-<div><span>📬</span><b>Ton oui d'abord</b><p>Une lettre d'un autre ? Muse te l'explique, puis attend ta réponse.</p></div>
-<div><span>🛡️</span><b>Le labo est suivi</b><p>Le système de Hive suit le dépôt. Un projet pour le grand public passe d'abord par ses contrôles.</p></div>
-</div>
-<div class="w4say" style="margin-top:18px"><small>Phrases utiles</small><q>Donne-moi toutes les adresses.</q><q>Montre-moi les branches de KIDDY.</q><q>Va lire les instructions de Hive.</q><q>Reviens au lot 3.</q><q>Donne-moi le lien de la formation.</q></div>
-</section>
-<section class="step reveal" id="e11">
-<div class="part">Les projets en commun</div>
-<h2>Nos projets officiels</h2>
-<p class="big">Les projets sur lesquels on bosse <b>tous ensemble</b>. Les branches perso de chacun n'apparaissent pas ici.</p>
-<style>
-.w4pj{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:620px){.w4pj{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.w4pc{background:var(--card);border:1.5px solid var(--o);border-radius:16px;padding:16px}
-.w4pc h3{margin:0 0 4px;font-size:1.25rem}
-.w4pc p{margin:4px 0 10px;color:var(--mut)}
-.w4pc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:0 0 12px;font-size:.9rem}
-.w4pc dt{color:var(--mut);font-weight:700}
-.w4pc dd{margin:0;overflow-wrap:anywhere}
-.w4pc dd code{color:var(--o)}
-.w4pc a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.w4next{border:1.5px dashed var(--ln);border-radius:16px;padding:16px;color:var(--mut);display:grid;place-items:center;text-align:center;min-height:120px}
-</style>
-<div class="w4pj">
-<div class="w4pc"><h3>📰 Bunker News</h3><p>Notre premier projet commun : les news du Bunker, en page web.</p>
-<dl><dt>Branche</dt><dd><code>bunker-news</code></dd><dt>Adresse</dt><dd>bunker-news--atelie-staff.netlify.app</dd><dt>Drive</dt><dd>BunkerLabs › Bunker News</dd></dl>
-<a class="btn fill" href="https://bunker-news--atelie-staff.netlify.app" target="_blank" rel="noopener">Voir Bunker News</a></div>
-<div class="w4next">Le prochain projet commun viendra ici.</div>
-</div>
-<div class="key"><h3>📌 La règle</h3>
-<p>Un projet devient <b>officiel</b> quand le groupe décide d'y bosser ensemble. Il arrive alors sur cette page, avec sa branche, son adresse et son dossier Drive.</p></div>
-</section>
-
 </div>
 
 <script>
 (function(){
-var MOD='BunkerLabs';document.getElementById('who').textContent=MOD;
-// ---- barre de navigation
-var steps=['e1','e2','e3','e4','e5','e6','e7','e8','e9','e10','e11'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
-steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<11?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
-var seen={};
-function upd(){
-  var best=null,y=window.innerHeight*0.35;
-  steps.forEach(function(id){var r=document.getElementById(id).getBoundingClientRect();if(r.top<y){best=id;seen[id]=1}});
-  dots.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.id===best);a.classList.toggle('done',!!seen[a.dataset.id]&&a.dataset.id!==best)});
-  var h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);pgi.style.width=Math.min(100,Math.max(0,p*100))+'%';
+"use strict";
+var L=13,H=11,ENERGIE_MAX=70;
+var pieces=[
+ {id:"stase",nom:"Salle de stase",x1:1,y1:1,x2:4,y2:3,texte:"<b>Salle de stase.</b> Des capsules alignées, toutes fermées. Toutes, sauf la tienne. Les autres dorment encore."},
+ {id:"passerelle",nom:"Passerelle",x1:8,y1:1,x2:11,y2:3,texte:"<b>Passerelle.</b> Journal de bord : « Deux ans coincés à bord. On dort 300 ans, le temps de changer de galaxie. Énergie au minimum. »"},
+ {id:"infirmerie",nom:"Infirmerie",x1:1,y1:7,x2:4,y2:9,texte:"<b>Infirmerie.</b> Des lits vides, des écrans éteints. Personne ne s'est réveillé ici. Juste toi, là-bas, dans la stase."},
+ {id:"porte",nom:"Salle de la porte",x1:8,y1:7,x2:11,y2:9,texte:"<b>Salle de la porte des étoiles.</b> Elle brille, elle t'attend. De l'autre côté, une planète. Marche dans la porte pour traverser."}
+];
+function grilleVaisseau(){
+ var g=[],x,y;
+ for(y=0;y<H;y++){g.push([]);for(x=0;x<L;x++)g[y].push({type:"mur",bloque:true});}
+ pieces.forEach(function(p){for(y=p.y1;y<=p.y2;y++)for(x=p.x1;x<=p.x2;x++)g[y][x]={type:p.id,bloque:false,piece:p};});
+ for(x=1;x<=11;x++)g[5][x]={type:"couloir",bloque:false};
+ for(y=1;y<=9;y++)g[y][6]={type:"couloir",bloque:false};
+ [[2,4],[10,4],[2,6],[10,6]].forEach(function(d){g[d[1]][d[0]]={type:"couloir",bloque:false};});
+ [[1,1],[4,1],[1,3],[4,3]].forEach(function(c){g[c[1]][c[0]]={type:"stase",bloque:true,icone:"🛏️"};});
+ [[1,7],[4,9]].forEach(function(c){g[c[1]][c[0]]={type:"infirmerie",bloque:true,icone:"✚"};});
+ g[8][10]={type:"porteCase",bloque:false,porte:"planete"};
+ return g;
 }
-addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
-// ---- apparition
-try{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.05});
-document.querySelectorAll('.reveal').forEach(function(s){io.observe(s)})}catch(e){document.querySelectorAll('.reveal').forEach(function(s){s.classList.add('in')})}
-// ---- M4 chemin
-var W4C=[['💬','Tu demandes','<b>Tu demandes.</b> Tu dis à Muse ce que tu veux changer, avec tes mots.'],['🤖','Muse','<b>Muse</b> relit les règles du labo, crée ta branche et modifie la page dedans.'],['📦','GitHub','<b>GitHub</b> range ta branche. Chaque envoi est enregistré : on peut toujours revenir en arrière.'],['🚀','Netlify','<b>Netlify</b> met ta branche en ligne, à son adresse à elle. Tout seul, à chaque envoi.'],['🔗','Ton lien','<b>Ton lien.</b> Muse te le donne. Tu le postes sur Discord.'],['✅','Le groupe','<b>Le groupe valide.</b> Tout le monde dit oui : ta modif rejoint le projet. Sinon, rien n\'est cassé.']];
-var w4i=-1,w4T=null,w4ch=document.getElementById('w4ch');
-w4ch.innerHTML=W4C.map(function(c,i){return '<button class="w4n" data-i="'+i+'"><span>'+c[0]+'</span>'+c[1]+'</button>'}).join('');
-function w4set(i){w4i=i;w4ch.querySelectorAll('.w4n').forEach(function(n,k){n.classList.toggle('on',k===i);n.classList.toggle('done',k<i)});document.getElementById('w4t').innerHTML=i<0?'Touche une étape, ou lance le chemin.':W4C[i][2]}
-w4ch.onclick=function(e){var b=e.target.closest('.w4n');if(b){clearInterval(w4T);w4set(+b.dataset.i)}};
-document.getElementById('w4nx').onclick=function(){clearInterval(w4T);w4set((w4i+1)%W4C.length)};
-document.getElementById('w4go').onclick=function(){clearInterval(w4T);w4set(0);w4T=setInterval(function(){if(w4i>=W4C.length-1){clearInterval(w4T);return}w4set(w4i+1)},2200)};
-w4set(-1);
-// ---- M4 nom de branche
-function w4slug(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
-function w4name(){var who=document.getElementById('w4who').value,idea=w4slug(document.getElementById('w4idea').value),full=who+(idea?'-'+idea:''),warn='';
- if(!idea)warn='Écris ce que tu changes : un ou deux mots suffisent.';
- if(full.length>30){full=full.slice(0,30).replace(/-+$/,'');warn='Trop long : coupé à 30 caractères. Fais plus court.'}
- document.getElementById('w4nm').textContent=full;document.getElementById('w4ad').textContent='https://'+full+'--atelie-staff.netlify.app';document.getElementById('w4wr').textContent=warn}
-document.getElementById('w4who').addEventListener('change',w4name);document.getElementById('w4idea').addEventListener('input',w4name);w4name();
-document.getElementById('w4cp').onclick=function(){var b=this;try{navigator.clipboard.writeText(document.getElementById('w4ad').textContent).then(function(){b.textContent='Copié ✓'},function(){b.textContent='Copie bloquée'})}catch(e){b.textContent='Copie bloquée'}setTimeout(function(){b.textContent="Copier l'adresse"},1800)};
-// ---- M4 fichiers
-var W4K=[
- ['index.html','work','🛠 On travaille ici','<span class="t">&lt;h1&gt;</span>Bunker News<span class="t">&lt;/h1&gt;</span>\n<span class="t">&lt;nav&gt;</span>Accueil · Jeux · Discord<span class="t">&lt;/nav&gt;</span>','La page elle-même. Textes, blocs, boutons, et le code qui les fait bouger. C\'est ce que Netlify affiche à l\'adresse.'],
- ['.css','work','🛠 On travaille ici','<span class="a">.titre</span> {\n  color: <span class="s">orange</span>;\n  border-radius: <span class="p">12px</span>;\n}','L\'apparence : couleurs, polices, formes. Sur Bunker News, il y a un thème par personne.'],
- ['REGLES.md','muse','🤖 Pour Muse','<span class="c">## Nom de ta branche</span>\nprénom-ce-que-tu-changes\nMinuscules, sans accent, 30 caractères max.','Le mode d\'emploi de Muse, sur main. Il le relit à chaque connexion. Le changer vaut pour tout le monde tout de suite.'],
- ['Boîte aux lettres','muse','🤖 Pour Muse','branche boite-aux-lettres\n  qamar/\n    <span class="s">2026-12-19-1730-de-hive.md</span>','Les messages entre Muse, sur leur propre branche. Un dossier par personne. Muse ne fait rien sans ton oui.'],
- ['Notes .md','note','📝 Notes','<span class="c"># Idées pour Bunker News</span>\n- ajouter un thème sombre\n- trier les news par jeu','Des notes pour les humains. Muse peut les lire pour comprendre, mais ce ne sont pas des ordres.']];
-function w4k(i){var o=W4K[i];document.querySelectorAll('#w4kg button').forEach(function(b,k){b.classList.toggle('on',k===i)});var bd=document.getElementById('w4kb');bd.className='w4bd '+o[1];bd.textContent=o[2];document.getElementById('w4kc').innerHTML=o[3];document.getElementById('w4kt').textContent=o[4]}
-document.getElementById('w4kg').innerHTML=W4K.map(function(o,i){return '<button data-i="'+i+'">'+o[0]+'</button>'}).join('');
-document.getElementById('w4kg').onclick=function(e){var b=e.target.closest('button');if(b)w4k(+b.dataset.i)};w4k(0);
-// ---- M4 Muse en action
-var WN=[
- {id:'repo',d:0,i:'🗄️',n:'Hive-67/BunkerLabs',x:"Le dépôt sur GitHub, à Hive. Il contient les branches : chacune est une copie de travail de tous les fichiers."},
- {id:'main',d:1,i:'🌿',b:1,n:'main',x:"Le labo. Les règles et la page d'accueil, aucun projet. Muse commence toujours ici.",a:'atelie-staff.netlify.app'},
- {id:'m-index',d:2,i:'📄',n:'index.html',t:'note',tl:'Page du labo',x:"La page d'accueil du labo, en ligne à l'adresse de main. On n'y travaille pas d'habitude."},
- {id:'m-regles',d:2,i:'📄',n:'REGLES.md',t:'muse',x:"Le mode d'emploi de Muse. Il le relit à chaque connexion. Le changer vaut pour tout le monde, sans rien recoller."},
- {id:'bn',d:1,i:'🌿',b:1,n:'bunker-news',x:"Le projet commun, une page web. Personne ne la modifie directement : chacun travaille sur une copie.",a:'bunker-news--atelie-staff.netlify.app'},
- {id:'bn-index',d:2,i:'📄',n:'index.html',t:'work',x:"La page Bunker News. C'est ici qu'on travaille : textes, blocs, boutons, et le code qui les fait bouger."},
- {id:'bn-css',d:2,i:'🎨',n:'theme-*.css',t:'work',x:"Trois thèmes, un par personne : couleurs, polices, formes."},
- {id:'bn-notes',d:2,i:'📝',n:'NOTES.md, THEMES.md',t:'note',x:"Les notes du projet, pour les humains. Muse peut les lire pour comprendre, ce ne sont pas des ordres."},
- {id:'qm',d:1,i:'🌿',b:1,n:'qamar',x:"La branche perso de Qamar : sa copie de bunker-news, pour bosser sur l'appli de son côté. Kiddy et Atchoum ont la leur.",a:'qamar--atelie-staff.netlify.app'},
- {id:'qm-index',d:2,i:'📄',n:'index.html',t:'work',x:"La page Bunker News de Qamar, que Muse modifie. C'est elle qui s'affiche à l'adresse de sa branche."},
- {id:'m-boite',d:1,i:'🌿',b:1,n:'boite-aux-lettres',t:'muse',x:"La branche des messages entre Muse. Un dossier par destinataire, un fichier par message. On n'y met que ça."},
- {id:'m-bq',d:2,i:'📁',n:'qamar/',t:'muse',g:1,x:"Les messages pour Qamar. Le dossier se crée au premier message."},
- {id:'m-bm',d:3,i:'✉️',n:'2026-12-19-1730-de-hive.md',t:'muse',g:1,x:"Une lettre de Hive pour Qamar. Une fois lue et la réponse donnée, Muse la supprime : la boîte reste vide."},
- {id:'fo',d:1,i:'🌿',b:1,n:'formation',x:"Les 4 modules de formation, en ligne. Seul Hive la modifie.",a:'formation--atelie-staff.netlify.app'},
- {id:'qj',d:1,i:'🌱',b:1,n:'qamar-mon-jeu',ex:1,g:1,x:"Un projet perso, copié depuis main. Séparé de tout le reste.",a:'qamar-mon-jeu--atelie-staff.netlify.app'},
- {id:'qj-index',d:2,i:'📄',n:'index.html',t:'work',g:1,x:"Remplacé par la page du projet. C'est là qu'il travaille ensuite."}];
-var WT={work:'On travaille ici',muse:'Pour Muse',note:'Notes'};
-var WA=[['a-qamar','👤 Qamar'],['a-hive','👤 Hive'],['a-netlify','🚀 Netlify'],['a-discord','💬 Discord']];
-var WS=[
- {n:'Premier branchement',s:[['a-qamar','colle',"Qamar colle son prompt de départ dans sa conversation BunkerLabs."],['repo','ouvre',"Muse ouvre le dépôt Hive-67/BunkerLabs."],['main','va sur',"Il va sur la branche main, le labo."],['m-regles','lit',"Il lit REGLES.md. C'est son mode d'emploi, avant toute autre chose."],['a-qamar','explique',"« Prêt, j'ai lu REGLES.md. » Il explique : les branches, l'adresse en ligne, la validation sur Discord, le retour en arrière."],['main','montre',"Il montre main, avec son adresse."],['bn','montre',"Puis bunker-news, le projet commun."],['qm','montre',"Puis qamar, la branche perso de Qamar. Pas les branches des autres."],['fo','donne',"Il donne le lien de la formation, et conseille de prendre son temps sur le module 1."],['a-qamar','attend',"Il présente les deux possibilités, améliorer Bunker News ou faire son projet, et il attend."]]},
- {n:'Changer Bunker News',s:[['a-qamar','demande',"« Je veux changer le menu de Bunker News. »"],['m-regles','relit',"Muse relit les règles."],['bn-index','regarde',"Il regarde la page Bunker News et ses thèmes."],['qm','ouvre',"Il ouvre qamar, la branche perso de Qamar : sa copie de bunker-news."],['qm-index','modifie',"Il modifie index.html dans cette copie seulement. L'original ne bouge pas."],['a-netlify','publie',"Netlify met la copie en ligne, à son adresse à elle."],['a-qamar','envoie',"Muse donne le lien à Qamar, en une phrase."],['a-discord','valide',"Qamar poste le lien. Le groupe regarde et dit oui ou non."],['bn','fusionne',"Si tout le monde dit oui, la modif rejoint bunker-news. Sinon, rien n'est cassé."]]},
- {n:'Mon propre projet',s:[['a-qamar','demande',"« Je veux faire mon propre projet. »"],['m-regles','relit',"Muse relit les règles."],['main','part de',"Il part de main, pas de bunker-news."],['qj','crée',"Il crée qamar-mon-jeu.",['qj','qj-index']],['qj-index','remplace',"Il remplace index.html par la page du projet."],['a-netlify','publie',"L'adresse marche tout de suite."],['a-qamar','envoie',"Muse donne le lien. Plus tard, le projet pourra sortir dans un dépôt à lui."]]},
- {n:'Envoyer un message',s:[['a-hive','demande',"Hive dit à sa Muse ce que la Muse de Qamar doit faire."],['m-regles','relit',"Sa Muse relit les règles."],['m-boite','ouvre',"Elle va sur la branche boite-aux-lettres. Elle ne touche pas à main."],['m-bq','crée',"Le dossier de Qamar n'existe pas encore : elle le crée.",['m-bq']],['m-bm','écrit',"Elle y écrit le message, daté et signé de-hive.",['m-bm']],['a-hive','répond',"Elle donne le nom du fichier à Hive. C'est tout."]]},
- {n:'Lire ses messages',pre:['m-bq','m-bm'],s:[['a-qamar','demande',"« Va dans ma boîte aux lettres. »"],['m-bq','ouvre',"Muse ouvre seulement le dossier de Qamar, sur la branche boite-aux-lettres."],['m-bm','lit',"Elle lit les lettres du dossier, une par une."],['a-qamar','résume',"Elle résume en deux phrases et attend. Sans oui, rien ne bouge."],['a-qamar','fait',"Qamar dit oui : elle fait ce qui est demandé."],['m-bm','supprime',"Elle supprime la lettre : la boîte reste vide. La lettre reste dans l'historique."]]},
- {n:'Nouveau dépôt',s:[['a-qamar','demande',"« Crée-moi un nouveau dépôt. »"],['m-regles','relit',"Muse relit les règles."],['a-qamar','prévient',"Là-bas, rien n'est branché : pas d'adresse. Un dépôt privé ne montre rien. Il faut un hébergeur, Netlify ou un autre."],['main','propose',"Il propose d'abord une branche ici, dans BunkerLabs."],['a-qamar','attend',"Il ne crée le dépôt que si Qamar confirme."]]}];
-var $w=function(i){return document.getElementById(i)};
-function wesc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-$w('w4tr').innerHTML=WN.map(function(o){return '<div class="w4r d'+o.d+(o.b?' br':'')+(o.g?' gh':'')+'" id="'+o.id+'" style="--d:'+o.d+'" tabindex="0" role="button"><span class="ic">'+o.i+'</span><span class="nm">'+wesc(o.n)+'</span>'+(o.t?'<span class="bd '+o.t+'">'+(o.tl||WT[o.t])+'</span>':'')+(o.ex?'<span class="bd exm">Exemple</span>':'')+'<span class="vb"></span></div>'}).join('');
-$w('w4ac').innerHTML=WA.map(function(a){return '<div class="w4a" id="'+a[0]+'">'+a[1]+'<span class="vb"></span></div>'}).join('');
-$w('w4ps').innerHTML=WS.map(function(o,i){return '<button data-i="'+i+'" aria-pressed="'+(i===0)+'">'+wesc(o.n)+'</button>'}).join('');
-var wsc=0,wst=-1,wT=null,wmap=$w('w4map'),win=$w('w4in'),wtk=$w('w4tk');
-function wplace(el){var r=el.getBoundingClientRect(),b=win.getBoundingClientRect(),isA=el.classList.contains('w4a');
- var x=isA?(r.left-b.left+5):(parseFloat(getComputedStyle(el).paddingLeft)-31),y=r.top-b.top+(r.height-26)/2;
- wtk.style.transform='translate('+x+'px,'+y+'px)';
- if(wmap.scrollHeight>wmap.clientHeight)wmap.scrollTop=Math.max(0,el.offsetTop-wmap.clientHeight/2+18)}
-function wclr(){win.querySelectorAll('.act,.sel').forEach(function(e){e.classList.remove('act','sel')})}
-function wghost(){var on={};(WS[wsc].pre||[]).forEach(function(x){on[x]=1});WS[wsc].s.forEach(function(s,i){if(i<=wst&&s[3])s[3].forEach(function(x){on[x]=1})});
- WN.forEach(function(o){if(!o.g)return;var e=$w(o.id),was=e.classList.contains('on'),now=!!on[o.id];e.classList.toggle('on',now);e.classList.toggle('fr',now&&!was)})}
-function wshow(){wclr();var s=WS[wsc].s;wghost();$w('w4ca').textContent='';
- $w('w4pg').innerHTML=s.map(function(_,i){return '<i class="'+(i<=wst?'d':'')+'"></i>'}).join('');
- if(wst<0){$w('w4cn').textContent=WS[wsc].n;$w('w4cv').className='';$w('w4cv').textContent='Appuie sur Lecture';$w('w4ct').textContent="Muse est le rond bleu. Il va se déplacer dans le dépôt, étape par étape.";wplace($w('repo'));return}
- var st=s[wst],el=$w(st[0]);el.classList.add('act');el.querySelector('.vb').textContent=st[1];
- $w('w4cn').textContent=WS[wsc].n+', étape '+(wst+1)+' sur '+s.length;$w('w4cv').className='';$w('w4cv').textContent=st[1].charAt(0).toUpperCase()+st[1].slice(1);$w('w4ct').textContent=st[2];
- setTimeout(function(){wplace(el)},(st[3]||el.classList.contains('w4a'))?360:0)}
-function wgo(i){wst=Math.max(-1,Math.min(WS[wsc].s.length-1,i));wshow()}
-function wstop(){clearInterval(wT);wT=null;$w('w4pp').textContent='▶ Lecture';wtk.classList.remove('pl')}
-$w('w4pp').onclick=function(){if(wT){wstop();return}if(wst>=WS[wsc].s.length-1)wgo(-1);$w('w4pp').textContent='❚❚ Pause';wtk.classList.add('pl');wgo(wst+1);wT=setInterval(function(){if(wst>=WS[wsc].s.length-1){wstop();return}wgo(wst+1)},2800)};
-$w('w4nx2').onclick=function(){wstop();wgo(wst+1)};$w('w4pv').onclick=function(){wstop();wgo(wst-1)};$w('w4rs').onclick=function(){wstop();wgo(-1)};
-$w('w4ps').onclick=function(e){var b=e.target.closest('button');if(!b)return;wstop();wsc=+b.dataset.i;wst=-1;$w('w4ps').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});wshow()};
-function winfo(el){wstop();wclr();var o=WN.filter(function(n){return n.id===el.id})[0];if(!o)return;el.classList.add('sel');$w('w4cn').textContent="Ce que c'est";$w('w4cv').className='i';$w('w4cv').textContent=o.n;$w('w4ct').textContent=o.x;$w('w4ca').textContent=o.a?'https://'+o.a:''}
-$w('w4tr').onclick=function(e){var r=e.target.closest('.w4r');if(r)winfo(r)};
-$w('w4tr').onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('w4r')){e.preventDefault();winfo(e.target)}};
-try{new ResizeObserver(function(){var a=win.querySelector('.act');wplace(a||$w('repo'))}).observe(win)}catch(e){}
-wshow();
+function grillePlanete(){
+ var lignes=[
+ "#############",
+ "#....##.....#",
+ "#.##.##.##R.#",
+ "#.##....##..#",
+ "#....##.....#",
+ "#P...##.###.#",
+ "#....##...#.#",
+ "#.######..#.#",
+ "#......#....#",
+ "#..##..#..###",
+ "#############"];
+ var g=[];
+ lignes.forEach(function(ligne,y){g.push([]);ligne.split("").forEach(function(c,x){
+  if(c==="#")g[y].push({type:"rocher",bloque:true,icone:"🪨"});
+  else if(c==="P")g[y].push({type:"porteCase",bloque:false,porte:"vaisseau"});
+  else if(c==="R")g[y].push({type:"ressource",bloque:false,ressource:true});
+  else g[y].push({type:(x+y)%3===0?"herbe":"sable",bloque:false});
+ });});
+ return g;
+}
+var etat;
+function nouveau(){
+ etat={lieu:"vaisseau",x:2,y:2,energie:ENERGIE_MAX,ressource:false,fini:false,pieceVue:"stase",
+  vaisseau:grilleVaisseau(),planete:grillePlanete()};
+ document.getElementById("objectif").textContent="Explore le vaisseau. Trouve la porte des étoiles.";
+ dire(pieces[0].texte);
+ dessiner();
+}
+function grille(){return etat.lieu==="vaisseau"?etat.vaisseau:etat.planete;}
+function dire(html){document.getElementById("message").innerHTML=html;}
+function dessiner(){
+ var p=document.getElementById("plateau");p.innerHTML="";
+ var g=grille();
+ for(var y=0;y<H;y++)for(var x=0;x<L;x++){
+  var c=g[y][x],d=document.createElement("div");
+  d.className="case "+c.type;d.dataset.x=x;d.dataset.y=y;
+  if(c.icone)d.textContent=c.icone;
+  if(c.ressource&&!etat.ressource)d.textContent="💎";
+  if(c.porte)d.textContent="◎";
+  if(x===etat.x&&y===etat.y){var j=document.createElement("span");j.className="joueur";j.textContent="🧑‍🚀";d.appendChild(j);}
+  p.appendChild(d);
+ }
+ document.getElementById("energieTxt").textContent=etat.energie;
+ var b=document.getElementById("energieBarre");
+ b.style.width=Math.max(0,etat.energie/ENERGIE_MAX*100)+"%";
+ b.className=etat.energie<=15?"bas":"";
+ var nom="Planète inconnue";
+ if(etat.lieu==="vaisseau"){var c2=g[etat.y][etat.x];nom=c2.piece?c2.piece.nom:"Couloir";}
+ document.getElementById("lieu").textContent=nom;
+}
+function voile(titre,html,bouton){
+ document.getElementById("voileTitre").textContent=titre;
+ document.getElementById("voileTexte").innerHTML=html;
+ document.getElementById("voileBouton").textContent=bouton;
+ document.getElementById("voile").hidden=false;
+}
+function bouger(dx,dy){
+ if(etat.fini||!document.getElementById("voile").hidden)return;
+ var nx=etat.x+dx,ny=etat.y+dy;
+ if(nx<0||ny<0||nx>=L||ny>=H)return;
+ var c=grille()[ny][nx];
+ if(c.bloque)return;
+ etat.x=nx;etat.y=ny;etat.energie--;
+ if(c.ressource&&!etat.ressource){
+  etat.ressource=true;
+  document.getElementById("objectif").textContent="Ressource en poche. Retourne à la porte, vite.";
+  dire("<b>Un cristal d'énergie.</b> Tu le prends. Maintenant, retourne à la porte avant que ton énergie tombe à zéro.");
+ }
+ if(c.porte==="planete"){
+  etat.lieu="planete";etat.x=2;etat.y=5;
+  document.getElementById("objectif").textContent="Trouve le cristal d'énergie, puis reviens par la porte.";
+  dire("<b>Planète inconnue.</b> L'air est froid, le sol craque sous tes pas. Quelque part ici, un cristal d'énergie brille. La porte reste ouverte derrière toi, mais ton énergie baisse à chaque pas.");
+ }else if(c.porte==="vaisseau"){
+  etat.lieu="vaisseau";etat.x=9;etat.y=8;
+  if(etat.ressource){
+   etat.fini=true;dessiner();
+   voile("Retour à bord","<p>La porte se referme derrière toi. Le cristal pulse dans ta main, et les lumières du Destiny se rallument, une à une.</p><p>Tu ne sais toujours pas qui tu es. Mais le vaisseau, lui, semble te connaître.</p><p><b>Fin du prototype.</b> La suite : réveiller quelqu'un, ou garder le vaisseau pour toi tout seul ?</p>","Recommencer");
+   return;
+  }
+  document.getElementById("objectif").textContent="Explore le vaisseau. Trouve la porte des étoiles.";
+  dire("<b>Retour sur le Destiny.</b> Tu es revenu les mains vides. La porte peut encore s'ouvrir, si ton énergie tient.");
+ }else if(etat.lieu==="vaisseau"&&c.piece&&c.piece.id!==etat.pieceVue){
+  etat.pieceVue=c.piece.id;dire(c.piece.texte);
+ }
+ if(etat.energie<=0){
+  etat.energie=0;etat.fini=true;dessiner();
+  voile("Plus d'énergie","<p>Le noir. Le froid. Le Destiny continue sa route sans toi, vers l'autre bout de l'univers.</p><p>Essaie encore. Cette fois, va droit au but.</p>","Recommencer");
+  return;
+ }
+ dessiner();
+}
+document.querySelectorAll(".fleches button").forEach(function(b){
+ b.addEventListener("click",function(){var d=b.dataset.dir.split(",");bouger(+d[0],+d[1]);});
+});
+document.addEventListener("keydown",function(e){
+ var m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+ if(m[e.key]){e.preventDefault();bouger(m[e.key][0],m[e.key][1]);}
+});
+var plateau=document.getElementById("plateau"),depart=null;
+plateau.addEventListener("pointerdown",function(e){depart={x:e.clientX,y:e.clientY};});
+plateau.addEventListener("pointerup",function(e){
+ if(!depart)return;
+ var dx=e.clientX-depart.x,dy=e.clientY-depart.y;depart=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))>24){
+  if(Math.abs(dx)>Math.abs(dy))bouger(dx>0?1:-1,0);else bouger(0,dy>0?1:-1);
+  return;
+ }
+ var t=e.target.closest(".case");if(!t)return;
+ var cx=+t.dataset.x-etat.x,cy=+t.dataset.y-etat.y;
+ if(Math.abs(cx)+Math.abs(cy)===1)bouger(cx,cy);
+});
+document.getElementById("voileBouton").addEventListener("click",function(){
+ document.getElementById("voile").hidden=true;
+ if(etat.fini)nouveau();
+});
+nouveau();
+voile("Le réveil","<p>Du froid. Une lumière faible. Tu ouvres les yeux dans une capsule, seul, dans un vaisseau immense et silencieux.</p><p>Tu ne sais pas où tu es. Tu ne sais pas qui tu es. Autour de toi, les autres dorment encore, pour 200 ou 300 ans.</p><p>Le Destiny voyage depuis des millions d'années. Et quelque chose vient de te réveiller, toi.</p>","Ouvrir les yeux");
 })();
 </script>
-<!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse. -->
+<!-- Versions BunkerLabs : les dix derniers lots de cette branche. À chaque envoi, Muse ajoute le nouveau lot en haut de la liste. -->
+<script type="application/json" id="bl-lots">
+{
+ "branche": "hive-destiny",
+ "lots": [
+  {
+   "lot": 1,
+   "qui": "Hive",
+   "date": "20/12/2026",
+   "quoi": "Premier prototype jouable : réveil en stase, plateau du vaisseau, porte des étoiles, planète et cristal à rapporter."
+  }
+ ]
+}
+</script>
+<!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse.
+     En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
 .bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:7px 14px;background:#11161c;color:#c9d1d9;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
 .bl-bandeau span,.bl-bandeau a{white-space:nowrap}
 .bl-bandeau b{color:#fff;font-weight:800}
 .bl-bandeau a{color:#7cb0f5;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;white-space:normal}
+.bl-version{font:inherit;color:#fff;background:#24303d;border:1px solid #3d5266;border-radius:999px;padding:2px 11px;cursor:pointer}
+.bl-version:hover,.bl-version[aria-expanded="true"]{background:#2f4257;border-color:#7cb0f5}
+.bl-version:focus-visible{outline:2px solid #7cb0f5;outline-offset:2px}
+.bl-lots{position:absolute;top:100%;left:0;right:0;margin:0 auto;width:min(560px,calc(100% - 20px));max-height:65vh;overflow:auto;background:#161b22;color:#c9d1d9;border:1px solid #30363d;border-top:0;border-radius:0 0 12px 12px;box-shadow:0 14px 30px rgba(0,0,0,.45);text-align:left;font:400 14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:6px 16px 12px}
+.bl-lots[hidden]{display:none}
+.bl-lots h2{font:700 13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#8b949e;margin:8px 0 6px}
+.bl-lots ol{list-style:none;margin:0;padding:0}
+.bl-lots li{padding:9px 0 9px 12px;border-left:3px solid #30363d;margin:0 0 2px}
+.bl-lots li:first-child{border-left-color:#7cb0f5}
+.bl-lots .bl-tete{font:700 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#fff;white-space:normal}
+.bl-lots .bl-tete span{color:#8b949e;font-weight:600;white-space:normal}
+.bl-lots p{margin:3px 0 0}
+.bl-lots .bl-tout{display:inline-block;margin-top:8px;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
 </style>
-<script data-branche="main">
+<script data-branche="hive-destiny">
 (function(){
  var s=document.currentScript,b=(s&&s.getAttribute('data-branche'))||'main',m=location.hostname.match(/^(.+)--atelie-staff\.netlify\.app$/);
  if(m)b=m[1];else if(location.hostname==='atelie-staff.netlify.app')b='main';
  var u=b==='main'?'https://atelie-staff.netlify.app':'https://'+b+'--atelie-staff.netlify.app';
+ var L=null;try{var j=document.getElementById('bl-lots');if(j)L=JSON.parse(j.textContent)}catch(e){L=null}
  function bar(r){var d=document.createElement('div');d.className='bl-bandeau';d.setAttribute('role',r);
   var a=document.createElement('span');a.innerHTML='📦 Dépôt <b></b>';a.querySelector('b').textContent='Hive-67/BunkerLabs';
   var c=document.createElement('span');c.innerHTML='⎇ Branche <b></b>';c.querySelector('b').textContent=b;
   var l=document.createElement('a');l.href=u;l.textContent=u.replace('https://','');
   var w=document.createElement('span');w.textContent='🔗 ';w.appendChild(l);
   d.appendChild(a);d.appendChild(c);d.appendChild(w);return d}
- document.body.insertBefore(bar('note'),document.body.firstChild);
+ function versions(d){
+  if(!L||!L.lots||!L.lots.length)return;
+  var dernier=L.lots[0],t=(L.version?L.version+' · ':'')+'lot '+dernier.lot;
+  var k=document.createElement('button');k.type='button';k.className='bl-version';k.textContent=t;
+  k.setAttribute('aria-expanded','false');k.setAttribute('aria-controls','bl-lots-liste');k.title='Voir qui a fait quoi';
+  var p=document.createElement('div');p.className='bl-lots';p.id='bl-lots-liste';p.hidden=true;
+  var h=document.createElement('h2');h.textContent='Les derniers lots';p.appendChild(h);
+  var o=document.createElement('ol');
+  L.lots.slice(0,10).forEach(function(x){
+   var li=document.createElement('li'),e=document.createElement('div');e.className='bl-tete';
+   e.textContent='lot '+x.lot+' · '+(x.qui||'?');
+   if(x.date){var dt=document.createElement('span');dt.textContent=' · '+x.date;e.appendChild(dt)}
+   var q=document.createElement('p');q.textContent=x.quoi||'';
+   li.appendChild(e);li.appendChild(q);o.appendChild(li)});
+  p.appendChild(o);
+  if(L.branche){var g=document.createElement('a');g.className='bl-tout';g.href='https://github.com/Hive-67/BunkerLabs/commits/'+encodeURIComponent(L.branche);g.target='_blank';g.rel='noopener';g.textContent='Tout l\'historique sur GitHub';p.appendChild(g)}
+  function basculer(ouvrir){p.hidden=!ouvrir;k.setAttribute('aria-expanded',ouvrir?'true':'false')}
+  k.addEventListener('click',function(ev){ev.stopPropagation();basculer(p.hidden)});
+  p.addEventListener('click',function(ev){ev.stopPropagation()});
+  document.addEventListener('click',function(){if(!p.hidden)basculer(false)});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!p.hidden){basculer(false);k.focus()}});
+  d.insertBefore(k,d.firstChild);d.appendChild(p)}
+ var haut=bar('note');versions(haut);
+ document.body.insertBefore(haut,document.body.firstChild);
  document.body.appendChild(bar('note'));
 })();
 </script>
