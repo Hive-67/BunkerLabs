@@ -1,7 +1,5 @@
-# BunkerLabs
+# Formation BunkerLabs
 
-L'atelier du Bunker : on s'entraîne, on crée, on montre.
+Les 4 modules de formation, en ligne : https://formation--atelie-staff.netlify.app
 
-- La page d'accueil du labo est dans `index.html` (adresse : https://main--atelie-staff.netlify.app).
-- Les règles sont dans `REGLES.md`.
-- Chaque projet vit sur sa propre branche. Premier projet : `bunker-news`.
+Cette branche ne sert qu'à ça. Les règles du labo sont dans REGLES.md, sur la branche main.

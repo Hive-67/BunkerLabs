@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 1 · GitHub, sans se perdre</title>
+<meta name="claude:search" content="Module 1 · GitHub, sans se perdre. Module de formation animé en français : 6 étapes avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
+<style>
+:root{--bg:#0f1117;--card:#181b24;--ln:#2a2f3d;--tx:#eceef4;--mut:#9aa1b5;--o:#f472b6;--o2:#fb7185;--ok:#4cd694;--ko:#ff6b6b;--bl:#5aa9ff}
+@media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--card:#fff;--ln:#e3ddd0;--tx:#1b1d26;--mut:#5d6477;--o:#be185d;--o2:#9f1239;--ok:#12805a;--ko:#c92a2a;--bl:#1c6fd1}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px;overflow-x:clip}
+.hero{padding:44px 0 18px;text-align:center}
+.hero .k{color:var(--o);font-weight:800;letter-spacing:.12em;font-size:.8rem;text-transform:uppercase}
+.hero h1{font-size:clamp(1.9rem,8vw,2.8rem);line-height:1.1;margin:8px 0 10px}
+.hero h1 span{background:linear-gradient(90deg,var(--o),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:0 auto;max-width:34em}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--ln)}
+.bar .dots{display:flex;gap:6px;justify-content:center}
+.bar a{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);display:grid;place-items:center;font-size:.8rem;color:var(--mut);text-decoration:none;font-weight:700}
+.bar a.on{background:var(--o);border-color:var(--o);color:#1a1200}
+.bar a.done{border-color:var(--o);color:var(--o)}
+.bar .pg{height:3px;background:var(--ln);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .4s}
+</style>
+<div class="wrap">
+<style>
+.intro{position:relative;min-height:100svh;margin:0 -16px;display:grid;place-items:center;text-align:center;overflow:hidden;padding:30px 20px 70px;background:radial-gradient(120% 80% at 50% 0%,#2a0f1f 0%,#0f1117 60%)}
+.intro::before{content:"";position:absolute;inset:-50%;background-image:linear-gradient(rgba(244,114,182,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(244,114,182,.07) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(58deg) translateY(-10%);animation:grid 8s linear infinite;mask-image:radial-gradient(closest-side,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent 80%)}
+@keyframes grid{to{background-position:0 44px}}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:fl 9s ease-in-out infinite}
+.orb.a{width:260px;height:260px;background:#fb7185;left:-70px;top:12%}.orb.b{width:220px;height:220px;background:#f472b6;right:-60px;bottom:14%;animation-delay:-4s}
+@keyframes fl{50%{transform:translate(30px,-34px) scale(1.15)}}
+.sym{position:absolute;font-family:ui-monospace,Menlo,monospace;font-weight:800;color:rgba(244,114,182,.28);animation:rise linear infinite;user-select:none}
+@keyframes rise{from{transform:translateY(40px);opacity:0}15%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
+.intro .in{position:relative;z-index:2;max-width:640px}
+.i-k{display:inline-block;color:#f472b6;font-weight:800;letter-spacing:.3em;font-size:.78rem;text-transform:uppercase;opacity:0;animation:up .8s .2s forwards;border:1px solid rgba(244,114,182,.4);padding:6px 14px;border-radius:999px}
+.i-t{font-size:clamp(2.3rem,12vw,4.6rem);line-height:1.02;margin:22px 0 6px;font-weight:900;color:#eceef4;letter-spacing:-.02em}
+.i-t .w{display:inline-block;overflow:hidden;vertical-align:bottom}.i-t .w i{display:inline-block;font-style:normal;transform:translateY(110%);animation:rv .9s cubic-bezier(.2,.9,.2,1) forwards}
+.i-t .w:nth-child(1) i{animation-delay:.6s}.i-t .w:nth-child(2) i{animation-delay:.75s}.i-t .w:nth-child(3) i{animation-delay:.9s}
+@keyframes rv{to{transform:none}}
+.i-sub{color:#9aa1b5;margin:12px auto 0;max-width:26em;opacity:0;animation:up .9s 1.5s forwards}
+.i-who{margin:26px 0 0;opacity:0;animation:up .9s 1.9s forwards}
+.i-who small{display:block;color:#9aa1b5;letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;margin-bottom:6px}
+.i-who b{font-size:clamp(2rem,11vw,3.6rem);font-weight:900;background:linear-gradient(100deg,#f472b6,#fb7185,#fbcfe8,#f472b6);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
+@keyframes sh{to{background-position:-250% 0}}
+.i-who i{display:block;height:3px;width:0;margin:10px auto 0;background:linear-gradient(90deg,transparent,#f472b6,transparent);animation:ln 1.2s 2.4s forwards}
+@keyframes ln{to{width:min(70%,300px)}}
+.i-go{position:absolute;z-index:2;left:0;right:0;bottom:22px;text-align:center;color:#f472b6;font-weight:700;text-decoration:none;opacity:0;animation:up .8s 3s forwards}
+.i-go span{display:block;font-size:1.5rem;animation:bnc 1.4s infinite}
+@keyframes bnc{50%{transform:translateY(7px)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.badge.es{background:var(--o);color:#1a1200}
+.badge.sv{background:transparent;color:var(--bl);border:1px solid var(--bl)}
+.legend{display:grid;gap:8px;margin:18px 0 4px}
+.legend div{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.legend p{margin:0;font-size:.95rem}
+details.sv{background:var(--card);border:1px dashed var(--bl);border-radius:14px;margin:14px 0;padding:0}
+details.sv summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;min-height:48px}
+details.sv summary::-webkit-details-marker{display:none}
+details.sv summary::after{content:"＋";margin-left:auto;color:var(--bl)}
+details.sv[open] summary::after{content:"－"}
+details.sv .bd2{padding:0 14px 14px;color:var(--mut)}
+details.sv .bd2 p{margin:6px 0}
+.box.sv{border-style:dashed;border-color:var(--bl)}
+.box.sv h3{color:var(--bl)}
+</style>
+<section class="intro" aria-label="Ouverture">
+<div class="orb a"></div><div class="orb b"></div>
+<span class="sym" style="left:8%;font-size:2rem;animation-duration:11s">&lt;/&gt;</span><span class="sym" style="left:26%;font-size:1.4rem;animation-duration:9s;animation-delay:-3s">{ }</span><span class="sym" style="left:48%;font-size:2.4rem;animation-duration:13s;animation-delay:-6s">;</span><span class="sym" style="left:68%;font-size:1.6rem;animation-duration:10s;animation-delay:-2s">#</span><span class="sym" style="left:86%;font-size:2rem;animation-duration:12s;animation-delay:-8s">=&gt;</span>
+<div class="in">
+<span class="i-k">Le Bunker · Formation IA</span>
+<h1 class="i-t"><span class="w"><i>GitHub,</i></span> <span class="w"><i>sans se</i></span><br><span class="w"><i>perdre</i></span></h1>
+<p class="i-sub">Là où on range les projets, et les consignes de l'IA. Les fichiers, les photos du projet, les branches, les droits.</p>
+<div class="i-who"><small>Module</small><b id="who"></b><i></i></div>
+</div>
+<a class="i-go" href="#start">Commencer<span>⌄</span></a>
+</section>
+<div id="start"></div>
+<div class="legend2">
+<div class="a"><b>🎯 À retenir</b> : un cadre brillant comme celui-ci. C'est la seule chose à garder en tête.</div>
+<div class="b"><b>👀 Survol</b> : le reste. Tu regardes, tu testes, tu t'amuses. Rien à apprendre par cœur.</div>
+</div>
+<style>
+.lv{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;margin-left:6px}
+.lv.es{background:var(--o);color:#1a1200}
+.lv.sv{background:transparent;color:var(--mut);border:1px solid var(--ln)}
+.step .brief{color:var(--mut);font-size:.98rem}
+.key{background:linear-gradient(135deg,rgba(244,114,182,.16),rgba(251,113,133,.1));border:1.5px solid var(--o);border-radius:16px;padding:14px 16px;margin:16px 0;box-shadow:0 0 28px rgba(244,114,182,.12)}
+.key h3{margin:0 0 6px;color:var(--o);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.key p{margin:8px 0}
+.legend2{display:grid;gap:8px;margin:18px 0 4px}
+.legend2 div{border-radius:14px;padding:12px 14px;font-size:.95rem}
+.legend2 .a{border:1.5px solid var(--o);background:rgba(244,114,182,.1)}
+.legend2 .b{border:1px solid var(--ln);background:var(--card);color:var(--mut)}
+.legend2 b{color:var(--tx)}
+</style>
+<style>
+.part{color:var(--o);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 10px;padding:6px 0;border-top:1px solid var(--ln)}
+.bar .dots{gap:3px}.bar a{width:22px;height:22px;font-size:.66rem}
+</style>
+<nav class="bar" id="bar"><div class="dots" id="dots"></div><div class="pg"><i id="pgi"></i></div></nav>
+
+<style>
+.step{padding:34px 0 6px;scroll-margin-top:70px}
+.step .n{display:inline-block;background:var(--o);color:#1a1200;font-weight:800;border-radius:999px;padding:2px 12px;font-size:.85rem}
+.step h2{font-size:1.65rem;line-height:1.2;margin:8px 0 6px}
+.step p{margin:8px 0}
+.big{font-size:1.1rem}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.box h3{margin:0 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--o)}
+.tip{border-left:3px solid var(--o);padding:2px 0 2px 12px;margin:14px 0;color:var(--mut)}
+.tip b{color:var(--tx)}
+code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code{background:#0b0d12;color:#d7dbe8;border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:.88rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:3em;margin:0}
+.code .t{color:#ff9c5b}.code .a{color:#7fd1ff}.code .s{color:#8ee08e}.code .c{color:#7d8499}.code .p{color:#ffd166}
+.btn{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--o);background:transparent;color:var(--o);padding:10px 14px;min-height:46px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.fill{background:var(--o);color:#1a1200}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cols{display:grid;gap:10px}
+@media(min-width:620px){.cols.c2{grid-template-columns:1fr 1fr}}
+.pill{display:inline-block;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:.85rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+</style>
+
+<!-- ÉTAPE 1 -->
+<section class="step reveal" id="e1">
+<span class="n">Étape 1</span> <span class="lv es">🎯 À retenir</span><h2>GitHub, c'est quoi ?</h2>
+<p class="big">GitHub sert à <b>stocker des projets</b> en ligne : tous leurs dossiers et leurs fichiers, avec <b>tout l'historique</b>, et <b>à plusieurs</b>.</p>
+<style>
+.ghr{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0 6px}
+.ghr .hs{font:inherit;color:var(--tx);background:transparent;border:1px dashed transparent;border-radius:8px;padding:4px 6px;cursor:pointer;transition:border-color .2s,background .2s}
+.ghr .hs:hover,.ghr .hs.on{border-color:var(--o);background:rgba(244,114,182,.12)}
+.ghh{font-size:1.1rem;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.ghh .pill{font-size:.75rem;font-weight:800;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;margin-left:6px;color:var(--mut)}
+.ghbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.ghbar .hs{border:1px solid var(--ln);font-weight:700;font-size:.9rem;padding:6px 10px}
+.ghf{list-style:none;margin:0;padding:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.ghf li{border-bottom:1px solid var(--ln)}
+.ghf li:last-child{border-bottom:0}
+.ghf .hs{display:block;width:100%;text-align:left;border-radius:0;padding:9px 12px;font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+.ghx{min-height:3.4em;border-left:3px solid var(--o);padding:6px 12px;margin:10px 0}
+.ghx b{color:var(--o)}
+.ghnote{font-size:.8rem;color:var(--mut);margin:0 0 6px}
+</style>
+<div class="ghr" id="ghr">
+ <div class="ghh"><button class="hs" data-k="own">Hive-67</button><span>/</span><button class="hs" data-k="repo"><b>BunkerLabs</b></button><button class="hs pill" data-k="priv">Privé</button></div>
+ <div class="ghbar"><button class="hs" data-k="br">⎇ main ▾</button><button class="hs" data-k="cm">🕘 Historique</button></div>
+ <ul class="ghf"><li><button class="hs" data-k="dir">📁 boite-aux-lettres</button></li><li><button class="hs" data-k="file">📄 index.html</button></li><li><button class="hs" data-k="file">📄 README.md</button></li><li><button class="hs" data-k="file">📄 REGLES.md</button></li></ul>
+</div>
+<p class="ghnote">Exemple simplifié de ce que tu vois sur GitHub. Touche chaque partie.</p>
+<div class="ghx" id="ghx" aria-live="polite"></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>Un <b>dépôt</b>, c'est le dossier d'un projet sur GitHub. On l'écrit <b>propriétaire/nom</b> : Hive-67/BunkerLabs.</p>
+<p>Il a un <b>propriétaire</b>, et d'autres personnes peuvent y être <b>invitées</b>.</p></div>
+</section>
+<section class="step reveal" id="e2">
+<span class="n">Étape 2</span> <span class="lv es">🎯 À retenir</span><h2>Ce qu'on range dedans</h2>
+<p class="big">Un projet, c'est plein de <b>dossiers</b> et de <b>fichiers</b>. La fin du nom, après le point, dit ce que c'est.</p>
+<style>
+.ghk .tg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ghk .tg button{flex:1 1 auto;font:inherit;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:.9rem;min-height:44px;padding:6px 10px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer}
+.ghk .tg button.on{border-color:var(--o);background:rgba(244,114,182,.12);color:var(--o)}
+.ghk h3{margin:4px 0 6px;font-size:1.05rem}
+.ghk .who{display:inline-block;font-size:.78rem;font-weight:800;padding:2px 10px;border-radius:999px;background:rgba(244,114,182,.14);color:var(--o);margin-top:8px}
+.ghia{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin:12px 0 6px;text-align:center;font-size:.82rem;font-weight:700}
+.ghia div{border:1px solid var(--ln);border-radius:12px;padding:8px 4px;background:var(--bg)}
+.ghia div span{display:block;font-size:1.3rem}
+.ghia i{font-style:normal;color:var(--o);font-size:1.1rem}
+</style>
+<div class="kt ghk"><div class="tg" id="ghkg"></div><h3 id="ghkh"></h3><p id="ghkt"></p><pre class="code" id="ghkc"></pre><span class="who" id="ghkw"></span></div>
+<div class="box"><h3>🤖 Et pour l'IA ?</h3>
+<p>On range aussi les <b>consignes de l'IA</b> dans le dépôt : des fichiers <code>.md</code> qu'elle lit avant de travailler. Chez nous, Muse lit <code>REGLES.md</code>.</p>
+<div class="ghia"><div><span>📄</span>REGLES.md</div><i>→</i><div><span>🤖</span>Muse le lit</div><i>→</i><div><span>✅</span>Il suit les règles</div></div>
+<p>Toutes les conversations suivent les mêmes règles, et on change une consigne <b>à un seul endroit</b>.</p></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>GitHub stocke des projets : des dossiers et des fichiers de toutes sortes.</p>
+<p>Le <b>.md</b> sert aussi à donner des <b>consignes à l'IA</b>.</p></div>
+</section>
+<section class="step reveal" id="e3">
+<span class="n">Étape 3</span> <span class="lv es">🎯 À retenir</span><h2>Le commit : une photo du projet</h2>
+<p class="big">Chaque fois qu'on envoie une modif, GitHub prend une <b>photo</b> du projet. Ça s'appelle un <b>commit</b>.</p>
+<style>
+.ghc{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.ghc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ghl{list-style:none;margin:0;padding:0;position:relative}
+.ghl::before{content:"";position:absolute;left:13px;top:10px;bottom:10px;width:2px;background:var(--ln)}
+.ghl li{position:relative}
+.ghl button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--tx);background:transparent;border:1px solid transparent;border-radius:12px;padding:8px 8px 8px 0;cursor:pointer;transition:background .2s,border-color .2s}
+.ghl button:hover{background:rgba(244,114,182,.06)}
+.ghl button.on{border-color:var(--o);background:rgba(244,114,182,.1)}
+.ghl i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ln);background:var(--bg);display:grid;place-items:center;font-style:normal;font-size:.75rem;position:relative;z-index:1}
+.ghl button.on i{border-color:var(--o);background:var(--o);color:var(--on)}
+.ghl .bad i{border-color:var(--ko)}
+.ghl .new i{border-color:var(--ok)}
+.ghl b{display:block;font-size:.95rem}
+.ghl small{color:var(--mut);font-size:.8rem}
+.ghl .fresh{animation:ghin .5s}
+@keyframes ghin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.ghp{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:#fff;color:#1b1b1b;font-family:system-ui,sans-serif}
+.ghp .bar{background:#eceae4;padding:6px 10px;font-size:.72rem;color:#666;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.ghp .pg{padding:14px;min-height:150px}
+.ghp h4{margin:0 0 8px;font-size:1.3rem;transition:color .3s}
+.ghp h4.or{color:#e8590c}
+.ghp nav{display:flex;gap:10px;font-size:.85rem;font-weight:700;margin-bottom:10px;color:#1d4ed8}
+.ghp p{margin:0 0 10px;font-size:.88rem;color:#444}
+.ghp .dc{display:inline-block;background:#5865f2;color:#fff;border-radius:8px;padding:6px 12px;font-size:.85rem;font-weight:700}
+.ghmsg{min-height:2.6em;margin:10px 0 0;font-size:.95rem}
+</style>
+<div class="ghc">
+ <div><ul class="ghl" id="ghl"></ul></div>
+ <div><div class="ghp"><div class="bar" id="ghpb"></div><div class="pg" id="ghpg"></div></div>
+ <div class="row" style="margin:10px 0 0"><button class="btn fill" id="ghrv">↩ Revenir à cette version</button><button class="btn" id="ghrs">Recommencer</button></div>
+ <p class="ghmsg" id="ghmsg" aria-live="polite"></p></div>
+</div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>Un <b>commit</b> = une photo datée, avec qui l'a faite et un message qui dit ce qui a changé.</p>
+<p>Toutes les photos sont gardées. Revenir en arrière ajoute une <b>nouvelle</b> photo : rien n'est jamais effacé.</p></div>
+</section>
+<section class="step reveal" id="e4">
+<span class="n">Étape 4</span> <span class="lv es">🎯 À retenir</span><h2>Les branches et la fusion</h2>
+<p class="big">Une <b>branche</b>, c'est une ligne de photos à part. On essaie dessus, sans toucher à la ligne principale.</p>
+<style>
+.ghb{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px}
+.ghb svg{display:block;width:100%;height:auto}
+.ghb .ln{fill:none;stroke-width:4;stroke-linecap:round}
+.ghb .mn{stroke:var(--mut)}
+.ghb .bl{stroke:var(--o);stroke-dasharray:200;stroke-dashoffset:200;transition:stroke-dashoffset .8s ease}
+.ghb .dt{transition:opacity .4s,transform .4s;opacity:0}
+.ghb .lb{font:700 12px system-ui,sans-serif;fill:var(--mut)}
+.ghb .lb.o{fill:var(--o);opacity:0;transition:opacity .4s}
+.ghb.s1 .b1,.ghb.s3 .b1,.ghb.s2 .b1{stroke-dashoffset:0}
+.ghb.s1 .lb.o,.ghb.s2 .lb.o,.ghb.s3 .lb.o{opacity:1}
+.ghb.s2 .d2,.ghb.s3 .d2{opacity:1}
+.ghb.s3 .b2{stroke-dashoffset:0}
+.ghb.s3 .d3{opacity:1}
+.ghb .m0{opacity:1}
+.ghs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.ghs .btn{padding:9px 4px;font-size:.88rem;white-space:normal}
+.ghs .btn.on{background:var(--o);color:var(--on);border-color:var(--o)}
+#ghbt{min-height:3em;margin:4px 0 0}
+</style>
+<div class="ghb" id="ghb">
+<svg viewBox="0 0 340 140" role="img" aria-label="Schéma : une branche part de la ligne principale, reçoit des photos, puis revient s'y fusionner">
+ <path class="ln mn" d="M14 104 H326"/>
+ <path class="ln bl b1" d="M80 104 C100 104 100 40 130 40 H200"/>
+ <path class="ln bl b2" d="M200 40 C232 40 232 104 260 104"/>
+ <g class="dt m0"><circle cx="40" cy="104" r="8" fill="var(--mut)"/><circle cx="80" cy="104" r="8" fill="var(--mut)"/></g>
+ <g class="dt d2"><circle cx="150" cy="40" r="8" fill="var(--o)"/><circle cx="195" cy="40" r="8" fill="var(--o)"/></g>
+ <g class="dt d3"><circle cx="260" cy="104" r="11" fill="var(--ok)"/><text x="260" y="108" text-anchor="middle" font-size="11" font-weight="800" fill="#06130c">✓</text></g>
+ <text class="lb" x="14" y="128">bunker-news</text>
+ <text class="lb o" x="130" y="24">qamar-menu</text>
+</svg>
+<div class="ghs" id="ghs"><button class="btn" data-s="1">Créer la branche</button><button class="btn" data-s="2">Faire des commits</button><button class="btn" data-s="3">Fusionner</button></div>
+<p id="ghbt" aria-live="polite"></p>
+</div>
+<div class="box"><h3>La demande de fusion</h3><p>Sur les gros projets, on fusionne par une <b>pull request</b> : une demande de fusion que quelqu'un relit avant d'accepter. Chez nous, la relecture se fait sur Discord, et Muse fusionne après le oui du groupe.</p></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p><b>Branche</b> = une ligne à part pour essayer. <b>Fusionner</b> = ramener ses changements dans la ligne principale.</p>
+<p>Tant qu'on ne fusionne pas, la ligne principale <b>ne bouge pas</b>.</p></div>
+</section>
+<section class="step reveal" id="e5">
+<span class="n">Étape 5</span> <span class="lv es">🎯 À retenir</span><h2>Qui a le droit de quoi</h2>
+<p class="big">Un dépôt a un <b>propriétaire</b>, des <b>collaborateurs</b>, et il est <b>privé</b> ou <b>public</b>.</p>
+<style>
+.ghv .tg{display:flex;gap:6px;margin-bottom:12px}
+.ghv .tg button{flex:1;font:inherit;font-weight:800;min-height:44px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer}
+.ghv .tg button.on{border-color:var(--o);background:rgba(244,114,182,.12);color:var(--o)}
+.ghw{list-style:none;margin:0;padding:0}
+.ghw li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px dashed var(--ln)}
+.ghw li:last-child{border-bottom:0}
+.ghw span{font-size:1.4rem}
+.ghw b{display:block}
+.ghw p{margin:2px 0 0;color:var(--mut);font-size:.95rem;transition:color .3s}
+.ghw p.hot{color:var(--ko)}
+</style>
+<div class="kt ghv"><div class="tg" id="ghvt"><button data-v="0" class="on">🔒 Privé</button><button data-v="1">🌍 Public</button></div>
+<ul class="ghw"><li><span>👑</span><div><b>Hive, le propriétaire</b><p>Tout : inviter, régler, supprimer.</p></div></li>
+<li><span>🤝</span><div><b>Les collaborateurs</b><p>Qamar, KIDDY, Atchoum : lire, créer des branches, envoyer des commits.</p></div></li>
+<li><span>👥</span><div><b>Tout le reste du monde</b><p id="ghvw"></p></div></li></ul></div>
+<div class="tip"><b>Muse agit avec ton compte.</b> Il est branché à GitHub par un connecteur : il a les mêmes droits que toi, pas plus.</div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>BunkerLabs est <b>privé</b> : seuls Hive et les collaborateurs invités le voient.</p>
+<p>Une clé secrète ne va <b>jamais</b> dans un dépôt, même privé : elle resterait dans les anciennes photos.</p></div>
+</section>
+<section class="step reveal" id="e6">
+<span class="n">Étape 6</span> <span class="lv sv">👀 Survol</span><h2>GitHub sur ton téléphone</h2>
+<p class="big">Muse fait le travail dans GitHub. Toi, tu peux <b>regarder</b> ce qu'il a fait.</p>
+<style>
+.ghph{max-width:340px;margin:14px auto;border:2px solid var(--ln);border-radius:28px;padding:12px;background:var(--card)}
+.ghph .top{text-align:center;font-weight:800;font-size:.9rem;margin-bottom:8px}
+.ghph .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:10px}
+.ghph .tabs button{font:inherit;font-size:.82rem;font-weight:700;min-height:40px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer}
+.ghph .tabs button.on{background:var(--o);border-color:var(--o);color:var(--on)}
+.ghph ul{list-style:none;margin:0;padding:0;font-family:ui-monospace,Menlo,monospace;font-size:.8rem}
+.ghph li{padding:8px 4px;border-bottom:1px solid var(--ln);overflow-wrap:anywhere}
+.ghph li small{display:block;font-family:system-ui,sans-serif;color:var(--mut)}
+.ghph li.me{color:var(--o);font-weight:700}
+#ghpt{min-height:3em}
+</style>
+<div class="ghph"><div class="top">Hive-67/BunkerLabs</div><div class="tabs" id="ghtb"><button data-t="0">Code</button><button data-t="1">Branches</button><button data-t="2">Commits</button></div><ul id="ghpl"></ul></div>
+<p id="ghpt" aria-live="polite"></p>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>Pour voir ton travail : choisis <b>ta branche</b> en haut, puis ouvre <b>l'historique</b>.</p></div>
+</section>
+<section class="step reveal" id="e7">
+<span class="n">Quiz</span><h2>Questions-réponses</h2>
+<p class="big">8 questions. Touche ta réponse, tu sais tout de suite si c'est bon et pourquoi.</p>
+<style>
+.q{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
+.q .cnt{color:var(--mut);font-size:.85rem;font-weight:700}
+.q h3{margin:6px 0 12px;font-size:1.15rem;line-height:1.35}
+.q .o{display:block;width:100%;text-align:left;font:inherit;background:transparent;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0;min-height:48px;cursor:pointer}
+.q .o.ok{border-color:var(--ok);background:rgba(76,214,148,.12)}.q .o.ko{border-color:var(--ko);background:rgba(255,107,107,.12)}
+.q .ex{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(244,114,182,.1);display:none}
+.q .ex.show{display:block}
+.qb{height:6px;background:var(--ln);border-radius:6px;overflow:hidden}.qb i{display:block;height:100%;width:0;background:var(--o);transition:width .3s}
+.score{text-align:center;padding:26px 16px}.score .sc{font-size:3rem;font-weight:800;color:var(--o)}
+</style>
+<div class="qb"><i id="qbi"></i></div>
+<div id="qz"></div>
+</section>
+</div>
+
+<script>
+(function(){
+var MOD='1 / 4';document.getElementById('who').textContent=MOD;
+// ---- barre de navigation
+var steps=['e1','e2','e3','e4','e5','e6','e7'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
+steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<6?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
+var seen={};
+function upd(){
+  var best=null,y=window.innerHeight*0.35;
+  steps.forEach(function(id){var r=document.getElementById(id).getBoundingClientRect();if(r.top<y){best=id;seen[id]=1}});
+  dots.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.id===best);a.classList.toggle('done',!!seen[a.dataset.id]&&a.dataset.id!==best)});
+  var h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);pgi.style.width=Math.min(100,Math.max(0,p*100))+'%';
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+// ---- apparition
+try{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.05});
+document.querySelectorAll('.reveal').forEach(function(s){io.observe(s)})}catch(e){document.querySelectorAll('.reveal').forEach(function(s){s.classList.add('in')})}
+// ---- GH dépôt
+var GHX={own:"<b>Le propriétaire.</b> Le compte GitHub de Hive. C'est lui qui décide qui entre.",repo:"<b>Le nom du dépôt.</b> Un dépôt, c'est le dossier d'un projet, avec tous ses fichiers et tout son historique.",priv:"<b>Privé.</b> Seuls Hive et les personnes qu'il a invitées peuvent le voir.",br:"<b>Le sélecteur de branche.</b> Il dit quelle version du projet tu regardes. Vérifie-le toujours : ici, c'est main.",cm:"<b>L'historique.</b> Toutes les photos du projet, de la plus récente à la plus ancienne. On en parle juste après.",dir:"<b>Un dossier.</b> Il range d'autres fichiers. Touche-le sur GitHub pour l'ouvrir.",file:"<b>Un fichier.</b> Ceux que tu vois dépendent de la branche choisie en haut."};
+var ghr=document.getElementById('ghr');
+function ghk(b){ghr.querySelectorAll('.hs').forEach(function(x){x.classList.toggle('on',x===b)});document.getElementById('ghx').innerHTML=GHX[b.dataset.k]}
+ghr.onclick=function(e){var b=e.target.closest('.hs');if(b)ghk(b)};
+ghk(ghr.querySelector('[data-k="repo"]'));
+// ---- GH fichiers
+var GHF=[
+ ['📁 dossier','Un dossier','Il range d\'autres fichiers. Son nom n\'a pas de point.','boite-aux-lettres/\n  README.md\n  qamar/','Pour ranger'],
+ ['.html','La page web','Le texte et les blocs de la page. Le navigateur l\'affiche : c\'est ce qu\'on voit à l\'adresse.','<span class="t">&lt;h1&gt;</span>Bunker News<span class="t">&lt;/h1&gt;</span>','Lu par le navigateur'],
+ ['.css','L\'apparence','Couleurs, polices, formes, placement.','<span class="a">h1</span> { color: <span class="s">orange</span>; }','Lu par le navigateur'],
+ ['.js','Ce qui bouge','Les boutons qui réagissent, les animations, les calculs.','<span class="k">bouton</span>.onclick = ouvrirMenu;','Lu par le navigateur'],
+ ['.md','Du texte mis en forme','Du texte simple, avec un peu de mise en forme : # pour un titre, - pour une liste. Pour les notes, les explications, et les consignes de l\'IA.','<span class="c"># Règles du labo</span>\n- Une branche par idée\n- Pas de clé dans un fichier','Lu par les humains et par l\'IA'],
+ ['.txt','Du texte brut','Du texte sans aucune mise en forme. Une liste, un brouillon, une note rapide.','idées en vrac :\nthème sombre\nclassement des jeux','Lu par les humains'],
+ ['.json','Des données rangées','Des listes et des réglages, écrits pour qu\'un programme les lise facilement.','{ <span class="s">"jeu"</span>: <span class="s">"Destiny 2"</span>, <span class="s">"note"</span>: <span class="p">9</span> }','Lu par les programmes'],
+ ['.png .jpg','Les images','Logos, photos, captures d\'écran. La page les affiche.','logo-bunker.png\nfond-accueil.jpg','Lu par le navigateur']];
+function ghf(i){var o=GHF[i];document.querySelectorAll('#ghkg button').forEach(function(b,k){b.classList.toggle('on',k===i)});document.getElementById('ghkh').textContent=o[1];document.getElementById('ghkt').textContent=o[2];document.getElementById('ghkc').innerHTML=o[3];document.getElementById('ghkw').textContent=o[4]}
+document.getElementById('ghkg').innerHTML=GHF.map(function(o,i){return '<button data-i="'+i+'">'+o[0]+'</button>'}).join('');
+document.getElementById('ghkg').onclick=function(e){var b=e.target.closest('button');if(b)ghf(+b.dataset.i)};ghf(1);
+// ---- GH commits
+var GHC0=[{m:'Création de la page',a:'Hive',t:'lundi 10:02',v:{}},{m:'Ajout du menu',a:'Qamar',t:'lundi 18:40',v:{menu:1}},{m:'Titre en orange',a:'KIDDY',t:'mardi 12:15',v:{menu:1,or:1}},{m:'Bouton Discord',a:'Atchoum',t:'mardi 21:30',v:{menu:1,or:1,dc:1}},{m:'Menu supprimé par erreur',a:'Qamar',t:'mercredi 09:05',v:{or:1,dc:1},bad:1}];
+var ghC,ghSel,ghFresh=-1;
+function ghReset(){ghC=GHC0.slice();ghSel=ghC.length-1;ghFresh=-1;ghDraw();document.getElementById('ghmsg').textContent="Oups : la dernière photo a cassé le menu. Touche une photo plus ancienne pour la voir."}
+function ghDraw(){var l=document.getElementById('ghl');var h='';for(var i=ghC.length-1;i>=0;i--){var c=ghC[i];h+='<li><button data-i="'+i+'" class="'+(i===ghSel?'on ':'')+(c.bad?'bad ':'')+(c.nw?'new ':'')+(i===ghFresh?'fresh':'')+'"><i>'+(i+1)+'</i><span><b>'+c.m+'</b><small>'+c.a+', '+c.t+'</small></span></button></li>'}l.innerHTML=h;
+ var v=ghC[ghSel].v;document.getElementById('ghpb').textContent='photo n°'+(ghSel+1)+' : '+ghC[ghSel].m;
+ document.getElementById('ghpg').innerHTML='<h4 class="'+(v.or?'or':'')+'">Bunker News</h4>'+(v.menu?'<nav><span>Accueil</span><span>Jeux</span><span>Discord</span></nav>':'')+'<p>Les news du Bunker, chaque semaine.</p>'+(v.dc?'<span class="dc">Rejoindre le Discord</span>':'');
+ document.getElementById('ghrv').disabled=(ghSel===ghC.length-1)}
+document.getElementById('ghl').onclick=function(e){var b=e.target.closest('button');if(!b)return;ghSel=+b.dataset.i;ghFresh=-1;ghDraw();document.getElementById('ghmsg').textContent=ghSel===ghC.length-1?'C\'est la photo la plus récente : la version en ligne.':'Tu regardes une ancienne photo. La version en ligne n\'a pas bougé.'};
+document.getElementById('ghrv').onclick=function(){var c=ghC[ghSel];ghC.push({m:'Retour à « '+c.m+' »',a:'Muse',t:'à l\'instant',v:c.v,nw:1});ghSel=ghC.length-1;ghFresh=ghSel;ghDraw();document.getElementById('ghmsg').textContent='Nouvelle photo ajoutée, identique à l\'ancienne. Les photos d\'après sont toujours là.'};
+document.getElementById('ghrs').onclick=ghReset;
+ghReset();
+// ---- GH branches
+var GHB={0:"La ligne grise, c'est bunker-news : les photos du projet commun. Touche Créer la branche.",1:"<b>Créer la branche.</b> On part de la dernière photo de bunker-news. La nouvelle ligne, qamar-menu, est une copie.",2:"<b>Faire des commits.</b> Muse ajoute des photos sur qamar-menu. bunker-news ne bouge pas.",3:"<b>Fusionner.</b> Après le oui du groupe, les changements reviennent dans bunker-news. Une nouvelle photo s'y ajoute."};
+function ghbs(n){var b=document.getElementById('ghb');b.classList.remove('s1','s2','s3');if(n)b.classList.add('s'+n);document.querySelectorAll('#ghs .btn').forEach(function(x){x.classList.toggle('on',+x.dataset.s===n)});document.getElementById('ghbt').innerHTML=GHB[n]}
+document.getElementById('ghs').onclick=function(e){var x=e.target.closest('.btn');if(x)ghbs(+x.dataset.s)};
+ghbs(0);
+// ---- GH droits
+var GHV=["Ne voit rien. Pour eux, le dépôt n'existe pas.","Peut tout lire, y compris l'historique et les anciennes photos. Ne peut rien modifier."];
+document.getElementById('ghvt').onclick=function(e){var b=e.target.closest('button');if(!b)return;var v=+b.dataset.v;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});var w=document.getElementById('ghvw');w.textContent=GHV[v];w.classList.toggle('hot',v===1)};
+document.getElementById('ghvw').textContent=GHV[0];
+// ---- GH téléphone
+var GHT=[['<li>📁 boite-aux-lettres</li><li>📄 index.html</li><li>📄 README.md</li><li>📄 REGLES.md</li>','<b>Code</b> : les fichiers de la branche choisie. En haut, le sélecteur dit sur quelle branche tu es.'],
+ ['<li>main<small>le labo</small></li><li>bunker-news<small>le projet commun</small></li><li class="me">qamar-menu<small>ta branche, exemple</small></li>','<b>Branches</b> : toutes les lignes du dépôt. Ta branche est dedans, avec ton prénom devant.'],
+ ['<li>Retour au menu<small>Muse, il y a 2 min</small></li><li>Menu en haut de page<small>Muse, il y a 1 h</small></li><li>Création de qamar-menu<small>Muse, hier</small></li>','<b>Commits</b> : l\'historique de la branche. Qui a fait quoi, et quand.']];
+function ght(i){document.querySelectorAll('#ghtb button').forEach(function(b,k){b.classList.toggle('on',k===i)});document.getElementById('ghpl').innerHTML=GHT[i][0];document.getElementById('ghpt').innerHTML=GHT[i][1]}
+document.getElementById('ghtb').onclick=function(e){var b=e.target.closest('button');if(b)ght(+b.dataset.t)};ght(0);
+// ---- quiz
+var Q=[
+["GitHub sert à…", ["Héberger des vidéos", "Ranger un projet en ligne, avec tout son historique", "Discuter en groupe"], 1, "GitHub garde les fichiers d’un projet et chaque version, pour travailler à plusieurs."],
+["Hive-67/BunkerLabs, ça se lit comment ?", ["Le propriétaire, puis le nom du dépôt", "Le nom du dépôt, puis la branche", "Le mot de passe, puis le nom"], 0, "On écrit toujours propriétaire/nom du dépôt."],
+["À quoi sert un fichier .md comme REGLES.md ?", ["À afficher la page en ligne", "À stocker des images", "À écrire du texte : des notes, ou des consignes que l’IA lit"], 2, "Le .md, c’est du texte simple. On s’en sert aussi pour donner des consignes à l’IA."],
+["Un commit, c’est…", ["Un commentaire sur Discord", "Un fichier supprimé", "Une photo du projet, avec un message"], 2, "Chaque envoi prend une photo datée, signée, avec ce qui a changé."],
+["Le dernier commit a cassé la page. Que se passe-t-il ?", ["On revient à une photo d’avant, rien n’est perdu", "Tout est perdu", "Il faut recréer le dépôt"], 0, "Revenir en arrière ajoute une nouvelle photo. Les autres restent là."],
+["Fusionner une branche, c’est…", ["Supprimer la branche", "Ramener ses changements dans la ligne principale", "Copier le dépôt chez soi"], 1, "Tant qu’on ne fusionne pas, la ligne principale ne bouge pas."],
+["BunkerLabs est privé. Qui le voit ?", ["Tout le monde", "Personne, même pas Hive", "Hive et les collaborateurs invités"], 2, "Privé : seuls le propriétaire et les invités entrent."],
+["Pourquoi jamais de clé secrète dans un dépôt ?", ["Elle reste dans l’historique, même effacée ensuite", "Ça ralentit la page", "GitHub refuse ces fichiers"], 0, "Les anciennes photos gardent tout. Une clé envoyée une fois est à changer."]
+];
+var qz=document.getElementById('qz'),qi=0,sc=0,qbi=document.getElementById('qbi');
+function showQ(){
+  qbi.style.width=(qi/Q.length*100)+'%';
+  if(qi>=Q.length){var m=sc>=7?'Tu as tout compris. 🔥':sc>=5?'Solide. Relis juste ce qui t\'a échappé.':sc>=4?'Pas mal. Reprends les étapes où tu as hésité.':'Rien de grave : refais le parcours doucement et réessaie.';
+    qz.innerHTML='<div class="q score"><div class="sc">'+sc+' / '+Q.length+'</div><p class="big">'+m+'</p><button class="btn fill" id="qre">Rejouer le quiz</button></div>';
+    document.getElementById('qre').onclick=function(){qi=0;sc=0;showQ()};return}
+  var q=Q[qi];
+  qz.innerHTML='<div class="q"><div class="cnt">Question '+(qi+1)+' / '+Q.length+'</div><h3></h3><div id="qo"></div><div class="ex" id="qx"></div><div class="row"><button class="btn fill" id="qn" style="display:none">Suivant ➜</button></div></div>';
+  qz.querySelector('h3').textContent=q[0];
+  q[1].forEach(function(t,i){var b=document.createElement('button');b.className='o';b.textContent=t;b.onclick=function(){answer(i)};document.getElementById('qo').appendChild(b)});
+}
+function answer(i){
+  var q=Q[qi],bs=document.querySelectorAll('#qo .o');if(bs[0].disabled)return;
+  bs.forEach(function(b,k){b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===i)b.classList.add('ko')});
+  if(i===q[2])sc++;
+  var x=document.getElementById('qx');x.textContent=(i===q[2]?'✅ Bonne réponse. ':'❌ Pas tout à fait. ')+q[3];x.classList.add('show');
+  var nb=document.getElementById('qn');nb.style.display='';nb.textContent=qi===Q.length-1?'Voir mon score':'Suivant ➜';nb.onclick=function(){qi++;showQ()};
+}
+showQ();
+})();
+</script>
+</body>
+</html>
