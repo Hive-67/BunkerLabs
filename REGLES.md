@@ -38,9 +38,9 @@ C'est bien « atelie », sans le « r ». Il faut un fichier `index.html` à la 
 
 ## Le bandeau en haut et en bas
 
-Chaque page du labo affiche, en haut et en bas, un bandeau avec le dépôt (Hive-67/BunkerLabs), le nom de la branche et son adresse en ligne. La branche se lit toute seule dans l'adresse : une copie de page affiche donc toujours la bonne branche. On ne le retire pas.
+Chaque page du labo affiche, en haut et en bas, un petit bandeau discret. En haut : l'étiquette de version (sur les pages de projet) et un bouton « 📦 Dépôt ». En bas : le bouton « 📦 Dépôt » seul. Un toucher sur « Dépôt » affiche le dépôt (Hive-67/BunkerLabs), le nom de la branche et son adresse en ligne. La branche se lit toute seule dans l'adresse : une copie de page affiche donc toujours la bonne branche. On ne le retire pas.
 
-Le bandeau tient dans le fichier `bandeau.html`, sur main. Pour une nouvelle page, on colle son contenu juste avant `</body>`.
+Le bandeau tient dans le fichier `bandeau.html`, sur main. Pour une nouvelle page, on colle son contenu juste avant `</body>`. Si une page a encore l'ancien bandeau, on remplace tout son bloc (de la ligne « <!-- Bandeau BunkerLabs » au `</script>` qui suit) par le contenu de `bandeau.html`, en gardant l'attribut `data-branche` s'il y en a un.
 
 ## Versions et lots
 
