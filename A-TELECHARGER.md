@@ -6,18 +6,20 @@ Le jeu fonctionne sans eux. Ils servent à l'embellir.
 
 ## 1. Modèles 3D : les packs Quaternius récents
 
-**Raison.** Le site quaternius.com n'était pas joignable depuis la session de travail, et ses téléchargements passent par itch.io ou Google Drive, injoignables aussi. D'après les pages vues en extrait, tous ces packs sont en CC0 et la version « Standard » est gratuite (prix libre, 0 accepté).
+**Raison.** Le téléchargement passe par un bouton itch.io (« prix libre », 0 accepté) qui ouvre une fenêtre d'achat dans le navigateur. C'est un geste à faire par une personne : il n'a pas été automatisé ni contourné.
+
+**Vérifié sur chaque page le 20 décembre 2026** : licence CC0, formats FBX, OBJ, Blend et glTF.
 
 | Pack | Lien | Ce qu'il apporterait |
 | --- | --- | --- |
-| Modular Sci-Fi MegaKit | https://quaternius.com/packs/modularscifimegakit.html (ou https://quaternius.itch.io/modular-sci-fi-megakit) | Des murs, sols et portes modulaires, pour remplacer ou enrichir ceux que le jeu fabrique. |
-| Sci-Fi Essentials Kit | https://quaternius.com/packs/scifiessentialskit.html | Écrans animés, caisses, accessoires. |
-| Universal Base Characters | https://quaternius.com/packs/universalbasecharacters.html | Un Eli plus détaillé (environ 13 000 triangles). |
-| Universal Animation Library 1 et 2 | https://quaternius.com/packs/universalanimationlibrary.html et https://quaternius.com/packs/universalanimationlibrary2.html | Plus de 120 animations : s'accroupir, pousser, s'asseoir, tousser... |
+| Modular Sci-Fi MegaKit | https://quaternius.itch.io/modular-sci-fi-megakit | Des murs, sols et portes modulaires, pour remplacer ou enrichir ceux que le jeu fabrique. |
+| Sci-Fi Essentials Kit | https://quaternius.itch.io/sci-fi-essentials-kit | Écrans animés, caisses, accessoires. |
+| Universal Base Characters | https://quaternius.itch.io/universal-base-characters | Un Eli plus détaillé (environ 13 000 triangles). |
+| Universal Animation Library 1 et 2 | https://quaternius.itch.io/universal-animation-library et https://quaternius.itch.io/universal-animation-library-2 | Plus de 120 animations : s'accroupir, pousser, s'asseoir, tousser... |
 
 **Où les mettre.** Dépose les archives dans un dossier `sources/` à la racine, puis demande à Claude de les intégrer. Les points d'entrée sont `scripts/modeles.mjs`, `src/monde/joueur.js` (Eli) et `src/monde/accessoires.js` (objets).
 
-**À vérifier avant.** Que la page de chaque pack indique bien CC0, et que l'archive gratuite contient des fichiers glTF ou GLB.
+**À vérifier après téléchargement.** Que l'archive gratuite contient bien les fichiers glTF (la page l'annonce).
 
 ## 2. Sons
 

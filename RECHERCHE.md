@@ -49,10 +49,10 @@ Pour chaque jeu : ce que DESTINÉ reprend, et comment c'est fait avec Three.js.
 
 | Pack | Auteur | Licence | État | Pourquoi |
 | --- | --- | --- | --- | --- |
-| Modular Sci-Fi MegaKit | Quaternius | CC0 [extrait] | **Non récupéré** | Site et téléchargement injoignables d'ici. Voir A-TELECHARGER.md. |
-| Sci-Fi Essentials Kit | Quaternius | CC0 [extrait] | **Non récupéré** | Idem. |
-| Universal Base Characters | Quaternius | CC0 [extrait] | **Non récupéré** | Idem. |
-| Universal Animation Library 1 et 2 | Quaternius | CC0 [extrait] | **Non récupéré** | Idem. |
+| Modular Sci-Fi MegaKit | Quaternius | CC0 [lu] | **Non récupéré** | Le téléchargement passe par une fenêtre d'achat itch.io, à faire à la main. Voir A-TELECHARGER.md. |
+| Sci-Fi Essentials Kit | Quaternius | CC0 [lu] | **Non récupéré** | Idem. |
+| Universal Base Characters | Quaternius | CC0 [lu] | **Non récupéré** | Idem. |
+| Universal Animation Library 1 et 2 | Quaternius | CC0 [lu] | **Non récupéré** | Idem. |
 | Animated Men Pack | Quaternius | CC0 [lu] | **Retenu** pour Eli | Homme adulte, 8 400 triangles, douze animations dont marcher, courir, tomber à genoux. |
 | Cyberpunk Game Kit | Quaternius | CC0 [lu] | Écarté | Le personnage est un robot à veste jaune. Les accessoires sont des néons de rue. |
 | Space Station Kit (90 modèles) | Kenney | CC0 [lu] | **Retenu** | Lits, sièges, consoles, conteneurs, tables : tout l'ameublement d'un vaisseau. |
@@ -69,7 +69,7 @@ La comparaison a été faite sur des planches d'images (les vignettes des packs,
 
 ### Le choix, et pourquoi
 
-Les meilleurs packs de la liste de départ (le MegaKit et les personnages « Universal » de Quaternius) n'ont pas pu être téléchargés. Plutôt que d'attendre, le jeu est construit ainsi :
+Les meilleurs packs de la liste de départ (le MegaKit et les personnages « Universal » de Quaternius) n'ont pas pu être téléchargés : le site était injoignable pendant la fabrication, puis, une fois autorisé, il s'est avéré que le téléchargement passe par une fenêtre d'achat itch.io à valider à la main. Plutôt que d'attendre, le jeu est construit ainsi :
 
 1. **Les murs, les sols, les portes, la porte des étoiles, les caissons, les pupitres, le kino, la planète et la galaxie sont fabriqués par le jeu.** Aucun modèle externe. Cela donne un seul style, et la coupe des murs façon Sims est simple à faire sur une géométrie qu'on maîtrise.
 2. **L'ameublement vient de Kenney, repeint.** Les modèles Kenney utilisent une palette de couleurs claires (blanc, jaune vif). Le script `scripts/modeles.mjs` remplace cette palette par celle du vaisseau : bronze sombre, laiton, rouille, sarcelle. Les formes restent, le style jouet disparaît.

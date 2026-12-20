@@ -36,6 +36,7 @@ Trois choses à savoir tout de suite :
 - Ce qu'il fait pour de vrai : les clics du lanceur, l'intro, un déplacement au clic, un menu en cercle, les écrans des consoles, les deux mini-jeux, les cinématiques, les deux changements de scène par la porte.
 - Ce qu'il raccourcit : les longs trajets (téléportation par le mode debug) et les gestes des mini-jeux (un seul toucher réel, puis résolution automatique).
 - Il vérifie aussi qu'**aucune erreur** n'apparaît dans la console pendant toute la partie.
+- La page en ligne a été ouverte après l'envoi : lanceur, intro, réveil d'Eli, sans erreur dans la console.
 
 Le générateur de grilles du piratage a été testé à part sur 500 tirages : 500 faisables, aucune déjà résolue au départ.
 

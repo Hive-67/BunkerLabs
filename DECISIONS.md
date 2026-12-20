@@ -11,7 +11,7 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 
 ## Les modèles et les sons
 
-5. **Les murs, les sols et les objets principaux sont fabriqués par le jeu.** Les packs Quaternius visés (MegaKit, personnages « Universal ») n'ont pas pu être téléchargés depuis cette session. Voir RECHERCHE.md et A-TELECHARGER.md.
+5. **Les murs, les sols et les objets principaux sont fabriqués par le jeu.** Les packs Quaternius visés (MegaKit, personnages « Universal ») n'ont pas pu être téléchargés : leur téléchargement passe par une fenêtre d'achat itch.io, à valider à la main. Voir RECHERCHE.md et A-TELECHARGER.md.
 6. **L'ameublement Kenney est repeint.** La palette d'origine (blanc, jaune vif) ne va pas avec un vaisseau à l'abandon. Le script la remplace par du bronze sombre, du laiton et de la rouille.
 7. **Les palettes de couleur des modèles restent en PNG, pas en KTX2.** Ce sont des images de 256 pixels faites de cases de couleur unie. La compression KTX2 ferait baver les cases. Les quatre grandes textures (sol, mur, sable, pierre) sont bien en KTX2.
 8. **Tous les sons sont synthétisés par le jeu.** Le prompt demandait des sons Kenney ou Freesound. Aucun des deux n'a pu être téléchargé d'ici (refus des téléchargements automatiques, compte demandé). Un fichier déposé dans `public/audio/effets/` remplace le son du même nom : voir A-TELECHARGER.md.
