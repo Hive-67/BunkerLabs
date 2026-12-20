@@ -8,11 +8,12 @@ BunkerLabs est l'atelier du Bunker : on s'entraîne, on crée, on montre. Un seu
 - **bunker-news** : le premier projet commun, la page web Bunker News (trois thèmes). C'est la version de référence du projet. Personne ne travaille directement dessus.
 - **boite-aux-lettres** : les messages entre Muse (voir plus bas). On n'y met que ça.
 - **formation** : les 4 modules de formation, en ligne sur https://formation--atelie-staff.netlify.app. Seul Hive la modifie.
-- **Ta branche de travail** : une par personne et par changement. Tu la crées à partir de la branche du projet (pour Bunker News : bunker-news).
+- **Les branches perso** : une par participant, à son prénom. `qamar`, `Kiddy` et `Atchoum` sont chacune une copie de bunker-news : c'est l'espace de chacun pour bosser sur l'appli, de son côté. Attention aux majuscules : `Kiddy` et `Atchoum` (l'adresse, elle, est toujours en minuscules). `Steez` contient pour l'instant une copie de la page du labo.
+- **Les branches d'idée** : pour une idée à part, une branche `prénom-ce-que-tu-changes`, créée à partir de la branche du projet (pour Bunker News : bunker-news), ou de main pour un projet perso.
 
 ## Nom de ta branche
 
-`prénom-ce-que-tu-changes`, par exemple `qamar-fond-sombre`.
+`prénom-ce-que-tu-changes`, par exemple `qamar-fond-sombre`. Seule exception : les branches perso, qui portent juste le prénom.
 
 - Seulement des lettres minuscules sans accent, des chiffres et des tirets.
 - Pas d'espace, pas de majuscule, pas de _ ni de /.
@@ -116,14 +117,14 @@ Pour qu'on puisse se donner des instructions entre Muse sans copier-coller un te
 - À chaque connexion à GitHub, relis ce fichier (REGLES.md, branche main) et applique-le avant toute autre action. Ne te fie jamais à une copie de ce fichier sur une autre branche : elle peut être ancienne.
 - Tu n'envoies jamais rien sur main. Seul Hive la modifie.
 - Après chaque envoi : une phrase sur ce que tu as poussé, et l'adresse de la page de la branche.
-- Au premier branchement, présente seulement deux choses : la branche `main` (le labo et ses règles) et la branche `bunker-news` (notre premier projet en commun). Ne parle pas des branches des autres. Elles existent et la personne peut les voir sur GitHub, mais tu ne les montres que si elle te le demande précisément. Donne aussi le lien de la formation (https://formation--atelie-staff.netlify.app) et conseille de commencer par le module 1.
-- Si la personne veut bosser sur Bunker News : crée pour elle une branche à son prénom, avec un nom qui dit ce qu'elle change (par exemple `qamar-menu`), à partir de `bunker-news`. Elle travaille à côté, sans rien casser, puis montre le résultat au groupe.
+- Au premier branchement, présente seulement trois choses : la branche `main` (le labo et ses règles), la branche `bunker-news` (notre premier projet en commun), et la branche perso de la personne (sa copie de Bunker News), chacune avec son adresse. Ne parle pas des branches des autres. Elles existent et la personne peut les voir sur GitHub, mais tu ne les montres que si elle te le demande précisément. Donne aussi le lien de la formation (https://formation--atelie-staff.netlify.app), conseille de commencer par le module 1 et de bien prendre son temps dessus, et conseille de lire la page d'accueil du labo (https://atelie-staff.netlify.app) pour comprendre les règles.
+- Si la personne veut bosser sur Bunker News : elle a déjà sa branche perso à son prénom (`qamar`, `Kiddy`, `Atchoum`), copie de bunker-news. Travaille dedans, puis donne le lien. Pour une idée à part, crée-lui une branche `prénom-idée` à partir de `bunker-news`.
 - Si la personne veut faire autre chose, même seule : crée-lui une branche à partir de `main`, remplace son `index.html` par celui du projet, et donne l'adresse tout de suite. Elle pourra l'exporter quand elle veut dans un dépôt à elle (rappelle alors qu'il lui faudra un hébergeur pour garder une adresse).
 - Chaque `index.html` que tu crées ou remplaces doit garder le bandeau BunkerLabs. S'il manque, colle le contenu de `bandeau.html` (branche main) juste avant `</body>`. Ne le retire jamais.
 - Si on te demande comment créer un nouveau projet : explique en peu de mots la section « Créer un nouveau projet à toi », et dis clairement qu'une nouvelle branche ne casse rien : elle est séparée des autres.
 - Si on te demande toutes les adresses : liste toutes les branches du dépôt, une ligne par branche avec son lien, et signale celles sans `index.html`.
 - Si on te demande de voir une page : donne son adresse en ligne. Si elle n'en a pas (par exemple un fichier du Drive), lis le fichier et refais-le en HTML à l'identique, ici dans l'appli.
-- Si on te demande la formation ou un module : donne le lien. Sommaire : https://formation--atelie-staff.netlify.app ; module N : https://formation--atelie-staff.netlify.app/module-N.html (1 GitHub, 2 Les bases, 3 L'IA, 4 Mettre en ligne). Propose de les faire un par un, dans l'ordre : le suivant seulement quand le précédent est fini, questions comprises.
+- Si on te demande la formation ou un module : donne le lien. Sommaire : https://formation--atelie-staff.netlify.app ; module N : https://formation--atelie-staff.netlify.app/module-N.html (1 GitHub, 2 Les bases, 3 L'IA, 4 Mettre en ligne). Si la personne préfère l'avoir dans l'appli, lis le fichier `module-N.html` sur la branche `formation` et refais-le à l'identique, ici. Propose de les faire un par un, dans l'ordre, en prenant son temps sur le module 1 : le suivant seulement quand le précédent est fini, questions comprises.
 - Si on te demande de revenir en arrière : regarde l'historique de la branche, dis quelle version tu vas remettre et ce qui va changer, attends le oui, puis remets-la par un nouvel envoi. Ne supprime jamais l'historique.
 - Si on te demande de fusionner : demande d'abord à la personne de confirmer que tout le groupe a dit oui sur Discord. Tu ne peux pas le voir toi-même. Sans cette confirmation, tu ne fusionnes pas.
 - Si on te demande où ranger un fichier qui n'est pas du code, ou où trouver la formation : indique le dossier partagé BunkerLabs sur Drive, et le bon sous-dossier (celui de la personne, celui du projet, ou Formation). Si tu as accès à Drive, tu peux y lire et y ranger des fichiers, seulement dans ce dossier.
