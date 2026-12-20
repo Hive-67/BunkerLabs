@@ -19,8 +19,8 @@ const T = CHAPITRE.planete;
 /** Hauteur du sable en (x, z) : de longues dunes, à plat autour de la porte. */
 export function hauteur(x, z) {
   const d = Math.hypot(x, z), w = fbm2(x * 0.004 + 3.1, z * 0.004 + 7.7, 3, 7) * 60;
-  const a = Math.sin(x * 0.021 + z * 0.012 + w * 0.11);
-  let y = Math.pow(1 - Math.abs(a), 1.6) * 7 + (fbm2(x * 0.012, z * 0.012, 4, 3) - 0.5) * 5 + (fbm2(x * 0.06, z * 0.06, 2, 9) - 0.5) * 0.5;
+  const a = Math.sin(x * 0.052 + z * 0.021 + w * 0.13), b = Math.sin(x * 0.11 - z * 0.16 + w * 0.2);
+  let y = Math.pow(1 - Math.abs(a), 1.5) * 6.5 + Math.pow(1 - Math.abs(b), 2.0) * 1.1 + (fbm2(x * 0.012, z * 0.012, 4, 3) - 0.5) * 4 + (fbm2(x * 0.06, z * 0.06, 2, 9) - 0.5) * 0.5;
   return y * lisseEntre(9, 46, d);
 }
 
@@ -65,11 +65,15 @@ class Planete extends Exploration {
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i), y = hauteur(x, z); pos.setY(i, y); uv.setXY(i, x / 4, z / 4);
       // Les crêtes sont plus claires, les creux plus sombres : le relief se lit d'en haut.
-      c.copy(or).multiplyScalar(0.74 + fbm2(x * 0.03, z * 0.03, 3, 5) * 0.16 + Math.min(0.3, y * 0.045));
-      for (const zn of monde.zones) { const d = Math.hypot(x - zn.pos[0], z - zn.pos[1]), k = lisseEntre(zn.rayon * 1.25, zn.rayon * 0.45, d + (fbm2(x * 0.25, z * 0.25, 2, 11) - 0.5) * 5); if (k > 0) c.lerp(blanc[zn.type], k * 0.9); }
+      c.copy(or).multiplyScalar(0.7 + fbm2(x * 0.03, z * 0.03, 3, 5) * 0.14 + Math.min(0.3, y * 0.04));
+      for (const zn of monde.zones) { const d = Math.hypot(x - zn.pos[0], z - zn.pos[1]), k = lisseEntre(zn.rayon * 1.2, zn.rayon * 0.7, d + (fbm2(x * 0.25, z * 0.25, 2, 11) - 0.5) * 5); if (k > 0) c.lerp(blanc[zn.type], k * 0.95); }
       coul.set([c.r, c.g, c.b], i * 3);
     }
-    g.setAttribute('color', new THREE.BufferAttribute(coul, 3)); g.computeVertexNormals();
+    g.computeVertexNormals();
+    // On accentue le relief : le versant au soleil est éclairci, le versant à l'ombre assombri.
+    const nor = g.attributes.normal;
+    for (let i = 0; i < pos.count; i++) { const k = nor.getX(i) * dirSoleil.x + nor.getY(i) * dirSoleil.y + nor.getZ(i) * dirSoleil.z, f = 0.66 + 0.5 * lisseEntre(0.42, 0.78, k); coul[i * 3] *= f; coul[i * 3 + 1] *= f; coul[i * 3 + 2] *= f * (0.96 + 0.04 * f); }
+    g.setAttribute('color', new THREE.BufferAttribute(coul, 3));
     this.terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: sable.couleur, normalMap: sable.normale, roughnessMap: sable.orm, aoMap: sable.orm, metalness: 0, roughness: 1, vertexColors: true, normalScale: new THREE.Vector2(1.3, 1.3) }));
     this.terrain.receiveShadow = true; sc.add(this.terrain);
 

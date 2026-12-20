@@ -14,8 +14,8 @@ const HORIZON_FRAG = /* glsl */`
     float onde = sin(r * 22.0 - uTemps * 3.2) * 0.5 + sin(q.x * 9.0 + uTemps * 1.7) * 0.25 + sin(q.y * 11.0 - uTemps * 2.1) * 0.25;
     float eau = n(q * 5.0 + vec2(uTemps * 0.4, -uTemps * 0.3)) * 0.6 + n(q * 11.0 - uTemps * 0.6) * 0.4;
     float v = 0.5 + 0.25 * onde + 0.5 * (eau - 0.5);
-    vec3 c = mix(vec3(0.05, 0.22, 0.55), vec3(0.45, 0.8, 1.0), smoothstep(0.25, 0.85, v));
-    c += vec3(0.8, 0.95, 1.0) * pow(smoothstep(0.62, 1.0, v), 3.0);
+    vec3 c = mix(vec3(0.01, 0.07, 0.32), vec3(0.16, 0.5, 0.95), smoothstep(0.2, 0.9, v));
+    c += vec3(0.7, 0.9, 1.0) * pow(smoothstep(0.72, 1.0, v), 3.0) * 0.8;
     c += vec3(0.5, 0.8, 1.0) * smoothstep(uOuverture - 0.16, uOuverture, r) * 1.2;
     gl_FragColor = vec4(c * uForce, 1.0);
   }`;
@@ -53,7 +53,7 @@ export class PorteEtoiles {
     for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 1.1), mat.metal); b.position.set(s * (rayon + 0.2), 0.75, 0); b.castShadow = true; g.add(b); const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 1.2), mat.laiton); b2.position.set(s * (rayon + 0.1), 1.6, 0); g.add(b2); }
     void R;
     // Horizon : la surface bleue qui ondule.
-    this.matHorizon = new THREE.ShaderMaterial({ uniforms: { uTemps: { value: 0 }, uForce: { value: 1.6 }, uOuverture: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: HORIZON_FRAG, side: THREE.DoubleSide });
+    this.matHorizon = new THREE.ShaderMaterial({ uniforms: { uTemps: { value: 0 }, uForce: { value: 1.05 }, uOuverture: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: HORIZON_FRAG, side: THREE.DoubleSide });
     this.horizon = new THREE.Mesh(new THREE.CircleGeometry(rayon + 0.01, 64), this.matHorizon); this.horizon.visible = false; pivot.add(this.horizon);
     // Le jaillissement à l'ouverture : une langue de lumière qui sort puis se retire.
     this.vortex = new THREE.Mesh(new THREE.SphereGeometry(rayon * 0.8, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.85, 1.0).multiplyScalar(2.6), transparent: true, opacity: 0.9, depthWrite: false })); this.vortex.visible = false; pivot.add(this.vortex);

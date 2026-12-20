@@ -29,6 +29,7 @@ export function ouvrirReglages(app) {
         reglageChoix('Compte à rebours de la porte', 'Le temps pour explorer la planète. Compte pour la prochaine ouverture de la porte.', [['detente', 'Détente · 25 min'], ['normal', 'Normal · 15 min'], ['tendu', 'Tendu · 10 min']], r.lire('jeu.compteARebours'), (v) => r.ecrire('jeu.compteARebours', v)),
       ],
       controles: () => [
+        el('div.reglage', null, [el('div.nom', null, ['Tout remettre à zéro', el('small', { texte: 'Revient aux réglages de départ.' })]), el('div.choix', null, [bouton('Valeurs par défaut', { classe: 'secondaire centre', action: () => { r.remettre(); aller('controles'); } })])]),
         reglageCurseur('Sensibilité de la caméra', null, { min: 0.4, max: 2, pas: 0.1, format: (v) => '× ' + v.toFixed(1) }, r.lire('controles.sensibilite'), (v) => r.ecrire('controles.sensibilite', v)),
         el('div.aide-controles', null, [
           el('div', null, [el('h3', { texte: 'Au doigt' }), el('dl', null, [
@@ -61,9 +62,8 @@ export function ouvrirReglages(app) {
     let fermer;
     const ecran = el('div.ecran.voile', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Réglages' }, [
       el('div.panneau.fenetre', null, [
-        el('div.entete', null, [el('h2.titre-ecran', { texte: 'Réglages' }), bouton('', { classe: 'rond', icone: 'fermer', titre: 'Fermer', action: () => fermer().then(resoudre) })]),
-        onglets, corps,
-        el('div.actions', null, [bouton('Valeurs par défaut', { classe: 'secondaire centre', action: () => { r.remettre(); aller(onglets.querySelector('.actif').dataset.k); } })]),
+        el('div.entete', null, [el('h2.titre-ecran', { texte: 'Réglages' }), onglets, bouton('', { classe: 'rond', icone: 'fermer', titre: 'Fermer', action: () => fermer().then(resoudre) })]),
+        corps,
       ]),
     ]);
     aller('graphismes');

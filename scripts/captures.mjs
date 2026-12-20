@@ -18,8 +18,11 @@ const GROUPES = [
   { etape: 13, attente: 6000, vues: [['10-planete-arrivee', tp(0, 5, 16)], ['11-planete-tache-blanche', tp(36, 57, 20)], ['12-planete-dunes', tp(-60, 90, 30, 2.2)]] },
   { etape: 16, attente: 9000, vues: [['08-salle-des-filtres-air-repare', `(() => { document.querySelector('.fin-chapitre .bouton')?.click(); })()`]] },
   { etape: 6, attente: 5000, vues: [['13-mini-jeu-piratage', '(() => {})()']] },
+  { etape: 13, attente: 6000, vues: [['14-mini-jeu-calcaire', `(() => { const s = __destine.scene; __debug.tp(38, 59); s.analyser(s.zones[0]); })()`]] },
 ];
 
+// En JPEG : les images du jeu ont du grain, le PNG pèserait dix fois plus lourd.
+const photo = (page, chemin) => page.screenshot({ path: chemin + '.jpg', type: 'jpeg', quality: 86 });
 const nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [nom, [l, h]] of Object.entries(TAILLES)) {
   if (seul && seul !== nom) continue;
@@ -28,16 +31,16 @@ for (const [nom, [l, h]] of Object.entries(TAILLES)) {
   page.on('pageerror', (e) => console.log('ERREUR', String(e).slice(0, 300)));
   // Lanceur, réglages, intro.
   await page.goto(`${URL_JEU}/?net`); await page.waitForFunction('window.__destinePret === true'); await page.waitForTimeout(6500);
-  await page.screenshot({ path: `${dossier}/00-lanceur.png` });
-  await page.getByRole('button', { name: 'Réglages' }).click(); await page.waitForTimeout(1200); await page.screenshot({ path: `${dossier}/00-reglages.png` });
+  await photo(page, `${dossier}/00-lanceur`);
+  await page.getByRole('button', { name: 'Réglages' }).click(); await page.waitForTimeout(1200); await photo(page, `${dossier}/00-reglages`);
   await page.locator('.fenetre .bouton.rond').click(); await page.waitForTimeout(800);
-  await page.evaluate(() => window.__destine.aller('intro')); await page.waitForTimeout(13000); await page.screenshot({ path: `${dossier}/00-intro.png` });
+  await page.evaluate(() => window.__destine.aller('intro')); await page.waitForTimeout(13000); await photo(page, `${dossier}/00-intro`);
   for (const g of GROUPES) {
     await page.goto(`${URL_JEU}/?debug&net&etape=${g.etape}`);
     await page.waitForFunction('window.__destine?.scene?.nom && window.__destine.scene.nom !== "lanceur" && !window.__destine._enTransition', null, { timeout: 120000 });
     await page.evaluate(() => { window.__destine.debug.panneau.hidden = true; window.__destine.debug.ips = false; });
     await page.waitForTimeout(g.attente || 2500);
-    for (const [fichier, js] of g.vues) { await page.evaluate(js); await page.waitForTimeout(2600); await page.screenshot({ path: `${dossier}/${fichier}.png` }); console.log(nom, fichier); }
+    for (const [fichier, js] of g.vues) { await page.evaluate(js); await page.waitForTimeout(2600); await photo(page, `${dossier}/${fichier}`); console.log(nom, fichier); }
   }
   await page.close();
 }

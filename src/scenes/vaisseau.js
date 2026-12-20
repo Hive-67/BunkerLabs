@@ -15,7 +15,7 @@ import { fabriquerCiel } from '../monde/espace.js';
 
 const RAD = Math.PI / 180;
 const MODES = { // éclairage selon l'histoire : secours (au réveil), normal (courant revenu), stable (air réparé)
-  secours: { ambiance: 1.0, exposition: 1.15 }, normal: { ambiance: 1.5, exposition: 1.2 }, stable: { ambiance: 2.0, exposition: 1.25 },
+  secours: { ambiance: 1.55, exposition: 1.22 }, normal: { ambiance: 1.5, exposition: 1.2 }, stable: { ambiance: 2.0, exposition: 1.25 },
 };
 
 export async function creer(app, options = {}) {
@@ -226,7 +226,7 @@ class Vaisseau extends Exploration {
     this.mode = mode; const a = this.archi, R = alea(5);
     for (const l of a.lampes) {
       if (l.base === 'morte') l.force = 0;
-      else if (mode === 'secours') l.force = l.secours ? 0.34 : 0;
+      else if (mode === 'secours') l.force = l.secours ? 0.42 : 0;
       else if (mode === 'normal') l.force = l.base === 'gresille' ? 0.5 : 0.78;
       else l.force = 0.9;
       l.gresille = mode !== 'stable' && l.base === 'gresille' && l.force > 0; void R;
@@ -239,7 +239,7 @@ class Vaisseau extends Exploration {
     const c = new THREE.Color();
     a.lampes.forEach((l) => { c.set(l.couleur).multiplyScalar(l.force * 3.4); a.imAppliques.setColorAt(l.indice, c); }); a.imAppliques.instanceColor.needsUpdate = true;
     for (const [zid, m] of a.matBandes) reglerLueur(m, mode === 'secours' ? 0.55 : mode === 'normal' ? 1.2 : 1.5, a.zones.get(zid).lampe);
-    const M = MODES[mode]; this.hemi.intensity = 1.1 * M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = mode === 'secours' ? 5.0 : mode === 'normal' ? 4.6 : 5.4;
+    const M = MODES[mode]; this.hemi.intensity = 1.1 * M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = mode === 'secours' ? 6.2 : mode === 'normal' ? 4.6 : 5.4;
     for (const r of this.animes) if (r.ecran) r.ecran.userData.force = mode === 'secours' ? 0.75 : 1;
   }
 
@@ -346,8 +346,10 @@ class Vaisseau extends Exploration {
   async _cine_secousse() {
     this.verrouiller(true);
     this.audio.jouer('grondement', { volume: 1 }); this.secousse = 1.6; vibrer([200, 100, 300, 100, 400], this.app.reglages);
-    const t0 = this.moteur.temps;
-    while (this.moteur.temps - t0 < 3.4 && this.vivante) { this.secousse = Math.max(this.secousse, 0.9); this.moteur.rendu.toneMappingExposure = this.exposition * (0.6 + Math.random() * 0.7); await attendre(70); }
+    // La vaisselle glisse des tables et tombe.
+    const chutes = ['bol_table', 'gobelet_table', 'assiette_table'].map((id) => this.objets.get(id)?.objet).filter(Boolean).map((o, i) => ({ o, y0: o.position.y, x0: o.position.x, z0: o.position.z, dx: 0.5 + i * 0.25, dz: (i - 1) * 0.5, delai: 0.4 + i * 0.5 }));
+    const t0 = performance.now() / 1000, tomber = () => { const t = performance.now() / 1000 - t0; for (const c of chutes) { const k = Math.min(1, Math.max(0, (t - c.delai) / 0.7)); if (k <= 0 || c.fini) continue; c.o.position.set(c.x0 + c.dx * k, c.y0 + (0.04 - c.y0) * k * k, c.z0 + c.dz * k); c.o.rotation.z = k * 1.9; c.o.rotation.x = k * 0.8; if (k >= 1) { c.fini = true; this.audio.jouer('pas_metal', { volume: 0.5, hauteur: 1.6 + Math.random() * 0.6 }); } } };
+    while (performance.now() / 1000 - t0 < 3.4 && this.vivante) { tomber(); this.secousse = Math.max(this.secousse, 0.9); this.moteur.rendu.toneMappingExposure = this.exposition * (0.6 + Math.random() * 0.7); await attendre(50); }
     this.moteur.rendu.toneMappingExposure = this.exposition;
     this._alerte = this.audio.boucle('alarme', { volume: 0.22, bus: 'effets' }); setTimeout(() => this._alerte?.arreter(3), 9000);
     this.verrouiller(false);
@@ -436,7 +438,7 @@ class Vaisseau extends Exploration {
     this.alarme.intensity = secours && this.zoneVisible('stases') ? 26 * (0.5 + 0.5 * Math.sin(t * 5.2)) ** 2 : 0;
     this._alarmeSon?.volume(secours ? borner(1 - dStases / 26, 0, 1) * 0.3 : 0, 0.4);
     // Lampe frontale dans les zones sombres.
-    const z = a.zones.get(this._zoneId); j.forceLampe = z && (secours ? z.sombre > 0.3 : z.sombre > 0.7) && this.moteur.rendu.shadowMap.enabled ? 70 : z && (secours ? z.sombre > 0.3 : z.sombre > 0.7) ? 45 : 0;
+    const z = a.zones.get(this._zoneId); j.forceLampe = z && (secours ? z.sombre > 0.3 : z.sombre > 0.7) && this.moteur.rendu.shadowMap.enabled ? 30 : z && (secours ? z.sombre > 0.3 : z.sombre > 0.7) ? 22 : 0;
     j.lampe.castShadow = this.moteur.rendu.shadowMap.enabled;
     this._lumieres(dt, t);
     this.poussiere.userData.maj(t, this.cam.cible, this.moteur.hauteur * this.moteur.densite);

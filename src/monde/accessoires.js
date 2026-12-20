@@ -303,13 +303,13 @@ export function creerCaissons(rangees, fab, mat) {
   const liste = [];
   for (const r of rangees) r.x.forEach((x, i) => liste.push({ x, z: r.z, rot: r.rot, ouvert: r.ouvert === i }));
   const groupe = new THREE.Group(); groupe.name = 'caissons';
-  const gCoque = new THREE.CylinderGeometry(0.66, 0.6, 2.35, 16, 1, false, Math.PI * 0.72, Math.PI * 1.56); gCoque.translate(0, 1.37, 0);
+  const gCoque = new THREE.CylinderGeometry(0.66, 0.6, 2.35, 16, 1, false, Math.PI * 0.22, Math.PI * 1.56); // ouverte vers l'avant (+z) gCoque.translate(0, 1.37, 0);
   const gSocle = new THREE.BoxGeometry(1.5, 0.22, 1.3); gSocle.translate(0, 0.11, 0.05);
   const gVerre = new THREE.CylinderGeometry(0.63, 0.57, 2.1, 14, 1, true, -Math.PI * 0.3, Math.PI * 0.6); gVerre.translate(0, 1.37, 0.04);
   const gCorps = new THREE.CapsuleGeometry(0.2, 1.0, 4, 8); gCorps.translate(0, 1.15, -0.1);
   const gTete = new THREE.SphereGeometry(0.13, 10, 8); gTete.translate(0, 2.0, -0.1);
   const gVoyant = new THREE.BoxGeometry(0.34, 0.05, 0.03); gVoyant.translate(0, 0.16, 0.71);
-  const gCouronne = new THREE.TorusGeometry(0.64, 0.05, 6, 20, Math.PI * 1.5); gCouronne.rotateX(Math.PI / 2); gCouronne.rotateY(Math.PI * 0.75 + Math.PI); gCouronne.translate(0, 2.55, 0);
+  const gCouronne = new THREE.TorusGeometry(0.64, 0.05, 6, 20, Math.PI * 1.5); gCouronne.rotateX(Math.PI / 2); gCouronne.rotateY(Math.PI * 0.25); gCouronne.translate(0, 2.55, 0);
   const o = new THREE.Object3D(), fermes = liste.filter((c) => !c.ouvert);
   const inst = (geo, m, l, ombre = true) => { const im = new THREE.InstancedMesh(geo, m, l.length); l.forEach((c, i) => { o.position.set(c.x, 0, c.z); o.rotation.set(0, c.rot * RAD, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = ombre; im.receiveShadow = true; im.frustumCulled = false; groupe.add(im); return im; };
   inst(gCoque, mat.metalCoupe, liste); inst(gSocle, mat.sombre, liste); inst(gCouronne, mat.laitonCoupe, liste);

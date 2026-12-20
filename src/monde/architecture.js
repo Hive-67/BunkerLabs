@@ -199,7 +199,7 @@ export function construireArchitecture(plan, mat) {
         const h = R(), base = h < 0.16 ? 'morte' : h < 0.34 ? 'gresille' : 'ok';
         const mx = type === 'h' ? c : coord + dedans * (EP / 2 + 0.035), mz = type === 'h' ? coord + dedans * (EP / 2 + 0.035) : c;
         const lx = type === 'h' ? c : coord + dedans * 1.5, lz = type === 'h' ? coord + dedans * 1.5 : c;
-        const lampe = { x: lx, z: lz, mx, mz, type, piece: p, zone: p.zone, couleur: zone.lampe, base, force: 0, rayon: Math.min(5.5, Math.max(3.4, Math.min(x1 - x0, z1 - z0) * 0.8)), secours: (lampes.length % 3) === 0, indice: appliques.length, phase: R() * 100 };
+        const lampe = { x: lx, z: lz, mx, mz, type, piece: p, zone: p.zone, couleur: zone.lampe, base, force: 0, rayon: Math.min(5.5, Math.max(3.4, Math.min(x1 - x0, z1 - z0) * 0.8)), secours: (lampes.length % 2) === 0, indice: appliques.length, phase: R() * 100 };
         lampes.push(lampe); zone.lampes.push(lampe); appliques.push(lampe);
       }
       if (p.bandes) {

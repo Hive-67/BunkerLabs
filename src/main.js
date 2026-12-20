@@ -47,7 +47,10 @@ const app = {
   },
   /** Change de scène avec un fondu. */
   async aller(nom, options = {}) {
-    if (app._enTransition) return; app._enTransition = true;
+    // Un seul changement de scène à la fois : une deuxième demande attend la fin de la première.
+    if (app._enTransition && app._cible === nom) return; // double clic : on ne relance pas la même scène
+    while (app._enTransition) await attendre(60);
+    app._enTransition = true; app._cible = nom;
     try {
       const vortex = options.transition === 'vortex';
       await app.fondu(true, { blanc: vortex || !!options.blanc, duree: options.duree ?? (vortex ? 350 : 700) });

@@ -42,7 +42,22 @@ test('le chapitre 1 se joue en entier, sans erreur', async ({ page }) => {
   // --- 1. Le réveil ---
   await attendreEtape(page, 1); await attendreLibre(page);
   expect((await etape(page)).objectif).toBe('Comprendre où tu es.');
-  await interagir(page, 'caisson', 'examiner', 'caisson_0');
+  // De vrais gestes : un clic sur le sol fait marcher Eli...
+  const depart = await page.evaluate(() => { const j = window.__destine.scene.joueur; return [j.x, j.z]; });
+  const sol = await page.evaluate(() => { const s = window.__destine.scene, r = s.moteur.canvas.getBoundingClientRect(), p = s._versEcran(new s.joueur.objet.position.constructor(-2, 0, 24)); return [r.left + p.x, r.top + p.y]; });
+  await page.mouse.click(sol[0], sol[1]);
+  await page.waitForFunction(([x, z]) => { const j = window.__destine.scene.joueur; return Math.hypot(j.x - x, j.z - z) > 1.2; }, depart, { timeout: 60000 });
+  // ... et un clic sur un caisson ouvre le menu en cercle. On choisit « Examiner », Eli y va tout seul.
+  await page.evaluate(() => { const s = window.__destine.scene; s.joueur.arreter(); s._majContours(); });
+  // On prend un caisson bien visible à l'écran, loin des boutons.
+  const cible = await page.evaluate(() => {
+    const s = window.__destine.scene, r = s.moteur.canvas.getBoundingClientRect(); let mieux = null;
+    for (const [id, it] of s.interactifs) { if (!id.startsWith('caisson_') || !it.utile) continue; const p = s._versEcran(it.position); if (p.x < 160 || p.x > r.width - 160 || p.y < 70 || p.y > r.height - 90) continue; const d = Math.hypot(p.x - r.width / 2, p.y - r.height / 2); if (!mieux || d < mieux.d) mieux = { d, x: r.left + p.x, y: r.top + p.y }; }
+    return mieux && [mieux.x, mieux.y];
+  });
+  expect(cible, 'un caisson doit être visible à l\'écran').not.toBeNull();
+  await page.mouse.click(cible[0], cible[1]);
+  await page.locator('.radial button').first().click({ timeout: 15000 });
   // --- 2. Les caissons ---
   await attendreEtape(page, 2); await attendreLibre(page);
   await interagir(page, 'console_stases', 'utiliser');

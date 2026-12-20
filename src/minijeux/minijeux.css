@@ -37,7 +37,6 @@
 .carnet b { display: block; color: #fff; font-weight: 500; font-size: 1.02em; } .carnet code { display: block; font-family: var(--police); color: var(--sarcelle); letter-spacing: .04em; margin: .2em 0; font-size: .9em; } .carnet span { font-size: .84em; color: var(--encre); }
 .remplir { position: relative; overflow: hidden; }
 .remplir i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(111, 227, 225, .35); pointer-events: none; }
-.hud .bouton.bouton-terrain { position: absolute; left: 50%; bottom: max(13cqh, 58px); transform: translateX(-50%); background: rgba(7, 12, 17, .82) !important; backdrop-filter: blur(4px); }
-.hud .bouton.bouton-terrain:active { transform: translateX(-50%) scale(.98); }
+.hud .bouton.bouton-terrain { position: absolute; left: max(1.6cqw, env(safe-area-inset-left)); bottom: max(2cqh, env(safe-area-inset-bottom)); font-size: .78em !important; background: rgba(7, 12, 17, .82) !important; backdrop-filter: blur(4px); }
 .hud .bouton.bouton-terrain svg { width: 20px; height: 20px; }
 .hud.cinema .bouton-terrain { opacity: 0; pointer-events: none; }

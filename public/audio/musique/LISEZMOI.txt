@@ -1,0 +1,3 @@
+Dépose ici les 4 morceaux, en MP3 : menu.mp3, intro.mp3, vaisseau.mp3, planete.mp3.
+Les descriptions sont dans MUSIQUE.md, à la racine du projet.
+Tant qu'un fichier manque, le jeu joue une ambiance discrète à sa place.

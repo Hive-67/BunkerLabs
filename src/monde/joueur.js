@@ -1,6 +1,7 @@
 // Eli : le personnage du joueur. Marche et course le long d'un chemin, animations fondues, lampe frontale.
 // Modèle : « Animated Men Pack » de Quaternius (CC0), recoloré. Aucun visage d'acteur.
 import * as THREE from 'three';
+import { clone as clonerSquelette } from 'three/addons/utils/SkeletonUtils.js';
 import { amortir, borner } from '../noyau/outils.js';
 
 const TAILLE = 1.76;
@@ -10,7 +11,8 @@ export class Joueur {
   constructor(gltf, { audio, sol = 'metal' } = {}) {
     this.audio = audio; this.sol = sol;
     this.objet = new THREE.Group(); this.objet.name = 'eli';
-    const modele = gltf.scene; this.modele = modele;
+    // Une copie du modèle à chaque scène : l'original, gardé en cache, n'est jamais modifié.
+    const modele = clonerSquelette(gltf.scene); this.modele = modele;
     modele.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
@@ -28,8 +30,8 @@ export class Joueur {
     // Une petite lumière chaude qui suit Eli : il reste lisible dans le noir.
     this.halo = new THREE.PointLight(0xffd2a0, 5, 8, 1.6); this.halo.position.set(0, 2.1, 0); this.objet.add(this.halo);
     // Lampe frontale : un cône de lumière avec ombres, allumé dans les zones sombres.
-    this.lampe = new THREE.SpotLight(0xdfeaff, 0, 15, 0.52, 0.55, 1.2); this.lampe.position.set(0, 1.62, 0.18);
-    this.cibleLampe = new THREE.Object3D(); this.cibleLampe.position.set(0, 0.5, 6); this.objet.add(this.lampe, this.cibleLampe); this.lampe.target = this.cibleLampe;
+    this.lampe = new THREE.SpotLight(0xe9e2cf, 0, 13, 0.62, 0.8, 1.4); this.lampe.position.set(0, 1.62, 0.18);
+    this.cibleLampe = new THREE.Object3D(); this.cibleLampe.position.set(0, -0.6, 4.2); this.objet.add(this.lampe, this.cibleLampe); this.lampe.target = this.cibleLampe;
     this.lampe.castShadow = true; this.lampe.shadow.mapSize.set(1024, 1024); this.lampe.shadow.bias = -0.0015; this.lampe.shadow.normalBias = 0.03; this.lampe.shadow.camera.near = 0.3; this.lampe.shadow.camera.far = 15;
     this.forceLampe = 0;
     // État du déplacement.
