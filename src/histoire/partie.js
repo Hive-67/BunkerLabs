@@ -75,6 +75,8 @@ export class Partie extends Emetteur {
   /** Revérifie les déclencheurs « permanents » (zone où l'on se trouve, compteurs) après un changement d'état. */
   verifier() {
     if (this._transition || !this.scene) return; const e = this.etape;
+    // « deja » : ce que l'étape demande est déjà fait (le joueur a pris de l'avance) : elle se valide seule.
+    if (e.deja && this.si(e.deja)) return void this._terminer();
     if (!this.si(e.fin_cond)) return;
     for (const t of e.fin_si || []) {
       if (t.startsWith('zone:') && this.scene.dansZone?.(t.slice(5))) return void this._terminer();
@@ -83,18 +85,21 @@ export class Partie extends Emetteur {
   }
   async _terminer({ saut = false } = {}) {
     if (this._transition) return; this._transition = true;
+    let suite = false;
     try {
       const e = this.etape;
       if (!saut) await this.executer(e.fin || []);
       this._acquerir(e);
       if (saut) { this.etat.etape++; this._acquerir(this.etape); }
-      if (this.etat.etape >= this.etapes.length - 1) { this._transition = false; return; }
+      if (this.etat.etape >= this.etapes.length - 1) return;
       this.etat.etape++; this.etat.debutFait = false; this.etat.objectif = null;
       const n = this.etape; this.emettre('etape', this.numero, n);
       if (n.scene !== this.scene.nom) { this.sauver(); this._transition = false; await this.app.aller(n.scene, { transition: n.transition }); return; }
       this._transition = false;
-      await this._debut(); this.verifier();
+      await this._debut(); suite = true;
     } finally { this._transition = false; }
+    // Une fois le verrou rendu : l'étape suivante est peut-être déjà remplie.
+    if (suite) this.verifier();
   }
   _acquerir(e) {
     const a = e.acquis; if (!a) return; const s = this.etat;

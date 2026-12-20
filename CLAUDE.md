@@ -38,6 +38,8 @@ Une étape :
 
 - `debut` et `fin` sont des scripts : des listes de commandes `["nom", argument, argument]`.
 - `fin_si` : les événements qui terminent l'étape. Trois formes : `interaction:objet:action`, `zone:nom`, `evt:nom`.
+- `deja` (facultatif) : une condition. Si elle est déjà vraie, l'étape se valide seule. À mettre quand le joueur peut faire en avance ce que l'étape demande.
+- **Le joueur ne suit pas l'ordre.** Pour chaque action qui termine une étape, demande-toi : et s'il l'a faite trois étapes plus tôt ? Une action faite en avance doit quand même compter, ou être refusée avec une pensée d'Eli. Jamais de bouton qui ne fait rien.
 - `acquis` : ce que le joueur a gagné à la fin de l'étape. **À tenir à jour** : le saut d'étape du mode debug et la reprise après un échec s'en servent.
 
 Les commandes existantes (dans `Partie._commande`) : `pensee`, `pensee_hasard`, `attendre`, `son`, `musique`, `drapeau`, `retirer_drapeau`, `donner`, `cacher`, `competence`, `souvenir`, `equipage`, `ecran`, `cinematique`, `objectif`, `objectif_si`, `tuto`, `notif`, `jauge`, `evenement`, `script`, `minijeu`, `verifier`, `liste`, `compte`.

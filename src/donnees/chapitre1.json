@@ -133,6 +133,9 @@
       "fin_si": [
         "interaction:tablette_eli:prendre"
       ],
+      "deja": {
+        "a": "tablette"
+      },
       "acquis": {
         "drapeaux": [
           "indice_quartiers"
@@ -989,6 +992,22 @@
               "pensee",
               "Je sais faire ça. Je l'ai toujours su."
             ]
+          ],
+          "si": {
+            "etape_min": 3
+          }
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "etape_max": 2
+          },
+          "script": [
+            [
+              "pensee",
+              "Une tablette couverte de calculs. Plus tard. Je sais même pas où je suis."
+            ]
           ]
         }
       ]
@@ -1321,6 +1340,10 @@
             [
               "pensee",
               "Toujours aussi ignoble."
+            ],
+            [
+              "evenement",
+              "mange"
             ]
           ]
         }
