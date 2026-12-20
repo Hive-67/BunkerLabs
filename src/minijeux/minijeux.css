@@ -1,0 +1,43 @@
+/* Mini-jeux : piratage de la console, test du calcaire. */
+.mj { margin: auto; display: grid; grid-template-columns: auto minmax(11em, 17em); gap: 1.1em; align-items: stretch; padding: .9em 1.1em; max-height: 100%; box-sizing: border-box; }
+.mj .cote { display: flex; flex-direction: column; gap: .5em; min-width: 0; }
+.mj h2 { margin: 0; font-weight: 400; font-size: .84em; letter-spacing: .28em; text-transform: uppercase; color: var(--sarcelle); }
+.mj p { margin: 0; font-size: .88em; color: var(--encre); line-height: 1.45; }
+.mj .consigne { color: #fff6e4; min-height: 2.9em; }
+.mj .etat { font-size: .72em; letter-spacing: .18em; text-transform: uppercase; color: var(--gris); }
+.mj .pousse { flex: 1; }
+.mj .bouton { justify-content: center; }
+
+/* Piratage */
+.grille-pirate { --c: clamp(48px, 15.5cqh, 76px); display: grid; grid-template-columns: repeat(5, var(--c)); grid-template-rows: repeat(5, var(--c)); gap: 3px; position: relative; padding: 0 calc(var(--c) * .55); touch-action: manipulation; }
+.grille-pirate button.tuile { position: relative; width: var(--c); height: var(--c); background: #0e151b !important; border: 1px solid rgba(255, 180, 84, .22) !important; overflow: hidden; }
+.grille-pirate .tuile .glyphe { position: absolute; right: 3px; bottom: 2px; width: 22%; height: auto; color: var(--ambre); opacity: .22; }
+.grille-pirate .tuile svg.circuit { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .22s cubic-bezier(.3, 1.4, .5, 1); }
+.grille-pirate .tuile path { fill: none; stroke: #4a5560; stroke-width: 14; stroke-linecap: butt; transition: stroke .25s, filter .25s; }
+.grille-pirate .tuile.allume path { stroke: var(--ambre); filter: drop-shadow(0 0 5px var(--ambre)); }
+.grille-pirate .tuile.allume { border-color: rgba(255, 180, 84, .6) !important; background: #17130c !important; }
+.grille-pirate .tuile .relais { fill: #0e151b; stroke: #6b7680; stroke-width: 6; transition: stroke .25s, fill .25s; }
+.grille-pirate .tuile.allume .relais { stroke: var(--sarcelle); fill: rgba(111, 227, 225, .3); filter: drop-shadow(0 0 6px var(--sarcelle)); }
+.grille-pirate .tuile.indice { animation: indice 1s ease 3; }
+.grille-pirate .tuile.fige { border-color: var(--sarcelle) !important; }
+@keyframes indice { 50% { background: rgba(111, 227, 225, .35); } }
+.grille-pirate .borne { position: absolute; width: calc(var(--c) * .5); height: calc(var(--c) * .8); display: flex; align-items: center; justify-content: center; color: #6b7680; transition: color .3s, filter .3s; }
+.grille-pirate .borne svg { width: 80%; height: 80%; }
+.grille-pirate .borne.source { left: 0; color: var(--ambre); filter: drop-shadow(0 0 6px var(--ambre)); }
+.grille-pirate .borne.porte { right: 0; }
+.grille-pirate .borne.porte.allume { color: var(--sarcelle); filter: drop-shadow(0 0 8px var(--sarcelle)); }
+.grille-pirate.gagne .tuile.allume path { stroke: var(--sarcelle); filter: drop-shadow(0 0 7px var(--sarcelle)); }
+
+/* Test du calcaire */
+.labo { position: relative; width: clamp(200px, 52cqh, 300px); aspect-ratio: 3 / 4; background: radial-gradient(ellipse at 50% 20%, #2a2418, #0b0a08 80%); border: 1px solid var(--trait-doux); touch-action: none; overflow: hidden; }
+.labo canvas { width: 100%; height: 100%; display: block; }
+.etapes-labo { display: flex; gap: 4px; }
+.etapes-labo i { flex: 1; height: 3px; background: rgba(255, 255, 255, .14); } .etapes-labo i.fait { background: var(--sarcelle); box-shadow: 0 0 6px var(--sarcelle); } .etapes-labo i.actif { background: var(--ambre); }
+.carnet { border-left: 2px solid var(--ambre); padding: .3em .7em; background: rgba(255, 180, 84, .07); }
+.carnet b { display: block; color: #fff; font-weight: 500; font-size: 1.02em; } .carnet code { display: block; font-family: var(--police); color: var(--sarcelle); letter-spacing: .04em; margin: .2em 0; font-size: .9em; } .carnet span { font-size: .84em; color: var(--encre); }
+.remplir { position: relative; overflow: hidden; }
+.remplir i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(111, 227, 225, .35); pointer-events: none; }
+.hud .bouton.bouton-terrain { position: absolute; left: 50%; bottom: max(13cqh, 58px); transform: translateX(-50%); background: rgba(7, 12, 17, .82) !important; backdrop-filter: blur(4px); }
+.hud .bouton.bouton-terrain:active { transform: translateX(-50%) scale(.98); }
+.hud .bouton.bouton-terrain svg { width: 20px; height: 20px; }
+.hud.cinema .bouton-terrain { opacity: 0; pointer-events: none; }

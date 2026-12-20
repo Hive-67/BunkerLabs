@@ -1,0 +1,44 @@
+# Décisions
+
+Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Les voici, avec la raison.
+
+## Le projet
+
+1. **Le jeu vit sur la branche `hive-destiny` de BunkerLabs**, pas dans un nouveau dépôt. C'est ce que Hive a demandé. L'ancien prototype a été retiré ; il reste dans l'historique (lot 1).
+2. **Le bandeau BunkerLabs est gardé en haut et en bas.** Les règles du labo l'imposent. Il prend environ 50 pixels de haut sur un téléphone. Le jeu occupe tout l'espace entre les deux.
+3. **Les copies de `REGLES.md`, `bandeau.html` et `boite-aux-lettres/` ont été retirées de cette branche.** Elles venaient de `main` et pouvaient vieillir. Les règles se lisent sur `main`.
+4. **Netlify construit le site** grâce à `netlify.toml` (`npm run build`, dossier `dist`). Le fichier `index.html` est bien à la racine, comme le veulent les règles.
+
+## Les modèles et les sons
+
+5. **Les murs, les sols et les objets principaux sont fabriqués par le jeu.** Les packs Quaternius visés (MegaKit, personnages « Universal ») n'ont pas pu être téléchargés depuis cette session. Voir RECHERCHE.md et A-TELECHARGER.md.
+6. **L'ameublement Kenney est repeint.** La palette d'origine (blanc, jaune vif) ne va pas avec un vaisseau à l'abandon. Le script la remplace par du bronze sombre, du laiton et de la rouille.
+7. **Les palettes de couleur des modèles restent en PNG, pas en KTX2.** Ce sont des images de 256 pixels faites de cases de couleur unie. La compression KTX2 ferait baver les cases. Les quatre grandes textures (sol, mur, sable, pierre) sont bien en KTX2.
+8. **Tous les sons sont synthétisés par le jeu.** Le prompt demandait des sons Kenney ou Freesound. Aucun des deux n'a pu être téléchargé d'ici (refus des téléchargements automatiques, compte demandé). Un fichier déposé dans `public/audio/effets/` remplace le son du même nom : voir A-TELECHARGER.md.
+9. **La musique manquante est remplacée par des nappes générées**, discrètes, différentes pour le menu, l'intro, le vaisseau et la planète.
+10. **Le design de la porte, des glyphes et du vaisseau est original.** Neuf chevrons comme dans le prompt, mais des formes dessinées pour ce jeu. Les glyphes sont une écriture inventée, tirée au sort une fois pour toutes.
+
+## Le rendu
+
+11. **WebGL, pas WebGPU.** WebGL marche sur tous les téléphones d'aujourd'hui.
+12. **L'éclairage fixe est dessiné dans une « carte de lumière »** : une image vue de dessus où chaque lampe laisse une tache de couleur. Elle est calculée au chargement et redessinée quand le courant revient. Cela remplace un précalcul dans un logiciel 3D, impossible ici, et coûte presque rien au téléphone.
+13. **Lumières en temps réel : entre deux et six**, selon la qualité, déplacées vers les lampes les plus proches d'Eli. Une seule projette des ombres : sa lampe frontale (ou le soleil, sur la planète).
+14. **La coupe des murs est faite dans la matière**, pas mur par mur. Elle est en pente, pas en marche d'escalier.
+15. **Les murs ne sont pas dessinés en entier partout** : seule la zone d'Eli et ses voisines sont affichées.
+16. **Qualité « Auto »** : moyenne sur téléphone, haute sur ordinateur, et la résolution baisse toute seule si le jeu passe sous 42 images par seconde.
+
+## Le jeu
+
+17. **Seize étapes, exactement celles du prompt.** L'objectif affiché peut changer au milieu d'une étape (par exemple après avoir lu les consoles).
+18. **Si le joueur trouve la tablette d'Eli avant d'avoir vu la porte morte**, l'étape de la porte morte est sautée sans bloquer.
+19. **Faim** : elle baisse lentement, puis tombe d'un coup quand le ventre d'Eli gargouille. Sous 15 %, la vue se trouble et Eli ralentit. On ne meurt pas.
+20. **Air** : il baisse d'étape en étape, jamais sous 22 %. L'alarme s'entend sous 40 %, ce qui arrive vers l'ouverture de la porte.
+21. **Compte à rebours** : il tourne pendant la préparation, la planète et le mini-jeu du calcaire. Il s'arrête dans le menu de pause et le journal. S'il tombe à zéro, la partie reprend juste avant le tremblement, en gardant les objets d'équipage trouvés.
+22. **Sur la planète, chaque tache de calcaire remplit un conteneur.** Il faut donc trouver les quatre. Un fanion marque les taches testées : sarcelle pour le calcaire, rouge pour un piège.
+23. **Un bouton « Prélever ici »** permet de tester le sable n'importe où : le sable doré ne réagit jamais.
+24. **Le déplacement sur la planète se fait en ligne droite**, sans maillage de navigation : c'est un désert ouvert. Le vaisseau, lui, utilise recast-navigation.
+25. **L'écran du kino montre un petit film dessiné**, pas la vraie planète en 3D. Charger la planète deux fois aurait alourdi le vaisseau.
+26. **Les souvenirs sont des silhouettes dessinées**, désaturées, sans visage. Aucun acteur n'est représenté.
+27. **L'intro dure environ 90 secondes.** Le bouton « Passer » apparaît à partir de la deuxième partie. Toucher l'écran accélère le texte.
+28. **Sauvegarde** : au début de chaque étape, et après chaque objet pris. « Continuer » replace Eli au point de départ de l'étape.
+29. **Mode debug** : `?debug` dans l'adresse, ou taper « kino » au clavier, ou cinq touchers rapides dans le coin en haut à gauche.

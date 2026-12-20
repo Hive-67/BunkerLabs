@@ -1,0 +1,44 @@
+// Captures d'écran de chaque zone, en vue téléphone paysage (844 × 390) et PC (1920 × 1080).
+//   npm run captures            (le jeu doit tourner : npm run preview, ou npm run dev avec URL=http://localhost:5173)
+// Les images vont dans captures/telephone/ et captures/pc/.
+import fs from 'node:fs';
+import { chromium } from 'playwright';
+
+const URL_JEU = process.env.URL || 'http://localhost:4173';
+const TAILLES = { telephone: [844, 390], pc: [1920, 1080] };
+const seul = process.argv[2] || null;
+const tp = (x, z, dist = null, lacet = null) => `(() => { const s = __destine.scene; __debug.tp(${x}, ${z}); s._zoneId = null; s._pieceId = null; ${dist ? `s.cam.distVoulue = s.cam.distance = ${dist};` : ''} ${lacet !== null ? `s.cam.lacetVoulu = s.cam.lacet = ${lacet};` : ''} })()`;
+// Chaque groupe ouvre le jeu à une étape, puis prend plusieurs vues.
+const GROUPES = [
+  { etape: 2, vues: [['01-salle-des-stases', tp(-2, 25.5, 12)], ['02-stases-console', tp(0.6, 24, 8)], ['08-salle-des-filtres-avant', tp(14.5, 23.5, 12)]] },
+  { etape: 5, vues: [['03-couloir-principal-porte-morte', tp(0, -15, 13)], ['04-quartiers-chambre-eli', tp(-17.5, 21.5, 9)], ['04-quartiers-couloir', tp(-12, 8, 14, 0.9)]] },
+  { etape: 8, vues: [['05-salle-de-controle', tp(0, -24.5, 15)], ['07-salle-d-embarquement', tp(21, 0, 17)], ['03-couloir-principal', tp(0, 4, 14)]] },
+  { etape: 10, vues: [['06-refectoire', tp(8, 6, 12)], ['09-journal', `(() => { __destine.scene.ouvrirJournal('equipage'); })()`]] },
+  { etape: 12, attente: 4000, vues: [['07-salle-d-embarquement-porte-ouverte', tp(22, -1.5, 15)], ['06-armurerie', tp(7.5, -7, 11)]] },
+  { etape: 13, attente: 6000, vues: [['10-planete-arrivee', tp(0, 5, 16)], ['11-planete-tache-blanche', tp(36, 57, 20)], ['12-planete-dunes', tp(-60, 90, 30, 2.2)]] },
+  { etape: 16, attente: 9000, vues: [['08-salle-des-filtres-air-repare', `(() => { document.querySelector('.fin-chapitre .bouton')?.click(); })()`]] },
+  { etape: 6, attente: 5000, vues: [['13-mini-jeu-piratage', '(() => {})()']] },
+];
+
+const nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+for (const [nom, [l, h]] of Object.entries(TAILLES)) {
+  if (seul && seul !== nom) continue;
+  const dossier = `captures/${nom}`; fs.mkdirSync(dossier, { recursive: true });
+  const page = await nav.newPage({ viewport: { width: l, height: h }, deviceScaleFactor: 1 });
+  page.on('pageerror', (e) => console.log('ERREUR', String(e).slice(0, 300)));
+  // Lanceur, réglages, intro.
+  await page.goto(`${URL_JEU}/?net`); await page.waitForFunction('window.__destinePret === true'); await page.waitForTimeout(6500);
+  await page.screenshot({ path: `${dossier}/00-lanceur.png` });
+  await page.getByRole('button', { name: 'Réglages' }).click(); await page.waitForTimeout(1200); await page.screenshot({ path: `${dossier}/00-reglages.png` });
+  await page.locator('.fenetre .bouton.rond').click(); await page.waitForTimeout(800);
+  await page.evaluate(() => window.__destine.aller('intro')); await page.waitForTimeout(13000); await page.screenshot({ path: `${dossier}/00-intro.png` });
+  for (const g of GROUPES) {
+    await page.goto(`${URL_JEU}/?debug&net&etape=${g.etape}`);
+    await page.waitForFunction('window.__destine?.scene?.nom && window.__destine.scene.nom !== "lanceur" && !window.__destine._enTransition', null, { timeout: 120000 });
+    await page.evaluate(() => { window.__destine.debug.panneau.hidden = true; window.__destine.debug.ips = false; });
+    await page.waitForTimeout(g.attente || 2500);
+    for (const [fichier, js] of g.vues) { await page.evaluate(js); await page.waitForTimeout(2600); await page.screenshot({ path: `${dossier}/${fichier}.png` }); console.log(nom, fichier); }
+  }
+  await page.close();
+}
+await nav.close();

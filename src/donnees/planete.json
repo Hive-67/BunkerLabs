@@ -1,0 +1,15 @@
+{
+  "_": "La planète des dunes. Unités : mètres, la porte est à l'origine et regarde le sud (+z). Sept taches blanches : quatre de calcaire, trois pièges (gypse, sel).",
+  "limite": 235,
+  "zones": [
+    { "id": "t1", "type": "calcaire", "pos": [38, 58], "rayon": 9 },
+    { "id": "t2", "type": "gypse", "pos": [-52, 44], "rayon": 10 },
+    { "id": "t3", "type": "calcaire", "pos": [-88, -24], "rayon": 9 },
+    { "id": "t4", "type": "sel", "pos": [64, -42], "rayon": 11 },
+    { "id": "t5", "type": "calcaire", "pos": [24, -104], "rayon": 10 },
+    { "id": "t6", "type": "gypse", "pos": [112, 34], "rayon": 9 },
+    { "id": "t7", "type": "calcaire", "pos": [-34, 118], "rayon": 10 }
+  ],
+  "vieux_kino": { "pos": [-9, 46] },
+  "arrivee": [0, 4.5, 0]
+}

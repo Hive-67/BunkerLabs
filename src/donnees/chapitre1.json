@@ -1863,6 +1863,18 @@
       "Quarante et un degrés. Je fonds.",
       "Le vent efface mes traces.",
       "Ne perds pas la porte de vue."
-    ]
+    ],
+    "objectif": "Trouver du calcaire. Conteneurs : {n} / 4",
+    "porte_sans_calcaire": "Pas sans le calcaire. Sinon, tout ça n'aura servi à rien.",
+    "trop_loin": "Trop loin. Je perdrais la porte de vue.",
+    "zone_epuisee": "J'ai déjà pris ce qu'il fallait ici.",
+    "zone_piege": "Déjà testé. Pas de calcaire ici.",
+    "conteneur": "Conteneur rempli",
+    "bouton_prelever": "Prélever ici",
+    "noms": {
+      "tache": "Tache blanche",
+      "porte": "La porte",
+      "kino": "Kino ensablé"
+    }
   }
 }

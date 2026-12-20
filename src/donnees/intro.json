@@ -1,0 +1,19 @@
+{
+  "_": "Intro « Précédemment dans Stargate ». Une carte = un texte + une image (public/images/intro/<image>.webp). Tant que l'image manque, un fond animé la remplace : « motif » et « teinte » le règlent.",
+  "titre": "Précédemment dans Stargate",
+  "cartes": [
+    { "image": "intro-01", "motif": "anneau", "teinte": "#d9a55a", "texte": "1928, Égypte. Sous le sable de Gizeh, des archéologues trouvent un anneau de pierre géant." },
+    { "image": "intro-02", "motif": "porte", "teinte": "#6fb8ff", "texte": "Des années plus tard, l'armée découvre son secret : une porte vers d'autres mondes. La porte des étoiles." },
+    { "image": "intro-03", "motif": "porte", "teinte": "#8fe3c0", "texte": "Le programme Stargate envoie des équipes sur des milliers de planètes. Alliés, ennemis, technologies perdues." },
+    { "image": "intro-04", "motif": "etoiles", "teinte": "#bfe4ff", "texte": "Les portes ont été bâties par les Anciens, un peuple disparu depuis des millions d'années. Ils ont laissé des cités, des vaisseaux... et une mission." },
+    { "image": "intro-05", "motif": "vaisseau", "teinte": "#ffb454", "texte": "Le Destinée. Un vaisseau lancé seul à travers l'univers, il y a des millions d'années. Pour l'atteindre, il faut une adresse à neuf chevrons." },
+    { "image": "intro-06", "motif": "glyphes", "teinte": "#6fe3e1", "texte": "Personne n'y arrive. Jusqu'à Eli Wallace, un jeune surdoué qui résout l'énigme... cachée dans un jeu vidéo." },
+    { "image": "intro-07", "motif": "porte", "teinte": "#ff7a4a", "texte": "La base Icarus est attaquée. Pour survivre, des dizaines de militaires et de civils traversent la porte." },
+    { "image": "intro-08", "motif": "vaisseau", "teinte": "#9fb3b8", "texte": "Ils se réveillent à bord du Destinée, à l'autre bout de l'univers. Sans moyen de rentrer." },
+    { "image": "intro-09", "motif": "etoiles", "teinte": "#c9a56a", "texte": "Deux ans de survie. L'air, l'eau, les vivres qui manquent. Des aliens, des trahisons, des morts. Le vaisseau ne s'arrête jamais." },
+    { "image": "intro-10", "motif": "essaim", "teinte": "#ff5a4d", "texte": "Puis un blocus de drones leur barre la route. Dernière chance : un saut de trois ans vers la galaxie suivante. En stase." },
+    { "image": "intro-11", "motif": "caissons", "teinte": "#5fa8ff", "texte": "Un caisson est cassé. Eli reste seul éveillé, avec deux semaines pour le réparer." },
+    { "image": "intro-12", "motif": "caissons", "teinte": "#7fc4ff", "texte": "Il réussit. Mais quelqu'un doit veiller sur le vaisseau. Alors Eli programme ses propres réveils..." },
+    { "image": "intro-13", "motif": "vaisseau", "teinte": "#ff4a3a", "texte": "Le Destinée devait les réveiller dans trois ans.", "pause": 1.6, "suite": "Il ne l'a jamais fait." }
+  ]
+}

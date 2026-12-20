@@ -1,0 +1,26 @@
+/* Intro « Précédemment dans Stargate » */
+.intro { padding: 0 !important; background: #020304; overflow: hidden; }
+.intro-fond, .intro-image { position: absolute; inset: 0; }
+.intro-image { opacity: 0; transition: opacity 1.3s ease; overflow: hidden; }
+.intro-image.visible { opacity: 1; }
+.intro-image canvas { width: 100%; height: 100%; object-fit: cover; display: block; animation: intro-zoom 16s linear forwards; }
+.intro-image .plan { position: absolute; inset: -4%; background-size: cover; background-position: center; }
+/* Léger effet de profondeur : le fond zoome lentement, le premier plan (centre de l'image) un peu plus vite. */
+.intro-image .plan.loin { animation: intro-zoom 16s linear forwards; }
+.intro-image .plan.pres { animation: intro-zoom-pres 16s linear forwards; -webkit-mask-image: radial-gradient(ellipse at 55% 55%, #000 22%, transparent 58%); mask-image: radial-gradient(ellipse at 55% 55%, #000 22%, transparent 58%); }
+.intro-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(2, 3, 4, .88) 0, rgba(2, 3, 4, .45) 42%, transparent 70%), linear-gradient(0deg, rgba(2, 3, 4, .7), transparent 40%); }
+@keyframes intro-zoom { from { transform: scale(1) translateX(0); } to { transform: scale(1.12) translateX(-1.5%); } }
+@keyframes intro-zoom-pres { from { transform: scale(1.02); } to { transform: scale(1.2) translateX(-2.5%); } }
+.intro-bande { position: absolute; left: 0; right: 0; height: 7cqh; background: #000; display: flex; align-items: center; overflow: hidden; z-index: 2; font-size: .8em; }
+.intro-bande.haut { top: 0; border-bottom: 1px solid var(--trait-doux); } .intro-bande.bas { bottom: 0; border-top: 1px solid var(--trait-doux); }
+.intro-bande .glyphes { white-space: nowrap; opacity: .35; animation: intro-defile 60s linear infinite; padding-left: 2em; }
+.intro-bande.bas .glyphes { animation-direction: reverse; }
+@keyframes intro-defile { to { transform: translateX(-40%); } }
+.intro-zone { position: absolute; left: max(5cqw, env(safe-area-inset-left)); bottom: 15cqh; width: min(31em, 58cqw); z-index: 3; }
+.intro-compteur { font-size: .66em; letter-spacing: .34em; color: var(--ambre); margin-bottom: .7em; }
+.intro-texte { margin: 0; font-size: clamp(1.05em, 5.4cqh, 1.6em); font-weight: 300; line-height: 1.42; color: #f6ecd8; letter-spacing: .01em; text-shadow: 0 2px 12px #000; border-left: 2px solid var(--ambre); padding-left: .8em; min-height: 4.3em; opacity: 0; transition: opacity .35s; }
+.intro-texte.visible { opacity: 1; }
+.intro-texte .suite { color: #fff; font-weight: 500; }
+.intro-titre { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 200; font-size: clamp(1.4em, 8cqh, 2.8em); letter-spacing: .3em; text-transform: uppercase; color: var(--ambre-clair); opacity: 0; filter: blur(6px); transition: opacity .9s, filter .9s, letter-spacing 3s; z-index: 4; padding: 0 6cqw; }
+.intro-titre.visible { opacity: 1; filter: none; letter-spacing: .36em; text-shadow: 0 0 24px rgba(255, 180, 84, .5); }
+.intro-passer { position: absolute !important; right: max(3cqw, env(safe-area-inset-right)); bottom: 10cqh; z-index: 5; }

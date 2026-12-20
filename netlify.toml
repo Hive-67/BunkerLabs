@@ -1,0 +1,31 @@
+# DESTINÉ : site statique construit par Vite. Netlify lit ce fichier à chaque envoi sur la branche.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Le test automatique n'est pas lancé pendant la mise en ligne : inutile de télécharger un navigateur.
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
+
+# Les fichiers au nom unique (code, styles, polices) peuvent rester en cache très longtemps.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Modèles, textures et décodeur : une journée, pour qu'une mise à jour arrive vite.
+[[headers]]
+  for = "/modeles/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/textures/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/basis/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

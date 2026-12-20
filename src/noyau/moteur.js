@@ -165,7 +165,7 @@ export class Moteur extends Emetteur {
       let dt = (t - this._dernier) / 1000; this._dernier = t;
       if (dt <= 0) return;
       const dtReel = dt;
-      dt = Math.min(dt, 0.05);
+      dt = Math.min(dt, 0.1); // sous 10 images par seconde, le jeu ralentit plutôt que de sauter
       this.temps += dt;
       this.ips = amortir(this.ips, 1 / dtReel, 2, Math.min(dtReel, 0.2));
       for (const f of this._majs) f(dt, this.temps);

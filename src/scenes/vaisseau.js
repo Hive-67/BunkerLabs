@@ -286,6 +286,8 @@ class Vaisseau extends Exploration {
   }
 
   // ---------- Cinématiques ----------
+  /** La pose actuelle de la caméra de cinématique (ou la pose de jeu s'il n'y en a pas). */
+  _poseCine(fov) { const c = this.camCine; return c ? { pos: c.pos.clone(), cible: c.cible.clone(), fov } : this.poseJeu(); }
   async cinematique(nom) { const f = this['_cine_' + nom]; if (!f) { console.warn('Cinématique inconnue :', nom); return; } return f.call(this); }
   async _cine_reveil_ouverture() {
     const c = this.caissons.ouvert, j = this.joueur, couv = this.caissons.groupe.userData.couvercle, V = THREE.Vector3;
@@ -312,7 +314,7 @@ class Vaisseau extends Exploration {
     this._coeur?.arreter(2.5); this._souffle?.arreter(1.5);
     a.paused = false; a.timeScale = -0.7; await attendre(950);
     j.forcer(null); j.jouer('repos', { fondu: 0.5 });
-    await this.travelling({ pos: this.camCine.pos.clone(), cible: this.camCine.cible.clone(), fov: 34 }, this.poseJeu(), 2.6);
+    await this.travelling(this._poseCine(34), this.poseJeu(), 2.6);
     this.camCine = null; this.moteur.effet('trouble', 0); this.moteur.effet('pouls', 0); this._effetForce = false;
     this.hud.cinema(false); this.verrouiller(false);
   }
@@ -338,7 +340,7 @@ class Vaisseau extends Exploration {
     const de = this.poseJeu(), vers = { pos: new V(0.8, 1.75, -27.6), cible: new V(-2.6, 8.6, -60), fov: 50 };
     await this.travelling(de, vers, 4.5);
     await this.travelling(vers, { pos: new V(0.3, 1.9, -29.2), cible: new V(-3.2, 9.4, -60), fov: 46 }, 4.2, { lisse: false });
-    this._retourCine = async () => { await this.travelling({ pos: this.camCine.pos.clone(), cible: this.camCine.cible.clone(), fov: 46 }, this.poseJeu(), 2.4); this.camCine = null; this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 4 }); };
+    this._retourCine = async () => { await this.travelling(this._poseCine(46), this.poseJeu(), 2.4); this.camCine = null; this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 4 }); };
     setTimeout(() => this._retourCine?.(), 2600);
   }
   async _cine_secousse() {
@@ -360,12 +362,12 @@ class Vaisseau extends Exploration {
     cpt.dessiner(formatDuree(duree), true); this.audio.jouer('alerte_temps', { volume: 0.7 });
     await attendre(1500);
     const vue = { pos: new V(X - 4.6, 2.0, Z + 10.5), cible: new V(X, 2.9, Z), fov: 40 };
-    await this.travelling({ pos: this.camCine.pos.clone(), cible: this.camCine.cible.clone(), fov: 36 }, vue, 1.6);
+    await this.travelling(this._poseCine(36), vue, 1.6);
     const seq = this.porte.sequenceActivation(this.audio, { pas: 880 });
     this.travelling(vue, { pos: new V(X - 1.6, 1.7, Z + 8.2), cible: new V(X, 2.8, Z), fov: 38 }, 9.5, { lisse: false });
     await seq; this.secousse = 0.8; vibrer([300], this.app.reglages);
     await attendre(600);
-    await this.travelling({ pos: this.camCine.pos.clone(), cible: this.camCine.cible.clone(), fov: 38 }, this.poseJeu(), 1.8);
+    await this.travelling(this._poseCine(38), this.poseJeu(), 1.8);
     this.camCine = null; this._sequencePorte = false; this._boucleHorizon = this.porte._boucle;
     this.hud.cinema(false); this.verrouiller(false);
   }
@@ -407,13 +409,14 @@ class Vaisseau extends Exploration {
     await this.travelling(this.poseJeu(), { pos: new THREE.Vector3(12.4, 4.6, 26.6), cible: new THREE.Vector3(17.5, 1.4, 22.5), fov: 38 }, 2.6);
     this.definirMode('stable'); this.appliquerEtat(); this.moteur.rendu.toneMappingExposure = 1.7;
     await attendre(2200);
-    await this.travelling({ pos: this.camCine.pos.clone(), cible: this.camCine.cible.clone(), fov: 38 }, this.poseJeu(), 2.0);
+    await this.travelling(this._poseCine(38), this.poseJeu(), 2.0);
     this.camCine = null; this.hud.cinema(false); this.verrouiller(false);
   }
   surEchec() { this.verrouiller(true); this.porte.fermer(this.audio); this.secousse = 1; }
 
   // ---------- Boucle ----------
   entrer() {
+    U.uCoupeActif.value = 1;
     this.audio.ambiance('vaisseau', { airRepare: this.partie.drapeau('air_repare') }); this.audio.musique('vaisseau', { fondu: 4 });
     this.audio.preparer(['pas_metal', 'porte_ouvre', 'porte_ferme', 'texte', 'ui_ouvrir', 'grincement', 'alarme']);
     this._alarmeSon = this.audio.boucle('alarme', { volume: 0, bus: 'ambiance' });

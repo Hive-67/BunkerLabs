@@ -1,1 +1,204 @@
-export async function creer(){ throw new Error('à venir'); } export class Partie{} export function activerDebug(){}
+// La planète des dunes : terrain généré, soleil blanc, porte posée sur une plateforme de pierre.
+// Eli cherche du calcaire dans les taches blanches (certaines sont des pièges : gypse ou sel).
+import * as THREE from 'three';
+import monde from '../donnees/planete.json';
+import { Exploration } from './exploration.js';
+import { Ressources } from '../noyau/ressources.js';
+import { attendre, alea, fbm2, lisseEntre, borner } from '../noyau/outils.js';
+import { U } from '../monde/materiaux.js';
+import { Fabrique } from '../monde/accessoires.js';
+import { PorteEtoiles } from '../monde/porte-etoiles.js';
+import { Joueur } from '../monde/joueur.js';
+import { creerPoussiere } from '../monde/particules.js';
+import { CHAPITRE } from '../histoire/partie.js';
+import { bouton } from '../ui/kit.js';
+import '../minijeux/minijeux.css';
+
+const T = CHAPITRE.planete;
+
+/** Hauteur du sable en (x, z) : de longues dunes, à plat autour de la porte. */
+export function hauteur(x, z) {
+  const d = Math.hypot(x, z), w = fbm2(x * 0.004 + 3.1, z * 0.004 + 7.7, 3, 7) * 60;
+  const a = Math.sin(x * 0.021 + z * 0.012 + w * 0.11);
+  let y = Math.pow(1 - Math.abs(a), 1.6) * 7 + (fbm2(x * 0.012, z * 0.012, 4, 3) - 0.5) * 5 + (fbm2(x * 0.06, z * 0.06, 2, 9) - 0.5) * 0.5;
+  return y * lisseEntre(9, 46, d);
+}
+
+export async function creer(app, options = {}) {
+  if (!app.partie) { const { Partie } = await import('../histoire/partie.js'); app.partie = new Partie(app, null); app.partie.allerEtape(13); }
+  const s = new Planete(app); await s.charger(options); return s;
+}
+
+class Planete extends Exploration {
+  constructor(app) {
+    super(app, 'planete');
+    this.bloom = { force: 0.32, rayon: 0.6, seuil: 1.15 }; this.exposition = 0.92; this.vignette = 0.75;
+    Object.assign(this.cam, { distance: 16, distVoulue: 16, distMax: 32, tangage: 0.8, lacet: 0.35, lacetVoulu: 0.35 });
+    this.zones = []; this._tPensee = 55; this._iPensee = 0;
+  }
+  async charger() {
+    const { app, moteur } = this, res = Ressources.pour(moteur.rendu), p = moteur.profil;
+    app.chargement(0.1, 'Traversée de la porte');
+    const [sable, pierre, kit, gEli] = await Ressources.suivre([res.matiere('sable', p.aniso), res.matiere('pierre', p.aniso), res.accessoires(), res.gltf('modeles/eli.glb')], (k) => app.chargement(0.1 + k * 0.5, 'Traversée de la porte'));
+    U.uCoupeActif.value = 0; U.uCarteForce.value = 0; // pas de murs à couper ni de carte de lumière ici
+    const sc = this.scene3d, R = alea(31), etat = this.partie.etat;
+    etat.zonesFaites = etat.zonesFaites || []; etat.zonesTestees = etat.zonesTestees || [];
+
+    // ----- Ciel, soleil, brume de chaleur -----
+    const brume = new THREE.Color(0.93, 0.84, 0.68);
+    sc.background = brume; sc.fog = new THREE.Fog(brume, 70, 430);
+    const dirSoleil = new THREE.Vector3(0.62, 0.6, 0.5).normalize();
+    const ciel = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uSoleil: { value: dirSoleil } },
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `varying vec3 vD; uniform vec3 uSoleil; void main(){ vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0);
+        vec3 c = mix(vec3(0.93, 0.84, 0.68), vec3(0.42, 0.6, 0.82), pow(h, 0.55)); float s = max(dot(d, uSoleil), 0.0);
+        c += vec3(1.0, 0.96, 0.88) * (pow(s, 900.0) * 30.0 + pow(s, 40.0) * 0.7 + pow(s, 6.0) * 0.25); gl_FragColor = vec4(c, 1.0); }` }));
+    ciel.renderOrder = -2; sc.add(ciel); this.ciel = ciel;
+    this.soleil = new THREE.DirectionalLight(0xfff3df, 5.2); this.soleil.position.copy(dirSoleil).multiplyScalar(120); sc.add(this.soleil, this.soleil.target);
+    this.soleil.castShadow = true; const om = this.soleil.shadow; om.mapSize.set(p.ombres >= 1024 ? 2048 : 1024, p.ombres >= 1024 ? 2048 : 1024); om.camera.left = om.camera.bottom = -34; om.camera.right = om.camera.top = 34; om.camera.near = 20; om.camera.far = 260; om.bias = -0.0006; om.normalBias = 0.06;
+    this.dirSoleil = dirSoleil;
+    sc.add(new THREE.HemisphereLight(0xcfe2ff, 0xc9a46a, 0.95));
+
+    // ----- Terrain -----
+    const N = 190, taille = 660, g = new THREE.PlaneGeometry(taille, taille, N, N); g.rotateX(-Math.PI / 2);
+    const pos = g.attributes.position, uv = g.attributes.uv, coul = new Float32Array(pos.count * 3), or = new THREE.Color(0.94, 0.73, 0.45), blanc = { calcaire: new THREE.Color(1.3, 1.32, 1.3), gypse: new THREE.Color(1.26, 1.32, 1.36), sel: new THREE.Color(1.34, 1.4, 1.46) }, c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), y = hauteur(x, z); pos.setY(i, y); uv.setXY(i, x / 4, z / 4);
+      // Les crêtes sont plus claires, les creux plus sombres : le relief se lit d'en haut.
+      c.copy(or).multiplyScalar(0.74 + fbm2(x * 0.03, z * 0.03, 3, 5) * 0.16 + Math.min(0.3, y * 0.045));
+      for (const zn of monde.zones) { const d = Math.hypot(x - zn.pos[0], z - zn.pos[1]), k = lisseEntre(zn.rayon * 1.25, zn.rayon * 0.45, d + (fbm2(x * 0.25, z * 0.25, 2, 11) - 0.5) * 5); if (k > 0) c.lerp(blanc[zn.type], k * 0.9); }
+      coul.set([c.r, c.g, c.b], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(coul, 3)); g.computeVertexNormals();
+    this.terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: sable.couleur, normalMap: sable.normale, roughnessMap: sable.orm, aoMap: sable.orm, metalness: 0, roughness: 1, vertexColors: true, normalScale: new THREE.Vector2(1.3, 1.3) }));
+    this.terrain.receiveShadow = true; sc.add(this.terrain);
+
+    // ----- La porte, sur sa plateforme de pierre à moitié ensablée -----
+    const mPierre = new THREE.MeshStandardMaterial({ map: pierre.couleur, normalMap: pierre.normale, roughnessMap: pierre.orm, aoMap: pierre.orm, metalness: 0, roughness: 1 });
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 9, 1.2, 10), mPierre); plat.position.y = -0.38; plat.receiveShadow = true; plat.castShadow = true;
+    { const u = plat.geometry.attributes.uv, q = plat.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, q.getX(i) / 2, q.getZ(i) / 2); }
+    sc.add(plat);
+    const mMetal = new THREE.MeshStandardMaterial({ color: 0x6a5c4c, metalness: 0.7, roughness: 0.5 }), mSombre = new THREE.MeshStandardMaterial({ color: 0x1a1816, metalness: 0.6, roughness: 0.6 }), mLaiton = new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 0.85, roughness: 0.4 });
+    this.porte = new PorteEtoiles({ metal: mMetal, sombre: mSombre, laiton: mLaiton }, { rayon: 2.5, pied: 0.2, coupe: false }); this.porte.groupe.position.set(0, 0.22, 0); sc.add(this.porte.groupe); this.porte.ouvrirTout();
+    this.porte.groupe.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    for (let i = 0; i < 7; i++) { const a = 0.6 + i * 0.85 + R() * 0.3, d = 7 + R() * 5, b = new THREE.Mesh(new THREE.BoxGeometry(0.9 + R() * 1.4, 0.5 + R() * 2.2, 0.9 + R() * 1.2), mPierre); b.position.set(Math.cos(a) * d, hauteur(Math.cos(a) * d, Math.sin(a) * d) + 0.2, Math.sin(a) * d); b.rotation.set(R() * 0.3, R() * 3, R() * 0.4); b.castShadow = true; b.receiveShadow = true; sc.add(b); }
+    sc.environment = null;
+
+    // ----- Taches blanches : rochers clairs et croûtes -----
+    const fab = this.fab = new Fabrique(kit, { metal: mMetal, sombre: mSombre, laiton: mLaiton });
+    const modelesRoche = { calcaire: ['survival-kit/rock-a', 'survival-kit/rock-b', 'survival-kit/rock-c', 'survival-kit/resource-stone-large'], gypse: ['survival-kit/rock-flat', 'survival-kit/rock-sand-a', 'survival-kit/resource-stone-large'], sel: ['survival-kit/rock-flat', 'survival-kit/resource-stone'] };
+    for (const zn of monde.zones) {
+      const groupe = new THREE.Group(), n = zn.type === 'sel' ? 6 : 9, maillages = [];
+      for (let i = 0; i < n; i++) {
+        const a = R() * Math.PI * 2, d = Math.sqrt(R()) * zn.rayon * 0.8, x = zn.pos[0] + Math.cos(a) * d, z = zn.pos[1] + Math.sin(a) * d;
+        const m = fab.modele(R.choix(modelesRoche[zn.type]), { taille: zn.type === 'sel' ? 1.2 + R() * 1.6 : 0.9 + R() * 2.4 });
+        m.position.set(x, hauteur(x, z) - 0.12, z); m.rotation.y = R() * 6; if (zn.type !== 'calcaire') m.scale.y = 0.45; groupe.add(m);
+        m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; maillages.push(o); } });
+      }
+      sc.add(groupe);
+      const y = hauteur(zn.pos[0], zn.pos[1]);
+      const zone = { ...zn, groupe, y, faite: etat.zonesFaites.includes(zn.id), testee: etat.zonesTestees.includes(zn.id) };
+      // Un petit fanion planté quand la tache a été testée.
+      zone.fanion = this._fanion(zone); sc.add(zone.fanion);
+      this.zones.push(zone);
+      groupe.updateMatrixWorld(true);
+      this.ajouterInteractif({ id: zn.id, nom: T.noms.tache, objet3D: groupe, contour: maillages.slice(0, 6), position: new THREE.Vector3(zn.pos[0], y + 0.4, zn.pos[1]), approche: { x: zn.pos[0], z: zn.pos[1] + 1.2 },
+        boite: new THREE.Box3(new THREE.Vector3(zn.pos[0] - zn.rayon * 0.75, y - 1.5, zn.pos[1] - zn.rayon * 0.75), new THREE.Vector3(zn.pos[0] + zn.rayon * 0.75, y + 1.6, zn.pos[1] + zn.rayon * 0.75)),
+        actions: () => [{ id: 'analyser', texte: 'Prélever', icone: 'analyser' }], surAction: () => this.analyser(zone) });
+    }
+    // Matière des rochers : la lumière du soleil suffit, pas d'émission.
+    sc.traverse((o) => { if (o.isMesh && o.material?.name?.startsWith('palette-')) { o.material.emissiveIntensity = 0; o.material.metalness = 0; } });
+
+    // ----- Le vieux kino ensablé (accroche pour la suite) -----
+    const vk = fab.kino(), kp = monde.vieux_kino.pos; vk.position.set(kp[0], hauteur(kp[0], kp[1]) + 0.02, kp[1]); vk.rotation.set(0.7, 1.2, 0.3); vk.traverse((o) => { if (o.isMesh) o.castShadow = true; }); vk.userData.lentille.color.setRGB(0.1, 0.25, 0.25); sc.add(vk); vk.updateMatrixWorld(true);
+    this.ajouterInteractif({ id: 'vieux_kino', nom: T.noms.kino, objet3D: vk, position: vk.position.clone().setY(vk.position.y + 0.2), approche: { x: kp[0] + 0.9, z: kp[1] + 0.6 }, actions: () => [{ id: 'examiner', texte: 'Examiner', icone: 'examiner' }], surAction: () => this.partie.executer(T.vieux_kino) });
+    // ----- La porte, pour rentrer -----
+    this.ajouterInteractif({ id: 'porte', nom: T.noms.porte, objet3D: this.porte.groupe, contour: [this.porte.anneau], position: new THREE.Vector3(0, 2.8, 0), approche: { x: 0, z: 1.6 },
+      boite: new THREE.Box3(new THREE.Vector3(-3.2, 0, -0.7), new THREE.Vector3(3.2, 6, 0.7)),
+      actions: () => (etat.conteneurs >= 4 ? [{ id: 'traverser', texte: 'Traverser', icone: 'traverser' }] : [{ id: 'examiner', texte: 'Examiner', icone: 'examiner' }]),
+      surAction: (id) => (id === 'traverser' ? this.partie.evenement('evt:retour') : this.hud.pensee(T.porte_sans_calcaire)) });
+
+    // ----- Sable porté par le vent -----
+    this.sable = creerPoussiere({ nb: Math.round(520 * p.particules), boite: [70, 2.4, 70], couleur: 0xf3dcae, taille: 0.085, opacite: 0.55, vent: new THREE.Vector3(7.5, 0.0, 2.8), etire: 1.4, additif: false }); sc.add(this.sable);
+
+    // ----- Eli -----
+    app.chargement(0.85, 'Premiers pas');
+    this.joueur = new Joueur(gEli, { audio: this.audio, sol: 'sable' }); this.joueur.hauteurSol = (x, z) => hauteur(x, z); this.joueur.halo.intensity = 0; this.joueur.lampe.visible = false; sc.add(this.joueur.objet);
+    this.joueur.placer(monde.arrivee[0], monde.arrivee[1], monde.arrivee[2]);
+    this.boutonPrelever = bouton(T.bouton_prelever, { classe: 'bouton-terrain', icone: 'analyser', action: () => { if (this.libre) this.analyser(this._zoneSous()); } });
+    this.hud.racine.append(this.boutonPrelever);
+    this.calerCamera(); this._majObjectif(true);
+    moteur.rendu.compile(sc, this.camera);
+    app.chargement(1, 'Prêt');
+  }
+  _fanion(zone) {
+    const g = new THREE.Group(), ok = zone.type === 'calcaire';
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x2a2620 })); m.position.y = 0.75; g.add(m);
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), new THREE.MeshBasicMaterial({ color: ok ? 0x49c9c4 : 0xd9503c, side: THREE.DoubleSide })); d.position.set(0.26, 1.33, 0); g.add(d);
+    g.position.set(zone.pos[0] + 0.6, zone.y, zone.pos[1] - 0.6); g.visible = zone.faite || zone.testee; return g;
+  }
+  solEn(x, z) { return hauteur(x, z); }
+  pieceEn() { return { id: 'planete', zone: 'planete' }; }
+  pointSol(rayon) { this.rayon.ray.copy(rayon); const t = this.rayon.intersectObject(this.terrain, false)[0]; return t ? t.point : null; }
+  cheminVers(a, b) {
+    const d = Math.hypot(b.x, b.z);
+    if (d > monde.limite) { const k = monde.limite / d; b = { x: b.x * k, z: b.z * k }; if (!this._tropLoin || performance.now() - this._tropLoin > 20000) { this._tropLoin = performance.now(); this.hud.pensee(T.trop_loin); } }
+    // On découpe la ligne droite en petits pas, pour suivre le relief.
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 3)), pts = [];
+    for (let i = 1; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (Math.abs(x) < 3.6 && Math.abs(z) < 0.9 && !(i === n && Math.abs(z - 1.6) < 0.3)) continue; pts.push({ x, z }); }
+    return { points: pts.length ? pts : [{ x: b.x, z: b.z }] };
+  }
+  _zoneSous() { const j = this.joueur; return this.zones.find((z) => Math.hypot(j.x - z.pos[0], j.z - z.pos[1]) < z.rayon * 0.95) || null; }
+  _majObjectif(immediat = false) { if (this.partie.numero === 13) { const t = T.objectif.replace('{n}', this.partie.etat.conteneurs); this.partie.etat.objectif = t; this.hud.objectif(t, immediat); } }
+
+  /** Le test du calcaire, à l'endroit où se trouve Eli. zone = null : du sable ordinaire. */
+  async analyser(zone) {
+    if (this._enAnalyse) return; const etat = this.partie.etat;
+    if (zone?.faite) return void this.hud.pensee(T.zone_epuisee);
+    if (zone?.testee && zone.type !== 'calcaire') return void this.hud.pensee(T.zone_piege);
+    this._enAnalyse = true; this.verrouiller(true);
+    try {
+      const a = this.joueur.forcer('chute', { une_fois: true, fondu: 0.2 }); await attendre(600); if (a) a.paused = true;
+      const { jouerCalcaire } = await import('../minijeux/calcaire.js');
+      const r = await jouerCalcaire(this.app, zone ? zone.type : 'sable', T.analyses, { peutRemplir: etat.conteneurs < 4 });
+      if (a) { a.paused = false; a.timeScale = -0.8; await attendre(800); } this.joueur.forcer(null);
+      if (!zone) return;
+      if (r.rempli) {
+        zone.faite = true; zone.fanion.visible = true; etat.zonesFaites.push(zone.id); etat.conteneurs++;
+        this.hud.notif(`${T.conteneur} · ${etat.conteneurs} / 4`, 'Calcaire'); this._majObjectif();
+        if (etat.conteneurs >= 4) { if (!etat.inventaire.includes('calcaire')) etat.inventaire.push('calcaire'); this.partie.sauver(); this.partie.evenement('evt:conteneurs_pleins'); }
+        else this.partie.sauver();
+      } else if (zone.type !== 'calcaire' && !zone.testee && r.observe) { zone.testee = true; zone.fanion.visible = true; etat.zonesTestees.push(zone.id); this.partie.sauver(); }
+      this._majContours();
+    } finally { this._enAnalyse = false; this.verrouiller(false); }
+  }
+  async minijeu() { return false; }
+  async cinematique() { /* aucune cinématique propre à la planète dans la V1 */ }
+  appliquerEtat() {}
+  surEchec() { this.verrouiller(true); this.porte.fermer(this.audio); }
+  infosJournal() { return {}; }
+
+  entrer() {
+    U.uCoupeActif.value = 0; U.uCarteForce.value = 0;
+    this.audio.ambiance('planete'); this.audio.musique('planete', { fondu: 3 });
+    this.audio.preparer(['pas_sable', 'rafale', 'goutte', 'secouer', 'petillement']);
+    this._horizon = this.audio.boucle('horizon', { volume: 0, bus: 'effets' });
+    this.moteur.effet('chaleur', 1);
+    this.partie.attacher(this, this.hud).then(() => this._majObjectif(true));
+  }
+  maj(dt, t) {
+    this.majBase(dt, t);
+    const j = this.joueur;
+    this.porte.maj(dt, t);
+    // L'ombre du soleil suit Eli.
+    this.soleil.target.position.set(j.x, hauteur(j.x, j.z), j.z); this.soleil.position.copy(this.soleil.target.position).addScaledVector(this.dirSoleil, 130);
+    this.ciel.position.copy(this.camera.position);
+    this.sable.userData.maj(t, this.cam.cible, this.moteur.hauteur * this.moteur.densite);
+    this._horizon?.volume(borner(1 - Math.hypot(j.x, j.z) / 40, 0, 1) * 0.4, 0.4);
+    this.boutonPrelever.hidden = !this.libre || this.partie.numero > 13 && this.partie.etat.conteneurs >= 4;
+    // Quelques pensées sous le soleil.
+    this._tPensee -= dt; if (this._tPensee <= 0 && this.libre) { this._tPensee = 75 + Math.random() * 40; this.hud.pensee(T.pensees_chaleur[this._iPensee++ % T.pensees_chaleur.length]); }
+  }
+  sortir() { super.sortir(); this._horizon?.arreter(0.3); this.porte.liberer(); this.moteur.effet('chaleur', 0); }
+  liberer() { this.libererBase(); U.uCoupeActif.value = 1; }
+}

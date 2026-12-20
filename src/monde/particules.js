@@ -13,13 +13,13 @@ let _tex = null; const tex = () => _tex || (_tex = textureDouce());
  * Poussière en suspension (ou sable porté par le vent) : un nuage de points qui suit la caméra en se répétant.
  * @param vent vitesse du vent (vecteur) ; 0 pour de la poussière qui flotte.
  */
-export function creerPoussiere({ nb = 400, boite = [18, 4, 18], couleur = 0xbfa98a, taille = 0.05, opacite = 0.5, vent = new THREE.Vector3(0.05, 0.01, 0.03), etire = 0 } = {}) {
+export function creerPoussiere({ nb = 400, boite = [18, 4, 18], couleur = 0xbfa98a, taille = 0.05, opacite = 0.5, vent = new THREE.Vector3(0.05, 0.01, 0.03), etire = 0, additif = true } = {}) {
   const R = alea(11), pos = new Float32Array(nb * 3), al = new Float32Array(nb);
   for (let i = 0; i < nb; i++) { pos.set([R(), R(), R()], i * 3); al[i] = R(); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aAlea', new THREE.BufferAttribute(al, 1));
   const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTemps: { value: 0 }, uCentre: { value: new THREE.Vector3() }, uBoite: { value: new THREE.Vector3(...boite) }, uVent: { value: vent }, uTaille: { value: taille }, uCouleur: { value: new THREE.Color(couleur) }, uOpacite: { value: opacite }, uCarte: { value: tex() }, uEchelle: { value: 600 }, uEtire: { value: etire } },
+    transparent: true, depthWrite: false, blending: additif ? THREE.AdditiveBlending : THREE.NormalBlending,
+    uniforms: { uAdd: { value: additif ? 1 : 0 }, uTemps: { value: 0 }, uCentre: { value: new THREE.Vector3() }, uBoite: { value: new THREE.Vector3(...boite) }, uVent: { value: vent }, uTaille: { value: taille }, uCouleur: { value: new THREE.Color(couleur) }, uOpacite: { value: opacite }, uCarte: { value: tex() }, uEchelle: { value: 600 }, uEtire: { value: etire } },
     vertexShader: /* glsl */`
       attribute float aAlea; uniform float uTemps, uTaille, uEchelle, uEtire; uniform vec3 uCentre, uBoite, uVent; varying float vA;
       void main(){
@@ -32,8 +32,8 @@ export function creerPoussiere({ nb = 400, boite = [18, 4, 18], couleur = 0xbfa9
         vA = bord * (0.35 + 0.65 * aAlea);
         gl_PointSize = uTaille * (0.5 + aAlea) * uEchelle / max(-mv.z, 0.5) * (1.0 + uEtire);
       }`,
-    fragmentShader: /* glsl */`uniform sampler2D uCarte; uniform vec3 uCouleur; uniform float uOpacite, uEtire; varying float vA;
-      void main(){ vec2 q = gl_PointCoord; q.y = (q.y - 0.5) * (1.0 + uEtire * 3.0) + 0.5; if (q.y < 0.0 || q.y > 1.0) discard; float a = texture2D(uCarte, q).a * vA * uOpacite; gl_FragColor = vec4(uCouleur * a, a); }`,
+    fragmentShader: /* glsl */`uniform sampler2D uCarte; uniform vec3 uCouleur; uniform float uOpacite, uEtire, uAdd; varying float vA;
+      void main(){ vec2 q = gl_PointCoord; q.y = (q.y - 0.5) * (1.0 + uEtire * 3.0) + 0.5; if (q.y < 0.0 || q.y > 1.0) discard; float a = texture2D(uCarte, q).a * vA * uOpacite; gl_FragColor = vec4(uCouleur * mix(1.0, a, uAdd), a); }`,
   });
   const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 5;
   p.userData.maj = (t, centre, hauteurEcran) => { m.uniforms.uTemps.value = t; m.uniforms.uCentre.value.copy(centre); m.uniforms.uEchelle.value = hauteurEcran * 0.9; };

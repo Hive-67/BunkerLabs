@@ -49,18 +49,26 @@ const app = {
   async aller(nom, options = {}) {
     if (app._enTransition) return; app._enTransition = true;
     try {
-      await app.fondu(true, { blanc: !!options.blanc, duree: options.duree ?? 700 });
+      const vortex = options.transition === 'vortex';
+      await app.fondu(true, { blanc: vortex || !!options.blanc, duree: options.duree ?? (vortex ? 350 : 700) });
       const ancienne = app.scene;
       moteur.definirScene(null);
       ancienne?.liberer?.();
       audio.silence();
+      if (vortex) {
+        // Le court tunnel entre les deux portes, puis un éclair blanc.
+        const { creer } = await import('./scenes/vortex.js'); const tunnel = await creer(app);
+        moteur.definirScene(tunnel); await app.fondu(false, { blanc: true, duree: 250 });
+        await attendre(2400);
+        await app.fondu(true, { blanc: true, duree: 350 }); moteur.definirScene(null); tunnel.liberer();
+      }
       for (const k of ['trouble', 'chaleur', 'desat', 'pouls']) moteur.effet(k, 0);
       const module = await SCENES[nom]();
       app.scene = await module.creer(app, options);
       moteur.definirScene(app.scene);
       app.chargement(null);
       await attendre(60);
-      await app.fondu(false, { blanc: !!options.blanc, duree: options.dureeRetour ?? 900 });
+      await app.fondu(false, { blanc: vortex || !!options.blanc, duree: options.dureeRetour ?? 900 });
     } catch (e) {
       console.error('Changement de scène impossible :', e);
       app.chargement(null);

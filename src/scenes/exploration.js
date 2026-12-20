@@ -173,10 +173,13 @@ export class Exploration {
   }
   /** Déplace la caméra de cinématique en douceur entre deux poses. */
   async travelling(de, vers, duree, { fov = 34, lisse = true } = {}) {
-    const t0 = this.moteur.temps; this.camCine = { pos: de.pos.clone(), cible: de.cible.clone(), fov: de.fov || fov };
-    while (this.vivante) {
-      let k = (this.moteur.temps - t0) / duree; if (k >= 1) k = 1; const e = lisse ? k * k * (3 - 2 * k) : k;
-      this.camCine.pos.lerpVectors(de.pos, vers.pos, e); this.camCine.cible.lerpVectors(de.cible, vers.cible, e); this.camCine.fov = (de.fov || fov) + ((vers.fov || fov) - (de.fov || fov)) * e;
+    // Un seul mouvement de caméra à la fois : un nouveau remplace le précédent. Le temps est le temps réel,
+    // pour rester calé sur le son même si l'appareil est lent.
+    const moi = (this._idTravelling = (this._idTravelling || 0) + 1), t0 = performance.now(), cine = { pos: de.pos.clone(), cible: de.cible.clone(), fov: de.fov || fov };
+    this.camCine = cine;
+    while (this.vivante && this._idTravelling === moi && this.camCine === cine) {
+      let k = (performance.now() - t0) / (duree * 1000); if (k >= 1) k = 1; const e = lisse ? k * k * (3 - 2 * k) : k;
+      cine.pos.lerpVectors(de.pos, vers.pos, e); cine.cible.lerpVectors(de.cible, vers.cible, e); cine.fov = (de.fov || fov) + ((vers.fov || fov) - (de.fov || fov)) * e;
       if (k >= 1) break; await attendre(16);
     }
   }
