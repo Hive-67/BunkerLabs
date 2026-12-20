@@ -97,7 +97,7 @@ Profil mobile : fenêtre de 844 × 390, densité de pixels 2 (ramenée à 1,5 pa
 - Les sons synthétisés sont corrects pour les portes, l'alarme et le vent. La toux et le ventre qui gargouille sont les moins convaincants.
 - Sur iPhone, secouer le téléphone demande une autorisation : un bouton apparaît au bon moment, et le glissement gauche-droite marche sans elle.
 - Le jeu n'a été essayé que dans Chromium. Safari et Firefox restent à essayer.
-- Le plein écran garde le bandeau BunkerLabs (règle du labo).
+- Sur iPhone, le navigateur ne permet pas le plein écran : il faut ajouter le jeu à l'écran d'accueil.
 
 ## Idées pour la V2
 

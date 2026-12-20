@@ -5,7 +5,7 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 ## Le projet
 
 1. **Le jeu vit sur la branche `hive-destiny` de BunkerLabs**, pas dans un nouveau dépôt. C'est ce que Hive a demandé. L'ancien prototype a été retiré ; il reste dans l'historique (lot 1).
-2. **Le bandeau BunkerLabs est gardé en haut et en bas.** Les règles du labo l'imposent. Il prend environ 50 pixels de haut sur un téléphone. Le jeu occupe tout l'espace entre les deux.
+2. **Le bandeau BunkerLabs ne s'affiche qu'au menu de démarrage, en haut.** Au départ il était gardé en haut et en bas, comme le veulent les règles du labo. Hive a demandé le 20 décembre 2026 de retirer celui du bas et de cacher celui du haut pendant le jeu : sur un téléphone, il prenait 50 pixels de haut. Son code reste dans la page.
 3. **Les copies de `REGLES.md`, `bandeau.html` et `boite-aux-lettres/` ont été retirées de cette branche.** Elles venaient de `main` et pouvaient vieillir. Les règles se lisent sur `main`.
 4. **Netlify construit le site** grâce à `netlify.toml` (`npm run build`, dossier `dist`). Le fichier `index.html` est bien à la racine, comme le veulent les règles.
 
@@ -41,4 +41,5 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 26. **Les souvenirs sont des silhouettes dessinées**, désaturées, sans visage. Aucun acteur n'est représenté.
 27. **L'intro dure environ 90 secondes.** Le bouton « Passer » apparaît à partir de la deuxième partie. Toucher l'écran accélère le texte.
 28. **Sauvegarde** : au début de chaque étape, et après chaque objet pris. « Continuer » replace Eli au point de départ de l'étape.
+30. **Plein écran** : un bouton au lanceur, un dans le jeu, un dans le menu de pause. L'iPhone ne permet pas le plein écran dans le navigateur : le jeu explique alors comment l'ajouter à l'écran d'accueil, où il s'ouvre sans barres.
 29. **Mode debug** : `?debug` dans l'adresse, ou taper « kino » au clavier, ou cinq touchers rapides dans le coin en haut à gauche.

@@ -70,6 +70,30 @@ export function reglageCurseur(nom, aide, { min = 0, max = 1, pas = 0.05, format
   return el('div.reglage', null, [el('div.nom', null, [nom, aide ? el('small', { texte: aide }) : null]), el('div.curseur', null, [entree, sortie])]);
 }
 
+/** Vrai si le navigateur sait mettre la page en plein écran (l'iPhone ne le permet pas). */
+export const pleinEcranPossible = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+export const enPleinEcran = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+/** Met le jeu en plein écran, ou en sort. Si le navigateur ne le permet pas, explique comment faire autrement. */
+export async function basculerPleinEcran(app) {
+  const d = document.documentElement;
+  if (!pleinEcranPossible()) { await informer(app, { titre: 'Plein écran', texte: 'Ton navigateur ne permet pas le plein écran ici. Sur iPhone : touche Partager, puis « Sur l\'écran d\'accueil ». Le jeu s\'ouvrira alors sans les barres du navigateur.' }); return false; }
+  try {
+    if (enPleinEcran()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { await (d.requestFullscreen || d.webkitRequestFullscreen).call(d); screen.orientation?.lock?.('landscape').catch(() => {}); }
+  } catch { /* refusé par le navigateur : on ne fait rien */ }
+  return enPleinEcran();
+}
+/** Petite fenêtre d'information, avec un seul bouton. */
+export function informer(app, { titre, texte, bouton: libelle = 'Compris' }) {
+  return new Promise((res) => {
+    let fermer;
+    const e = el('div.ecran.voile', { role: 'dialog', 'aria-modal': 'true' }, [el('div.panneau.fenetre.petite', null, [
+      el('h2.titre-ecran', { texte: titre }), el('div.filet'), el('p', { texte }), el('div.actions', null, [bouton(libelle, { classe: 'centre', action: () => fermer().then(res) })]),
+    ])]);
+    fermer = montrer(app.racine, e, app.audio);
+  });
+}
+
 /** Petite fenêtre de confirmation. Résout true ou false. */
 export function confirmer(app, { titre, texte, oui = 'Oui', non = 'Annuler', danger = false }) {
   return new Promise((res) => {

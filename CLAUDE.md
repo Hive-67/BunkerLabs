@@ -6,7 +6,7 @@ Ce fichier est lu au début de chaque session de travail sur la branche `hive-de
 
 1. Ce projet vit dans le dépôt Hive-67/BunkerLabs, sur la branche **`hive-destiny`**. Lis `REGLES.md` sur la branche **`main`** et applique-le : il passe avant ce fichier.
 2. Chaque envoi sur `hive-destiny` est un **lot**. Avant d'envoyer : ajoute le lot en haut du bloc `bl-lots` de `index.html` (numéro + 1, prénom, date, une phrase simple), garde les dix derniers. Message de l'envoi : `lot N · Prénom · ce qui change`.
-3. Le **bandeau BunkerLabs** de `index.html` ne se retire pas.
+3. Le **bandeau BunkerLabs** reste dans `index.html`, mais ne s'affiche qu'au menu de démarrage, en haut. Celui du bas est caché. C'est une décision de Hive pour ce jeu (20 décembre 2026) : ne le remets pas pendant le jeu, ne retire pas son code.
 4. Jamais de clé, de mot de passe ni de jeton dans un fichier.
 5. Après un envoi : une phrase sur ce qui a été poussé, le numéro de lot, et l'adresse https://hive-destiny--atelie-staff.netlify.app.
 

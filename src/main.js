@@ -68,6 +68,7 @@ const app = {
       for (const k of ['trouble', 'chaleur', 'desat', 'pouls']) moteur.effet(k, 0);
       const module = await SCENES[nom]();
       app.scene = await module.creer(app, options);
+      document.body.classList.toggle('en-jeu', nom !== 'lanceur'); // le bandeau BunkerLabs ne se montre qu'au lanceur
       moteur.definirScene(app.scene);
       app.chargement(null);
       await attendre(60);

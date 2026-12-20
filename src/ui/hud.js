@@ -2,7 +2,7 @@
 // écrans des consoles, souvenirs, journal, pause.
 import './hud.css';
 import { el, attendre, Emetteur, formatDuree, borner } from '../noyau/outils.js';
-import { bouton, montrer, ICONES, confirmer } from './kit.js';
+import { bouton, montrer, ICONES, confirmer, basculerPleinEcran } from './kit.js';
 import { texteEnGlyphes, glyphesHasard } from './glyphes.js';
 import { DECORS } from './decors.js';
 import { ouvrirReglages } from './reglages-ui.js';
@@ -20,6 +20,7 @@ export class Hud extends Emetteur {
     this.ePensee = el('div.hud-pensee', { 'aria-live': 'polite' });
     this.eTuto = el('div.hud-tuto'); this.eNotifs = el('div.hud-notifs');
     this.eBoutons = el('div.hud-boutons', null, [
+      bouton('', { classe: 'rond', icone: 'plein', titre: 'Plein écran', action: () => basculerPleinEcran(app) }),
       bouton('', { classe: 'rond', icone: 'pause', titre: 'Pause', action: () => this.emettre('pause') }),
       bouton('', { classe: 'rond', icone: 'journal', titre: 'Journal', action: () => this.emettre('journal') }),
       bouton('', { classe: 'rond', icone: 'centrer', titre: 'Recentrer sur Eli', action: () => this.emettre('centrer') }),
@@ -321,7 +322,7 @@ export class Hud extends Emetteur {
         el('h2.titre-ecran', { texte: 'Pause', style: { textAlign: 'center' } }), el('div.filet'),
         bouton('Reprendre', { action: () => finir('reprendre') }),
         bouton('Réglages', { action: () => ouvrirReglages(this.app) }),
-        bouton('Plein écran', { icone: 'plein', action: () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen?.(); else d.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}); } }),
+        bouton('Plein écran', { icone: 'plein', action: () => basculerPleinEcran(this.app) }),
         bouton('Retour au lanceur', { classe: 'secondaire', action: async () => { if (await confirmer(this.app, { titre: 'Quitter', texte: 'Ta partie est sauvegardée au début de l\'étape en cours.', oui: 'Quitter', non: 'Rester' })) finir('quitter'); } }),
       ])]);
       fermer = montrer(this.app.racine, ecran, this.audio);

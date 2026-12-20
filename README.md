@@ -24,6 +24,7 @@ Le jeu se joue en paysage.
 | Déplacer la vue | Glisser un doigt | ZQSD ou flèches |
 | Recentrer | Bouton en bas à droite | Espace |
 | Journal, pause | Boutons en bas à droite | J, Échap |
+| Plein écran | Bouton en haut à droite du menu, puis en bas à droite en jeu | Idem |
 
 ## Lancer en local
 

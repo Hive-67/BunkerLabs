@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { el, attendre } from '../noyau/outils.js';
 import { Sauvegarde } from '../noyau/sauvegarde.js';
 import { creerDestinee, fabriquerCiel, etoilesVives } from '../monde/espace.js';
-import { bouton, montrer, confirmer } from '../ui/kit.js';
+import { bouton, montrer, confirmer, basculerPleinEcran } from '../ui/kit.js';
 import { ouvrirReglages } from '../ui/reglages-ui.js';
 import { texteEnGlyphes } from '../ui/glyphes.js';
 
@@ -39,6 +39,7 @@ export async function creer(app) {
     el('div.balayage'),
     el('div.tete', null, [amorce, el('h1', { 'aria-label': 'DESTINÉ' }, lettres), chapitre]),
     menu,
+    bouton('Plein écran', { classe: 'plein-ecran', icone: 'plein', action: () => basculerPleinEcran(app) }),
     el('div.pied', { html: 'Jeu de fan, gratuit, sans lien officiel<br>Suite imaginée de Stargate Universe' }),
   ]);
 

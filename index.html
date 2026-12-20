@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05080c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DESTINÉ">
 <meta name="description" content="DESTINÉ, un jeu de fan qui fait suite à Stargate Universe. Chapitre 1 : le réveil.">
 <title>DESTINÉ</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2305080c'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffb454' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%236fe3e1' opacity='.55'/%3E%3C/svg%3E">
@@ -15,6 +19,9 @@ body{display:flex;flex-direction:column;height:100dvh;font-family:system-ui,-app
 #rendu{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #chargement{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 60%,#0c1620 0,#05080c 70%);z-index:40;transition:opacity .8s}
 #chargement.parti{opacity:0;pointer-events:none}
+/* Bandeau BunkerLabs : celui du bas est retiré, celui du haut ne s'affiche qu'au menu de démarrage (demande de Hive). */
+#jeu ~ .bl-bandeau{display:none}
+body.en-jeu > .bl-bandeau{display:none}
 #chargement .anneau{width:64px;height:64px;border-radius:50%;border:2px solid #ffb45433;border-top-color:#ffb454;animation:tourne 1.4s linear infinite}
 #chargement .nom{font-weight:300;letter-spacing:.6em;text-indent:.6em;font-size:18px;color:#ffd9a0}
 #chargement .barre{width:min(280px,60vw);height:2px;background:#ffb45426;overflow:hidden}
@@ -42,6 +49,12 @@ body{display:flex;flex-direction:column;height:100dvh;font-family:system-ui,-app
 {
  "branche": "hive-destiny",
  "lots": [
+  {
+   "lot": 5,
+   "qui": "Hive",
+   "date": "20/12/2026",
+   "quoi": "Le bandeau ne s'affiche plus qu'au menu de démarrage, en haut. Un bouton met le jeu en plein écran."
+  },
   {
    "lot": 4,
    "qui": "Hive",
