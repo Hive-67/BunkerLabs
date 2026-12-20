@@ -1,0 +1,247 @@
+/* ==========================================================================
+   Thème « qamar » — RUNNER//FEED
+   Tiré de la branche qamar (index.html).
+   Style : HUD gaming, sombre, angles coupés, jaune acide, rouge et cyan,
+   titres condensés en capitales, quadrillage et lignes de balayage.
+
+   Utilisation :
+     <link rel="stylesheet" href="theme-qamar.css">
+     <body class="th-page">            → thème sombre (par défaut)
+     <html data-theme="light">          → variante claire (prévue par qamar)
+   Les variables portent les mêmes noms dans theme-kiddy.css et
+   theme-atchoum.css : on change de fichier, le HTML ne bouge pas.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Couleurs ---------- */
+  --couleur-fond: #0c0e0a;
+  --couleur-fond-2: #12140f;
+  --couleur-surface: #171a13;
+  --couleur-surface-2: #1e2218;
+  --couleur-texte: #f2efe2;          /* « papier » */
+  --couleur-texte-doux: #c9c6b4;
+  --couleur-texte-discret: #9a9c8c;
+  --couleur-bordure: rgba(242, 239, 226, .16);
+  --couleur-bordure-forte: rgba(242, 239, 226, .42);
+  --couleur-accent: #c9f31d;         /* jaune acide */
+  --couleur-accent-2: #12c6ec;       /* cyan */
+  --couleur-accent-texte: #c9f31d;   /* accent lisible en texte sur le fond */
+  --couleur-sur-accent: #101208;     /* encre posée sur l'accent */
+  --couleur-alerte: #ff2b1d;         /* rouge « direct », ticker */
+  --couleur-sur-alerte: #ffffff;
+  --couleur-inverse-fond: #f2efe2;   /* blocs inversés (Dossier) */
+  --couleur-inverse-texte: #101208;
+
+  /* Catégories : actus, tests, esport, matériel, vidéos */
+  --couleur-cat-1: #c9f31d;
+  --couleur-cat-2: #12c6ec;
+  --couleur-cat-3: #ff2b1d;
+  --couleur-cat-4: #7c5cff;
+  --couleur-cat-5: #ffb300;
+  --hachures: repeating-linear-gradient(-45deg, transparent 0 14px, rgba(0, 0, 0, .16) 14px 16px);
+  --degrade-cat-1: var(--hachures), #c9f31d;
+  --degrade-cat-2: var(--hachures), #12c6ec;
+  --degrade-cat-3: var(--hachures), #ff2b1d;
+  --degrade-cat-4: var(--hachures), #7c5cff;
+  --degrade-cat-5: var(--hachures), #ffb300;
+  --degrade-accent: #c9f31d;
+  --voile-image: linear-gradient(0deg, rgba(8, 10, 6, .88) 0%, rgba(8, 10, 6, .25) 55%, transparent 78%);
+  --fond-entete: rgba(12, 14, 10, .92);
+  --texture-fond:
+    linear-gradient(var(--couleur-bordure) 1px, transparent 1px),
+    linear-gradient(90deg, var(--couleur-bordure) 1px, transparent 1px);
+  --taille-texture: 72px 72px;
+
+  /* ---------- Polices ---------- */
+  --police-titre: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --police-texte: "Barlow", system-ui, sans-serif;
+  --police-etiquette: "IBM Plex Mono", ui-monospace, monospace;
+  --graisse-titre: 800;
+  --graisse-texte: 400;
+  --casse-titre: uppercase;
+  --interlettre-titre: .01em;
+  --interlettre-etiquette: .16em;
+  --casse-etiquette: uppercase;
+  --taille-texte: 16px;
+  --taille-etiquette: 10.5px;
+  --taille-titre-une: clamp(52px, 10.5vw, 118px);
+  --taille-titre-section: clamp(38px, 6vw, 64px);
+  --taille-titre-carte: 30px;
+  --interligne-titre: .88;
+  --interligne-texte: 1.55;
+
+  /* ---------- Rayons et formes ---------- */
+  /* qamar n'arrondit rien : il coupe les coins en biseau (clip-path). */
+  --rayon-carte: 0;
+  --rayon-media: 0;
+  --rayon-bouton: 0;
+  --rayon-pastille: 0;
+  --rayon-grand: 0;
+  --coupe-carte: 22px;
+  --coupe-bouton: 14px;
+  --coupe-pastille: 9px;
+  --forme-carte: polygon(0 0, calc(100% - var(--coupe-carte)) 0, 100% var(--coupe-carte), 100% 100%, var(--coupe-carte) 100%, 0 calc(100% - var(--coupe-carte)));
+  --forme-bouton: polygon(0 0, calc(100% - var(--coupe-bouton)) 0, 100% var(--coupe-bouton), 100% 100%, var(--coupe-bouton) 100%, 0 calc(100% - var(--coupe-bouton)));
+  --forme-pastille: polygon(0 0, calc(100% - var(--coupe-pastille)) 0, 100% var(--coupe-pastille), 100% 100%, var(--coupe-pastille) 100%, 0 calc(100% - var(--coupe-pastille)));
+
+  /* ---------- Bordures ---------- */
+  --bordure-carte: 1.5px solid var(--couleur-bordure-forte);
+  --bordure-carte-gauche: var(--bordure-carte);
+  --bordure-carte-survol: var(--couleur-texte);
+  --bordure-section: 2px solid var(--couleur-texte);
+
+  /* ---------- Ombres et lueurs ---------- */
+  /* Pas d'ombres portées : le relief vient des traits et du décalage au survol. */
+  --ombre-carte: none;
+  --ombre-carte-survol: none;
+  --ombre-bouton: none;
+  --ombre-flottante: none;
+  --lueur-accent: 0 0 0 3px rgba(201, 243, 29, .22);
+  --lueur-texte: none;
+  --flou-verre: blur(10px);
+
+  /* ---------- Mouvement ---------- */
+  --duree-rapide: .12s;
+  --duree: .15s;
+  --duree-entree: .28s;
+  --courbe: ease;
+  --courbe-entree: cubic-bezier(.2, .9, .25, 1);
+  --survol-carte: translate(-3px, -3px);
+  --zoom-media: scale(1.045);
+  --appui: translateY(2px);
+
+  /* ---------- Mise en page ---------- */
+  --largeur-max: 1280px;
+  --marge-page: clamp(20px, 3vw, 40px);
+  --ecart-grille: 22px;
+  --largeur-carte-min: 300px;
+}
+
+/* Variante claire, reprise du bouton « thème » de qamar */
+html[data-theme="light"] {
+  color-scheme: light;
+  --couleur-fond: #f2efe2;
+  --couleur-fond-2: #e9e5d3;
+  --couleur-surface: #fbf9ef;
+  --couleur-surface-2: #efeccb;
+  --couleur-texte: #14160e;
+  --couleur-texte-doux: #33361f;
+  --couleur-texte-discret: #5c5e4c;
+  --couleur-bordure: rgba(16, 18, 8, .18);
+  --couleur-bordure-forte: rgba(16, 18, 8, .45);
+  --couleur-accent-texte: #5d7d00;   /* l'acide pur est illisible sur fond clair */
+  --couleur-inverse-fond: #101208;
+  --couleur-inverse-texte: #f2efe2;
+  --fond-entete: rgba(242, 239, 226, .94);
+}
+
+/* ==========================================================================
+   Composants de base (facultatifs) — mêmes classes dans les 3 thèmes
+   ========================================================================== */
+/* Les 3 maquettes d'origine comptent bordures et marges dans la taille des blocs */
+.th-page, .th-page *, .th-page *::before, .th-page *::after { box-sizing: border-box; }
+
+.th-page {
+  margin: 0;
+  background-color: var(--couleur-fond);
+  background-image: var(--texture-fond);
+  background-size: var(--taille-texture);
+  color: var(--couleur-texte);
+  font: var(--graisse-texte) var(--taille-texte) / var(--interligne-texte) var(--police-texte);
+}
+/* lignes de balayage façon écran */
+.th-page::after {
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .14) 0 1px, transparent 1px 4px);
+  mix-blend-mode: multiply; opacity: .35;
+}
+.th-conteneur { max-width: var(--largeur-max); margin: 0 auto; padding: 0 var(--marge-page); }
+
+.th-etiquette {
+  font-family: var(--police-etiquette); font-size: var(--taille-etiquette); font-weight: 600;
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  color: var(--couleur-texte-discret);
+}
+.th-titre-une, .th-titre, .th-carte__titre {
+  font-family: var(--police-titre); font-weight: var(--graisse-titre);
+  text-transform: var(--casse-titre); letter-spacing: var(--interlettre-titre);
+  line-height: var(--interligne-titre); margin: 0;
+}
+.th-titre-une { font-size: var(--taille-titre-une); }
+.th-titre-une em { font-style: normal; background: var(--couleur-accent); color: var(--couleur-sur-accent); padding: 0 .12em; }
+.th-titre { font-size: var(--taille-titre-section); }
+
+.th-grille { display: grid; gap: var(--ecart-grille); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--largeur-carte-min)), 1fr)); }
+
+.th-carte {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--couleur-surface); color: inherit;
+  border: var(--bordure-carte); border-left: var(--bordure-carte-gauche);
+  border-radius: var(--rayon-carte); clip-path: var(--forme-carte);
+  box-shadow: var(--ombre-carte);
+  transition: transform var(--duree) var(--courbe), border-color var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+}
+.th-carte:hover { transform: var(--survol-carte); border-color: var(--bordure-carte-survol); box-shadow: var(--ombre-carte-survol); }
+.th-carte__media { aspect-ratio: 16 / 9; background: var(--degrade-cat-1); border-radius: var(--rayon-media); overflow: hidden; }
+.th-carte__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--courbe); }
+.th-carte:hover .th-carte__media img { transform: var(--zoom-media); }
+.th-carte__corps { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.th-carte__titre { font-size: var(--taille-titre-carte); line-height: .98; font-weight: 700; }
+.th-carte__texte { margin: 0; color: var(--couleur-texte-doux); }
+.th-carte__meta { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--couleur-bordure-forte); }
+
+.th-bouton {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 24px;
+  border: 0; cursor: pointer; text-decoration: none;
+  font: 700 21px/1 var(--police-titre); letter-spacing: .09em; text-transform: uppercase;
+  background: var(--degrade-accent); color: var(--couleur-sur-accent);
+  border-radius: var(--rayon-bouton); clip-path: var(--forme-bouton); box-shadow: var(--ombre-bouton);
+  transition: transform var(--duree-rapide) var(--courbe), background var(--duree-rapide) var(--courbe), color var(--duree-rapide) var(--courbe);
+}
+.th-bouton:hover { background: var(--couleur-texte); color: var(--couleur-fond); }
+.th-bouton:active { transform: var(--appui); }
+.th-bouton--secondaire { background: transparent; color: var(--couleur-texte); box-shadow: inset 0 0 0 2px var(--couleur-texte); }
+.th-bouton--secondaire:hover { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); box-shadow: none; }
+
+.th-pastille {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
+  font: 600 var(--taille-etiquette) / 1.2 var(--police-etiquette);
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  background: transparent; color: var(--couleur-texte-doux); box-shadow: inset 0 0 0 1px var(--couleur-bordure-forte);
+  border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+}
+.th-pastille--accent { background: var(--couleur-accent); color: var(--couleur-sur-accent); box-shadow: none; }
+.th-pastille--alerte { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); box-shadow: none; }
+
+.th-filtre {
+  min-height: 44px; padding: 8px 16px; cursor: pointer;
+  font: 700 19px/1 var(--police-titre); letter-spacing: .09em; text-transform: uppercase;
+  background: transparent; color: var(--couleur-texte); border: 1.5px solid var(--couleur-bordure-forte);
+  border-radius: var(--rayon-pastille); clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+}
+.th-filtre[aria-pressed="true"] { background: var(--couleur-texte); color: var(--couleur-fond); border-color: var(--couleur-texte); }
+
+.th-point-direct {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--couleur-accent); box-shadow: var(--lueur-accent);
+  animation: th-pulse 1.8s infinite;
+}
+@keyframes th-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* Effet « glitch » du gros titre de qamar : ajouter la classe th-glitch */
+.th-glitch { animation: th-glitch 5s steps(1) infinite; }
+@keyframes th-glitch {
+  0%, 93%, 100% { text-shadow: none; transform: none; }
+  94% { text-shadow: 4px 0 var(--couleur-alerte), -4px 0 var(--couleur-accent-2); transform: translateX(2px); }
+  96% { text-shadow: -5px 0 var(--couleur-alerte), 5px 0 var(--couleur-accent-2); transform: translateX(-3px) skewX(-2deg); }
+  98% { text-shadow: 3px 0 var(--couleur-accent-2), -3px 0 var(--couleur-alerte); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-point-direct, .th-glitch { animation: none; }
+  .th-carte, .th-carte__media img, .th-bouton { transition: none; }
+}
