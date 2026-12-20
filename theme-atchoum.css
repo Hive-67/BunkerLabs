@@ -1,0 +1,195 @@
+/* ==========================================================================
+   Thème « atchoum » — Bunker News
+   Tiré de la branche Atchoum (parties/votre-source.html).
+   Style : éditorial minimaliste et clair, fond crème, cartes blanches très
+   arrondies, titres en serif (Fraunces) avec un mot en italique violet,
+   boutons « pilule », dégradés pastel en guise d'images. Format téléphone.
+
+   Utilisation :
+     <link rel="stylesheet" href="theme-atchoum.css">
+     <body class="th-page">
+   Note : l'original demande la police Fraunces sans jamais la charger
+   (le navigateur affiche Georgia ou Times à la place). Ce thème la charge.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400..800&display=swap");
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Couleurs ---------- */
+  --couleur-fond: #f6f4ef;           /* crème */
+  --couleur-fond-2: #fffdf8;
+  --couleur-surface: #ffffff;
+  --couleur-surface-2: #f6f4ef;
+  --couleur-texte: #17141f;          /* encre presque noire, violacée */
+  --couleur-texte-doux: #5d586e;
+  --couleur-texte-discret: #736d80;  /* d'origine #8a8496 : trop pâle sur blanc (3,6:1), foncé pour la lisibilité */
+  --couleur-bordure: #ece7db;
+  --couleur-bordure-forte: #ddd6c9;
+  --couleur-accent: #6d28d9;         /* violet */
+  --couleur-accent-2: #a855f7;
+  --couleur-accent-texte: #6d28d9;
+  --couleur-sur-accent: #ffffff;
+  --couleur-alerte: #17141f;         /* pas de rouge : l'élément « actif » est noir */
+  --couleur-sur-alerte: #f6f4ef;
+  --couleur-inverse-fond: #17141f;
+  --couleur-inverse-texte: #f6f4ef;
+  --couleur-etiquette-fond: #f1ebff; /* pastille violette pâle */
+  --couleur-etiquette-texte: #5b21b6;
+
+  /* Catégories : à la une, tests, esport, matériel, sorties */
+  --couleur-cat-1: #6d28d9;
+  --couleur-cat-2: #a855f7;
+  --couleur-cat-3: #6366f1;
+  --couleur-cat-4: #9333ea;
+  --couleur-cat-5: #0ea5e9;
+  --degrade-cat-1: linear-gradient(140deg, #c4b5fd, #6d28d9 58%, #1e1b2e);
+  --degrade-cat-2: linear-gradient(140deg, #f0abfc, #a855f7);
+  --degrade-cat-3: linear-gradient(140deg, #67e8f9, #6366f1);
+  --degrade-cat-4: linear-gradient(140deg, #fda4af, #9333ea);
+  --degrade-cat-5: linear-gradient(140deg, #86efac, #0ea5e9);
+  --degrade-accent: #17141f;         /* le bouton principal est noir, pas violet */
+  --voile-image: linear-gradient(0deg, rgba(23, 20, 31, .55), transparent 60%);
+  --fond-entete: rgba(246, 244, 239, .92);
+  --texture-fond: none;
+  --taille-texture: auto;
+
+  /* ---------- Polices ---------- */
+  --police-titre: "Fraunces", Georgia, "Times New Roman", serif;
+  --police-texte: "Avenir Next", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --police-etiquette: var(--police-texte);
+  --graisse-titre: 560;
+  --graisse-texte: 400;
+  --casse-titre: none;
+  --interlettre-titre: -.03em;
+  --interlettre-etiquette: .14em;
+  --casse-etiquette: uppercase;
+  --taille-texte: 13.5px;
+  --taille-etiquette: 11px;
+  --taille-titre-une: 42px;
+  --taille-titre-section: 24px;
+  --taille-titre-carte: 24px;
+  --interligne-titre: .98;
+  --interligne-texte: 1.55;
+
+  /* ---------- Rayons et formes ---------- */
+  --rayon-carte: 24px;               /* carte « à la une » ; les lignes : 20px */
+  --rayon-media: 17px;               /* vignettes des lignes : 15px */
+  --rayon-bouton: 999px;
+  --rayon-pastille: 999px;
+  --rayon-grand: 24px;
+  --forme-carte: none;
+  --forme-bouton: none;
+  --forme-pastille: none;
+
+  /* ---------- Bordures ---------- */
+  --bordure-carte: 1px solid var(--couleur-bordure);
+  --bordure-carte-gauche: var(--bordure-carte);
+  --bordure-carte-survol: var(--couleur-bordure-forte);
+  --bordure-section: 1px solid var(--couleur-bordure);
+
+  /* ---------- Ombres et lueurs ---------- */
+  /* Design « à plat » : aucune ombre dans l'original, seulement des filets. */
+  --ombre-carte: none;
+  --ombre-carte-survol: none;
+  --ombre-bouton: none;
+  --ombre-flottante: none;
+  --lueur-accent: none;
+  --lueur-texte: none;
+  --flou-verre: none;
+
+  /* ---------- Mouvement ---------- */
+  /* L'original n'a aucune animation ni transition. */
+  --duree-rapide: 0s;
+  --duree: 0s;
+  --duree-entree: 0s;
+  --courbe: ease;
+  --courbe-entree: ease;
+  --survol-carte: none;
+  --zoom-media: none;
+  --appui: none;
+
+  /* ---------- Mise en page ---------- */
+  --largeur-max: 430px;              /* colonne de téléphone, centrée */
+  --marge-page: 18px;
+  --ecart-grille: 12px;
+  --largeur-carte-min: 100%;
+}
+
+/* ==========================================================================
+   Composants de base (facultatifs) — mêmes classes dans les 3 thèmes
+   ========================================================================== */
+/* Les 3 maquettes d'origine comptent bordures et marges dans la taille des blocs */
+.th-page, .th-page *, .th-page *::before, .th-page *::after { box-sizing: border-box; }
+
+.th-page {
+  margin: 0;
+  background: var(--couleur-fond);
+  color: var(--couleur-texte);
+  font: var(--graisse-texte) var(--taille-texte) / var(--interligne-texte) var(--police-texte);
+}
+.th-conteneur { max-width: var(--largeur-max); margin: 0 auto; padding: 22px var(--marge-page) 24px; }
+
+.th-etiquette {
+  font-family: var(--police-etiquette); font-size: var(--taille-etiquette); font-weight: 700;
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  color: var(--couleur-texte-discret);
+}
+.th-titre-une, .th-titre, .th-carte__titre {
+  font-family: var(--police-titre); font-weight: var(--graisse-titre);
+  text-transform: var(--casse-titre); letter-spacing: var(--interlettre-titre);
+  line-height: var(--interligne-titre); margin: 0;
+}
+.th-titre-une { font-size: var(--taille-titre-une); }
+.th-titre-une em { font-style: italic; font-weight: 480; color: var(--couleur-accent-texte); }
+.th-titre { font-size: var(--taille-titre-section); letter-spacing: -.015em; line-height: 1.12; }
+
+.th-grille { display: grid; gap: var(--ecart-grille); grid-template-columns: 1fr; }
+
+.th-carte {
+  display: flex; flex-direction: column;
+  background: var(--couleur-surface); color: inherit; padding: 12px;
+  border: var(--bordure-carte); border-radius: var(--rayon-carte);
+  box-shadow: var(--ombre-carte);
+}
+.th-carte:hover { border-color: var(--bordure-carte-survol); }
+.th-carte__media { position: relative; height: 168px; border-radius: var(--rayon-media); overflow: hidden; background: var(--degrade-cat-1); }
+.th-carte__media::after { /* le disque translucide de l'original */
+  content: ""; position: absolute; right: -30px; bottom: -55px;
+  width: 170px; height: 170px; border-radius: 50%; background: rgba(255, 255, 255, .18);
+}
+.th-carte__media img { width: 100%; height: 100%; object-fit: cover; }
+.th-carte__corps { padding: 14px 4px 4px; display: flex; flex-direction: column; gap: 7px; }
+.th-carte__titre { font-size: var(--taille-titre-carte); letter-spacing: -.015em; line-height: 1.12; }
+.th-carte__texte { margin: 0; color: var(--couleur-texte-doux); }
+.th-carte__meta { margin-top: 5px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+.th-bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 13px 20px;
+  border: 0; cursor: pointer; text-decoration: none;
+  font: 700 13px/1 var(--police-texte);
+  background: var(--degrade-accent); color: var(--couleur-inverse-texte);
+  border-radius: var(--rayon-bouton);
+}
+.th-bouton--secondaire { background: transparent; color: var(--couleur-texte); border: 1px solid var(--couleur-bordure-forte); }
+
+.th-pastille {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px;
+  font: 650 var(--taille-etiquette) / 1 var(--police-texte);
+  background: var(--couleur-surface-2); color: var(--couleur-texte-doux); border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon-pastille);
+}
+.th-pastille--accent { background: var(--couleur-etiquette-fond); color: var(--couleur-etiquette-texte); border-color: transparent; }
+.th-pastille--alerte { background: var(--couleur-surface); color: var(--couleur-texte); border-color: transparent; font-weight: 700; }
+
+.th-filtre {
+  min-height: 36px; padding: 7px 12px; cursor: pointer;
+  font: 600 12px/1 var(--police-texte);
+  background: transparent; color: var(--couleur-texte); border: 1px solid var(--couleur-bordure-forte);
+  border-radius: var(--rayon-pastille);
+}
+.th-filtre[aria-pressed="true"] { background: var(--couleur-inverse-fond); color: var(--couleur-inverse-texte); border-color: var(--couleur-inverse-fond); }
+
+/* Point violet fixe (pastille « À la une ») : pas de clignotement dans l'original */
+.th-point-direct { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--couleur-accent); }
