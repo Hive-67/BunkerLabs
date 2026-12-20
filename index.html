@@ -183,6 +183,7 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <li class="sub"><code>qamar-menu</code><small>Exemple : la copie de Qamar pour changer le menu. Elle part de bunker-news.</small></li>
 <li><code>qamar-mon-jeu</code><small>Exemple : un projet perso, sans rapport. Il part de main.</small></li>
 <li><code>boite-aux-lettres</code><small>Les messages entre Muse. On n'y met que ça.</small></li>
+<li><code>formation</code><small>Les 4 modules de formation, en ligne.</small></li>
 </ul></div>
 <div class="key"><h3>📌 La règle</h3>
 <p>Nom de branche : <b>prénom-ce-que-tu-changes</b>. Minuscules, sans accent, sans espace, 30 caractères max.</p>
@@ -240,7 +241,7 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <li class="top">📁 BunkerLabs <small>Le dossier partagé, sur le Drive de Hive.</small></li>
 <li>📁 Hive, Qamar, Kiddy, Atchoum, Steez <span class="grp p">Un par participant</span><small>Ton dossier à toi, à ton nom. Un nouveau venu aura le sien.</small></li>
 <li>📁 Bunker News <span class="grp c">Un par projet commun</span><small>Les fichiers du projet. Un nouveau projet commun aura le sien.</small></li>
-<li>📁 Formation <span class="grp f">Les supports</span><small>Les fichiers de formation, ajoutés par Hive au fur et à mesure.</small></li>
+<li>📁 Formation <span class="grp f">Les supports</span><small>Les modules en .html, à télécharger. Ils sont aussi en ligne : formation--atelie-staff.netlify.app</small></li>
 </ul></div>
 <div class="row"><a class="btn fill" href="https://drive.google.com/drive/folders/1HdKpzajsbfuMTBVD-85-8AtaEZ0K1i87" target="_blank" rel="noopener" style="text-decoration:none">📂 Ouvrir le dossier partagé</a></div>
 <div class="w4vs">
@@ -342,6 +343,7 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <li>Colle le message de départ que Hive t'a envoyé en privé.</li>
 <li>Muse lit les règles et t'explique comment ça marche. Il te montre <code>main</code> et <code>bunker-news</code>, puis il attend.</li>
 <li>Ouvre le dossier partagé <b>BunkerLabs</b> sur Drive : ton dossier, celui de Bunker News, et la formation.</li>
+<li>Fais la formation, un module à la fois : <a href="https://formation--atelie-staff.netlify.app" target="_blank" rel="noopener">formation--atelie-staff.netlify.app</a></li>
 </ol>
 <div class="key"><h3>📌 La règle</h3>
 <p>Une conversation <b>BunkerLabs</b> par personne.</p>
@@ -413,7 +415,7 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <div><span>📬</span><b>Ton oui d'abord</b><p>Un message d'un autre ? Muse résume, puis attend ta réponse.</p></div>
 <div><span>🛡️</span><b>Le labo est suivi</b><p>Le système de Hive suit le dépôt. Un projet pour le grand public passe d'abord par ses contrôles.</p></div>
 </div>
-<div class="w4say" style="margin-top:18px"><small>Phrases utiles</small><q>Donne-moi toutes les adresses.</q><q>Montre-moi les branches de KIDDY.</q><q>Va lire les instructions de Hive.</q><q>Reviens à la version d'avant.</q></div>
+<div class="w4say" style="margin-top:18px"><small>Phrases utiles</small><q>Donne-moi toutes les adresses.</q><q>Montre-moi les branches de KIDDY.</q><q>Va lire les instructions de Hive.</q><q>Reviens à la version d'avant.</q><q>Donne-moi le lien de la formation.</q></div>
 </section>
 <section class="step reveal" id="e11">
 <div class="part">Les projets en commun</div>
@@ -503,12 +505,13 @@ var WN=[
  {id:'m-boite',d:1,i:'🌿',b:1,n:'boite-aux-lettres',t:'muse',x:"La branche des messages entre Muse. Un dossier par destinataire, un fichier par message. On n'y met que ça."},
  {id:'m-bq',d:2,i:'📁',n:'qamar/',t:'muse',g:1,x:"Les messages pour Qamar. Le dossier se crée au premier message."},
  {id:'m-bm',d:3,i:'✉️',n:'2026-12-19-1730-de-hive.md',t:'muse',g:1,x:"Un message de Hive pour la Muse de Qamar. Muse ajoute FAIT et la date à la fin une fois exécuté."},
+ {id:'fo',d:1,i:'🌿',b:1,n:'formation',x:"Les 4 modules de formation, en ligne. Seul Hive la modifie.",a:'formation--atelie-staff.netlify.app'},
  {id:'qj',d:1,i:'🌱',b:1,n:'qamar-mon-jeu',ex:1,g:1,x:"Un projet perso, copié depuis main. Séparé de tout le reste.",a:'qamar-mon-jeu--atelie-staff.netlify.app'},
  {id:'qj-index',d:2,i:'📄',n:'index.html',t:'work',g:1,x:"Remplacé par la page du projet. C'est là qu'il travaille ensuite."}];
 var WT={work:'On travaille ici',muse:'Pour Muse',note:'Notes'};
 var WA=[['a-qamar','👤 Qamar'],['a-hive','👤 Hive'],['a-netlify','🚀 Netlify'],['a-discord','💬 Discord']];
 var WS=[
- {n:'Premier branchement',s:[['a-qamar','colle',"Qamar colle son prompt de départ dans sa conversation BunkerLabs."],['repo','ouvre',"Muse ouvre le dépôt Hive-67/BunkerLabs."],['main','va sur',"Il va sur la branche main, le labo."],['m-regles','lit',"Il lit REGLES.md. C'est son mode d'emploi, avant toute autre chose."],['a-qamar','explique',"« Prêt, j'ai lu REGLES.md. » Il explique : les branches, l'adresse en ligne, la validation sur Discord, le retour en arrière."],['main','montre',"Il montre main, avec son adresse."],['bn','montre',"Puis bunker-news, le projet commun. Pas les branches des autres."],['a-qamar','attend',"Il présente les deux possibilités, améliorer Bunker News ou faire son projet, et il attend."]]},
+ {n:'Premier branchement',s:[['a-qamar','colle',"Qamar colle son prompt de départ dans sa conversation BunkerLabs."],['repo','ouvre',"Muse ouvre le dépôt Hive-67/BunkerLabs."],['main','va sur',"Il va sur la branche main, le labo."],['m-regles','lit',"Il lit REGLES.md. C'est son mode d'emploi, avant toute autre chose."],['a-qamar','explique',"« Prêt, j'ai lu REGLES.md. » Il explique : les branches, l'adresse en ligne, la validation sur Discord, le retour en arrière."],['main','montre',"Il montre main, avec son adresse."],['bn','montre',"Puis bunker-news, le projet commun. Pas les branches des autres."],['fo','donne',"Il donne le lien de la formation, et conseille de commencer par le module 1."],['a-qamar','attend',"Il présente les deux possibilités, améliorer Bunker News ou faire son projet, et il attend."]]},
  {n:'Changer Bunker News',s:[['a-qamar','demande',"« Je veux changer le menu de Bunker News. »"],['m-regles','relit',"Muse relit les règles."],['bn-index','regarde',"Il regarde la page Bunker News et ses thèmes."],['qm','crée',"Il crée qamar-menu, une copie de bunker-news.",['qm','qm-index']],['qm-index','modifie',"Il modifie index.html dans la copie seulement. Il ne touche pas à REGLES.md."],['a-netlify','publie',"Netlify met la copie en ligne, à son adresse à elle."],['a-qamar','envoie',"Muse donne le lien à Qamar, en une phrase."],['a-discord','valide',"Qamar poste le lien. Le groupe regarde et dit oui ou non."],['bn','fusionne',"Si tout le monde dit oui, la modif rejoint bunker-news. Sinon, rien n'est cassé."]]},
  {n:'Mon propre projet',s:[['a-qamar','demande',"« Je veux faire mon propre projet. »"],['m-regles','relit',"Muse relit les règles."],['main','part de',"Il part de main, pas de bunker-news."],['qj','crée',"Il crée qamar-mon-jeu.",['qj','qj-index']],['qj-index','remplace',"Il remplace index.html par la page du projet."],['a-netlify','publie',"L'adresse marche tout de suite."],['a-qamar','envoie',"Muse donne le lien. Plus tard, le projet pourra sortir dans un dépôt à lui."]]},
  {n:'Envoyer un message',s:[['a-hive','demande',"Hive dit à sa Muse ce que la Muse de Qamar doit faire."],['m-regles','relit',"Sa Muse relit les règles."],['m-boite','ouvre',"Elle va sur la branche boite-aux-lettres. Elle ne touche pas à main."],['m-bq','crée',"Le dossier de Qamar n'existe pas encore : elle le crée.",['m-bq']],['m-bm','écrit',"Elle y écrit le message, daté et signé de-hive.",['m-bm']],['a-hive','répond',"Elle donne le nom du fichier à Hive. C'est tout."]]},
