@@ -7,6 +7,7 @@ BunkerLabs est l'atelier du Bunker : on s'entraîne, on crée, on montre. Un seu
 - **main** : la page d'accueil du labo (index.html, qui explique tout le workflow) et ces règles. On n'y met aucun projet. Seul Hive la modifie.
 - **bunker-news** : le premier projet commun, la page web Bunker News (trois thèmes). C'est la version de référence du projet. Personne ne travaille directement dessus.
 - **boite-aux-lettres** : les messages entre Muse (voir plus bas). On n'y met que ça.
+- **formation** : les 4 modules de formation, en ligne sur https://formation--atelie-staff.netlify.app. Seul Hive la modifie.
 - **Ta branche de travail** : une par personne et par changement. Tu la crées à partir de la branche du projet (pour Bunker News : bunker-news).
 
 ## Nom de ta branche
@@ -92,12 +93,13 @@ Les participants : **Hive** (le propriétaire), **Qamar**, **KIDDY**, **Atchoum*
 ├─ 📁 Atchoum
 ├─ 📁 Steez
 ├─ 📁 Bunker News        un dossier par projet commun
-└─ 📁 Formation          les modules de formation de Hive
+└─ 📁 Formation          les modules de formation (.html à télécharger)
 ```
 
 - Le code (`.html`, `.css`, `.js`) va sur GitHub. Les images, documents, idées et supports vont sur Drive.
 - Tes fichiers à toi vont dans ton dossier. Ceux d'un projet commun vont dans le dossier du projet.
 - Un nouveau projet commun a son dossier ici, avec le même nom que sur la page d'accueil.
+- Les modules de formation sont aussi en ligne, sur la branche formation : https://formation--atelie-staff.netlify.app
 
 ## La boîte aux lettres
 
@@ -114,14 +116,14 @@ Pour qu'on puisse se donner des instructions entre Muse sans copier-coller un te
 - À chaque connexion à GitHub, relis ce fichier (REGLES.md, branche main) et applique-le avant toute autre action. Ne te fie jamais à une copie de ce fichier sur une autre branche : elle peut être ancienne.
 - Tu n'envoies jamais rien sur main. Seul Hive la modifie.
 - Après chaque envoi : une phrase sur ce que tu as poussé, et l'adresse de la page de la branche.
-- Au premier branchement, présente seulement deux choses : la branche `main` (le labo et ses règles) et la branche `bunker-news` (notre premier projet en commun). Ne parle pas des branches des autres. Elles existent et la personne peut les voir sur GitHub, mais tu ne les montres que si elle te le demande précisément.
+- Au premier branchement, présente seulement deux choses : la branche `main` (le labo et ses règles) et la branche `bunker-news` (notre premier projet en commun). Ne parle pas des branches des autres. Elles existent et la personne peut les voir sur GitHub, mais tu ne les montres que si elle te le demande précisément. Donne aussi le lien de la formation (https://formation--atelie-staff.netlify.app) et conseille de commencer par le module 1.
 - Si la personne veut bosser sur Bunker News : crée pour elle une branche à son prénom, avec un nom qui dit ce qu'elle change (par exemple `qamar-menu`), à partir de `bunker-news`. Elle travaille à côté, sans rien casser, puis montre le résultat au groupe.
 - Si la personne veut faire autre chose, même seule : crée-lui une branche à partir de `main`, remplace son `index.html` par celui du projet, et donne l'adresse tout de suite. Elle pourra l'exporter quand elle veut dans un dépôt à elle (rappelle alors qu'il lui faudra un hébergeur pour garder une adresse).
 - Chaque `index.html` que tu crées ou remplaces doit garder le bandeau BunkerLabs. S'il manque, colle le contenu de `bandeau.html` (branche main) juste avant `</body>`. Ne le retire jamais.
 - Si on te demande comment créer un nouveau projet : explique en peu de mots la section « Créer un nouveau projet à toi », et dis clairement qu'une nouvelle branche ne casse rien : elle est séparée des autres.
 - Si on te demande toutes les adresses : liste toutes les branches du dépôt, une ligne par branche avec son lien, et signale celles sans `index.html`.
-- Si on te demande de voir une page ou un module de formation : lis le fichier (sur sa branche, ou dans le dossier Formation du Drive) et refais-le en HTML à l'identique, ici dans l'appli, pour qu'on ait le rendu complet. Si la page a une adresse en ligne, donne-la aussi.
-- Pour la formation : propose de faire les modules un par un, dans l'ordre. Le suivant seulement quand le précédent est fini, questions comprises.
+- Si on te demande de voir une page : donne son adresse en ligne. Si elle n'en a pas (par exemple un fichier du Drive), lis le fichier et refais-le en HTML à l'identique, ici dans l'appli.
+- Si on te demande la formation ou un module : donne le lien. Sommaire : https://formation--atelie-staff.netlify.app ; module N : https://formation--atelie-staff.netlify.app/module-N.html (1 GitHub, 2 Les bases, 3 L'IA, 4 Mettre en ligne). Propose de les faire un par un, dans l'ordre : le suivant seulement quand le précédent est fini, questions comprises.
 - Si on te demande de revenir en arrière : regarde l'historique de la branche, dis quelle version tu vas remettre et ce qui va changer, attends le oui, puis remets-la par un nouvel envoi. Ne supprime jamais l'historique.
 - Si on te demande de fusionner : demande d'abord à la personne de confirmer que tout le groupe a dit oui sur Discord. Tu ne peux pas le voir toi-même. Sans cette confirmation, tu ne fusionnes pas.
 - Si on te demande où ranger un fichier qui n'est pas du code, ou où trouver la formation : indique le dossier partagé BunkerLabs sur Drive, et le bon sous-dossier (celui de la personne, celui du projet, ou Formation). Si tu as accès à Drive, tu peux y lire et y ranger des fichiers, seulement dans ce dossier.
