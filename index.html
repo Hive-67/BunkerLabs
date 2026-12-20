@@ -29,7 +29,9 @@
     position: sticky; top: 0; z-index: 50;
     background: var(--fond-entete); border-bottom: var(--bordure-section);
     -webkit-backdrop-filter: var(--flou-verre); backdrop-filter: var(--flou-verre);
+    transition: transform .25s ease;
   }
+  .entete.entete-cachee { transform: translateY(-100%); }
   .entete .th-conteneur { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 10px; padding-bottom: 10px; }
   .marque {
     font-family: var(--police-titre); font-weight: var(--graisse-titre); text-transform: var(--casse-titre);
@@ -490,12 +492,35 @@
   charger();
 })();
 </script>
+<script>
+  /* En-tête Bunker News : il disparaît quand on descend dans la page,
+     et réapparaît dès qu'on remonte, comme sur une page web classique. */
+  (function () {
+    var entete = document.querySelector(".entete");
+    if (!entete) return;
+    var dernierY = window.scrollY || 0;
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY || 0;
+      if (document.body.classList.contains("panneau-ouvert")) { dernierY = y; return; }
+      if (y <= entete.offsetHeight) entete.classList.remove("entete-cachee");
+      else if (y > dernierY + 8) entete.classList.add("entete-cachee");
+      else if (y < dernierY - 8) entete.classList.remove("entete-cachee");
+      dernierY = y;
+    }, { passive: true });
+  })();
+</script>
 <!-- Versions BunkerLabs : la version de Bunker News et les dix derniers lots de cette branche. À chaque envoi, Muse ajoute le nouveau lot en haut de la liste. -->
 <script type="application/json" id="bl-lots">
 {
  "version": "v1.0",
  "branche": "hive-resume-bungie",
  "lots": [
+  {
+   "lot": 3,
+   "qui": "Hive",
+   "date": "20/12/2026",
+   "quoi": "L’en-tête Bunker News disparaît quand on descend dans la page et réapparaît quand on remonte."
+  },
   {
    "lot": 2,
    "qui": "Hive",
