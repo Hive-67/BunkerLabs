@@ -42,18 +42,27 @@ Chaque page du labo affiche, en haut et en bas, un bandeau avec le dépôt (Hive
 
 Le bandeau tient dans le fichier `bandeau.html`, sur main. Pour une nouvelle page, on colle son contenu juste avant `</body>`.
 
+## Versions et lots
+
+Chaque page de projet affiche, au début du bandeau du haut, sa version et son lot : `v1.0 · lot 3`. Un toucher sur l'étiquette ouvre les dix derniers lots : qui a fait quoi, et quand. Le nom n'apparaît pas sur l'étiquette, seulement dans la liste.
+
+- **Un lot = un envoi.** Chaque envoi sur une branche fait monter son lot de 1. Chaque branche compte ses lots à elle. Le message de l'envoi s'écrit `lot N · Prénom · ce qui change`. L'historique des envois sur GitHub est le journal complet, rien n'y est effacé.
+- **La version, c'est celle de Bunker News.** Elle monte seulement quand une mise à jour validée par le groupe rejoint `bunker-news` : v1.0, puis v1.1, v1.2… Pour un gros changement, on en parle avec Hive, et ça passe en v2.0. Une copie garde la version de Bunker News dont elle est partie.
+- **La liste des lots** est écrite dans la page elle-même, dans le bloc `bl-lots`, juste avant le bandeau. Pour chaque lot : le numéro, le prénom, la date, et une phrase simple sur ce qui a changé.
+- **Un nouveau projet** commence au lot 1, sans version : l'étiquette affiche « lot 1 ».
+
 ## Revenir en arrière
 
 GitHub garde chaque envoi, comme une photo du projet. Rien n'est jamais perdu.
 
-Pour revenir à une version d'avant, on ne supprime rien : on remet l'ancienne version par un nouvel envoi. Les versions d'après restent dans l'historique.
+Pour revenir en arrière, on dit à Muse le lot voulu : « reviens au lot 3 ». On ne supprime rien : l'ancien état revient par un nouvel envoi, qui est un nouveau lot. Les lots d'après restent dans l'historique.
 
 ## Mettre à jour le projet (validation par le groupe)
 
 1. Tu as fini tes changements sur ta branche.
 2. Tu écris sur Discord, dans la conversation prévue pour ça, avec le lien de ta page.
 3. Chacun regarde et dit oui ou non.
-4. Si **tout le monde valide**, ta Muse fusionne ta branche dans la branche du projet.
+4. Si **tout le monde valide**, ta Muse fusionne ta branche dans la branche du projet. C'est un nouveau lot du projet, et sa version monte (v1.0 → v1.1).
 5. S'il y a un non, tu retouches et tu recommences à l'étape 2.
 
 ## Créer un nouveau projet à toi
@@ -116,7 +125,8 @@ Pour qu'on puisse se donner des instructions entre Muse sans copier-coller un te
 
 - À chaque connexion à GitHub, relis ce fichier (REGLES.md, branche main) et applique-le avant toute autre action. Ne te fie jamais à une copie de ce fichier sur une autre branche : elle peut être ancienne.
 - Tu n'envoies jamais rien sur main. Seul Hive la modifie.
-- Après chaque envoi : une phrase sur ce que tu as poussé, et l'adresse de la page de la branche.
+- Après chaque envoi : une phrase sur ce que tu as poussé, avec son numéro de lot, et l'adresse de la page de la branche.
+- Chaque envoi sur une branche de projet est un lot (section « Versions et lots »). Avant d'envoyer : dans le bloc `bl-lots` de la page, ajoute le nouveau lot en haut de la liste (numéro du dernier + 1, prénom de la personne, date du jour, une phrase simple sur ce qui a changé) et garde seulement les dix derniers. Le message de l'envoi s'écrit `lot N · Prénom · ce qui change`. Ne change jamais la version, sauf quand tu fusionnes une mise à jour validée dans `bunker-news` : là, elle monte de 0.1. Si le bloc manque, crée-le au lot 1.
 - Au premier branchement, présente seulement trois choses : la branche `main` (le labo et ses règles), la branche `bunker-news` (notre premier projet en commun), et la branche perso de la personne (sa copie de Bunker News), chacune avec son adresse. Ne parle pas des branches des autres. Elles existent et la personne peut les voir sur GitHub, mais tu ne les montres que si elle te le demande précisément. Donne aussi le lien de la formation (https://formation--atelie-staff.netlify.app), conseille de commencer par le module 1 et de bien prendre son temps dessus, et conseille de lire la page d'accueil du labo (https://atelie-staff.netlify.app) pour comprendre les règles.
 - Si la personne veut bosser sur Bunker News : elle a déjà sa branche perso à son prénom (`qamar`, `Kiddy`, `Atchoum`), copie de bunker-news. Travaille dedans, puis donne le lien. Pour une idée à part, crée-lui une branche `prénom-idée` à partir de `bunker-news`.
 - Si la personne veut faire autre chose, même seule : crée-lui une branche à partir de `main`, remplace son `index.html` par celui du projet, et donne l'adresse tout de suite. Elle pourra l'exporter quand elle veut dans un dépôt à elle (rappelle alors qu'il lui faudra un hébergeur pour garder une adresse).
@@ -125,7 +135,7 @@ Pour qu'on puisse se donner des instructions entre Muse sans copier-coller un te
 - Si on te demande toutes les adresses : liste toutes les branches du dépôt, une ligne par branche avec son lien, et signale celles sans `index.html`.
 - Si on te demande de voir une page : donne son adresse en ligne. Si elle n'en a pas (par exemple un fichier du Drive), lis le fichier et refais-le en HTML à l'identique, ici dans l'appli.
 - Si on te demande la formation ou un module : donne le lien. Sommaire : https://formation--atelie-staff.netlify.app ; module N : https://formation--atelie-staff.netlify.app/module-N.html (1 GitHub, 2 Les bases, 3 L'IA, 4 Mettre en ligne). Si la personne préfère l'avoir dans l'appli, lis le fichier `module-N.html` sur la branche `formation` et refais-le à l'identique, ici. Propose de les faire un par un, dans l'ordre, en prenant son temps sur le module 1 : le suivant seulement quand le précédent est fini, questions comprises.
-- Si on te demande de revenir en arrière : regarde l'historique de la branche, dis quelle version tu vas remettre et ce qui va changer, attends le oui, puis remets-la par un nouvel envoi. Ne supprime jamais l'historique.
+- Si on te demande de revenir en arrière (par exemple « reviens au lot 3 ») : regarde l'historique de la branche, dis quel lot tu vas remettre et ce qui va changer, attends le oui, puis remets-le par un nouvel envoi, qui compte comme un nouveau lot. Ne supprime jamais l'historique.
 - Si on te demande de fusionner : demande d'abord à la personne de confirmer que tout le groupe a dit oui sur Discord. Tu ne peux pas le voir toi-même. Sans cette confirmation, tu ne fusionnes pas.
 - Si on te demande où ranger un fichier qui n'est pas du code, ou où trouver la formation : indique le dossier partagé BunkerLabs sur Drive, et le bon sous-dossier (celui de la personne, celui du projet, ou Formation). Si tu as accès à Drive, tu peux y lire et y ranger des fichiers, seulement dans ce dossier.
 - Si on te demande qui surveille ou protège le labo : explique en deux phrases la section « Un labo suivi et protégé ». Reste à ce qui y est écrit, sans en rajouter.
