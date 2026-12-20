@@ -1,0 +1,300 @@
+/* ==========================================================================
+   Thème « kiddy » — Bungie News / Gardien News (univers « ARIA »)
+   Tiré de la branche Kiddy (bungie-news/index.html et gardien-news/index.html).
+   Style : appli mobile sombre, cartes arrondies en dégradé, accent orange
+   qui change selon la rubrique (« doctrines »), halos lumineux, icônes animées.
+
+   Utilisation :
+     <link rel="stylesheet" href="theme-kiddy.css">
+     <body class="th-page">                       → Bungie News (par défaut)
+     <html data-doctrine="cryo">                  → change l'accent : solaire,
+                                                    cryo, abysse, stase, filobscur
+     <html data-variante="gardien">               → variante Gardien News
+                                                    (noir et rouge, effet verre)
+   Image de fond : aucune image n'est incluse (celles de Kiddy pèsent 0,5 à
+   0,75 Mo). Pour en mettre une : --image-fond: url("mon-image.webp");
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Couleurs ---------- */
+  --couleur-fond: #07080b;
+  --couleur-fond-2: #0d0f14;
+  --couleur-surface: #12151d;
+  --couleur-surface-2: #171b25;
+  --couleur-texte: #f2f4f8;
+  --couleur-texte-doux: #9aa3b5;
+  --couleur-texte-discret: #808aa0;  /* d'origine #6b7488 : trop pâle (3,9:1), foncé pour la lisibilité */
+  --couleur-bordure: #262c3a;
+  --couleur-bordure-forte: #39415a;
+  --couleur-accent: #ff7a1a;         /* orange « Solaire », change avec la doctrine */
+  --couleur-accent-2: #ffb347;
+  --couleur-accent-texte: var(--couleur-accent-2);
+  --couleur-sur-accent: #ffffff;     /* fidèle à l'original ; #14100a serait plus lisible (7,3:1) */
+  --couleur-alerte: #ff2a2a;         /* rouge « À la une », « EN DIRECT » */
+  --couleur-sur-alerte: #ffffff;
+  --couleur-inverse-fond: #f2f4f8;
+  --couleur-inverse-texte: #07080b;
+
+  /* Catégories = doctrines : solaire, cryo-électrique, abyssale, stase, filobscur */
+  --couleur-cat-1: #ff7a1a;  --couleur-cat-1-clair: #ffb347;
+  --couleur-cat-2: #38e1ff;  --couleur-cat-2-clair: #8ef2ff;
+  --couleur-cat-3: #b26bff;  --couleur-cat-3-clair: #d3a6ff;
+  --couleur-cat-4: #4d9fff;  --couleur-cat-4-clair: #a8d4ff;
+  --couleur-cat-5: #2ee6a8;  --couleur-cat-5-clair: #8ff5cf;
+  --degrade-cat-1: linear-gradient(150deg, #7c2d12, #ffb347);
+  --degrade-cat-2: linear-gradient(150deg, #083344, #38e1ff);
+  --degrade-cat-3: linear-gradient(135deg, #4c1d95, #b26bff);
+  --degrade-cat-4: linear-gradient(150deg, #172554, #4d9fff);
+  --degrade-cat-5: linear-gradient(150deg, #052e22, #2ee6a8);
+  --degrade-accent: linear-gradient(135deg, var(--couleur-accent), color-mix(in srgb, var(--couleur-accent) 55%, #ff2a2a));
+  --degrade-surface: linear-gradient(160deg, var(--couleur-surface-2), var(--couleur-surface));
+  --voile-image: linear-gradient(180deg, rgba(7, 8, 11, .05) 30%, rgba(7, 8, 11, .55) 62%, rgba(7, 8, 11, .96) 100%);
+  --fond-entete: rgba(7, 8, 11, .86);
+  --image-fond: none;
+  --texture-fond:
+    radial-gradient(700px 420px at 85% -5%, color-mix(in srgb, var(--couleur-accent) 16%, transparent), transparent 65%),
+    radial-gradient(600px 500px at -10% 30%, rgba(255, 42, 42, .10), transparent 65%),
+    radial-gradient(500px 400px at 110% 80%, rgba(56, 225, 255, .07), transparent 65%);
+  --taille-texture: auto;
+
+  /* ---------- Polices ---------- */
+  --police-titre: "Rajdhani", "Barlow", sans-serif;
+  --police-texte: "Barlow", system-ui, sans-serif;
+  --police-etiquette: "Rajdhani", "Barlow", sans-serif;
+  --graisse-titre: 700;
+  --graisse-texte: 400;
+  --casse-titre: uppercase;
+  --interlettre-titre: .04em;
+  --interlettre-etiquette: .14em;
+  --casse-etiquette: uppercase;
+  --taille-texte: 16px;
+  --taille-etiquette: 12px;
+  --taille-titre-une: clamp(32px, 8.5vw, 58px);
+  --taille-titre-section: 26px;
+  --taille-titre-carte: 20px;
+  --interligne-titre: 1.08;
+  --interligne-texte: 1.5;
+
+  /* ---------- Rayons et formes ---------- */
+  --rayon-carte: 18px;
+  --rayon-media: 16px;
+  --rayon-bouton: 12px;
+  --rayon-pastille: 999px;
+  --rayon-grand: 22px;              /* bloc « À la une », feuille de lecture : 24px */
+  --forme-carte: none;
+  --forme-bouton: none;
+  --forme-pastille: none;
+  --forme-logo: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); /* hexagone */
+
+  /* ---------- Bordures ---------- */
+  --bordure-carte: 1px solid var(--couleur-bordure);
+  --bordure-carte-gauche: var(--bordure-carte);
+  --bordure-carte-survol: color-mix(in srgb, var(--couleur-accent) 55%, var(--couleur-bordure));
+  --bordure-section: 1px solid var(--couleur-bordure);
+
+  /* ---------- Ombres et lueurs ---------- */
+  --ombre-carte: none;
+  --ombre-carte-survol: none;
+  --ombre-bouton: 0 8px 26px color-mix(in srgb, var(--couleur-accent) 38%, transparent);
+  --ombre-flottante: 0 12px 34px rgba(0, 0, 0, .55);
+  --lueur-accent: 0 0 14px var(--couleur-accent);
+  --lueur-texte: 0 0 26px rgba(255, 42, 42, .65);
+  --flou-verre: blur(14px);
+
+  /* ---------- Mouvement ---------- */
+  --duree-rapide: .15s;
+  --duree: .2s;
+  --duree-entree: .32s;
+  --courbe: ease;
+  --courbe-entree: cubic-bezier(.2, .9, .3, 1);
+  --survol-carte: none;
+  --zoom-media: none;
+  --appui: scale(.97);
+
+  /* ---------- Mise en page ---------- */
+  --largeur-max: 1180px;
+  --marge-page: clamp(16px, 3vw, 24px);
+  --ecart-grille: 14px;
+  --largeur-carte-min: 300px;
+  --hauteur-barre-bas: 74px;
+}
+
+/* Les variables qui dépendent de l'accent sont recalculées là où l'on pose
+   data-doctrine (sinon elles garderaient l'orange calculé sur <html>). */
+[data-doctrine] {
+  --couleur-accent-texte: var(--couleur-accent-2);
+  --degrade-accent: linear-gradient(135deg, var(--couleur-accent), color-mix(in srgb, var(--couleur-accent) 55%, #ff2a2a));
+  --bordure-carte-survol: color-mix(in srgb, var(--couleur-accent) 55%, var(--couleur-bordure));
+  --ombre-bouton: 0 8px 26px color-mix(in srgb, var(--couleur-accent) 38%, transparent);
+  --lueur-accent: 0 0 14px var(--couleur-accent);
+}
+
+/* Variante Gardien News : noir-rouge, cartes « verre » à liseré gauche coloré.
+   À poser sur <html>, comme data-doctrine si on combine les deux. */
+[data-variante="gardien"] {
+  --couleur-fond: #070303;
+  --couleur-surface: rgba(8, 4, 6, .88);
+  --couleur-surface-2: rgba(5, 3, 5, .82);
+  --couleur-texte: #fff7ed;
+  --couleur-texte-doux: #d6d3d1;
+  --couleur-texte-discret: #fca5a5;
+  --couleur-bordure: rgba(248, 113, 113, .32);
+  --couleur-bordure-forte: rgba(248, 113, 113, .6);
+  --couleur-accent: #dc2626;
+  --couleur-accent-2: #f87171;
+  --couleur-accent-texte: #f87171;
+  --couleur-alerte: #ef4444;
+  --couleur-cat-1: #fb923c;  --couleur-cat-1-clair: #fdba74;
+  --couleur-cat-2: #38bdf8;  --couleur-cat-2-clair: #7dd3fc;
+  --couleur-cat-3: #c084fc;  --couleur-cat-3-clair: #e9d5ff;
+  --couleur-cat-4: #93c5fd;  --couleur-cat-4-clair: #bfdbfe;
+  --couleur-cat-5: #4ade80;  --couleur-cat-5-clair: #86efac;
+  --degrade-accent: #dc2626;
+  --degrade-surface: var(--couleur-surface);
+  --texture-fond:
+    linear-gradient(90deg, rgba(3, 2, 4, .88), rgba(3, 2, 4, .35) 55%, rgba(3, 2, 4, .15)),
+    linear-gradient(0deg, rgba(3, 2, 4, .96), transparent 55%);
+  --police-titre: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --police-texte: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --police-etiquette: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --graisse-titre: 900;
+  --interlettre-titre: 0;
+  --interlettre-etiquette: .14em;
+  --taille-titre-une: clamp(44px, 8.5vw, 84px);
+  --taille-titre-carte: 18px;
+  --interligne-titre: .95;
+  --rayon-carte: 14px;
+  --rayon-bouton: 8px;
+  --rayon-grand: 16px;
+  --bordure-carte-gauche: 6px solid var(--couleur-accent);
+  --ombre-bouton: none;
+  --lueur-accent: 0 0 20px rgba(220, 38, 38, .8);
+  --lueur-texte: 0 0 30px rgba(220, 38, 38, .85);
+  --flou-verre: blur(6px);
+  --survol-carte: translateY(-4px);
+}
+
+/* Doctrines : l'accent suit la rubrique ouverte (onglets de Bungie News).
+   Placées après la variante : dans Gardien News, la doctrine colore le
+   liseré des cartes, les boutons restent rouges (comme dans l'original). */
+[data-doctrine="solaire"]   { --couleur-accent: var(--couleur-cat-1); --couleur-accent-2: var(--couleur-cat-1-clair); }
+[data-doctrine="cryo"]      { --couleur-accent: var(--couleur-cat-2); --couleur-accent-2: var(--couleur-cat-2-clair); }
+[data-doctrine="abysse"]    { --couleur-accent: var(--couleur-cat-3); --couleur-accent-2: var(--couleur-cat-3-clair); }
+[data-doctrine="stase"]     { --couleur-accent: var(--couleur-cat-4); --couleur-accent-2: var(--couleur-cat-4-clair); }
+[data-doctrine="filobscur"] { --couleur-accent: var(--couleur-cat-5); --couleur-accent-2: var(--couleur-cat-5-clair); }
+
+/* ==========================================================================
+   Composants de base (facultatifs) — mêmes classes dans les 3 thèmes
+   ========================================================================== */
+/* Les 3 maquettes d'origine comptent bordures et marges dans la taille des blocs */
+.th-page, .th-page *, .th-page *::before, .th-page *::after { box-sizing: border-box; }
+
+.th-page {
+  margin: 0;
+  background-color: var(--couleur-fond);
+  background-image: var(--texture-fond), var(--image-fond);
+  background-size: var(--taille-texture), cover;
+  background-position: center top;
+  background-attachment: fixed;
+  color: var(--couleur-texte);
+  font: var(--graisse-texte) var(--taille-texte) / var(--interligne-texte) var(--police-texte);
+}
+@media (max-width: 640px) { .th-page { background-attachment: scroll; } }
+.th-conteneur { max-width: var(--largeur-max); margin: 0 auto; padding: 0 var(--marge-page); }
+
+.th-etiquette {
+  font-family: var(--police-etiquette); font-size: var(--taille-etiquette); font-weight: 700;
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  color: var(--couleur-texte-doux);
+}
+.th-titre-une, .th-titre, .th-carte__titre {
+  font-family: var(--police-titre); font-weight: var(--graisse-titre);
+  text-transform: var(--casse-titre); letter-spacing: var(--interlettre-titre);
+  line-height: var(--interligne-titre); margin: 0;
+}
+.th-titre-une { font-size: var(--taille-titre-une); }
+.th-titre-une em { font-style: normal; color: var(--couleur-alerte); text-shadow: var(--lueur-texte); }
+.th-titre { font-size: var(--taille-titre-section); }
+
+.th-grille { display: grid; gap: var(--ecart-grille); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--largeur-carte-min)), 1fr)); }
+
+.th-carte {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--degrade-surface); color: inherit;
+  border: var(--bordure-carte); border-left: var(--bordure-carte-gauche);
+  border-radius: var(--rayon-carte); clip-path: var(--forme-carte);
+  box-shadow: var(--ombre-carte);
+  -webkit-backdrop-filter: var(--flou-verre); backdrop-filter: var(--flou-verre);
+  transition: transform var(--duree-rapide) var(--courbe), border-color var(--duree) var(--courbe);
+}
+.th-carte:hover { transform: var(--survol-carte); border-color: var(--bordure-carte-survol); border-left: var(--bordure-carte-gauche); }
+.th-carte:active { transform: scale(.985); }
+.th-carte__media { position: relative; height: 150px; background: var(--degrade-cat-1); overflow: hidden; }
+.th-carte__media img { width: 100%; height: 100%; object-fit: cover; }
+.th-carte__corps { padding: 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.th-carte__titre { font-size: var(--taille-titre-carte); text-transform: none; letter-spacing: 0; line-height: 1.12; }
+.th-carte__texte { margin: 0; color: var(--couleur-texte-doux); font-size: 14.5px; }
+.th-carte__meta { margin-top: auto; padding-top: 6px; color: var(--couleur-texte-discret); font-size: 13px; }
+
+.th-bouton {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 20px;
+  border: 0; cursor: pointer; text-decoration: none;
+  font: 700 16px/1 var(--police-titre); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--degrade-accent); color: var(--couleur-sur-accent);
+  border-radius: var(--rayon-bouton); clip-path: var(--forme-bouton); box-shadow: var(--ombre-bouton);
+  transition: transform var(--duree-rapide) var(--courbe), filter var(--duree) var(--courbe);
+}
+.th-bouton:hover { filter: brightness(1.08); }
+.th-bouton:active { transform: var(--appui); }
+.th-bouton--secondaire {
+  background: rgba(10, 12, 16, .65); color: var(--couleur-texte); box-shadow: none;
+  border: 1px solid var(--couleur-bordure); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+
+.th-pastille {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+  font: 700 var(--taille-etiquette) / 1.2 var(--police-etiquette);
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  background: rgba(0, 0, 0, .55); color: var(--couleur-texte); border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+}
+.th-pastille--accent { background: rgba(0, 0, 0, .55); border-color: var(--couleur-accent); color: var(--couleur-accent-2); }
+.th-pastille--alerte { background: var(--couleur-alerte); border-color: var(--couleur-alerte); color: var(--couleur-sur-alerte); }
+
+.th-filtre {
+  min-height: 42px; padding: 10px 16px; cursor: pointer;
+  font: 600 15px/1 var(--police-etiquette); letter-spacing: .05em;
+  background: var(--couleur-surface); color: var(--couleur-texte); border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon-pastille); transition: all var(--duree) var(--courbe);
+}
+.th-filtre[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--couleur-accent) 20%, var(--couleur-surface));
+  border-color: var(--couleur-accent); color: #fff;
+}
+
+.th-point-direct {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--couleur-alerte); box-shadow: 0 0 8px var(--couleur-alerte);
+  animation: th-pulse 1.4s infinite;
+}
+@keyframes th-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.75); } }
+
+/* Icônes animées des doctrines (ajouter la classe sur le <svg>) */
+.th-anim-solaire   { animation: th-tourne 9s linear infinite; }
+.th-anim-cryo      { animation: th-saccade 2.6s infinite; }
+.th-anim-abysse    { animation: th-tourne 7s linear infinite reverse; }
+.th-anim-stase     { animation: th-flotte 3s ease-in-out infinite; }
+.th-anim-filobscur { animation: th-tisse 3.4s ease-in-out infinite; }
+@keyframes th-tourne  { to { transform: rotate(360deg); } }
+@keyframes th-saccade { 0%, 86%, 100% { transform: translate(0); } 88% { transform: translate(-2px, 1px) skewX(-6deg); } 92% { transform: translate(2px, -1px); } 96% { transform: translate(-1px, 0) skewX(4deg); } }
+@keyframes th-flotte  { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+@keyframes th-tisse   { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.14) rotate(8deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .th-point-direct, .th-anim-solaire, .th-anim-cryo, .th-anim-abysse, .th-anim-stase, .th-anim-filobscur { animation: none; }
+  .th-carte, .th-bouton, .th-filtre { transition: none; }
+}
