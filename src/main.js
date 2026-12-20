@@ -1,0 +1,129 @@
+// Démarrage du jeu : moteur, audio, réglages, puis le lanceur. Les autres scènes se chargent à la demande.
+import './style.css';
+import { Moteur } from './noyau/moteur.js';
+import { Audio } from './noyau/audio.js';
+import { Reglages } from './noyau/reglages.js';
+import { Sauvegarde } from './noyau/sauvegarde.js';
+import { el, attendre, estTactile } from './noyau/outils.js';
+import { brancherSons } from './ui/kit.js';
+
+const SCENES = {
+  lanceur: () => import('./scenes/lanceur.js'),
+  intro: () => import('./scenes/intro.js'),
+  vaisseau: () => import('./scenes/vaisseau.js'),
+  planete: () => import('./scenes/planete.js'),
+};
+
+const conteneur = document.getElementById('jeu');
+const racine = document.getElementById('ui');
+const chargement = document.getElementById('chargement');
+const barre = document.getElementById('chargement-barre');
+const etat = document.getElementById('chargement-etat');
+
+const reglages = new Reglages();
+const audio = new Audio(reglages);
+const moteur = new Moteur(document.getElementById('rendu'), conteneur, reglages);
+
+const fondu = el('div#fondu');
+const tourner = el('div#tourner', { role: 'alert' }, [el('div.tel'), el('p', { texte: 'Tourne ton téléphone' }), el('small', { texte: 'DESTINÉ se joue en paysage.' })]);
+const ips = el('div#ips', { hidden: true });
+racine.append(fondu, tourner, ips);
+
+const app = {
+  moteur, audio, reglages, racine, conteneur, partie: null, scene: null, debug: null,
+  /** Barre de chargement plein écran. progres : 0 à 1, ou null pour la cacher. */
+  chargement(progres, texte = null) {
+    if (progres === null) { chargement.classList.add('parti'); return; }
+    chargement.classList.remove('parti');
+    barre.style.width = Math.round(progres * 100) + '%';
+    if (texte) etat.textContent = texte;
+  },
+  /** Fondu au noir (true) ou retour à l'image (false). */
+  async fondu(noir, { blanc = false, duree = 700 } = {}) {
+    fondu.style.transitionDuration = duree + 'ms';
+    fondu.classList.toggle('blanc', blanc);
+    fondu.classList.toggle('noir', noir);
+    await attendre(duree + 30);
+  },
+  /** Change de scène avec un fondu. */
+  async aller(nom, options = {}) {
+    if (app._enTransition) return; app._enTransition = true;
+    try {
+      await app.fondu(true, { blanc: !!options.blanc, duree: options.duree ?? 700 });
+      const ancienne = app.scene;
+      moteur.definirScene(null);
+      ancienne?.liberer?.();
+      audio.silence();
+      for (const k of ['trouble', 'chaleur', 'desat', 'pouls']) moteur.effet(k, 0);
+      const module = await SCENES[nom]();
+      app.scene = await module.creer(app, options);
+      moteur.definirScene(app.scene);
+      app.chargement(null);
+      await attendre(60);
+      await app.fondu(false, { blanc: !!options.blanc, duree: options.dureeRetour ?? 900 });
+    } catch (e) {
+      console.error('Changement de scène impossible :', e);
+      app.chargement(null);
+      throw e;
+    } finally { app._enTransition = false; }
+  },
+  /** Reprend la partie sauvegardée. */
+  async continuer() {
+    const s = Sauvegarde.lire(); if (!s) return app.aller('intro');
+    const { Partie } = await import('./histoire/partie.js');
+    app.partie = new Partie(app, s);
+    return app.aller(app.partie.sceneCourante(), { reprise: true });
+  },
+  /** Commence une partie neuve (après l'intro). */
+  async nouvellePartie(options = {}) {
+    const { Partie } = await import('./histoire/partie.js');
+    app.partie = new Partie(app, null);
+    return app.aller('vaisseau', options);
+  },
+  async retourLanceur() { app.partie?.arreter(); app.partie = null; return app.aller('lanceur'); },
+};
+window.__destine = app;
+
+// Le son démarre au premier toucher (règle des navigateurs).
+const deverrouiller = () => audio.deverrouiller();
+for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, deverrouiller, { passive: true });
+brancherSons(racine, audio);
+
+// Paysage obligatoire sur téléphone.
+function verifierOrientation() {
+  const portrait = conteneur.clientHeight > conteneur.clientWidth * 1.05;
+  tourner.classList.toggle('visible', portrait && (estTactile() || conteneur.clientWidth < 520));
+}
+moteur.sur('taille', verifierOrientation); window.addEventListener('orientationchange', verifierOrientation); verifierOrientation();
+
+// Compteur d'images par seconde.
+let cumul = 0;
+moteur.chaqueImage((dt) => {
+  const voulu = reglages.lire('graphismes.fps') || app.debug?.ips;
+  if (ips.hidden === voulu) ips.hidden = !voulu;
+  if (!voulu) return;
+  cumul += dt; if (cumul < 0.4) return; cumul = 0;
+  const m = moteur.mesures(); ips.textContent = `${m.ips} i/s · ${m.appels} appels · ${(m.triangles / 1000).toFixed(0)}k tri · ×${m.densite}`;
+});
+
+// Empêche le zoom et le menu du navigateur pendant le jeu.
+conteneur.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+async function demarrer() {
+  app.chargement(0.2, 'Réveil des systèmes');
+  moteur.demarrer();
+  const params = new URLSearchParams(location.search);
+  if (params.has('debug')) { const { activerDebug } = await import('./debug.js'); activerDebug(app); }
+  app.chargement(0.6, 'Calcul de la galaxie');
+  await attendre(30);
+  try { await document.fonts.load('300 20px "Exo 2 Variable"'); } catch { /* la police de secours fera l'affaire */ }
+  const module = await SCENES.lanceur();
+  app.scene = await module.creer(app);
+  app.chargement(1, 'Prêt');
+  moteur.definirScene(app.scene);
+  await attendre(250);
+  app.chargement(null);
+  window.__destinePret = true;
+}
+demarrer().catch((e) => { console.error(e); etat.textContent = 'Le jeu n\'a pas pu démarrer. Recharge la page.'; });

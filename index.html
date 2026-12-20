@@ -2,221 +2,52 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Destiny, le réveil</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05080c">
+<meta name="description" content="DESTINÉ, un jeu de fan qui fait suite à Stargate Universe. Chapitre 1 : le réveil.">
+<title>DESTINÉ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2305080c'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffb454' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%236fe3e1' opacity='.55'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
-body{background:#05070d;color:#f2e8d5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh;
-background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1.5px 1.5px at 82% 9%,#fffc,transparent),radial-gradient(1px 1px at 64% 32%,#fff7,transparent),radial-gradient(1px 1px at 28% 76%,#fff6,transparent),radial-gradient(1.5px 1.5px at 92% 64%,#fff9,transparent),radial-gradient(1px 1px at 45% 55%,#fff5,transparent),radial-gradient(900px 500px at 50% -10%,#2a1c08,transparent)}
-main{max-width:520px;margin:0 auto;padding:14px 14px 20px}
-h1{margin:4px 0 2px;font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:#ffb347;text-shadow:0 0 22px #ff950055}
-.sous{margin:0 0 12px;color:#c9b995;font-size:14px}
-.hud{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.puce{flex:1 1 auto;background:#10141f;border:1px solid #3a2c14;border-radius:12px;padding:8px 10px;font-size:13px;color:#e8dcc0}
-.puce b{color:#ffb347}
-.barre{height:8px;background:#241a0c;border-radius:99px;overflow:hidden;margin-top:5px}
-.barre i{display:block;height:100%;background:linear-gradient(90deg,#ff9500,#ffc46b);border-radius:99px;transition:width .25s}
-.barre i.bas{background:linear-gradient(90deg,#d93b2b,#ff7a4d)}
-#plateau{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;background:#0a0d16;border:1px solid #3a2c14;border-radius:14px;padding:6px;touch-action:none;user-select:none}
-.case{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4.4vw,20px);line-height:1;position:relative}
-.mur{background:#1a2030;box-shadow:inset 0 0 0 1px #262f47}
-.sol{background:#232b3f}
-.couloir{background:#1b2233}
-.stase{background:#1d2b3a}.passerelle{background:#2b2438}.infirmerie{background:#1c332c}.porte{background:#38291a}
-.sable{background:#4a3a22}.herbe{background:#24402a}.rocher{background:#33302c;box-shadow:inset 0 0 0 1px #4a463f}.eau{background:#173a52}
-.porteCase{background:radial-gradient(circle,#ffe9b0 0 18%,#ffb347 34%,#7a4a12 62%,#2a1c08 100%);box-shadow:0 0 14px #ffb347aa;cursor:pointer}
-.ressource{background:radial-gradient(circle,#d8fbff 0 16%,#57d7e8 45%,#14505c 100%);box-shadow:0 0 12px #57d7e8aa}
-.joueur{font-size:clamp(16px,5.4vw,24px);filter:drop-shadow(0 0 6px #ffb347);z-index:2}
-#message{min-height:66px;background:#10141fee;border:1px solid #3a2c14;border-left:4px solid #ffb347;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.45}
-#message b{color:#ffb347}
-.fleches{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;margin:6px auto 2px}
-.fleches button{background:#161c2b;color:#ffb347;border:1px solid #3a2c14;border-radius:14px;font-size:22px;cursor:pointer}
-.fleches button:active{background:#2a2113}
-.fleches .vide{visibility:hidden}
-.aide{text-align:center;color:#9c8f73;font-size:13px;margin:8px 0 0}
-.voile{position:fixed;inset:0;background:#04060bd9;display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
-.voile[hidden]{display:none}
-.carte{max-width:440px;background:#0d111c;border:1px solid #6b4d1c;border-radius:20px;padding:24px 22px;box-shadow:0 0 50px #ff950033}
-.carte h2{margin:0 0 10px;color:#ffb347;letter-spacing:.08em;text-transform:uppercase;font-size:22px}
-.carte p{line-height:1.55;color:#eadfc6;margin:0 0 12px}
-.carte button{width:100%;background:linear-gradient(180deg,#ffb347,#f08c00);color:#241503;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;cursor:pointer}
+/* Premier écran : affiché avant que le jeu soit chargé. */
+html,body{margin:0;height:100%;background:#05080c;color:#f3e6cf;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+#jeu{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#05080c}
+#rendu{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#chargement{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 60%,#0c1620 0,#05080c 70%);z-index:40;transition:opacity .8s}
+#chargement.parti{opacity:0;pointer-events:none}
+#chargement .anneau{width:64px;height:64px;border-radius:50%;border:2px solid #ffb45433;border-top-color:#ffb454;animation:tourne 1.4s linear infinite}
+#chargement .nom{font-weight:300;letter-spacing:.6em;text-indent:.6em;font-size:18px;color:#ffd9a0}
+#chargement .barre{width:min(280px,60vw);height:2px;background:#ffb45426;overflow:hidden}
+#chargement .barre i{display:block;height:100%;width:0;background:#ffb454;box-shadow:0 0 10px #ffb454;transition:width .25s}
+#chargement .etat{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9fb3b8;min-height:1.2em}
+@keyframes tourne{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<main>
-<h1>Destiny</h1>
-<p class="sous">Le réveil. Prototype jouable, lot 1.</p>
-<div class="hud">
- <div class="puce">⚡ Énergie <b id="energieTxt">70</b><div class="barre"><i id="energieBarre" style="width:100%"></i></div></div>
- <div class="puce">📍 <b id="lieu">Salle de stase</b><br><span id="objectif">Explore le vaisseau.</span></div>
-</div>
-<div id="plateau" aria-label="Plateau de jeu"></div>
-<div id="message"></div>
-<div class="fleches" aria-label="Déplacements">
- <span class="vide"></span><button data-dir="0,-1" aria-label="Haut">↑</button><span class="vide"></span>
- <button data-dir="-1,0" aria-label="Gauche">←</button><span class="vide"></span><button data-dir="1,0" aria-label="Droite">→</button>
- <span class="vide"></span><button data-dir="0,1" aria-label="Bas">↓</button><span class="vide"></span>
-</div>
-<p class="aide">Touche une case à côté de toi, glisse sur le plateau, ou utilise les flèches. Chaque pas coûte 1 énergie.</p>
-</main>
-
-<div class="voile" id="voile">
- <div class="carte">
-  <h2 id="voileTitre">Le réveil</h2>
-  <div id="voileTexte"></div>
-  <button id="voileBouton">Ouvrir les yeux</button>
+<div id="jeu">
+ <canvas id="rendu" aria-label="DESTINÉ, le jeu"></canvas>
+ <div id="ui"></div>
+ <div id="chargement" role="status" aria-live="polite">
+  <div class="anneau"></div>
+  <div class="nom">DESTINÉ</div>
+  <div class="barre"><i id="chargement-barre"></i></div>
+  <div class="etat" id="chargement-etat">Réveil des systèmes</div>
  </div>
 </div>
+<noscript>DESTINÉ a besoin de JavaScript pour fonctionner.</noscript>
+<script type="module" src="/src/main.js"></script>
 
-<script>
-(function(){
-"use strict";
-var L=13,H=11,ENERGIE_MAX=70;
-var pieces=[
- {id:"stase",nom:"Salle de stase",x1:1,y1:1,x2:4,y2:3,texte:"<b>Salle de stase.</b> Des capsules alignées, toutes fermées. Toutes, sauf la tienne. Les autres dorment encore."},
- {id:"passerelle",nom:"Passerelle",x1:8,y1:1,x2:11,y2:3,texte:"<b>Passerelle.</b> Journal de bord : « Deux ans coincés à bord. On dort 300 ans, le temps de changer de galaxie. Énergie au minimum. »"},
- {id:"infirmerie",nom:"Infirmerie",x1:1,y1:7,x2:4,y2:9,texte:"<b>Infirmerie.</b> Des lits vides, des écrans éteints. Personne ne s'est réveillé ici. Juste toi, là-bas, dans la stase."},
- {id:"porte",nom:"Salle de la porte",x1:8,y1:7,x2:11,y2:9,texte:"<b>Salle de la porte des étoiles.</b> Elle brille, elle t'attend. De l'autre côté, une planète. Marche dans la porte pour traverser."}
-];
-function grilleVaisseau(){
- var g=[],x,y;
- for(y=0;y<H;y++){g.push([]);for(x=0;x<L;x++)g[y].push({type:"mur",bloque:true});}
- pieces.forEach(function(p){for(y=p.y1;y<=p.y2;y++)for(x=p.x1;x<=p.x2;x++)g[y][x]={type:p.id,bloque:false,piece:p};});
- for(x=1;x<=11;x++)g[5][x]={type:"couloir",bloque:false};
- for(y=1;y<=9;y++)g[y][6]={type:"couloir",bloque:false};
- [[2,4],[10,4],[2,6],[10,6]].forEach(function(d){g[d[1]][d[0]]={type:"couloir",bloque:false};});
- [[1,1],[4,1],[1,3],[4,3]].forEach(function(c){g[c[1]][c[0]]={type:"stase",bloque:true,icone:"🛏️"};});
- [[1,7],[4,9]].forEach(function(c){g[c[1]][c[0]]={type:"infirmerie",bloque:true,icone:"✚"};});
- g[8][10]={type:"porteCase",bloque:false,porte:"planete"};
- return g;
-}
-function grillePlanete(){
- var lignes=[
- "#############",
- "#....##.....#",
- "#.##.##.##R.#",
- "#.##....##..#",
- "#....##.....#",
- "#P...##.###.#",
- "#....##...#.#",
- "#.######..#.#",
- "#......#....#",
- "#..##..#..###",
- "#############"];
- var g=[];
- lignes.forEach(function(ligne,y){g.push([]);ligne.split("").forEach(function(c,x){
-  if(c==="#")g[y].push({type:"rocher",bloque:true,icone:"🪨"});
-  else if(c==="P")g[y].push({type:"porteCase",bloque:false,porte:"vaisseau"});
-  else if(c==="R")g[y].push({type:"ressource",bloque:false,ressource:true});
-  else g[y].push({type:(x+y)%3===0?"herbe":"sable",bloque:false});
- });});
- return g;
-}
-var etat;
-function nouveau(){
- etat={lieu:"vaisseau",x:2,y:2,energie:ENERGIE_MAX,ressource:false,fini:false,pieceVue:"stase",
-  vaisseau:grilleVaisseau(),planete:grillePlanete()};
- document.getElementById("objectif").textContent="Explore le vaisseau. Trouve la porte des étoiles.";
- dire(pieces[0].texte);
- dessiner();
-}
-function grille(){return etat.lieu==="vaisseau"?etat.vaisseau:etat.planete;}
-function dire(html){document.getElementById("message").innerHTML=html;}
-function dessiner(){
- var p=document.getElementById("plateau");p.innerHTML="";
- var g=grille();
- for(var y=0;y<H;y++)for(var x=0;x<L;x++){
-  var c=g[y][x],d=document.createElement("div");
-  d.className="case "+c.type;d.dataset.x=x;d.dataset.y=y;
-  if(c.icone)d.textContent=c.icone;
-  if(c.ressource&&!etat.ressource)d.textContent="💎";
-  if(c.porte)d.textContent="◎";
-  if(x===etat.x&&y===etat.y){var j=document.createElement("span");j.className="joueur";j.textContent="🧑‍🚀";d.appendChild(j);}
-  p.appendChild(d);
- }
- document.getElementById("energieTxt").textContent=etat.energie;
- var b=document.getElementById("energieBarre");
- b.style.width=Math.max(0,etat.energie/ENERGIE_MAX*100)+"%";
- b.className=etat.energie<=15?"bas":"";
- var nom="Planète inconnue";
- if(etat.lieu==="vaisseau"){var c2=g[etat.y][etat.x];nom=c2.piece?c2.piece.nom:"Couloir";}
- document.getElementById("lieu").textContent=nom;
-}
-function voile(titre,html,bouton){
- document.getElementById("voileTitre").textContent=titre;
- document.getElementById("voileTexte").innerHTML=html;
- document.getElementById("voileBouton").textContent=bouton;
- document.getElementById("voile").hidden=false;
-}
-function bouger(dx,dy){
- if(etat.fini||!document.getElementById("voile").hidden)return;
- var nx=etat.x+dx,ny=etat.y+dy;
- if(nx<0||ny<0||nx>=L||ny>=H)return;
- var c=grille()[ny][nx];
- if(c.bloque)return;
- etat.x=nx;etat.y=ny;etat.energie--;
- if(c.ressource&&!etat.ressource){
-  etat.ressource=true;
-  document.getElementById("objectif").textContent="Ressource en poche. Retourne à la porte, vite.";
-  dire("<b>Un cristal d'énergie.</b> Tu le prends. Maintenant, retourne à la porte avant que ton énergie tombe à zéro.");
- }
- if(c.porte==="planete"){
-  etat.lieu="planete";etat.x=2;etat.y=5;
-  document.getElementById("objectif").textContent="Trouve le cristal d'énergie, puis reviens par la porte.";
-  dire("<b>Planète inconnue.</b> L'air est froid, le sol craque sous tes pas. Quelque part ici, un cristal d'énergie brille. La porte reste ouverte derrière toi, mais ton énergie baisse à chaque pas.");
- }else if(c.porte==="vaisseau"){
-  etat.lieu="vaisseau";etat.x=9;etat.y=8;
-  if(etat.ressource){
-   etat.fini=true;dessiner();
-   voile("Retour à bord","<p>La porte se referme derrière toi. Le cristal pulse dans ta main, et les lumières du Destiny se rallument, une à une.</p><p>Tu ne sais toujours pas qui tu es. Mais le vaisseau, lui, semble te connaître.</p><p><b>Fin du prototype.</b> La suite : réveiller quelqu'un, ou garder le vaisseau pour toi tout seul ?</p>","Recommencer");
-   return;
-  }
-  document.getElementById("objectif").textContent="Explore le vaisseau. Trouve la porte des étoiles.";
-  dire("<b>Retour sur le Destiny.</b> Tu es revenu les mains vides. La porte peut encore s'ouvrir, si ton énergie tient.");
- }else if(etat.lieu==="vaisseau"&&c.piece&&c.piece.id!==etat.pieceVue){
-  etat.pieceVue=c.piece.id;dire(c.piece.texte);
- }
- if(etat.energie<=0){
-  etat.energie=0;etat.fini=true;dessiner();
-  voile("Plus d'énergie","<p>Le noir. Le froid. Le Destiny continue sa route sans toi, vers l'autre bout de l'univers.</p><p>Essaie encore. Cette fois, va droit au but.</p>","Recommencer");
-  return;
- }
- dessiner();
-}
-document.querySelectorAll(".fleches button").forEach(function(b){
- b.addEventListener("click",function(){var d=b.dataset.dir.split(",");bouger(+d[0],+d[1]);});
-});
-document.addEventListener("keydown",function(e){
- var m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
- if(m[e.key]){e.preventDefault();bouger(m[e.key][0],m[e.key][1]);}
-});
-var plateau=document.getElementById("plateau"),depart=null;
-plateau.addEventListener("pointerdown",function(e){depart={x:e.clientX,y:e.clientY};});
-plateau.addEventListener("pointerup",function(e){
- if(!depart)return;
- var dx=e.clientX-depart.x,dy=e.clientY-depart.y;depart=null;
- if(Math.max(Math.abs(dx),Math.abs(dy))>24){
-  if(Math.abs(dx)>Math.abs(dy))bouger(dx>0?1:-1,0);else bouger(0,dy>0?1:-1);
-  return;
- }
- var t=e.target.closest(".case");if(!t)return;
- var cx=+t.dataset.x-etat.x,cy=+t.dataset.y-etat.y;
- if(Math.abs(cx)+Math.abs(cy)===1)bouger(cx,cy);
-});
-document.getElementById("voileBouton").addEventListener("click",function(){
- document.getElementById("voile").hidden=true;
- if(etat.fini)nouveau();
-});
-nouveau();
-voile("Le réveil","<p>Du froid. Une lumière faible. Tu ouvres les yeux dans une capsule, seul, dans un vaisseau immense et silencieux.</p><p>Tu ne sais pas où tu es. Tu ne sais pas qui tu es. Autour de toi, les autres dorment encore, pour 200 ou 300 ans.</p><p>Le Destiny voyage depuis des millions d'années. Et quelque chose vient de te réveiller, toi.</p>","Ouvrir les yeux");
-})();
-</script>
 <!-- Versions BunkerLabs : les dix derniers lots de cette branche. À chaque envoi, Muse ajoute le nouveau lot en haut de la liste. -->
 <script type="application/json" id="bl-lots">
 {
  "branche": "hive-destiny",
  "lots": [
+  {
+   "lot": 2,
+   "qui": "Hive",
+   "date": "20/12/2026",
+   "quoi": "DESTINÉ V1 : un tout nouveau jeu en 3D. Lanceur, intro, vaisseau en huit zones, chapitre 1 en seize étapes, deux mini-jeux et la planète des dunes."
+  },
   {
    "lot": 1,
    "qui": "Hive",
@@ -226,64 +57,72 @@ voile("Le réveil","<p>Du froid. Une lumière faible. Tu ouvres les yeux dans un
  ]
 }
 </script>
-<!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse.
+<!-- Bandeau BunkerLabs : discret, en haut et en bas. Ne pas retirer. Un toucher sur « Dépôt » affiche le dépôt, la branche et l'adresse ; la branche se lit toute seule dans l'adresse.
      En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
-.bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:7px 14px;background:#11161c;color:#c9d1d9;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
-.bl-bandeau span,.bl-bandeau a{white-space:nowrap}
-.bl-bandeau b{color:#fff;font-weight:800}
-.bl-bandeau a{color:#7cb0f5;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;white-space:normal}
-.bl-version{font:inherit;color:#fff;background:#24303d;border:1px solid #3d5266;border-radius:999px;padding:2px 11px;cursor:pointer}
-.bl-version:hover,.bl-version[aria-expanded="true"]{background:#2f4257;border-color:#7cb0f5}
-.bl-version:focus-visible{outline:2px solid #7cb0f5;outline-offset:2px}
+.bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:4px 10px;background:#11161c;color:#c9d1d9;font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
+.bl-bt{font:inherit;color:#c9d1d9;background:transparent;border:1px solid #30363d;border-radius:999px;padding:1px 10px;cursor:pointer}
+.bl-bt:hover,.bl-bt[aria-expanded="true"]{color:#fff;background:#24303d;border-color:#7cb0f5}
+.bl-bt:focus-visible{outline:2px solid #7cb0f5;outline-offset:2px}
+.bl-version{color:#fff;background:#24303d;border-color:#3d5266}
+.bl-infos{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;padding:2px 0 3px}
+.bl-infos[hidden]{display:none}
+.bl-infos span{white-space:nowrap}
+.bl-infos b{color:#fff;font-weight:800}
+.bl-infos a{color:#7cb0f5;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .bl-lots{position:absolute;top:100%;left:0;right:0;margin:0 auto;width:min(560px,calc(100% - 20px));max-height:65vh;overflow:auto;background:#161b22;color:#c9d1d9;border:1px solid #30363d;border-top:0;border-radius:0 0 12px 12px;box-shadow:0 14px 30px rgba(0,0,0,.45);text-align:left;font:400 14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:6px 16px 12px}
 .bl-lots[hidden]{display:none}
 .bl-lots h2{font:700 13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#8b949e;margin:8px 0 6px}
 .bl-lots ol{list-style:none;margin:0;padding:0}
 .bl-lots li{padding:9px 0 9px 12px;border-left:3px solid #30363d;margin:0 0 2px}
 .bl-lots li:first-child{border-left-color:#7cb0f5}
-.bl-lots .bl-tete{font:700 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#fff;white-space:normal}
-.bl-lots .bl-tete span{color:#8b949e;font-weight:600;white-space:normal}
+.bl-lots .bl-tete{font:700 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#fff}
+.bl-lots .bl-tete span{color:#8b949e;font-weight:600}
 .bl-lots p{margin:3px 0 0}
-.bl-lots .bl-tout{display:inline-block;margin-top:8px;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.bl-lots .bl-tout{display:inline-block;margin-top:8px;color:#7cb0f5;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
 </style>
-<script data-branche="hive-destiny">
+<script>
 (function(){
  var s=document.currentScript,b=(s&&s.getAttribute('data-branche'))||'main',m=location.hostname.match(/^(.+)--atelie-staff\.netlify\.app$/);
  if(m)b=m[1];else if(location.hostname==='atelie-staff.netlify.app')b='main';
  var u=b==='main'?'https://atelie-staff.netlify.app':'https://'+b+'--atelie-staff.netlify.app';
  var L=null;try{var j=document.getElementById('bl-lots');if(j)L=JSON.parse(j.textContent)}catch(e){L=null}
- function bar(r){var d=document.createElement('div');d.className='bl-bandeau';d.setAttribute('role',r);
-  var a=document.createElement('span');a.innerHTML='📦 Dépôt <b></b>';a.querySelector('b').textContent='Hive-67/BunkerLabs';
+ var ouverts=[];
+ function fermerTout(sauf){ouverts.forEach(function(o){if(o!==sauf)o(false)})}
+ function bouton(cls,texte,cible,titre){var k=document.createElement('button');k.type='button';k.className='bl-bt '+cls;k.textContent=texte;k.title=titre;k.setAttribute('aria-expanded','false');k.setAttribute('aria-controls',cible.id);
+  function basculer(o){cible.hidden=!o;k.setAttribute('aria-expanded',o?'true':'false')}
+  ouverts.push(basculer);
+  k.addEventListener('click',function(ev){ev.stopPropagation();var o=cible.hidden;fermerTout(basculer);basculer(o)});
+  cible.addEventListener('click',function(ev){ev.stopPropagation()});
+  return k}
+ function infos(id){var d=document.createElement('div');d.className='bl-infos';d.id=id;d.hidden=true;
+  var a=document.createElement('span');a.innerHTML='📦 <b></b>';a.querySelector('b').textContent='Hive-67/BunkerLabs';
   var c=document.createElement('span');c.innerHTML='⎇ Branche <b></b>';c.querySelector('b').textContent=b;
   var l=document.createElement('a');l.href=u;l.textContent=u.replace('https://','');
   var w=document.createElement('span');w.textContent='🔗 ';w.appendChild(l);
   d.appendChild(a);d.appendChild(c);d.appendChild(w);return d}
- function versions(d){
-  if(!L||!L.lots||!L.lots.length)return;
-  var dernier=L.lots[0],t=(L.version?L.version+' · ':'')+'lot '+dernier.lot;
-  var k=document.createElement('button');k.type='button';k.className='bl-version';k.textContent=t;
-  k.setAttribute('aria-expanded','false');k.setAttribute('aria-controls','bl-lots-liste');k.title='Voir qui a fait quoi';
-  var p=document.createElement('div');p.className='bl-lots';p.id='bl-lots-liste';p.hidden=true;
-  var h=document.createElement('h2');h.textContent='Les derniers lots';p.appendChild(h);
-  var o=document.createElement('ol');
-  L.lots.slice(0,10).forEach(function(x){
-   var li=document.createElement('li'),e=document.createElement('div');e.className='bl-tete';
-   e.textContent='lot '+x.lot+' · '+(x.qui||'?');
-   if(x.date){var dt=document.createElement('span');dt.textContent=' · '+x.date;e.appendChild(dt)}
-   var q=document.createElement('p');q.textContent=x.quoi||'';
-   li.appendChild(e);li.appendChild(q);o.appendChild(li)});
-  p.appendChild(o);
-  if(L.branche){var g=document.createElement('a');g.className='bl-tout';g.href='https://github.com/Hive-67/BunkerLabs/commits/'+encodeURIComponent(L.branche);g.target='_blank';g.rel='noopener';g.textContent='Tout l\'historique sur GitHub';p.appendChild(g)}
-  function basculer(ouvrir){p.hidden=!ouvrir;k.setAttribute('aria-expanded',ouvrir?'true':'false')}
-  k.addEventListener('click',function(ev){ev.stopPropagation();basculer(p.hidden)});
-  p.addEventListener('click',function(ev){ev.stopPropagation()});
-  document.addEventListener('click',function(){if(!p.hidden)basculer(false)});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!p.hidden){basculer(false);k.focus()}});
-  d.insertBefore(k,d.firstChild);d.appendChild(p)}
- var haut=bar('note');versions(haut);
- document.body.insertBefore(haut,document.body.firstChild);
- document.body.appendChild(bar('note'));
+ function bar(suffixe,avecLots){var d=document.createElement('div');d.className='bl-bandeau';d.setAttribute('role','note');
+  if(avecLots&&L&&L.lots&&L.lots.length){
+   var p=document.createElement('div');p.className='bl-lots';p.id='bl-lots-liste';p.hidden=true;
+   var h=document.createElement('h2');h.textContent='Les derniers lots';p.appendChild(h);
+   var o=document.createElement('ol');
+   L.lots.slice(0,10).forEach(function(x){
+    var li=document.createElement('li'),e=document.createElement('div');e.className='bl-tete';
+    e.textContent='lot '+x.lot+' · '+(x.qui||'?');
+    if(x.date){var dt=document.createElement('span');dt.textContent=' · '+x.date;e.appendChild(dt)}
+    var q=document.createElement('p');q.textContent=x.quoi||'';
+    li.appendChild(e);li.appendChild(q);o.appendChild(li)});
+   p.appendChild(o);
+   if(L.branche){var g=document.createElement('a');g.className='bl-tout';g.href='https://github.com/Hive-67/BunkerLabs/commits/'+encodeURIComponent(L.branche);g.target='_blank';g.rel='noopener';g.textContent='Tout l\'historique sur GitHub';p.appendChild(g)}
+   d.appendChild(bouton('bl-version',(L.version?L.version+' · ':'')+'lot '+L.lots[0].lot,p,'Voir qui a fait quoi'));
+   d.appendChild(p)}
+  var i=infos('bl-infos-'+suffixe);
+  d.insertBefore(bouton('bl-depot','📦 Dépôt',i,'Voir le dépôt, la branche et l\'adresse'),d.querySelector('.bl-lots'));
+  d.appendChild(i);return d}
+ document.addEventListener('click',function(){fermerTout(null)});
+ document.addEventListener('keydown',function(ev){if(ev.key==='Escape')fermerTout(null)});
+ document.body.insertBefore(bar('haut',true),document.body.firstChild);
+ document.body.appendChild(bar('bas',false));
 })();
 </script>
 </body>

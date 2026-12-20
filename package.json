@@ -1,0 +1,31 @@
+{
+  "name": "destine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "test": "playwright test --trace off",
+    "captures": "node scripts/captures.mjs",
+    "mesures": "node scripts/mesures.mjs",
+    "modeles": "node scripts/modeles.mjs"
+  },
+  "dependencies": {
+    "recast-navigation": "^0.44.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/exo-2": "^5.3.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@playwright/test": "^1.63.0",
+    "ktx2-encoder": "^0.6.0",
+    "meshoptimizer": "^1.3.0",
+    "playwright": "^1.63.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.4"
+  }
+}
