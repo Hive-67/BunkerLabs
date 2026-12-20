@@ -34,6 +34,12 @@ Chaque branche a une adresse en ligne, créée toute seule une à deux minutes a
 
 C'est bien « atelie », sans le « r ». Il faut un fichier `index.html` à la racine de la branche.
 
+## Le bandeau en haut et en bas
+
+Chaque page du labo affiche, en haut et en bas, un bandeau avec le dépôt (Hive-67/BunkerLabs), le nom de la branche et son adresse en ligne. La branche se lit toute seule dans l'adresse : une copie de page affiche donc toujours la bonne branche. On ne le retire pas.
+
+Le bandeau tient dans le fichier `bandeau.html`, sur main. Pour une nouvelle page, on colle son contenu juste avant `</body>`.
+
 ## Revenir en arrière
 
 GitHub garde chaque envoi, comme une photo du projet. Rien n'est jamais perdu.
@@ -100,6 +106,7 @@ Pour qu'on puisse se donner des instructions entre Muse sans copier-coller un te
 - Au premier branchement, présente seulement deux choses : la branche `main` (le labo et ses règles) et la branche `bunker-news` (notre premier projet en commun). Ne parle pas des branches des autres. Elles existent et la personne peut les voir sur GitHub, mais tu ne les montres que si elle te le demande précisément.
 - Si la personne veut bosser sur Bunker News : crée pour elle une branche à son prénom, avec un nom qui dit ce qu'elle change (par exemple `qamar-menu`), à partir de `bunker-news`. Elle travaille à côté, sans rien casser, puis montre le résultat au groupe.
 - Si la personne veut faire autre chose, même seule : crée-lui une branche à partir de `main`, remplace son `index.html` par celui du projet, et donne l'adresse tout de suite. Elle pourra l'exporter quand elle veut dans un dépôt à elle (rappelle alors qu'il lui faudra un hébergeur pour garder une adresse).
+- Chaque `index.html` que tu crées ou remplaces doit garder le bandeau BunkerLabs. S'il manque, colle le contenu de `bandeau.html` (branche main) juste avant `</body>`. Ne le retire jamais.
 - Si on te demande comment créer un nouveau projet : explique en peu de mots la section « Créer un nouveau projet à toi », et dis clairement qu'une nouvelle branche ne casse rien : elle est séparée des autres.
 - Si on te demande toutes les adresses : liste toutes les branches du dépôt, une ligne par branche avec son lien, et signale celles sans `index.html`.
 - Si on te demande de voir une page : tu ne peux pas l'afficher. Donne son adresse, et si on te le demande, lis son `index.html` pour expliquer ce qu'il contient.

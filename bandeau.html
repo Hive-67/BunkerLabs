@@ -1,0 +1,22 @@
+<!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse. -->
+<style>
+.bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:7px 14px;background:#11161c;color:#c9d1d9;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
+.bl-bandeau span,.bl-bandeau a{white-space:nowrap}
+.bl-bandeau b{color:#fff;font-weight:800}
+.bl-bandeau a{color:#7cb0f5;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;white-space:normal}
+</style>
+<script>
+(function(){
+ var s=document.currentScript,b=(s&&s.getAttribute('data-branche'))||'main',m=location.hostname.match(/^(.+)--atelie-staff\.netlify\.app$/);
+ if(m)b=m[1];else if(location.hostname==='atelie-staff.netlify.app')b='main';
+ var u=b==='main'?'https://atelie-staff.netlify.app':'https://'+b+'--atelie-staff.netlify.app';
+ function bar(r){var d=document.createElement('div');d.className='bl-bandeau';d.setAttribute('role',r);
+  var a=document.createElement('span');a.innerHTML='📦 Dépôt <b></b>';a.querySelector('b').textContent='Hive-67/BunkerLabs';
+  var c=document.createElement('span');c.innerHTML='⎎ Branche <b></b>';c.querySelector('b').textContent=b;
+  var l=document.createElement('a');l.href=u;l.textContent=u.replace('https://','');
+  var w=document.createElement('span');w.textContent='🔗 ';w.appendChild(l);
+  d.appendChild(a);d.appendChild(c);d.appendChild(w);return d}
+ document.body.insertBefore(bar('note'),document.body.firstChild);
+ document.body.appendChild(bar('note'));
+})();
+</script>
