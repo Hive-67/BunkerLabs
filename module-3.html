@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Module 3 · L'IA, sans le jargon</title>
-<meta name="claude:search" content="Module 3 · L'IA, sans le jargon. Module de formation animé en français : 4 étapes avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
+<meta name="claude:search" content="Module 3 · L'IA, sans le jargon. Module de formation animé en français : 5 étapes (dont les tokens) avec démos à toucher, cadres à retenir, puis un quiz avec score. Thème sombre, pensé pour le téléphone.">
 <style>
 :root{--bg:#0f1117;--card:#181b24;--ln:#2a2f3d;--tx:#eceef4;--mut:#9aa1b5;--o:#a78bfa;--o2:#6d8bff;--ok:#4cd694;--ko:#ff6b6b;--bl:#5aa9ff}
 @media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--card:#fff;--ln:#e3ddd0;--tx:#1b1d26;--mut:#5d6477;--o:#6d4bd8;--o2:#3b5bdb;--ok:#12805a;--ko:#c92a2a;--bl:#1c6fd1}}
@@ -155,7 +155,41 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <p class="brief">Pour survoler : elle ne connaît que ce qu'elle a lu avant son entraînement. Pour du récent, il lui faut une recherche sur internet.</p>
 </section>
 <section class="step reveal" id="e2">
-<span class="n">Étape 2</span> <span class="lv es">🎯 À retenir</span><h2>L'IA et les langages</h2>
+<span class="n">Étape 2</span> <span class="lv es">🎯 À retenir</span><h2>Le token : la brique de l'IA</h2>
+<p class="big">En vrai, l'IA ne lit pas des mots entiers. Elle découpe tout en petits morceaux : les <b>tokens</b>. Un token, c'est un mot court, un bout de mot ou un signe. C'est token par token qu'elle devine la suite.</p>
+<style>
+.tok{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
+.tok .ph{font-size:1.1rem;margin-bottom:10px}
+.tok .chips{display:flex;flex-wrap:wrap;gap:4px;min-height:2.4em}
+.tok .chips span{border-radius:6px;padding:3px 6px;font-family:ui-monospace,Menlo,monospace;font-size:.95rem;white-space:pre;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.tok .chips span.in{opacity:1;transform:none}
+.tok .cnt{color:var(--mut);margin:10px 0 0;font-size:.95rem}
+.tok .cnt b{color:var(--o)}
+.ctx{margin:12px 0 0}
+.ctx .gauge{height:14px;border-radius:8px;background:var(--ln);overflow:hidden}
+.ctx .gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--o2),var(--o),var(--ko));transition:width .5s}
+.ctx p{margin:6px 0 0;color:var(--mut);font-size:.92rem;min-height:2.6em}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.io div{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px;text-align:center}
+.io small{display:block;color:var(--o);font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.io b{display:block;font-size:1.5rem}
+.io span{color:var(--mut);font-size:.82rem}
+</style>
+<div class="tok"><div class="ph" id="tph"></div>
+<div class="chips" id="tch"></div>
+<p class="cnt" id="tcn"></p>
+<div class="row"><button class="btn fill" id="tgo">✂️ Découper en tokens</button><button class="btn" id="tnx">Autre phrase</button></div>
+<div class="ctx"><div class="gauge"><i id="tgi"></i></div><p id="tgp"></p>
+<div class="io"><div><small>📥 Entrée</small><b id="tin">0</b><span>lus pour ce message</span></div><div><small>📤 Sortie</small><b id="tout">0</b><span>écrits pour ce message</span></div></div>
+<div class="row"><button class="btn" id="tadd">💬 Ajouter un message</button></div></div></div>
+<div class="key"><h3>🎯 À retenir</h3>
+<p>Un <b>token</b> = un petit bout de texte (en gros, les trois quarts d'un mot). Tout se compte en tokens : <b>la longueur d'une conversation</b>, les <b>limites</b> de messages, et le <b>prix</b>.</p>
+<p>Il y a les tokens en <b>entrée</b> (ce que l'IA lit : ton message, mais aussi <b>toute la conversation d'avant</b> et les fichiers) et en <b>sortie</b> (ce qu'elle écrit). La sortie coûte plus cher, et l'entrée grossit à chaque message, car l'IA relit tout.</p>
+<p>Une conversation a une <b>limite de tokens</b>. Trop longue, l'IA s'embrouille ou oublie le début : on fait un résumé et on repart dans une nouvelle conversation.</p></div>
+<p class="brief">Pour survoler : ne confonds pas avec le « jeton » (token en anglais) de la sécurité. Celui-là est un code d'accès secret, comme un mot de passe : il ne va jamais dans une page ni dans un message (module 4).</p>
+</section>
+<section class="step reveal" id="e3">
+<span class="n">Étape 3</span> <span class="lv es">🎯 À retenir</span><h2>L'IA et les langages</h2>
 <p class="big">Avant, pour faire un site il fallait <b>apprendre</b> HTML, CSS et JavaScript, ouvrir un éditeur et tout taper. Maintenant, ce n'est plus obligé : tu <b>décris</b>, l'IA écrit.</p>
 <style>
 .gen{display:grid;gap:10px;margin:14px 0}
@@ -171,8 +205,8 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <p>L'IA a lu du code dans <b>tous les langages</b>. Elle les connaît pour toi. Toi, tu dois savoir <b>ce que tu veux</b>, et reconnaître si le résultat est bon.</p>
 <p>Comprendre les bases (HTML, CSS, JS) sert à <b>mieux demander</b> et à <b>corriger</b>, pas à tout taper à la main.</p></div>
 </section>
-<section class="step reveal" id="e3">
-<span class="n">Étape 3</span> <span class="lv es">🎯 À retenir</span><h2>MCP : les branchements</h2>
+<section class="step reveal" id="e4">
+<span class="n">Étape 4</span> <span class="lv es">🎯 À retenir</span><h2>MCP : les branchements</h2>
 <p class="big">Un LLM seul ne fait que parler. Le <b>MCP</b> (Model Context Protocol) est une <b>prise standard</b> : elle permet à l'IA de se brancher à tes outils (GitHub, Drive, Netlify…) et d'<b>agir</b> dedans.</p>
 <style>
 .mcp{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
@@ -191,8 +225,8 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <p>Sans MCP, l'IA <b>parle</b>. Avec MCP, elle <b>fait</b> : elle lit tes fichiers, envoie du code, met en ligne.</p>
 <p>Plus elle a de pouvoir, plus il faut de <b>prudence</b> : tu choisis ce que tu branches, et tu ne donnes jamais ton mot de passe.</p></div>
 </section>
-<section class="step reveal" id="e4">
-<span class="n">Étape 4</span> <span class="lv es">🎯 À retenir</span><h2>L'IA en local</h2>
+<section class="step reveal" id="e5">
+<span class="n">Étape 5</span> <span class="lv es">🎯 À retenir</span><h2>L'IA en local</h2>
 <p class="big">Claude tourne sur les serveurs d'Anthropic : c'est le <b>cloud</b>. Mais on peut aussi faire tourner un modèle <b>chez soi</b>, sur son PC : c'est l'IA <b>en local</b>.</p>
 <style>
 .loc{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:14px 0}
@@ -207,9 +241,9 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 <p><b>Local</b> = privé et sans internet, mais plus faible et il demande une machine costaude.</p></div>
 <p class="brief">Pour survoler : des outils comme Ollama ou LM Studio permettent de lancer un modèle en local.</p>
 </section>
-<section class="step reveal" id="e5">
+<section class="step reveal" id="e6">
 <span class="n">Quiz</span><h2>Questions-réponses</h2>
-<p class="big">6 questions. Touche ta réponse, tu sais tout de suite si c'est bon et pourquoi.</p>
+<p class="big">8 questions. Touche ta réponse, tu sais tout de suite si c'est bon et pourquoi.</p>
 <style>
 .q{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
 .q .cnt{color:var(--mut);font-size:.85rem;font-weight:700}
@@ -230,8 +264,8 @@ th{color:var(--o);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em
 (function(){
 var MOD='3 / 4';document.getElementById('who').textContent=MOD;
 // ---- barre de navigation
-var steps=['e1','e2','e3','e4','e5'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
-steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<4?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
+var steps=['e1','e2','e3','e4','e5','e6'],dots=document.getElementById('dots'),pgi=document.getElementById('pgi');
+steps.forEach(function(id,i){var a=document.createElement('a');a.href='#'+id;a.textContent=i<5?(i+1):'?';a.dataset.id=id;dots.appendChild(a)});
 var seen={};
 function upd(){
   var best=null,y=window.innerHeight*0.35;
@@ -248,6 +282,16 @@ var PS=[['Le chat boit du',[['lait',72],['café',9],['sang',6],['vin',4]],'lait'
 function psetup(){var p=PS[pi];document.querySelector('.pred .sn').innerHTML=p[0]+' <u id="pw">…</u>';var h='';p[1].forEach(function(o){h+='<div class="pr"><span>'+o[0]+'</span><i><b data-w="'+o[1]+'"></b></i><span>'+o[1]+' %</span></div>'});document.getElementById('pbars').innerHTML=h}
 document.getElementById('pgo').onclick=function(){document.querySelectorAll('#pbars b').forEach(function(b){b.style.width=b.dataset.w+'%'});document.getElementById('pw').textContent=PS[pi][2]};
 document.getElementById('pnx').onclick=function(){pi=(pi+1)%PS.length;psetup()};psetup();
+// ---- tokens
+var TK=[['Bonjour, je m\'appelle Qamar !',['Bon','jour',',',' je',' m','\'','appelle',' Q','amar',' !']],['Le Bunker, c\'est la famille.',['Le',' Bun','ker',',',' c','\'','est',' la',' famille','.']],['Incroyablement rapide',['In','croy','ablement',' rapide']]],ti=0,tT=[];
+var TC=['rgba(56,189,248,.25)','rgba(167,139,250,.28)','rgba(76,214,148,.25)','rgba(255,178,62,.28)'];
+function tset(){tT.forEach(clearTimeout);tT=[];document.getElementById('tph').textContent='« '+TK[ti][0]+' »';document.getElementById('tch').innerHTML='';document.getElementById('tcn').innerHTML='Combien de morceaux pour l\'IA ? Touche le bouton.'}
+document.getElementById('tgo').onclick=function(){tset();var c=document.getElementById('tch'),t=TK[ti][1];t.forEach(function(w,i){var e=document.createElement('span');e.textContent=w;e.style.background=TC[i%TC.length];c.appendChild(e);tT.push(setTimeout(function(){e.classList.add('in')},80+i*140))});var nw=(TK[ti][0].match(/[A-Za-zÀ-ÿ']+/g)||[]).length;tT.push(setTimeout(function(){document.getElementById('tcn').innerHTML=nw+' mots, mais <b>'+t.length+' tokens</b> pour l\'IA.'},120+t.length*140))};
+document.getElementById('tnx').onclick=function(){ti=(ti+1)%TK.length;tset()};tset();
+var tg=0,TGM=['Conversation neuve : l\'IA voit tout.','Ça va, elle suit bien.','Ça se remplit…','Presque plein : elle commence à oublier le début.','Plein ! Fais un résumé, et ouvre une nouvelle conversation.'];
+var TIN=[0,100,900,1700,2500],TOUT=[0,700,700,700,700];
+function tgs(){document.getElementById('tin').textContent=TIN[tg].toLocaleString('fr-FR');document.getElementById('tout').textContent=TOUT[tg].toLocaleString('fr-FR');document.getElementById('tgi').style.width=(tg*25)+'%';document.getElementById('tgp').textContent='Mémoire de la conversation : '+TGM[tg];document.getElementById('tadd').textContent=tg>=4?'🔄 Nouvelle conversation':'💬 Ajouter un message'}
+document.getElementById('tadd').onclick=function(){tg=tg>=4?0:tg+1;tgs()};tgs();
 // ---- IA qui écrit du code
 var GC='<span class="t">&lt;button</span> <span class="a">style</span>=<span class="s">"background:orange;\n  border-radius:30px;\n  border:0; padding:12px 24px;"</span><span class="t">&gt;</span>\nSalut\n<span class="t">&lt;/button&gt;</span>';
 var gT=null;
@@ -264,6 +308,8 @@ document.querySelectorAll('#lsw button').forEach(function(b){b.onclick=function(
 var Q=[
 ["Un LLM, comment choisit-il ses mots ?", ["Il devine la suite la plus probable", "Il cherche la vérité dans une encyclopédie", "Il réfléchit comme un humain"], 0, "Il prédit la suite la plus probable, d’où le risque de se tromper avec aplomb."],
 ["L’IA te donne un résultat faux. Que fais-tu ?", ["Tu lui dis précisément ce qui ne va pas pour qu’elle corrige", "Tu abandonnes", "Tu lui donnes ton mot de passe"], 0, "Tu es le chef : tu testes, tu expliques le problème, elle corrige. Et jamais de mot de passe."],
+["Un token, c’est quoi ?", ["Un petit bout de texte : c’est l’unité que l’IA lit et écrit", "Un mot de passe pour se connecter à l’IA", "Une phrase entière"], 0, "L’IA découpe tout en tokens. La longueur d’une conversation, les limites et le prix se comptent en tokens."],
+["Tu envoies ton 20e message dans la même conversation. Qu’est-ce que l’IA lit en entrée ?", ["Seulement ton dernier message", "Ton message, plus toute la conversation d’avant", "Rien, elle se souvient toute seule"], 1, "À chaque message, l’IA relit tout : l’entrée grossit. C’est pour ça qu’une longue conversation coûte plus et finit par saturer."],
 ["Pourquoi comprendre HTML, CSS et JavaScript si l’IA écrit le code ?", ["Pour mieux demander et pour corriger", "Pour tout retaper à la main", "C’est inutile"], 0, "Tu dois savoir ce que tu veux et reconnaître un bon résultat."],
 ["À quoi sert un MCP ?", ["À brancher l’IA à tes outils pour qu’elle puisse agir", "À rendre l’IA plus rapide", "À copier des fichiers sur le PC"], 0, "C’est la prise standard : l’IA lit, écrit, met en ligne dans GitHub, Drive, Netlify…"],
 ["Quel est l’avantage d’une IA en local ?", ["Elle est plus puissante que le cloud", "Tes données restent chez toi, et pas besoin d’internet", "Elle ne se trompe jamais"], 1, "Local = privé et hors ligne, mais plus faible que les gros modèles du cloud."],
@@ -272,7 +318,7 @@ var Q=[
 var qz=document.getElementById('qz'),qi=0,sc=0,qbi=document.getElementById('qbi');
 function showQ(){
   qbi.style.width=(qi/Q.length*100)+'%';
-  if(qi>=Q.length){var m=sc>=5?'Tu as tout compris. 🔥':sc>=3?'Solide. Relis juste ce qui t\'a échappé.':sc>=3?'Pas mal. Reprends les étapes où tu as hésité.':'Rien de grave : refais le parcours doucement et réessaie.';
+  if(qi>=Q.length){var m=sc>=7?'Tu as tout compris. 🔥':sc>=5?'Solide. Relis juste ce qui t\'a échappé.':sc>=3?'Pas mal. Reprends les étapes où tu as hésité.':'Rien de grave : refais le parcours doucement et réessaie.';
     qz.innerHTML='<div class="q score"><div class="sc">'+sc+' / '+Q.length+'</div><p class="big">'+m+'</p><button class="btn fill" id="qre">Rejouer le quiz</button></div>';
     document.getElementById('qre').onclick=function(){qi=0;sc=0;showQ()};return}
   var q=Q[qi];
