@@ -98,8 +98,15 @@
   .pied p { margin: 0; }
 
 
-  /* Article du Bunker : carte éditoriale et lecture dans l'appli */
-  .article-bunker { margin: 26px 0 4px; border: 1px solid var(--couleur-bordure-forte); border-radius: var(--rayon-grand); overflow: hidden; background: var(--couleur-surface); }
+  /* Presse Bunker : section interne dédiée, distincte des flux extérieurs.
+     Pour un nouvel article interne : ajouter une carte .article-bunker dans
+     .presse-bunker-liste et son panneau .panneau, sur le même modèle. */
+  .presse-bunker { margin: 30px 0 4px; padding: 18px 16px 16px; border: 2px solid var(--couleur-accent); border-radius: var(--rayon-grand); background: var(--couleur-surface); }
+  .presse-bunker-tete { display: grid; gap: 6px; margin-bottom: 14px; }
+  .presse-bunker-tete .th-titre { margin: 0; }
+  .presse-bunker-sous { margin: 0; color: var(--couleur-texte-doux); }
+  .presse-bunker-liste { display: grid; gap: 14px; }
+  .article-bunker { margin: 0; border: 1px solid var(--couleur-bordure-forte); border-radius: var(--rayon-grand); overflow: hidden; background: var(--couleur-surface); }
   .article-bunker-media {
     position: relative; min-height: 120px;
     background:
@@ -168,13 +175,22 @@
     </div>
   </section>
 
-  <section class="article-bunker" aria-label="Article du Bunker">
+  <section class="presse-bunker" aria-label="Presse Bunker, articles internes de la communauté">
+    <div class="presse-bunker-tete">
+      <p class="th-etiquette ligne"><span class="th-pastille th-pastille--alerte">Presse Bunker</span></p>
+      <h2 class="th-titre">Presse Bunker</h2>
+      <p class="presse-bunker-sous">Nos articles, écrits par la communauté. Pas un flux de presse extérieure : de l’interne, signé BunkerWeb.</p>
+    </div>
+    <div class="presse-bunker-liste">
+    <article class="article-bunker">
     <div class="article-bunker-media" aria-hidden="true"></div>
     <div class="article-bunker-corps">
-      <p class="th-etiquette ligne"><span class="th-pastille th-pastille--alerte">Article du Bunker</span> <span>BunkerWeb · 21 décembre 2026</span></p>
+      <p class="th-etiquette ligne"><span class="th-pastille th-pastille--alerte">Presse Bunker · Article du Bunker</span> <span>BunkerWeb · 21 décembre 2026</span></p>
       <h2 class="article-bunker-titre">DokeV : le retour d'entre les morts (en version colorée)</h2>
       <p class="article-bunker-resume">Si tu traînes dans les parages depuis la Gamescom 2021, tu te souviens probablement de DokeV. Cette curiosité sud-coréenne avait fait tourner quelques têtes avant de disparaître des radars pendant près de cinq ans.</p>
       <button type="button" class="th-bouton" id="article-bunker-ouvrir">Lire l’article dans l’appli →</button>
+    </div>
+    </article>
     </div>
   </section>
 
@@ -214,7 +230,7 @@
       <button type="button" class="panneau-fermer" id="panneau-article-fermer">← Retour aux news</button>
     </div>
     <div class="panneau-media panneau-media--article" aria-hidden="true"></div>
-    <p class="th-etiquette panneau-meta">Article du Bunker · BunkerWeb · 21 décembre 2026</p>
+    <p class="th-etiquette panneau-meta">Presse Bunker · Article du Bunker · BunkerWeb · 21 décembre 2026</p>
     <h2 class="panneau-titre" id="panneau-article-titre">DokeV : le retour d'entre les morts (en version colorée)</h2>
     <div class="panneau-texte">
       <p>Si tu traînes dans les parages depuis la Gamescom 2021, tu te souviens probablement de DokeV. Cette curiosité sud-coréenne avait fait tourner quelques têtes avant de disparaître des radars pendant près de cinq ans. Bonne nouvelle pour les patients : le studio Pearl Abyss (déjà responsable de Black Desert Online et Crimson Desert) a enfin décidé de prouver que le projet n'était pas une hallucination collective.</p>
@@ -608,6 +624,12 @@
  "branche": "hive-resume-bungie",
  "lots": [
   {
+   "lot": 5,
+   "qui": "Hive",
+   "date": "21/12/2026",
+   "quoi": "Section Presse Bunker dédiée : nos articles internes, distincts des flux extérieurs."
+  },
+  {
    "lot": 4,
    "qui": "Hive",
    "date": "21/12/2026",
@@ -635,7 +657,7 @@
 }
 </script>
 <!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse.
-     En haut, l'étiquette « v1.0 · lot 4 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
+     En haut, l'étiquette « v1.0 · lot 5 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
 .bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:7px 14px;background:#11161c;color:#c9d1d9;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
 .bl-bandeau span,.bl-bandeau a{white-space:nowrap}
