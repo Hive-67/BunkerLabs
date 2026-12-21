@@ -10,12 +10,20 @@
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
     var themes = ["qamar", "kiddy", "atchoum"];
-    var t = null, clair = false;
-    try { t = localStorage.getItem("bunker-news-theme"); clair = localStorage.getItem("bunker-news-qamar-clair") === "1"; } catch (e) {}
+    var t = null, mode = null;
+    try {
+      t = localStorage.getItem("bunker-news-theme");
+      mode = localStorage.getItem("bunker-news-mode");
+      if (mode !== "clair" && mode !== "sombre") {
+        var ancien = localStorage.getItem("bunker-news-qamar-clair");
+        mode = ancien === null ? null : (ancien === "1" ? "clair" : "sombre");
+      }
+    } catch (e) {}
     if (themes.indexOf(t) < 0) t = "qamar";
+    if (mode !== "clair" && mode !== "sombre") mode = t === "atchoum" ? "clair" : "sombre";
     document.getElementById("theme-css").href = "theme-" + t + ".css";
     document.documentElement.dataset.appTheme = t;
-    if (t === "qamar" && clair) document.documentElement.dataset.theme = "light";
+    document.documentElement.dataset.theme = mode === "clair" ? "light" : "dark";
   })();
 </script>
 <style>
@@ -40,23 +48,83 @@
   .marque b { color: var(--couleur-accent-texte); font-weight: inherit; }
   .aujourdhui { margin-left: auto; white-space: nowrap; }
   .aujourdhui time { color: var(--couleur-texte); }
-  .themes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; width: 100%; }
-  .themes button {
-    min-height: 44px; padding: 8px 14px; cursor: pointer;
-    font: 600 13px/1 var(--police-texte); letter-spacing: 0; text-transform: none;
+  /* Boutons Thème et jour/nuit : icônes SVG seules, côte à côte. */
+  .themes { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .themes > button, .theme-choix > button {
+    width: 42px; height: 42px; min-height: 42px; padding: 0; cursor: pointer;
+    display: grid; place-items: center;
     color: var(--couleur-texte); background: var(--couleur-surface);
     border: 1px solid var(--couleur-bordure-forte); border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+    transition: color .15s ease, border-color .15s ease, background .15s ease, transform .15s ease;
   }
-  .themes button[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
-  /* Bouton Thème à côté du jour/nuit : les trois prénoms sortent au toucher. */
+  .themes > button:hover, .theme-choix > button:hover { color: var(--couleur-accent-texte); border-color: var(--couleur-accent); }
+  .themes > button:active, .theme-choix > button:active { transform: scale(.94); }
+  .themes svg { width: 20px; height: 20px; display: block; }
   .theme-choix { position: relative; }
+  .theme-choix > button[aria-expanded="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
+  /* Soleil en mode nuit (aller vers le jour), lune en mode jour. */
+  .icone-lune { display: none; }
+  html[data-theme="light"] .icone-lune { display: block; }
+  html[data-theme="light"] .icone-soleil { display: none; }
+  /* Menu des trois prénoms : petit, fin, sous le bouton Thème. */
   .theme-liste {
     position: absolute; top: calc(100% + 6px); right: 0; z-index: 70;
-    display: grid; gap: 6px; min-width: 168px; padding: 8px;
+    display: grid; gap: 2px; width: 128px; padding: 5px;
     background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-forte);
-    border-radius: var(--rayon-carte); box-shadow: 0 14px 30px rgba(0,0,0,.35);
+    border-radius: 14px; box-shadow: 0 10px 26px rgba(0,0,0,.28);
+    transform-origin: top right;
   }
-  .theme-liste button { width: 100%; text-align: left; }
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-liste:not([hidden]) { animation: theme-liste-ouvre .14s ease-out; }
+    @keyframes theme-liste-ouvre { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+  }
+  .theme-liste button {
+    width: 100%; min-height: 38px; padding: 8px 10px; cursor: pointer; text-align: left;
+    font: 600 13px/1 var(--police-texte); letter-spacing: 0; text-transform: none;
+    color: var(--couleur-texte); background: transparent;
+    border: 0; border-radius: 9px;
+  }
+  .theme-liste button:hover { background: var(--couleur-surface-2); }
+  .theme-liste button[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); }
+
+  /* Jour/nuit sur tous les thèmes. Qamar a déjà sa variante claire dans
+     theme-qamar.css. Ici : le clair de Kiddy et le sombre d'Atchoum,
+     dans l'esprit de chaque thème, sans toucher à leurs fichiers. */
+  html[data-app-theme="kiddy"][data-theme="light"] {
+    color-scheme: light;
+    --couleur-fond: #f4f6fa; --couleur-fond-2: #e9edf5;
+    --couleur-surface: #ffffff; --couleur-surface-2: #eef1f7;
+    --couleur-texte: #141926; --couleur-texte-doux: #47536b; --couleur-texte-discret: #5b677d;
+    --couleur-bordure: #d8deea; --couleur-bordure-forte: #aeb9cf;
+    --couleur-accent-texte: color-mix(in srgb, var(--couleur-accent) 66%, #000);
+    --couleur-alerte: #d61f1f;
+    --couleur-inverse-fond: #141926; --couleur-inverse-texte: #f4f6fa;
+    --degrade-surface: linear-gradient(160deg, #ffffff, var(--couleur-surface-2));
+    --fond-entete: rgba(244, 246, 250, .9);
+    --texture-fond:
+      radial-gradient(700px 420px at 85% -5%, color-mix(in srgb, var(--couleur-accent) 12%, transparent), transparent 65%),
+      radial-gradient(600px 500px at -10% 30%, rgba(214, 31, 31, .06), transparent 65%),
+      radial-gradient(500px 400px at 110% 80%, rgba(56, 160, 220, .08), transparent 65%);
+    --lueur-texte: none;
+    --ombre-flottante: 0 12px 34px rgba(20, 25, 38, .18);
+  }
+  html[data-app-theme="kiddy"][data-theme="light"] .th-bouton--secondaire { background: rgba(255,255,255,.72); }
+  html[data-app-theme="kiddy"][data-theme="light"] .th-pastille { background: rgba(255,255,255,.85); }
+  html[data-app-theme="kiddy"][data-theme="light"] .th-pastille--accent { color: var(--couleur-accent-texte); }
+  html[data-app-theme="kiddy"][data-theme="light"] .th-filtre[aria-pressed="true"] { color: var(--couleur-texte); }
+  html[data-app-theme="atchoum"][data-theme="dark"] {
+    color-scheme: dark;
+    --couleur-fond: #17141f; --couleur-fond-2: #1e1a2b;
+    --couleur-surface: #221d33; --couleur-surface-2: #2a2440;
+    --couleur-texte: #f6f4ef; --couleur-texte-doux: #c9c3d8; --couleur-texte-discret: #a79fc0;
+    --couleur-bordure: #332c4d; --couleur-bordure-forte: #4a406e;
+    --couleur-accent: #a855f7; --couleur-accent-2: #c084fc; --couleur-accent-texte: #c084fc;
+    --couleur-alerte: #f6f4ef; --couleur-sur-alerte: #17141f;
+    --couleur-inverse-fond: #f6f4ef; --couleur-inverse-texte: #17141f;
+    --couleur-etiquette-fond: #33235e; --couleur-etiquette-texte: #ddd0ff;
+    --degrade-accent: #f6f4ef;
+    --fond-entete: rgba(23, 20, 31, .92);
+  }
 
   .une { padding: 22px 0 6px; display: grid; gap: 14px; }
   @media (min-width: 900px) { .une { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 28px; } }
@@ -145,14 +213,14 @@
     </p>
     <div class="themes" role="group" aria-label="Thème de l’appli">
       <div class="theme-choix">
-        <button type="button" id="theme-bouton" aria-expanded="false" aria-haspopup="true" aria-controls="theme-liste">Thème <span aria-hidden="true">▾</span></button>
+        <button type="button" id="theme-bouton" aria-label="Thème" title="Thème" aria-expanded="false" aria-haspopup="true" aria-controls="theme-liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-.8-.6-1.3-.6-2.1 0-.9.7-1.6 1.7-1.6H17a4.5 4.5 0 0 0 4.5-4.5C21.5 6.4 17.2 3.5 12 3.5Z"/><circle cx="7.6" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.2" r="1.15" fill="currentColor" stroke="none"/></svg></button>
         <div class="theme-liste" id="theme-liste" role="group" aria-label="Choisir un thème" hidden>
           <button type="button" data-theme-choix="qamar" title="RUNNER//FEED, le design de Qamar">Qamar</button>
           <button type="button" data-theme-choix="kiddy" title="Bungie News, le design de Kiddy">Kiddy</button>
           <button type="button" data-theme-choix="atchoum" title="Bunker News, le design d’Atchoum">Atchoum</button>
         </div>
       </div>
-      <button type="button" class="mode" id="mode-clair" aria-pressed="false" hidden>Mode clair</button>
+      <button type="button" class="mode" id="mode-clair" aria-label="Passer en mode clair" title="Mode clair / sombre" aria-pressed="false"><svg class="icone-soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg><svg class="icone-lune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.8A8.6 8.6 0 1 1 9.2 3.8a7 7 0 0 0 11 11Z"/></svg></button>
     </div>
   </div>
 </header>
@@ -308,8 +376,7 @@
   function appliquerTheme(t) {
     var actuel = $("theme-css"), href = "theme-" + t + ".css";
     root.dataset.appTheme = t;
-    if (t !== "qamar") delete root.dataset.theme;
-    else if (memoire("bunker-news-qamar-clair") === "1") root.dataset.theme = "light";
+    /* le mode jour/nuit choisi reste le même quand on change de thème */
     if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
     if (actuel.getAttribute("href") !== href) {
       /* on charge le nouveau thème avant de retirer l'ancien : pas de page « nue » */
@@ -325,10 +392,14 @@
     document.querySelectorAll("[data-theme-choix]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.themeChoix === t));
     });
-    $("mode-clair").hidden = t !== "qamar";
-    $("mode-clair").setAttribute("aria-pressed", String(root.dataset.theme === "light"));
+    majBoutonMode();
     $("une-titre").classList.toggle("th-glitch", t === "qamar");
     memoire("bunker-news-theme", t);
+  }
+  function majBoutonMode() {
+    var clair = root.dataset.theme === "light";
+    $("mode-clair").setAttribute("aria-pressed", String(clair));
+    $("mode-clair").setAttribute("aria-label", clair ? "Passer en mode sombre" : "Passer en mode clair");
   }
   function memoire(cle, valeur) {
     try {
@@ -350,9 +421,9 @@
     if (b.dataset.themeChoix) { appliquerTheme(b.dataset.themeChoix); fermerThemes(); }
     if (b.id === "mode-clair") {
       var clair = root.dataset.theme !== "light";
-      if (clair) root.dataset.theme = "light"; else delete root.dataset.theme;
-      memoire("bunker-news-qamar-clair", clair ? "1" : "0");
-      b.setAttribute("aria-pressed", String(clair));
+      root.dataset.theme = clair ? "light" : "dark";
+      memoire("bunker-news-mode", clair ? "clair" : "sombre");
+      majBoutonMode();
     }
   });
   document.addEventListener("click", function (e) {
@@ -636,6 +707,12 @@
  "branche": "hive-resume-bungie",
  "lots": [
   {
+   "lot": 8,
+   "qui": "Hive",
+   "date": "21/12/2026",
+   "quoi": "Boutons Thème et jour/nuit en icônes SVG, menu des prénoms plus petit, jour/nuit sur les trois thèmes."
+  },
+  {
    "lot": 7,
    "qui": "Hive",
    "date": "21/12/2026",
@@ -681,7 +758,7 @@
 }
 </script>
 <!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse.
-     En haut, l'étiquette « v1.0 · lot 7 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
+     En haut, l'étiquette « v1.0 · lot 8 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
 .bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:7px 14px;background:#11161c;color:#c9d1d9;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
 .bl-bandeau span,.bl-bandeau a{white-space:nowrap}
