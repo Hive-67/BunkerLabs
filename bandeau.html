@@ -1,7 +1,11 @@
 <!-- Bandeau BunkerLabs : discret, en haut et en bas. Ne pas retirer. Un toucher sur « Dépôt » affiche le dépôt, la branche et l'adresse ; la branche se lit toute seule dans l'adresse.
-     En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
+     En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots.
+     Le bandeau du haut reste collé tout en haut : il disparaît complètement quand on descend dans la page et revient quand on remonte, en même temps que l'en-tête. -->
 <style>
 .bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:4px 10px;background:#11161c;color:#c9d1d9;font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
+.bl-haut{position:fixed;top:0;left:0;right:0;transition:transform .25s ease,visibility 0s linear 0s}
+.bl-haut.bl-cache{transform:translateY(-100%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+@media (prefers-reduced-motion:reduce){.bl-haut,.bl-haut.bl-cache{transition:none}}
 .bl-bt{font:inherit;color:#c9d1d9;background:transparent;border:1px solid #30363d;border-radius:999px;padding:1px 10px;cursor:pointer}
 .bl-bt:hover,.bl-bt[aria-expanded="true"]{color:#fff;background:#24303d;border-color:#7cb0f5}
 .bl-bt:focus-visible{outline:2px solid #7cb0f5;outline-offset:2px}
@@ -62,7 +66,29 @@
   d.appendChild(i);return d}
  document.addEventListener('click',function(){fermerTout(null)});
  document.addEventListener('keydown',function(ev){if(ev.key==='Escape')fermerTout(null)});
- document.body.insertBefore(bar('haut',true),document.body.firstChild);
+ var haut=bar('haut',true),place=document.createElement('div');
+ haut.classList.add('bl-haut');place.className='bl-place';place.setAttribute('aria-hidden','true');
+ document.body.insertBefore(place,document.body.firstChild);
+ document.body.insertBefore(haut,place);
  document.body.appendChild(bar('bas',false));
+ // L'en-tête de la page (collé en haut) descend sous le bandeau quand il est là, et remonte quand il part.
+ var h=0,visible=true,dernier=Math.max(0,window.scrollY||0),attente=false,colles=[];
+ Array.prototype.forEach.call(document.body.querySelectorAll('*'),function(el){
+  if(el.closest('.bl-bandeau'))return;
+  var cs=getComputedStyle(el);
+  if(cs.top!=='0px')return;
+  if(cs.position==='sticky'||(cs.position==='fixed'&&el.offsetHeight<window.innerHeight*0.3)){
+   colles.push({el:el,top:el.style.top});
+   if(cs.transitionDuration==='0s')el.style.transition='top .25s ease'}});
+ function decaler(){colles.forEach(function(c){c.el.style.top=visible?h+'px':c.top})}
+ function mesurer(){if(haut.querySelector('[aria-expanded="true"]'))return;h=haut.offsetHeight;place.style.height=h+'px';decaler()}
+ function montrer(v){if(v===visible)return;visible=v;if(!v)fermerTout(null);haut.classList.toggle('bl-cache',!v);decaler()}
+ function defiler(){attente=false;var y=Math.max(0,window.scrollY||0);
+  if(y<=h)montrer(true);else if(y>dernier+4)montrer(false);else if(y<dernier-4)montrer(true);
+  dernier=y}
+ window.addEventListener('scroll',function(){if(!attente){attente=true;requestAnimationFrame(defiler)}},{passive:true});
+ window.addEventListener('resize',mesurer);
+ haut.addEventListener('focusin',function(){montrer(true)});
+ mesurer();
 })();
 </script>
