@@ -40,16 +40,23 @@
   .marque b { color: var(--couleur-accent-texte); font-weight: inherit; }
   .aujourdhui { margin-left: auto; white-space: nowrap; }
   .aujourdhui time { color: var(--couleur-texte); }
-  .themes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
-  .themes .th-etiquette { margin-right: 2px; }
+  .themes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; width: 100%; }
   .themes button {
-    min-height: 34px; padding: 6px 12px; cursor: pointer;
+    min-height: 44px; padding: 8px 14px; cursor: pointer;
     font: 600 13px/1 var(--police-texte); letter-spacing: 0; text-transform: none;
     color: var(--couleur-texte); background: var(--couleur-surface);
     border: 1px solid var(--couleur-bordure-forte); border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
   }
   .themes button[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
-  .themes .mode { margin-left: auto; }
+  /* Bouton Thème à côté du jour/nuit : les trois prénoms sortent au toucher. */
+  .theme-choix { position: relative; }
+  .theme-liste {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 70;
+    display: grid; gap: 6px; min-width: 168px; padding: 8px;
+    background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-forte);
+    border-radius: var(--rayon-carte); box-shadow: 0 14px 30px rgba(0,0,0,.35);
+  }
+  .theme-liste button { width: 100%; text-align: left; }
 
   .une { padding: 22px 0 6px; display: grid; gap: 14px; }
   @media (min-width: 900px) { .une { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 28px; } }
@@ -137,10 +144,14 @@
       <span class="th-point-direct"></span>&nbsp; Aujourd’hui · <time id="horloge">--</time>
     </p>
     <div class="themes" role="group" aria-label="Thème de l’appli">
-      <span class="th-etiquette">Thème</span>
-      <button type="button" data-theme-choix="qamar" title="RUNNER//FEED, le design de qamar">qamar</button>
-      <button type="button" data-theme-choix="kiddy" title="Bungie News, le design de Kiddy">Kiddy</button>
-      <button type="button" data-theme-choix="atchoum" title="Bunker News, le design d’Atchoum">Atchoum</button>
+      <div class="theme-choix">
+        <button type="button" id="theme-bouton" aria-expanded="false" aria-haspopup="true" aria-controls="theme-liste">Thème <span aria-hidden="true">▾</span></button>
+        <div class="theme-liste" id="theme-liste" role="group" aria-label="Choisir un thème" hidden>
+          <button type="button" data-theme-choix="qamar" title="RUNNER//FEED, le design de Qamar">Qamar</button>
+          <button type="button" data-theme-choix="kiddy" title="Bungie News, le design de Kiddy">Kiddy</button>
+          <button type="button" data-theme-choix="atchoum" title="Bunker News, le design d’Atchoum">Atchoum</button>
+        </div>
+      </div>
       <button type="button" class="mode" id="mode-clair" aria-pressed="false" hidden>Mode clair</button>
     </div>
   </div>
@@ -191,7 +202,7 @@
 
   <footer class="pied th-etiquette">
     <p>Sources : Bungie (news officielles), Steam (actus Destiny 2) et Jeuxvideo.com (flux RSS), via le relais de la formation. Articles du Bunker écrits par la communauté, lisibles dans l’appli.</p>
-    <p>Thèmes : qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News). Résumés complets Bungie écrits chaque matin à 6 h, lisibles dans l’appli. Aucune clé dans ce code.</p>
+    <p>Thèmes : Qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News). Résumés complets Bungie écrits chaque matin à 6 h, lisibles dans l’appli. Aucune clé dans ce code.</p>
   </footer>
 </main>
 
@@ -325,15 +336,30 @@
       localStorage.setItem(cle, valeur);
     } catch (e) { return null; }
   }
+  function fermerThemes() {
+    $("theme-liste").hidden = true;
+    $("theme-bouton").setAttribute("aria-expanded", "false");
+  }
   document.querySelector(".themes").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.themeChoix) appliquerTheme(b.dataset.themeChoix);
+    if (b.id === "theme-bouton") {
+      var ouvrir = $("theme-liste").hidden;
+      $("theme-liste").hidden = !ouvrir;
+      b.setAttribute("aria-expanded", String(ouvrir));
+    }
+    if (b.dataset.themeChoix) { appliquerTheme(b.dataset.themeChoix); fermerThemes(); }
     if (b.id === "mode-clair") {
       var clair = root.dataset.theme !== "light";
       if (clair) root.dataset.theme = "light"; else delete root.dataset.theme;
       memoire("bunker-news-qamar-clair", clair ? "1" : "0");
       b.setAttribute("aria-pressed", String(clair));
     }
+  });
+  document.addEventListener("click", function (e) {
+    if (!$("theme-liste").hidden && !e.target.closest(".theme-choix")) fermerThemes();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("theme-liste").hidden) { fermerThemes(); $("theme-bouton").focus(); }
   });
   appliquerTheme(root.dataset.appTheme || "qamar");
 
@@ -610,6 +636,12 @@
  "branche": "hive-resume-bungie",
  "lots": [
   {
+   "lot": 7,
+   "qui": "Hive",
+   "date": "21/12/2026",
+   "quoi": "Bouton Thème à côté du jour/nuit : les trois prénoms sortent au toucher pour choisir le thème."
+  },
+  {
    "lot": 6,
    "qui": "Hive",
    "date": "21/12/2026",
@@ -649,7 +681,7 @@
 }
 </script>
 <!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse.
-     En haut, l'étiquette « v1.0 · lot 6 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
+     En haut, l'étiquette « v1.0 · lot 7 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
 .bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:7px 14px;background:#11161c;color:#c9d1d9;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
 .bl-bandeau span,.bl-bandeau a{white-space:nowrap}
