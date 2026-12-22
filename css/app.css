@@ -12,7 +12,7 @@ html[data-look="papier"]{--fond:#f6f1e7;--fond2:#efe6d6;--carte:#fffaf0;--texte:
 html[data-look="console"]{--fond:#050807;--fond2:#0a100c;--carte:#0e1710;--texte:#d8ffe2;--doux:#7fae8c;--accent:#2bff88;--accent2:#b6ff2b;--ligne:#1d3323;--ombre:rgba(0,0,0,.6)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 var(--police);-webkit-text-size-adjust:100%;overflow-x:hidden;padding-bottom:86px}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 var(--police);-webkit-text-size-adjust:100%;overflow-x:hidden;padding-bottom:calc(98px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.97)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -122,7 +122,7 @@ html[data-look="console"] .segment button[aria-pressed="true"],html[data-look="g
 .telechargement-corps span{color:var(--doux);font-size:.83rem}
 
 /* Barre du bas, confort au pouce */
-.barre-bas{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:55;display:flex;background:color-mix(in srgb,var(--fond2) 92%,transparent);backdrop-filter:blur(16px);border:1px solid var(--ligne);border-radius:22px;padding:6px;box-shadow:0 14px 34px var(--ombre)}
+.barre-bas{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:62;display:flex;background:color-mix(in srgb,var(--fond2) 92%,transparent);backdrop-filter:blur(16px);border:1px solid var(--ligne);border-radius:22px;padding:6px;box-shadow:0 14px 34px var(--ombre)}
 .barre-bas button{flex:1;display:grid;place-items:center;gap:2px;padding:8px 4px;border-radius:16px;color:var(--doux);font-size:.74rem;font-weight:800}
 .barre-bas button svg{width:23px;height:23px}
 .barre-bas button[aria-current="page"]{color:var(--accent);background:var(--carte)}

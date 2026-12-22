@@ -1,5 +1,5 @@
 /* Service worker : coquille de l'appli en cache, chapitres téléchargés en IndexedDB. */
-var CACHE = 'lecteur-manga-v4';
+var CACHE = 'lecteur-manga-v5';
 var COQUILLE = [
   './', 'index.html', 'css/app.css', 'js/api.js', 'js/stockage.js',
   'js/lecteur.js', 'js/app.js', 'manifest.webmanifest', 'icone.svg'
