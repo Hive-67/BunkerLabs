@@ -25,6 +25,23 @@ html[data-look="papier"] .spectres,html[data-look="console"] .spectres{opacity:.
 @keyframes flotte{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
 .hero h1{text-shadow:0 0 26px var(--glow)}
 @media(prefers-reduced-motion:reduce){.spectres img{animation:none}.carte img{transition:none}}
+/* Ergonomie AP : ressenti tactile façon Apple */
+button,.carte{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active,.carte:active{transform:scale(.97);transition:transform 100ms ease-out}
+button{transition:transform 220ms cubic-bezier(.34,1.4,.64,1)}
+header{backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+h1,.hero h1{letter-spacing:-.02em;line-height:1.05}
+.section{letter-spacing:-.015em}
+body{font-optical-sizing:auto}
+nav button,.looks button{min-height:36px}
+.btn{min-height:44px}
+.carte{animation:monte .45s cubic-bezier(.22,1.2,.36,1) both}
+@keyframes monte{from{opacity:.6;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.pages.page img{transition:transform .28s cubic-bezier(.22,1.2,.36,1);will-change:transform;touch-action:pan-y}
+.lecteur-haut,.lecteur-bas{backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+@media(prefers-reduced-motion:reduce){.carte{animation:none}button:active,.carte:active{transform:none}.pages.page img{transition:opacity .2s}}
+@media(prefers-reduced-transparency:reduce){header,.lecteur-haut,.lecteur-bas{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--encre)}}
+
 
 *{box-sizing:border-box}html{scrollbar-color:#4a3a5e var(--encre)}
 body{margin:0;background:radial-gradient(900px 500px at 85% -10%,var(--glow) 0,transparent 60%),var(--encre);color:var(--papier);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -405,12 +422,43 @@ function appliquerLook(nom){
 }
 document.querySelectorAll("#looks button").forEach(b=>b.onclick=()=>appliquerLook(b.dataset.look));
 appliquerLook(localStorage.getItem("km-look")||"braise");
+
+/* Ergonomie AP : glisser la page au doigt, 1:1, avec élan */
+(function(){
+  const zone=document.querySelector("#lec-pages");let x0=null,dx=0,t0=0;
+  zone.addEventListener("pointerdown",e=>{
+    if(!lecture||lecture.mode!=="page")return;
+    x0=e.clientX;dx=0;t0=performance.now();
+    zone.setPointerCapture(e.pointerId);
+  });
+  zone.addEventListener("pointermove",e=>{
+    if(x0===null)return;dx=e.clientX-x0;
+    const img=zone.querySelector("img");if(!img)return;
+    let d=dx;
+    const auBout=(dx>0&&lecture.page===0)||(dx<0&&lecture.page>=lecture.urls.length-1);
+    if(auBout)d=dx*0.35; /* résistance douce au bord */
+    img.style.transition="none";
+    img.style.transform="translateX("+d+"px)";
+  });
+  function fin(){
+    if(x0===null)return;
+    const img=zone.querySelector("img");
+    const vitesse=dx/Math.max(1,performance.now()-t0)*1000;
+    const projete=dx+(vitesse/1000)*0.998/(1-0.998)*0.02;
+    x0=null;
+    if(img){img.style.transition="";img.style.transform="";}
+    if(projete<-70||vitesse<-450)bouger(1);
+    else if(projete>70||vitesse>450)bouger(-1);
+  }
+  zone.addEventListener("pointerup",fin);
+  zone.addEventListener("pointercancel",fin);
+})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 $("#logo").onclick=$("#nav-accueil").onclick=()=>accueil();
 $("#nav-biblio").onclick=bibliotheque;
 accueil();
 </script>
-<script type="application/json" id="bl-lots">{"branche": "kiddy-manga", "lots": [{"lot": 3, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Ossature veille IA : quatre looks Braise, Givre, Papier, Console, logo du Bunker et spectres."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Kiddy Manga arrive : lire des mangas en français sur le téléphone, avec bibliothèque et hors-ligne."}]}</script>
+<script type="application/json" id="bl-lots">{"branche": "kiddy-manga", "lots": [{"lot": 4, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Ergonomie AP : boutons qui réagissent au toucher, page à glisser au doigt, en-tête translucide."}, {"lot": 3, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Ossature veille IA : quatre looks Braise, Givre, Papier, Console, logo du Bunker et spectres."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Kiddy Manga arrive : lire des mangas en français sur le téléphone, avec bibliothèque et hors-ligne."}]}</script>
 <!-- Bandeau BunkerLabs : discret, en haut et en bas. Ne pas retirer. Un toucher sur « Dépôt » affiche le dépôt, la branche et l'adresse ; la branche se lit toute seule dans l'adresse.
        En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
