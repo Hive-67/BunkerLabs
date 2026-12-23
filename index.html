@@ -74,6 +74,13 @@
   .th-carte { position: relative; }
   .th-carte__texte { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
+  .article { padding: 18px 0 10px; max-width: 760px; margin: 0 auto; }
+  .article h1 { font-size: clamp(28px, 6vw, 46px); overflow-wrap: anywhere; margin: 14px 0 10px; }
+  .article .corps p { margin: 0 0 14px; line-height: 1.65; font-size: 1.05em; }
+  .article .sources { margin-top: 24px; padding-top: 14px; border-top: var(--bordure-section); display: grid; gap: 6px; }
+  .article .sources a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .article-media { overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--rayon-grand); clip-path: var(--forme-carte); background: var(--degrade-cat-1); margin: 14px 0; }
+  .article-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .vide { padding: 40px 16px; text-align: center; border: 1px dashed var(--couleur-bordure-forte); border-radius: var(--rayon-carte); }
   .plus { display: flex; justify-content: center; margin-top: 22px; }
   .pied { margin: 40px 0 30px; padding-top: 14px; border-top: var(--bordure-section); display: grid; gap: 6px; }
@@ -130,8 +137,17 @@
   <div class="th-grille" id="grille"></div>
   <div class="plus"><button type="button" class="th-bouton th-bouton--secondaire" id="plus" hidden>Afficher plus</button></div>
 
+  <article class="article" id="article" hidden aria-label="Article Le Bunker">
+    <button type="button" class="th-bouton th-bouton--secondaire" id="article-retour">← Retour aux news</button>
+    <p class="th-etiquette" id="article-meta" style="margin:16px 0 0"></p>
+    <h1 class="th-titre-une" id="article-titre"></h1>
+    <div class="article-media" id="article-media" hidden></div>
+    <div class="corps" id="article-corps"></div>
+    <div class="sources" id="article-sources"></div>
+  </article>
+
   <footer class="pied th-etiquette">
-    <p>Sources : Bungie (news officielles), Steam (actus Destiny 2) et Jeuxvideo.com (flux RSS), via le relais de la formation.</p>
+    <p>Sources : Le Bunker (articles écrits pour l'appli, fichier actus.json), Bungie (news officielles), Steam (actus Destiny 2) et Jeuxvideo.com (flux RSS), via le relais de la formation.</p>
     <p>Thèmes : qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News). Aucune clé dans ce code.</p>
   </footer>
 </main>
@@ -143,6 +159,7 @@
   /* ---------- Réglages ---------- */
   var RELAIS = "https://formation-news--bunkerwebb.netlify.app/api/news";
   var SOURCES = [
+    { id: "bunker", nom: "Le Bunker",     params: null,            cat: 1, doctrine: "solaire" },
     { id: "bungie", nom: "Bungie",        params: "source=bungie", cat: 1, doctrine: "solaire" },
     { id: "steam",  nom: "Steam",         params: "source=steam",  cat: 2, doctrine: "cryo" },
     { id: "rss",    nom: "Jeuxvideo.com", params: "source=rss&url=" + encodeURIComponent("https://www.jeuxvideo.com/rss/rss-news.xml"), cat: 3, doctrine: "abysse" }
@@ -237,6 +254,21 @@
 
   /* ---------- Chargement des trois sources ---------- */
   function chargerSource(s) {
+    if (s.id === "bunker") {
+      return fetch("actus.json", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
+        .then(function (d) {
+          return (Array.isArray(d.articles) ? d.articles : []).map(function (x) {
+            var date = new Date(x.date);
+            return {
+              source: s, id: String(x.id || ""), titre: court(x.titre, 160) || "Sans titre",
+              resume: court(x.resume, 220), lien: null, image: lienSur(x.image), auteur: "Le Bunker",
+              corps: String(x.corps || ""), sourcesArticle: Array.isArray(x.sources) ? x.sources : [],
+              tags: Array.isArray(x.tags) ? x.tags : [], date: isNaN(date) ? null : date
+            };
+          });
+        });
+    }
     return fetch(RELAIS + "?" + s.params, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
       .then(function (d) {
@@ -311,8 +343,13 @@
     $("une-titre").textContent = n.titre;
     $("une-resume").textContent = n.resume;
     var a = $("une-lien");
-    a.hidden = !n.lien;
-    if (n.lien) { a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; }
+    if (n.source.id === "bunker") {
+      a.hidden = false; a.removeAttribute("target"); a.href = "#article";
+      a.onclick = function (e) { e.preventDefault(); ouvrirArticle(n); };
+    } else {
+      a.hidden = !n.lien; a.onclick = null;
+      if (n.lien) { a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; }
+    }
   }
 
   function afficherFiltres() {
@@ -337,7 +374,8 @@
     var meta = el("p", "th-etiquette", n.source.nom + " · " + quand(n.date)); meta.style.margin = "0";
     corps.appendChild(meta);
     var h = el("h3", "th-carte__titre");
-    if (n.lien) { var a = el("a", "", n.titre); a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a); }
+    if (n.source.id === "bunker") { var a = el("a", "", n.titre); a.href = "#article"; a.addEventListener("click", function (e) { e.preventDefault(); ouvrirArticle(n); }); h.appendChild(a); }
+    else if (n.lien) { var a = el("a", "", n.titre); a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a); }
     else h.textContent = n.titre;
     corps.appendChild(h);
     if (n.resume) corps.appendChild(el("p", "th-carte__texte", n.resume));
@@ -390,6 +428,39 @@
     g.replaceChildren.apply(g, cartes);
   }
 
+  /* ---------- Article Le Bunker, lu en entier dans l'appli ---------- */
+  function ouvrirArticle(n) {
+    $("article-meta").textContent = n.source.nom + " · " + quand(n.date) + (n.tags && n.tags.length ? " · " + n.tags.join(", ") : "");
+    $("article-titre").textContent = n.titre;
+    var m = $("article-media"); m.replaceChildren(); m.hidden = !n.image;
+    if (n.image) media(m, n);
+    var corps = $("article-corps"); corps.replaceChildren();
+    String(n.corps || n.resume || "").split(/\n\s*\n/).forEach(function (para) {
+      if (para.trim()) corps.appendChild(el("p", "", para.trim()));
+    });
+    var src = $("article-sources"); src.replaceChildren(el("p", "th-etiquette", "Sources"));
+    (n.sourcesArticle || []).forEach(function (s) {
+      var url = lienSur(s && s.url); if (!url) return;
+      var a = el("a", "", (s.nom ? s.nom + " : " : "") + url);
+      a.href = url; a.target = "_blank"; a.rel = "noopener";
+      src.appendChild(a);
+    });
+    $("une").hidden = true; $("etat").hidden = true;
+    document.querySelector(".section-tete").hidden = true;
+    $("grille").hidden = true; $("plus").hidden = true;
+    $("article").hidden = false;
+    window.scrollTo(0, 0);
+    $("article-retour").focus();
+  }
+  function fermerArticle() {
+    $("article").hidden = true;
+    $("une").hidden = false; $("etat").hidden = false;
+    document.querySelector(".section-tete").hidden = false;
+    $("grille").hidden = false;
+    afficher();
+  }
+  $("article-retour").addEventListener("click", fermerArticle);
+
   /* ---------- Actions ---------- */
   $("filtres").addEventListener("click", function (e) {
     var b = e.target.closest("[data-filtre]"); if (!b) return;
@@ -411,6 +482,12 @@
  "version": "v1.0",
  "branche": "bunker-news",
  "lots": [
+  {
+   "lot": 2,
+   "qui": "Hive",
+   "date": "23/12/2026",
+   "quoi": "Nouvelle source Le Bunker : des articles complets écrits pour l'appli, à lire dedans avec un bouton retour."
+  },
   {
    "lot": 1,
    "qui": "Hive",

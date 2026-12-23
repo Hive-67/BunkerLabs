@@ -42,3 +42,9 @@ Le relais n'accepte que certains flux RSS : Jeuxvideo.com et Gamekult marchent, 
 ## Voir l'appli
 
 En ligne : **https://bunker-news--atelie-staff.netlify.app** (nom de la branche, deux tirets, `atelie-staff` sans r, `.netlify.app`). L'adresse se met à jour toute seule environ une minute après chaque envoi. On peut aussi ouvrir `index.html` directement dans un navigateur.
+
+## Source Le Bunker (actus.json)
+
+Depuis le lot 2 (23/12/2026), une quatrième source, **Le Bunker**, lit le fichier `actus.json` à la racine de la branche. Ses articles s'ouvrent en entier dans l'appli, avec un bouton retour ; les autres sources ouvrent toujours l'article d'origine. Filtre, compteurs, À la une et Actualiser couvrent aussi Le Bunker. Les trois thèmes sont inchangés.
+
+Format d'`actus.json` : un objet avec `_mode_emploi` et `articles` (du plus récent au plus ancien). Chaque article : `id` unique en minuscules et tirets, `date` ISO avec fuseau, `titre`, `resume` pour la carte, `corps` en texte simple avec paragraphes séparés par une ligne vide, `sources` en liste de `{nom, url}`, `image` (visuel officiel d'éditeur uniquement, sinon `null`), `tags`. On garde les 30 derniers jours. Articles originaux en français, jamais de copie ni de traduction mot à mot, rumeur marquée « Rumeur », info à source unique signalée.
