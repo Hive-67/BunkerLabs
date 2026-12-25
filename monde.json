@@ -1,0 +1,213 @@
+{
+ "_mode_emploi": "Les News de Rasputine : la section Monde de Bunker News, écrite par Face et signée Rasputine. Un article par objet dans articles, du plus récent au plus ancien. Champs : id (unique, commence par la date), date (ISO avec fuseau), rubrique (Diplomatie, France, Drames ou Éco et tech), titre, resume (1 à 2 phrases pour la carte), corps (la synthèse des faits, 2 courts paragraphes séparés par une ligne vide, texte simple, aucun HTML), avis (1 à 2 phrases de Rasputine, sec et un peu sarcastique), ton (vide, ou grave pour un drame : jamais de moquerie sur des victimes), sources (liste de {nom, url}, au moins deux si possible). On se moque des situations, jamais des victimes, et on ne prend parti pour aucun camp politique. On écrit pour tout le Bunker, jamais à une seule personne. Garder les 30 derniers jours. Ne jamais copier ni traduire un article. Bilan provisoire ou source unique : le dire dans le corps.",
+ "articles": [
+  {
+   "id": "2026-12-25-treve-noel-ukraine",
+   "date": "2026-12-25T09:50:00+01:00",
+   "rubrique": "Diplomatie",
+   "titre": "Ukraine : la trêve de Noël finit ce soir, la suivante est déjà dans l'agenda",
+   "resume": "48 heures de calme relatif, puis on reprend. Deux autres pauses sont prévues d'ici le 8 janvier.",
+   "corps": "La première des trois trêves de 48 heures s'arrête ce vendredi à 22 h 01, heure de Paris. Zelensky décrit un front plutôt calme, mais signale des attaques de drones et des tirs russes. Moscou, de son côté, a compté 346 violations ukrainiennes.\n\nKiev voulait garder la pause au moins jusqu'au Noël orthodoxe, le 7 janvier. Réponse du Kremlin : le sujet n'a pas été discuté. Restent donc deux créneaux, du 31 décembre au 2 janvier, puis du 6 au 8 janvier.",
+   "avis": "Une trêve où chacun tient le compteur des violations de l'autre, c'est un cessez-le-feu avec arbitrage vidéo. La paix, elle, n'a toujours pas de créneau.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Orange, avec AFP",
+     "url": "https://actu.orange.fr/monde/le-cessez-le-feu-de-noel-en-place-entre-la-russie-et-l-ukraine-des-violations-rapportees-CNT000002uiBVP.html"
+    },
+    {
+     "nom": "Boursorama, avec AFP",
+     "url": "https://www.boursorama.com/actualite-economique/actualites/dernieres-heures-de-treve-pour-noel-entre-la-russie-et-l-ukraine-1f149a9271ee91521273e0ff7f0e9d66"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-cuba-trump-semaines",
+   "date": "2026-12-25T09:48:00+01:00",
+   "rubrique": "Diplomatie",
+   "titre": "Cuba : Trump décidera d'une intervention « au cours des prochaines semaines »",
+   "resume": "Une guerre éventuelle, annoncée par téléphone la veille de Noël. La date, elle, reste à fixer.",
+   "corps": "Donald Trump a dit jeudi à NBC News qu'il trancherait dans les semaines à venir sur une intervention militaire à Cuba. L'AFP en déduit que rien ne devrait se passer avant la fin de l'année.\n\nEn attendant, l'armée américaine annonce des exercices dans les Caraïbes, y compris près de Guantanamo, et un de ses gros navires passe à moins de 20 km des côtes cubaines. En face, le président Díaz-Canel pose en tenue militaire et assure que son pays est prêt au combat.",
+   "avis": "Le suspense, c'est bien pour une fin de saison. Pour une guerre, on a connu meilleur format.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Orange, avec AFP",
+     "url": "https://actu.orange.fr/monde/trump-se-donne-quelques-semaines-pour-decider-une-eventuelle-intervention-contre-cuba-CNT000002uiYSt.html"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-onu-pollard-interim",
+   "date": "2026-12-25T09:46:00+01:00",
+   "rubrique": "Diplomatie",
+   "titre": "ONU : Catherine Pollard, première femme aux commandes, en CDD de deux mois",
+   "resume": "Faute d'accord sur le prochain patron, l'ONU prend une intérimaire du 1er janvier au 28 février.",
+   "corps": "La Guyanienne Catherine Pollard, à l'ONU depuis 1989, va diriger l'organisation à partir du 1er janvier. António Guterres s'en va le 31 décembre et son successeur n'est toujours pas choisi.\n\nSon intérim court jusqu'au 28 février. Le Conseil de sécurité a posé une condition : elle ne pourra pas prétendre au poste définitif.",
+   "avis": "Il aura fallu plus de 80 ans pour confier la maison à une femme, et c'est pour garder les clés pendant que les autres se disputent. Bravo à elle, un peu moins au service recrutement.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "ONU Info",
+     "url": "https://news.un.org/fr/story/2026/12/1160062"
+    },
+    {
+     "nom": "Le Monde",
+     "url": "https://www.lemonde.fr/international/video/2026/12/24/en-images-la-nouvelle-secretaire-generale-de-l-onu-par-interim-la-diplomate-guyanienne-catherine-pollard_6825080_3210.html"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-liban-finul-apres",
+   "date": "2026-12-25T09:44:00+01:00",
+   "rubrique": "Diplomatie",
+   "titre": "Liban : les Casques bleus font leurs cartons, la relève reste à inventer",
+   "resume": "Macron a fêté Noël avec les soldats français de la Finul et réclame une nouvelle mission internationale.",
+   "corps": "Emmanuel Macron est arrivé au Liban le 21 décembre pour voir les quelque 700 militaires français de la Finul, la force de l'ONU dans le pays. Leur départ doit être bouclé d'ici fin 2027.\n\nIl propose une autre mission, à plusieurs pays, pour épauler l'armée libanaise. Il redemande aussi le retrait israélien et le désarmement du Hezbollah. Le Conseil de sécurité a jusqu'en mars pour dire qui prend la suite, et comment.",
+   "avis": "On connaît la date du départ, pas le nom du remplaçant. N'importe quel chef d'équipe te dira comment ça finit.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Boursorama, avec AFP",
+     "url": "https://www.boursorama.com/actualite-economique/actualites/au-liban-macron-fete-noel-avec-les-casques-bleus-et-prepare-leur-succession-aa4261f952b90778aa47d89d2173232e"
+    },
+    {
+     "nom": "Le Figaro",
+     "url": "https://www.lefigaro.fr/international/commemorations-expression-de-la-reconnaissance-de-la-france-emmanuel-macron-en-visite-au-liban-avant-le-depart-des-casques-bleus-20261221"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-presidentielle-11-25-avril",
+   "date": "2026-12-25T09:42:00+01:00",
+   "rubrique": "France",
+   "titre": "Présidentielle 2027 : on vote une semaine plus tôt, les 11 et 25 avril",
+   "resume": "Le 1er mai gênait, le calendrier bouge. Il tombe maintenant en pleines vacances scolaires.",
+   "corps": "Les deux tours étaient prévus les 18 avril et 2 mai. Ils passent aux 11 et 25 avril 2027, pour ne pas coincer la fin de campagne et le second tour autour des défilés du 1er mai.\n\nDeux conséquences. La date limite pour s'inscrire sur les listes électorales tombe le 5 mars. Et le scrutin se retrouve au milieu des vacances de printemps, qui vont du 3 avril au 2 mai selon les zones.",
+   "avis": "On évite un jour férié pour atterrir dans un mois de vacances : sur le papier, c'est réglé. Note le 5 mars quelque part, c'est la seule date qui ne t'attendra pas.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Boursorama, avec AFP",
+     "url": "https://www.boursorama.com/actualite-economique/actualites/les-dates-de-la-presidentielle-avancees-aux-11-et-25-avril-8e60a34d95f616067f120b4256faf1fe"
+    },
+    {
+     "nom": "Le Figaro",
+     "url": "https://www.lefigaro.fr/elections/presidentielles/presidentielle-2027-l-election-avancee-d-une-semaine-aux-11-et-25-avril-prochains-20261223"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-bhv-ferme-27-decembre",
+   "date": "2026-12-25T09:40:00+01:00",
+   "rubrique": "France",
+   "titre": "Le BHV baisse le rideau dimanche, après 170 ans de rue de Rivoli",
+   "resume": "Pas de repreneur, plus de trésorerie : la fermeture prévue en janvier est avancée au 27 décembre.",
+   "corps": "Le BHV Marais et le BHV Parly 2 ferment pour de bon dimanche 27 décembre à 19 h. Le magasin, ouvert en 1856, devait tenir jusqu'au 11 janvier, date où le tribunal doit se prononcer.\n\nEn redressement judiciaire depuis début novembre, il n'a reçu aucune offre jugée assez solide. Plus de 600 salariés sont concernés.",
+   "avis": "Il a survécu à deux guerres mondiales, pas à son dernier bilan comptable. L'ironie s'arrête là : 600 personnes apprennent ça un 24 décembre.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "ICI Paris",
+     "url": "https://www.ici.fr/ile-de-france/paris-75/paris/le-bhv-fermera-definitivement-ses-portes-le-27-decembre-au-soir-annonce-la-direction-1467401?at_locale=56"
+    },
+    {
+     "nom": "CNews",
+     "url": "https://www.cnews.fr/france/2026-12-24/le-bhv-marais-et-le-bhv-parly-2-fermeront-definitivement-leurs-portes-ce-dimanche"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-usa-chine-treve-puces",
+   "date": "2026-12-25T09:38:00+01:00",
+   "rubrique": "Éco et tech",
+   "titre": "États-Unis et Chine : la trêve sur les taxes continue, la bagarre sur les puces aussi",
+   "resume": "Six mois de répit de plus sur les droits de douane, et une loi sur les puces d'IA qui fâche déjà Pékin.",
+   "corps": "La trêve commerciale entre Washington et Pékin est prolongée jusqu'au 10 juillet 2027. Les Américains n'augmentent pas leurs taxes. Les Chinois laissent sortir leurs minerais stratégiques et achètent plus de produits agricoles américains.\n\nLa même semaine, le Congrès américain a voté un texte qui durcit la vente de puces pour l'intelligence artificielle. Trump disait mardi hésiter à y mettre son veto. La Chine promet de riposter si le texte reste.",
+   "avis": "Ils se serrent la main au-dessus de la table et se donnent des coups de pied en dessous. Pour le prix de ta prochaine carte graphique, regarde plutôt sous la table.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Boursorama, avec AFP",
+     "url": "https://www.boursorama.com/actualite-economique/actualites-amp/chine-etats-unis-la-treve-prolongee-mais-pekin-menace-sur-les-puces-bf5b0c722724f3b2d356417d571998d4"
+    },
+    {
+     "nom": "Admiral Markets",
+     "url": "https://admiralmarkets.com/fr/analyses/actualite-marches/treve-commerciale-etats-unis-chine-prolongee-10-juillet-2027"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-carte-de-presse-piratage",
+   "date": "2026-12-25T09:36:00+01:00",
+   "rubrique": "Éco et tech",
+   "titre": "Carte de presse : 156 839 comptes piratés pour 35 000 journalistes en activité",
+   "resume": "Identités, coordonnées et photos dans la nature. Un suspect de 19 ans a été interpellé à Tours.",
+   "corps": "La commission qui délivre les cartes de presse s'est fait voler les données de 156 839 comptes : identité, coordonnées personnelles, photos. Les données bancaires ne sont pas touchées, selon elle.\n\nLe parquet de Paris a ouvert une enquête et un jeune homme de 19 ans a été arrêté mardi à Tours. Environ 35 000 journalistes en activité ont cette carte : le fichier gardait aussi des retraités et des gens qui ne l'ont pas.",
+   "avis": "Garder les données de tout le monde, pour toujours, au cas où. Le « cas où » est arrivé, et il a 19 ans.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Orange, avec AFP",
+     "url": "https://actu.orange.fr/societe/high-tech/un-suspect-interpelle-pour-la-cyberattaque-de-la-commission-de-la-carte-de-presse-CNT000002uiLFO.html"
+    },
+    {
+     "nom": "CCIJP, la commission",
+     "url": "https://ccijp.fr/la-commission-de-la-carte-de-presse-victime-dune-cyberattaque-ayant-entraine-le-vol-de-donnees-personnelles/"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-kinshasa-inondations",
+   "date": "2026-12-25T09:34:00+01:00",
+   "rubrique": "Drames",
+   "titre": "Kinshasa : au moins 115 morts dans les inondations",
+   "resume": "Quatre jours de pluies diluviennes sur la capitale congolaise. Le bilan est encore provisoire.",
+   "corps": "Les pluies tombées du 21 au 24 décembre ont fait au moins 115 morts et 12 disparus à Kinshasa. La nuit du 23 au 24 a été la pire, avec 81 victimes.\n\nPlus de 5 600 foyers sont touchés et une dizaine de structures de santé sont abîmées. Les autorités craignent maintenant le choléra.",
+   "avis": "Rien à piquer ici. La pluie n'explique pas tout : une ville qui se noie, c'est aussi une ville qu'on a laissée sans protection.",
+   "ton": "grave",
+   "sources": [
+    {
+     "nom": "Actualité.cd",
+     "url": "https://actualite.cd/2026/12/24/kinshasa-115-morts-et-12-disparus-apres-quatre-jours-de-pluies-diluviennes"
+    },
+    {
+     "nom": "La Libre",
+     "url": "https://www.lalibre.be/international/afrique/2026/12/25/pluies-diluviennes-en-rdc-au-moins-115-morts-et-12-disparus-a-kinshasa-CFZIGH4W4BFKZMXWB42HC5X6NQ/"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-perou-coulee-de-boue",
+   "date": "2026-12-25T09:32:00+01:00",
+   "rubrique": "Drames",
+   "titre": "Pérou : 61 morts et 60 disparus dans une coulée de boue",
+   "resume": "Des véhicules emportés lundi soir sur une route des Andes, à San Gabán.",
+   "corps": "Une coulée de boue a balayé lundi soir une route du district de San Gabán, dans le sud-est du Pérou. La Défense civile compte 61 morts et 60 disparus. Le bilan précédent était de 54 morts.\n\nLes autorités relient ces pluies à El Niño, un réchauffement du Pacifique qui dérègle la météo. L'épisode en cours est le plus fort depuis 1950.",
+   "avis": "Pas de blague. Des gens étaient sur la route trois jours avant Noël, et soixante familles attendent encore des nouvelles.",
+   "ton": "grave",
+   "sources": [
+    {
+     "nom": "Boursorama, avec AFP",
+     "url": "https://www.boursorama.com/actualite-economique/actualites/le-bilan-de-la-coulee-de-boue-dans-les-andes-au-perou-s-alourdit-a-61-morts-bea217ef9c794696b74eaf668e4c849c"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-pakistan-attentat-enterrement",
+   "date": "2026-12-25T09:30:00+01:00",
+   "rubrique": "Drames",
+   "titre": "Pakistan : au moins 27 morts dans un attentat pendant un enterrement",
+   "resume": "Un kamikaze a frappé un village proche de la frontière afghane. Info d'une seule agence pour l'instant.",
+   "corps": "L'attaque a visé jeudi un enterrement à Qambar Khel, dans le nord-ouest du pays. Le bilan est passé de 14 à au moins 27 morts, avec une vingtaine de blessés, dont certains dans un état critique.\n\nPersonne n'a revendiqué. Les talibans pakistanais nient et condamnent l'attaque ; la police vise la mouvance dont ils font partie. Tout vient ici d'une seule agence, Associated Press.",
+   "avis": "Pas de sarcasme là-dessus. S'en prendre à des gens qui enterrent un proche, aucune cause ne rattrape ça.",
+   "ton": "grave",
+   "sources": [
+    {
+     "nom": "Associated Press, via WCMU",
+     "url": "https://www.wcmu.org/national-world-news/2026-12-24/suicide-bomber-kills-27-people-wounds-about-20-at-a-funeral-in-northwestern-pakistan"
+    }
+   ]
+  }
+ ]
+}

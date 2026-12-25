@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Thème « Hive » : rouge et noir
+   Tiré des News de Face (look Braise du journal visuel du Bunker) : noir chaud,
+   rouge braise, grands arrondis, grille en perspective et emblème qui flotte.
+   Mêmes variables et mêmes classes que les trois autres thèmes.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Couleurs ---------- */
+  --couleur-fond: #0b0807;
+  --couleur-fond-2: #140d0b;
+  --couleur-surface: #1a1210;
+  --couleur-surface-2: #261815;
+  --couleur-texte: #f4e9e4;
+  --couleur-texte-doux: #d3beb7;
+  --couleur-texte-discret: #b49a92;
+  --couleur-bordure: rgba(255,90,54,.13);
+  --couleur-bordure-forte: #4a2d27;
+  --couleur-accent: #ff5a36;
+  --couleur-accent-2: #ffb347;
+  --couleur-accent-texte: #ff5a36;
+  --couleur-sur-accent: #0b0807;
+  --couleur-alerte: #d92b16;
+  --couleur-sur-alerte: #ffffff;
+  --couleur-inverse-fond: #f4e9e4;
+  --couleur-inverse-texte: #0b0807;
+
+  /* Catégories : actus, tests, esport, matériel, vidéos */
+  --couleur-cat-1: #ff5a36;
+  --couleur-cat-2: #ffb347;
+  --couleur-cat-3: #b3261e;
+  --couleur-cat-4: #7a1f14;
+  --couleur-cat-5: #ff8a5c;
+  --hachures: radial-gradient(90% 90% at 80% 10%, rgba(255,179,71,.28), transparent 60%);
+  --degrade-cat-1: var(--hachures), linear-gradient(135deg, #7a1f14, #1a0c09);
+  --degrade-cat-2: var(--hachures), linear-gradient(135deg, #5c2c10, #1a0f09);
+  --degrade-cat-3: var(--hachures), linear-gradient(135deg, #8f1d12, #140807);
+  --degrade-cat-4: var(--hachures), linear-gradient(135deg, #4a1410, #120807);
+  --degrade-cat-5: var(--hachures), linear-gradient(135deg, #8a3a1c, #1a0c09);
+  --degrade-accent: linear-gradient(100deg, #ff5a36, #ff7a3c);
+  --voile-image: linear-gradient(0deg, rgba(11,8,7,.8), transparent 60%);
+  --fond-entete: rgba(11,8,7,.88);
+  --texture-fond: radial-gradient(80% 520px at 50% -60px, rgba(255,90,54,.3), transparent 70%);
+  --taille-texture: 100% 100%;
+
+  /* ---------- Polices ---------- */
+  --police-titre: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --police-texte: "Inter", system-ui, sans-serif;
+  --police-etiquette: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --graisse-titre: 700;
+  --graisse-texte: 400;
+  --casse-titre: none;
+  --interlettre-titre: -.02em;
+  --interlettre-etiquette: .06em;
+  --casse-etiquette: none;
+  --taille-texte: 16px;
+  --taille-etiquette: 12.5px;
+  --taille-titre-une: clamp(52px, 10.5vw, 118px);
+  --taille-titre-section: clamp(28px, 5vw, 42px);
+  --taille-titre-carte: 21px;
+  --interligne-titre: 1.08;
+  --interligne-texte: 1.55;
+
+  /* ---------- Rayons et formes ---------- */
+  --rayon-carte: 18px;
+  --rayon-media: 0;
+  --rayon-bouton: 999px;
+  --rayon-pastille: 999px;
+  --rayon-grand: 18px;
+  --forme-carte: none;
+  --forme-bouton: none;
+  --forme-pastille: none;
+
+  /* ---------- Bordures ---------- */
+  --bordure-carte: 1px solid #3a2420;
+  --bordure-carte-gauche: var(--bordure-carte);
+  --bordure-carte-survol: #ff5a36;
+  --bordure-section: 1px solid #3a2420;
+
+  /* ---------- Ombres et lueurs ---------- */
+  --ombre-carte: 0 10px 30px -14px rgba(0,0,0,.7);
+  --ombre-carte-survol: none;
+  --ombre-bouton: none;
+  --ombre-flottante: none;
+  --lueur-accent: 0 0 0 3px rgba(255,90,54,.25);
+  --lueur-texte: none;
+  --flou-verre: blur(10px);
+
+  /* ---------- Mouvement ---------- */
+  --duree-rapide: .12s;
+  --duree: .15s;
+  --duree-entree: .28s;
+  --courbe: ease;
+  --courbe-entree: cubic-bezier(.2, .9, .25, 1);
+  --survol-carte: translateY(-3px);
+  --zoom-media: scale(1.045);
+  --appui: translateY(2px);
+
+  /* ---------- Mise en page ---------- */
+  --largeur-max: 1280px;
+  --marge-page: clamp(20px, 3vw, 40px);
+  --ecart-grille: 22px;
+  --largeur-carte-min: 300px;
+}
+
+/* Variante de jour : papier clair, rouge plus sombre pour rester lisible */
+html[data-theme="light"] {
+  color-scheme: light;
+  --couleur-fond: #f8f1ec; --couleur-fond-2: #f0e5de;
+  --couleur-surface: #fffaf7; --couleur-surface-2: #f3e4dc;
+  --couleur-texte: #1e110d; --couleur-texte-doux: #4d352e; --couleur-texte-discret: #6f544b;
+  --couleur-bordure: rgba(179, 38, 30, .16); --couleur-bordure-forte: #cfaea2;
+  --couleur-accent: #c22a14; --couleur-accent-2: #b85a00; --couleur-accent-texte: #b3261e; --couleur-sur-accent: #ffffff;
+  --couleur-inverse-fond: #1e110d; --couleur-inverse-texte: #f8f1ec;
+  --degrade-accent: #c22a14; --fond-entete: rgba(248, 241, 236, .92);
+  --texture-fond: radial-gradient(80% 520px at 50% -60px, rgba(255, 90, 54, .22), transparent 70%);
+  --bordure-carte: 1px solid #e0c8be; --bordure-carte-survol: #c22a14; --bordure-section: 1px solid #e0c8be;
+  --ombre-carte: 0 10px 26px -16px rgba(80, 30, 15, .45);
+}
+
+/* Les 3 maquettes d'origine comptent bordures et marges dans la taille des blocs */
+.th-page, .th-page *, .th-page *::before, .th-page *::after { box-sizing: border-box; }
+
+.th-page {
+  margin: 0;
+  background-color: var(--couleur-fond);
+  background-image: var(--texture-fond);
+  background-size: var(--taille-texture);
+  color: var(--couleur-texte);
+  font: var(--graisse-texte) var(--taille-texte) / var(--interligne-texte) var(--police-texte);
+}
+.th-conteneur { max-width: var(--largeur-max); margin: 0 auto; padding: 0 var(--marge-page); }
+
+.th-etiquette {
+  font-family: var(--police-etiquette); font-size: var(--taille-etiquette); font-weight: 600;
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  color: var(--couleur-texte-discret);
+}
+.th-titre-une, .th-titre, .th-carte__titre {
+  font-family: var(--police-titre); font-weight: var(--graisse-titre);
+  text-transform: var(--casse-titre); letter-spacing: var(--interlettre-titre);
+  line-height: var(--interligne-titre); margin: 0;
+}
+.th-titre-une { font-size: var(--taille-titre-une); }
+.th-titre-une em { font-style: normal; background: var(--couleur-accent); color: var(--couleur-sur-accent); padding: 0 .12em; }
+.th-titre { font-size: var(--taille-titre-section); }
+
+.th-grille { display: grid; gap: var(--ecart-grille); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--largeur-carte-min)), 1fr)); }
+
+.th-carte {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--couleur-surface); color: inherit;
+  border: var(--bordure-carte); border-left: var(--bordure-carte-gauche);
+  border-radius: var(--rayon-carte); clip-path: var(--forme-carte);
+  box-shadow: var(--ombre-carte);
+  transition: transform var(--duree) var(--courbe), border-color var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+}
+.th-carte:hover { transform: var(--survol-carte); border-color: var(--bordure-carte-survol); box-shadow: var(--ombre-carte-survol); }
+.th-carte__media { aspect-ratio: 16 / 9; background: var(--degrade-cat-1); border-radius: var(--rayon-media); overflow: hidden; }
+.th-carte__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--courbe); }
+.th-carte:hover .th-carte__media img { transform: var(--zoom-media); }
+.th-carte__corps { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.th-carte__titre { font-size: var(--taille-titre-carte); line-height: 1.25; font-weight: 700; }
+.th-carte__texte { margin: 0; color: var(--couleur-texte-doux); }
+.th-carte__meta { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--couleur-bordure-forte); }
+
+.th-bouton {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 24px;
+  border: 0; cursor: pointer; text-decoration: none;
+  font: 700 16px/1 var(--police-titre);
+  background: var(--degrade-accent); color: var(--couleur-sur-accent);
+  border-radius: var(--rayon-bouton); clip-path: var(--forme-bouton); box-shadow: var(--ombre-bouton);
+  transition: transform var(--duree-rapide) var(--courbe), background var(--duree-rapide) var(--courbe), color var(--duree-rapide) var(--courbe);
+}
+.th-bouton:hover { background: var(--couleur-texte); color: var(--couleur-fond); }
+.th-bouton:active { transform: var(--appui); }
+.th-bouton--secondaire { background: transparent; color: var(--couleur-texte); box-shadow: inset 0 0 0 1.5px var(--couleur-accent); }
+.th-bouton--secondaire:hover { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); box-shadow: none; }
+
+.th-pastille {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
+  font: 600 var(--taille-etiquette) / 1.2 var(--police-etiquette);
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  background: transparent; color: var(--couleur-texte-doux); box-shadow: inset 0 0 0 1px var(--couleur-bordure-forte);
+  border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+}
+.th-pastille--accent { background: var(--couleur-accent); color: var(--couleur-sur-accent); box-shadow: none; }
+.th-pastille--alerte { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); box-shadow: none; }
+
+.th-filtre {
+  min-height: 44px; padding: 8px 16px; cursor: pointer;
+  font: 700 15px/1 var(--police-titre);
+  background: transparent; color: var(--couleur-texte); border: 1.5px solid var(--couleur-bordure-forte);
+  border-radius: var(--rayon-pastille); 
+}
+.th-filtre[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
+
+.th-point-direct {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--couleur-accent); box-shadow: var(--lueur-accent);
+  animation: th-pulse 1.8s infinite;
+}
+@keyframes th-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---------- Le visuel des News de Face ---------- */
+.th-page { background-repeat: no-repeat; overflow-x: clip; }
+html[data-spectre="1"] .marque::before {
+  content: ""; display: inline-block; width: 34px; height: 34px; margin: -8px 8px -10px 0;
+  background: url("logo-bunker.webp") center / contain no-repeat;
+}
+/* En haut des deux sections : un losange braise qui flotte. Dès que spectre-hive.webp et
+   logo-bunker.webp sont dans la branche, la page met data-spectre="1" et le spectre prend sa place. */
+.une::before, .monde-tete::before {
+  content: ""; display: block; width: 92px; aspect-ratio: 1; margin: 46px auto 52px; grid-column: 1 / -1; rotate: 45deg;
+  border: 3px solid var(--couleur-accent); border-radius: 16px;
+  background: radial-gradient(circle, #ffb347 0 9%, #ff5a36 10% 20%, #7a1f14 21% 34%, #1a0c09 35%);
+  box-shadow: 0 0 0 9px #1a0c09, 0 0 0 11px #7a1f14, 0 0 54px 10px rgba(255, 90, 54, .45);
+  animation: hive-flotte 5.5s ease-in-out infinite;
+}
+html[data-spectre="1"] .une::before, html[data-spectre="1"] .monde-tete::before {
+  width: min(46vw, 190px); margin: 4px auto 10px; rotate: none; border: 0; border-radius: 0; box-shadow: none;
+  background: url("spectre-hive.webp") center / contain no-repeat;
+  filter: drop-shadow(0 18px 30px rgba(255, 90, 54, .4));
+}
+html[data-section="monde"] .une::before { display: none; }
+@keyframes hive-flotte { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+/* La grille en perspective, derrière le spectre */
+main { position: relative; isolation: isolate; overflow-x: clip; }
+main::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -40px; height: 420px; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(#3a2420 1px, transparent 1px), linear-gradient(90deg, #3a2420 1px, transparent 1px);
+  background-size: 46px 46px; transform: perspective(520px) rotateX(58deg); opacity: .6;
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 90%); mask-image: radial-gradient(closest-side, #000 25%, transparent 90%);
+  animation: hive-grille 9s linear infinite;
+}
+@keyframes hive-grille { to { background-position: 0 46px; } }
+.monde-tete h1 {
+  background: linear-gradient(100deg, var(--couleur-texte) 20%, var(--couleur-accent), var(--couleur-accent-2), var(--couleur-texte) 80%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: hive-brille 7s linear infinite;
+}
+@keyframes hive-brille { to { background-position: -250% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .th-point-direct, .une::before, .monde-tete::before, main::before, .monde-tete h1 { animation: none; }
+  .th-carte, .th-carte__media img, .th-bouton { transition: none; }
+}

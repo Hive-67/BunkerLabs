@@ -42,3 +42,11 @@ Le relais n'accepte que certains flux RSS : Jeuxvideo.com et Gamekult marchent, 
 ## Voir l'appli
 
 En ligne : **https://bunker-news--atelie-staff.netlify.app** (nom de la branche, deux tirets, `atelie-staff` sans r, `.netlify.app`). L'adresse se met à jour toute seule environ une minute après chaque envoi. On peut aussi ouvrir `index.html` directement dans un navigateur.
+
+## Section Monde : Les News de Rasputine (monde.json)
+
+Depuis le lot 10 (25/12/2026), deux boutons en haut séparent **Jeux vidéo** et **Monde**. Adresse directe : `#monde` au bout du lien. La section Monde lit le fichier `monde.json`, à la racine de la branche : des synthèses courtes, un avis de Rasputine et le lien de chaque source. Le format et les règles de ton sont écrits dans `_mode_emploi`, en haut du fichier. Sur un drame, `ton` vaut `grave` et il n'y a aucune moquerie.
+
+## Thème Hive
+
+`theme-hive.css` (lot 9) : rouge et noir, repris des News de Face, avec un losange braise qui flotte. Dès que `spectre-hive.webp` et `logo-bunker.webp` sont à la racine de la branche, le spectre et le logo du Bunker s'affichent tout seuls. Il a un mode jour et un mode nuit.
