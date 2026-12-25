@@ -58,3 +58,7 @@ Depuis le lot 12 (25/12/2026), la section Monde affiche une citation, une phrase
 ## L'horoscope de Rasputine (horoscope.json)
 
 Un horoscope pour rire, dans la section Monde (lot 12). On touche son signe, la page le retient. Le texte assemble une humeur, un conseil et un porte-bonheur selon la date et le signe : il change tout seul chaque jour.
+
+## L'en-tête (lot 14)
+
+Il est le même pour tous les thèmes et prend leurs couleurs, leurs polices et leurs formes. En descendant, le haut se range : il reste la barre des repères (où on en est dans la page) et la progression, avec le petit spectre qui avance. Spectre rouge pour Hive et Kiddy, spectre glace (`spectre-givre.webp`) pour Qamar et Atchoum. Les blocs suivis par les repères sont dans `LISTES`, dans `index.html`.

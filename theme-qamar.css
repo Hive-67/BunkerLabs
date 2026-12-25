@@ -185,10 +185,10 @@ html[data-theme="light"] {
   box-shadow: var(--ombre-carte);
   transition: transform var(--duree) var(--courbe), border-color var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
 }
-.th-carte:hover { transform: var(--survol-carte); border-color: var(--bordure-carte-survol); box-shadow: var(--ombre-carte-survol); }
+@media (hover: hover) and (pointer: fine) { .th-carte:hover { transform: var(--survol-carte); border-color: var(--bordure-carte-survol); box-shadow: var(--ombre-carte-survol); } }
 .th-carte__media { aspect-ratio: 16 / 9; background: var(--degrade-cat-1); border-radius: var(--rayon-media); overflow: hidden; }
 .th-carte__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--courbe); }
-.th-carte:hover .th-carte__media img { transform: var(--zoom-media); }
+@media (hover: hover) and (pointer: fine) { .th-carte:hover .th-carte__media img { transform: var(--zoom-media); } }
 .th-carte__corps { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .th-carte__titre { font-size: var(--taille-titre-carte); line-height: .98; font-weight: 700; }
 .th-carte__texte { margin: 0; color: var(--couleur-texte-doux); }
@@ -202,10 +202,10 @@ html[data-theme="light"] {
   border-radius: var(--rayon-bouton); clip-path: var(--forme-bouton); box-shadow: var(--ombre-bouton);
   transition: transform var(--duree-rapide) var(--courbe), background var(--duree-rapide) var(--courbe), color var(--duree-rapide) var(--courbe);
 }
-.th-bouton:hover { background: var(--couleur-texte); color: var(--couleur-fond); }
+@media (hover: hover) and (pointer: fine) { .th-bouton:hover { background: var(--couleur-texte); color: var(--couleur-fond); } }
 .th-bouton:active { transform: var(--appui); }
 .th-bouton--secondaire { background: transparent; color: var(--couleur-texte); box-shadow: inset 0 0 0 2px var(--couleur-texte); }
-.th-bouton--secondaire:hover { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .th-bouton--secondaire:hover { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); box-shadow: none; } }
 
 .th-pastille {
   display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;

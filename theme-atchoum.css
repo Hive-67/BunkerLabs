@@ -153,7 +153,7 @@
   border: var(--bordure-carte); border-radius: var(--rayon-carte);
   box-shadow: var(--ombre-carte);
 }
-.th-carte:hover { border-color: var(--bordure-carte-survol); }
+@media (hover: hover) and (pointer: fine) { .th-carte:hover { border-color: var(--bordure-carte-survol); } }
 .th-carte__media { position: relative; height: 168px; border-radius: var(--rayon-media); overflow: hidden; background: var(--degrade-cat-1); }
 .th-carte__media::after { /* le disque translucide de l'original */
   content: ""; position: absolute; right: -30px; bottom: -55px;
