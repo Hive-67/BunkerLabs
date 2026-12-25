@@ -49,4 +49,4 @@ Depuis le lot 10 (25/12/2026), deux boutons en haut séparent **Jeux vidéo** et
 
 ## Thème Hive
 
-`theme-hive.css` (lot 9) : rouge et noir, repris des News de Face, avec un losange braise qui flotte. Dès que `spectre-hive.webp` et `logo-bunker.webp` sont à la racine de la branche, le spectre et le logo du Bunker s'affichent tout seuls. Il a un mode jour et un mode nuit.
+`theme-hive.css` (lot 9) : rouge et noir, repris des News de Face, avec le spectre (`spectre-hive.webp`) et le logo du Bunker (`logo-bunker.webp`). Si une image manque, un losange braise la remplace. Il a un mode jour et un mode nuit.

@@ -1,5 +1,5 @@
 {
- "_mode_emploi": "Les News de Rasputine : la section Monde de Bunker News, écrite par Face et signée Rasputine. Un article par objet dans articles, du plus récent au plus ancien. Champs : id (unique, commence par la date), date (ISO avec fuseau), rubrique (Diplomatie, France, Drames ou Éco et tech), titre, resume (1 à 2 phrases pour la carte), corps (la synthèse des faits, 2 courts paragraphes séparés par une ligne vide, texte simple, aucun HTML), avis (1 à 2 phrases de Rasputine, sec et un peu sarcastique), ton (vide, ou grave pour un drame : jamais de moquerie sur des victimes), sources (liste de {nom, url}, au moins deux si possible). On se moque des situations, jamais des victimes, et on ne prend parti pour aucun camp politique. On écrit pour tout le Bunker, jamais à une seule personne. Garder les 30 derniers jours. Ne jamais copier ni traduire un article. Bilan provisoire ou source unique : le dire dans le corps.",
+ "_mode_emploi": "Les News de Rasputine : la section Monde de Bunker News, écrite par Face et signée Rasputine. Un article par objet dans articles, du plus récent au plus ancien. Champs : id (unique, commence par la date), date (ISO avec fuseau), rubrique (Diplomatie, France, Drames ou Éco et tech), titre, resume (1 à 2 phrases pour la carte), corps (la synthèse des faits, 2 courts paragraphes séparés par une ligne vide, texte simple, aucun HTML), avis (1 à 2 phrases de Rasputine, sec et un peu sarcastique), ton (vide, ou grave pour un drame : aucun ton moqueur dans tout l'article, au plus une phrase humaine et sobre, sans blague ni allusion au sarcasme), sources (liste de {nom, url}, au moins deux si possible). On se moque des situations, jamais des victimes, et on ne prend parti pour aucun camp politique. On écrit pour tout le Bunker, jamais à une seule personne. Garder les 30 derniers jours. Ne jamais copier ni traduire un article. Bilan provisoire ou source unique : le dire dans le corps.",
  "articles": [
   {
    "id": "2026-12-25-treve-noel-ukraine",
@@ -158,13 +158,33 @@
    ]
   },
   {
+   "id": "2026-12-25-pantin-jumelles",
+   "date": "2026-12-25T09:35:00+01:00",
+   "rubrique": "Drames",
+   "titre": "Pantin : une des jumelles de trois mois est morte, sa sœur entre la vie et la mort",
+   "resume": "Un homme de 48 ans est en garde à vue. Il est soupçonné d'avoir jeté les deux bébés du troisième étage.",
+   "corps": "Il y a des jours où je renonce à comprendre certains êtres humains. Mercredi en était un.\n\nÀ Pantin, en Seine-Saint-Denis, deux jumelles de trois mois ont été jetées du troisième étage d'un immeuble. L'une est morte le soir même à l'hôpital. Sa sœur était toujours en soins intensifs jeudi, entre la vie et la mort.\n\nLe suspect est l'ex-compagnon de leur mère, qu'il est aussi soupçonné d'avoir agressée. Sa garde à vue a été prolongée jeudi et le parquet de Bobigny a ouvert une enquête. Une centaine de personnes se sont rassemblées devant l'immeuble avec des bougies et des dessins d'enfants.",
+   "avis": "",
+   "ton": "grave",
+   "sources": [
+    {
+     "nom": "Boursorama, avec AFP",
+     "url": "https://www.boursorama.com/actualite-economique/actualites/bebes-defenestres-a-pantin-l-une-des-jumelles-est-decedee-l-homme-en-garde-a-vue-eae9f488ce7b25765f98b57ecc8a463c"
+    },
+    {
+     "nom": "franceinfo",
+     "url": "https://www.franceinfo.fr/faits-divers/l-une-des-jumelles-de-3-mois-defenestrees-a-pantin-est-decedee-mercredi-soir_8342546.html"
+    }
+   ]
+  },
+  {
    "id": "2026-12-25-kinshasa-inondations",
    "date": "2026-12-25T09:34:00+01:00",
    "rubrique": "Drames",
    "titre": "Kinshasa : au moins 115 morts dans les inondations",
    "resume": "Quatre jours de pluies diluviennes sur la capitale congolaise. Le bilan est encore provisoire.",
    "corps": "Les pluies tombées du 21 au 24 décembre ont fait au moins 115 morts et 12 disparus à Kinshasa. La nuit du 23 au 24 a été la pire, avec 81 victimes.\n\nPlus de 5 600 foyers sont touchés et une dizaine de structures de santé sont abîmées. Les autorités craignent maintenant le choléra.",
-   "avis": "Rien à piquer ici. La pluie n'explique pas tout : une ville qui se noie, c'est aussi une ville qu'on a laissée sans protection.",
+   "avis": "La pluie n'explique pas tout : une ville qui se noie, c'est aussi une ville qu'on a laissée sans protection.",
    "ton": "grave",
    "sources": [
     {
@@ -184,7 +204,7 @@
    "titre": "Pérou : 61 morts et 60 disparus dans une coulée de boue",
    "resume": "Des véhicules emportés lundi soir sur une route des Andes, à San Gabán.",
    "corps": "Une coulée de boue a balayé lundi soir une route du district de San Gabán, dans le sud-est du Pérou. La Défense civile compte 61 morts et 60 disparus. Le bilan précédent était de 54 morts.\n\nLes autorités relient ces pluies à El Niño, un réchauffement du Pacifique qui dérègle la météo. L'épisode en cours est le plus fort depuis 1950.",
-   "avis": "Pas de blague. Des gens étaient sur la route trois jours avant Noël, et soixante familles attendent encore des nouvelles.",
+   "avis": "Des gens étaient sur la route trois jours avant Noël. Soixante familles attendent encore des nouvelles.",
    "ton": "grave",
    "sources": [
     {
@@ -200,7 +220,7 @@
    "titre": "Pakistan : au moins 27 morts dans un attentat pendant un enterrement",
    "resume": "Un kamikaze a frappé un village proche de la frontière afghane. Info d'une seule agence pour l'instant.",
    "corps": "L'attaque a visé jeudi un enterrement à Qambar Khel, dans le nord-ouest du pays. Le bilan est passé de 14 à au moins 27 morts, avec une vingtaine de blessés, dont certains dans un état critique.\n\nPersonne n'a revendiqué. Les talibans pakistanais nient et condamnent l'attaque ; la police vise la mouvance dont ils font partie. Tout vient ici d'une seule agence, Associated Press.",
-   "avis": "Pas de sarcasme là-dessus. S'en prendre à des gens qui enterrent un proche, aucune cause ne rattrape ça.",
+   "avis": "S'en prendre à des gens qui enterrent un proche, aucune cause ne rattrape ça.",
    "ton": "grave",
    "sources": [
     {
