@@ -212,6 +212,23 @@
   .panneau-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .panneau-sources a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border: 1.5px solid var(--couleur-accent); border-radius: var(--rayon-pastille); font-weight: 600; text-decoration: none; }
 
+  /* Les trois phrases du jour */
+  .jour { margin: 26px 0 0; }
+  .jour .th-titre { margin: 0 0 14px; }
+  .jour-liste { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .jour-liste { grid-template-columns: repeat(3, 1fr); } }
+  .jour figure { margin: 0; padding: 16px 18px; display: grid; gap: 8px; align-content: start; background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-forte); border-left: 4px solid var(--couleur-accent); border-radius: var(--rayon-carte); }
+  .jour blockquote { margin: 0; font-size: 1.12em; line-height: 1.5; }
+  .jour figure p, .jour figcaption { margin: 0; }
+  .jour figcaption { color: var(--couleur-texte-doux); font-size: .9em; }
+
+  /* L'horoscope de Rasputine */
+  .signes { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .signes button { min-height: 58px; padding: 6px 4px; cursor: pointer; display: grid; gap: 3px; place-items: center; font: 600 13px/1.1 var(--police-texte); color: var(--couleur-texte); background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-forte); border-radius: min(var(--rayon-carte), 14px); }
+  .signes button span { font-size: 19px; line-height: 1; }
+  .signes button[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
+  .horo-note { margin: 8px 0 0; color: var(--couleur-texte-doux); font-size: .85em; }
+
   /* Squelette pendant le premier chargement */
   .squelette .th-carte__media, .squelette .barre { background: var(--couleur-surface-2); }
   .squelette .barre { height: 14px; border-radius: 6px; margin: 4px 0; }
@@ -287,6 +304,18 @@
   </section>
 
   <p class="th-etiquette etat" id="etat" role="status" aria-live="polite"></p>
+
+  <section class="jour" id="jour" hidden aria-labelledby="jour-titre">
+    <h2 class="th-titre" id="jour-titre">Les phrases du jour</h2>
+    <div class="jour-liste" id="jour-liste"></div>
+  </section>
+
+  <section class="jour" id="horoscope" hidden aria-labelledby="horo-titre">
+    <h2 class="th-titre" id="horo-titre">L’horoscope de Rasputine</h2>
+    <div class="signes" id="signes" role="group" aria-label="Choisis ton signe"></div>
+    <figure id="horo-texte" aria-live="polite"></figure>
+    <p class="horo-note">Aucun astre n’a été consulté. C’est pour rire.</p>
+  </section>
 
   <div class="section-tete" id="actus">
     <h2 class="th-titre" id="actus-titre">Dernières news</h2>
@@ -654,8 +683,70 @@
   function afficher() {
     var s = SOURCES.filter(function (x) { return x.id === etat.filtre; })[0];
     root.dataset.doctrine = s ? s.doctrine : (etat.filtre === "aujourdhui" ? "stase" : "solaire"); /* couleurs du thème Kiddy */
-    afficherUne(); afficherFiltres(); afficherGrille(); afficherEtat();
+    afficherUne(); afficherFiltres(); afficherGrille(); afficherEtat(); afficherJour();
   }
+
+  /* ---------- Les trois phrases du jour (phrases.json) : une par liste, selon la date ---------- */
+  var phrases = null;
+  function afficherJour() {
+    var d = new Date(), jour = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+    afficherHoroscope(d, jour);
+    $("jour").hidden = etat.section !== "monde" || !phrases;
+    if (!phrases) return;
+    $("jour-liste").replaceChildren.apply($("jour-liste"), [
+      ["citation", "💬 La citation du jour"], ["philosophie", "🏛️ La phrase philosophique du jour"], ["motivation", "🔥 La motivation du jour"]
+    ].map(function (t) {
+      var liste = phrases[t[0]], p = Array.isArray(liste) && liste.length ? liste[jour % liste.length] : null;
+      if (!p) return "";
+      var f = el("figure");
+      f.appendChild(el("p", "th-etiquette", t[1]));
+      f.appendChild(el("blockquote", "", "« " + p.texte + " »"));
+      f.appendChild(el("figcaption", "", p.auteur));
+      return f;
+    }));
+  }
+  /* L'horoscope (horoscope.json) : une humeur, un conseil et un porte-bonheur, selon la date et le signe */
+  var horo = null;
+  function signeDuJour(d) { /* au premier passage, on propose le signe de la période */
+    var debuts = [120, 219, 321, 420, 521, 621, 723, 823, 923, 1023, 1122, 1222], rang = [10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    var n = (d.getMonth() + 1) * 100 + d.getDate(), s = 9;
+    debuts.forEach(function (x, i) { if (n >= x) s = rang[i]; });
+    return s;
+  }
+  function afficherHoroscope(d, jour) {
+    $("horoscope").hidden = etat.section !== "monde" || !horo;
+    if (!horo) return;
+    var memo = memoire("bunker-news-signe"), choisi = horo.signes.map(function (s) { return s.nom; }).indexOf(memo);
+    if (choisi < 0) choisi = signeDuJour(d);
+    $("signes").replaceChildren.apply($("signes"), horo.signes.map(function (s, i) {
+      var b = el("button"); b.type = "button"; b.dataset.signe = s.nom;
+      b.setAttribute("aria-pressed", String(i === choisi));
+      var y = el("span", "", s.symbole + "\uFE0E"); y.setAttribute("aria-hidden", "true");
+      b.appendChild(y); b.appendChild(document.createTextNode(s.nom));
+      return b;
+    }));
+    function tirer(liste, pas) { return liste[(jour * pas + choisi) % liste.length]; }
+    $("horo-texte").replaceChildren(
+      el("p", "th-etiquette", horo.signes[choisi].nom + " · aujourd’hui"),
+      el("blockquote", "", tirer(horo.humeur, 5)),
+      el("p", "", "Le conseil : " + tirer(horo.conseil, 7)),
+      el("figcaption", "", "Porte-bonheur : " + tirer(horo.porte_bonheur, 3)));
+  }
+  $("signes").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-signe]"); if (!b) return;
+    memoire("bunker-news-signe", b.dataset.signe);
+    afficherJour();
+    var n = $("signes").querySelector('[aria-pressed="true"]'); if (n) n.focus();
+  });
+  fetch("horoscope.json", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
+    .then(function (d) { horo = d; afficherJour(); })
+    .catch(function () { /* sans le fichier, le bloc reste caché */ });
+
+  fetch("phrases.json", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
+    .then(function (d) { phrases = d; afficherJour(); })
+    .catch(function () { /* sans le fichier, le bloc reste caché */ });
 
   /* ---------- Jeux vidéo ou Monde ---------- */
   function appliquerSection() {
@@ -663,6 +754,7 @@
     root.dataset.section = etat.section;
     $("monde-tete").hidden = !monde;
     $("presse-bunker").hidden = monde;
+    afficherJour();
     $("actus-titre").textContent = monde ? "Le monde" : "Dernières news";
     document.querySelectorAll("[data-section-choix]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.sectionChoix === etat.section));
@@ -815,6 +907,12 @@
  "branche": "hive-resume-bungie",
  "lots": [
   {
+   "lot": 12,
+   "qui": "Hive",
+   "date": "25/12/2026",
+   "quoi": "Section Monde : la citation, la phrase philosophique et la motivation du jour, plus l'horoscope de Rasputine. Tout change tout seul chaque jour."
+  },
+  {
    "lot": 11,
    "qui": "Hive",
    "date": "25/12/2026",
@@ -867,12 +965,6 @@
    "qui": "Hive",
    "date": "20/12/2026",
    "quoi": "L’en-tête Bunker News disparaît quand on descend dans la page et réapparaît quand on remonte."
-  },
-  {
-   "lot": 2,
-   "qui": "Hive",
-   "date": "20/12/2026",
-   "quoi": "Les articles Bungie se lisent en résumé complet dans l’appli, sans sortir."
   }
  ]
 }

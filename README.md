@@ -50,3 +50,11 @@ Depuis le lot 10 (25/12/2026), deux boutons en haut séparent **Jeux vidéo** et
 ## Thème Hive
 
 `theme-hive.css` (lot 9) : rouge et noir, repris des News de Face, avec le spectre (`spectre-hive.webp`) et le logo du Bunker (`logo-bunker.webp`). Si une image manque, un losange braise la remplace. Il a un mode jour et un mode nuit.
+
+## Les phrases du jour (phrases.json)
+
+Depuis le lot 12 (25/12/2026), la section Monde affiche une citation, une phrase philosophique et une phrase de motivation. La page les choisit selon la date : elles changent toutes seules, sans tâche à lancer. Il y en a 31 de chaque, puis ça recommence.
+
+## L'horoscope de Rasputine (horoscope.json)
+
+Un horoscope pour rire, dans la section Monde (lot 12). On touche son signe, la page le retient. Le texte assemble une humeur, un conseil et un porte-bonheur selon la date et le signe : il change tout seul chaque jour.

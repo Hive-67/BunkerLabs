@@ -1,0 +1,114 @@
+{
+ "_mode_emploi": "L'horoscope de Rasputine, pour rire. La page assemble une humeur, un conseil et un porte-bonheur selon la date et le signe : ça change tout seul chaque jour. On peut ajouter des phrases à la fin de chaque liste. Pas de conseil de santé, d'argent ni d'amour sérieux.",
+ "signes": [
+  {
+   "nom": "Bélier",
+   "symbole": "♈"
+  },
+  {
+   "nom": "Taureau",
+   "symbole": "♉"
+  },
+  {
+   "nom": "Gémeaux",
+   "symbole": "♊"
+  },
+  {
+   "nom": "Cancer",
+   "symbole": "♋"
+  },
+  {
+   "nom": "Lion",
+   "symbole": "♌"
+  },
+  {
+   "nom": "Vierge",
+   "symbole": "♍"
+  },
+  {
+   "nom": "Balance",
+   "symbole": "♎"
+  },
+  {
+   "nom": "Scorpion",
+   "symbole": "♏"
+  },
+  {
+   "nom": "Sagittaire",
+   "symbole": "♐"
+  },
+  {
+   "nom": "Capricorne",
+   "symbole": "♑"
+  },
+  {
+   "nom": "Verseau",
+   "symbole": "♒"
+  },
+  {
+   "nom": "Poissons",
+   "symbole": "♓"
+  }
+ ],
+ "humeur": [
+  "Journée fluide, sauf si tu ouvres tes mails.",
+  "Les astres te regardent. Ils ont l'air un peu inquiets, mais bienveillants.",
+  "Tu as raison aujourd'hui. Évite quand même de le dire à voix haute.",
+  "Une surprise arrive. Taille et utilité non précisées.",
+  "Ton charisme est au maximum. Ta patience, elle, est en maintenance.",
+  "Mercure ne rétrograde pas. Il va falloir trouver une autre excuse.",
+  "Grosse énergie ce matin, petite sieste morale vers 15 h.",
+  "Quelqu'un va te demander « t'as deux minutes ? ». Il ment.",
+  "Tu vas retrouver un truc perdu en cherchant autre chose.",
+  "Les planètes sont alignées. Ton planning, pas du tout.",
+  "Belle journée pour les idées. Moyenne pour les finir.",
+  "On va te faire un compliment. Accepte-le sans plaider coupable.",
+  "Ton intuition est bonne. Ton sens de l'orientation, on en reparle.",
+  "Un silence gênant t'attend. Laisse-le vivre.",
+  "Tu seras drôle aujourd'hui, parfois même exprès.",
+  "Journée parfaite pour dire non avec le sourire.",
+  "Un message resté sans réponse te regarde depuis trois jours.",
+  "Le destin frappe à la porte. Vérifie d'abord que ce n'est pas un colis.",
+  "Tu vas avoir le dernier mot. Ce sera « d'accord ».",
+  "Rien de grave à l'horizon, juste un lundi intérieur.",
+  "Ta bonne humeur est contagieuse. Désolé pour les autres.",
+  "Tout roule, à condition de ne toucher à rien.",
+  "Ton heure de gloire est prévue entre deux portes. Sois prêt."
+ ],
+ "conseil": [
+  "range un seul truc, et fais semblant que c'était le plan.",
+  "appelle quelqu'un que tu aimes bien. Oui, appeler, avec la voix.",
+  "laisse gagner un pote en jeu. Une fois. Pas deux.",
+  "bois un verre d'eau avant de répondre à ce message.",
+  "relis avant d'envoyer. Relis surtout les destinataires.",
+  "sors marcher dix minutes, la carte est gratuite.",
+  "termine ce que tu as commencé avant-hier.",
+  "dis merci à quelqu'un qui ne s'y attend pas.",
+  "sauvegarde ta partie. Dans tous les sens du terme.",
+  "ne lis pas les commentaires.",
+  "pose la question que tout le monde évite.",
+  "mets ton téléphone à l'envers pendant le repas.",
+  "écoute jusqu'au bout avant de donner la solution.",
+  "fais une chose à la fois. Même les dieux ont des files d'attente.",
+  "range ton inventaire, tu trimballes des trucs inutiles.",
+  "garde ta meilleure réplique pour demain.",
+  "accepte l'aide proposée. C'est du coop.",
+  "va te coucher à l'heure que tu conseilles aux autres.",
+  "ris un bon coup, c'est toujours ça de pris."
+ ],
+ "porte_bonheur": [
+  "une chaussette sans sa jumelle",
+  "le chargeur que tout le monde t'emprunte",
+  "un café encore chaud",
+  "une manette avec un peu de batterie",
+  "le chiffre 7, par paresse",
+  "un ticket de caisse illisible",
+  "la dernière part de pizza",
+  "un stylo qui marche vraiment",
+  "un vieux mème de 2014",
+  "la place à côté de la prise",
+  "un parapluie resté au sec",
+  "une clé dont tu ignores la serrure",
+  "un badge oublié au fond d'une poche"
+ ]
+}
