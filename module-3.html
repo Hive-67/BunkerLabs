@@ -346,13 +346,22 @@ function answer(i){
 showQ();
 })();
 </script>
-<!-- Lecture à voix haute : un bouton « Écouter » sous le titre de chaque article. Voix du téléphone (synthèse vocale du navigateur) : gratuit, sans clé. -->
+<!-- Lecture à voix haute : un bouton « Écouter » sous le titre de chaque article, et un réglage de la voix et de la vitesse (gardé en mémoire). Voix de l'appareil (synthèse vocale du navigateur) : gratuit, sans clé. -->
 <style>
 .bk-ecoute{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px}
-.bk-ecoute button{font:inherit;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid var(--o);background:transparent;color:var(--o);padding:6px 14px;min-height:40px;cursor:pointer}
-.bk-ecoute button[aria-pressed="true"]{background:var(--o);color:#111}
-.bk-ecoute .bk-stop{border-color:var(--ln);color:var(--mut)}
-.bk-ecoute .bk-stop[hidden]{display:none}
+.bk-ecoute button,.bk-panneau button{font:inherit;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid var(--o);background:transparent;color:var(--o);padding:6px 14px;min-height:40px;cursor:pointer}
+.bk-ecoute button[aria-pressed="true"],.bk-panneau button[aria-pressed="true"]{background:var(--o);color:#111}
+.bk-ecoute .bk-stop,.bk-ecoute .bk-reg{border-color:var(--ln);color:var(--mut)}
+.bk-ecoute .bk-reg[aria-expanded="true"]{border-color:var(--o);color:var(--o)}
+.bk-ecoute .bk-stop[hidden],.bk-panneau[hidden]{display:none}
+.bk-panneau{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:6px 0 10px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.bk-panneau>*{min-width:0}
+.bk-panneau .bk-l{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--o);margin:0 0 6px}
+.bk-panneau .bk-vit{display:flex;flex-wrap:wrap;gap:6px}
+.bk-panneau .bk-vit button{padding:4px 12px;min-height:36px;font-size:.88rem}
+.bk-panneau .bk-ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bk-panneau select{font:inherit;font-size:.92rem;flex:1 1 200px;min-width:0;max-width:100%;min-height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:6px 10px}
+.bk-panneau .bk-aide{margin:0;font-size:.84rem;color:var(--mut);line-height:1.45}
 .bk-lu{background:rgba(127,127,127,.16);border-radius:8px;box-shadow:0 0 0 4px rgba(127,127,127,.16)}
 </style>
 <script>
@@ -360,17 +369,30 @@ showQ();
  var ss=window.speechSynthesis;
  if(!ss||!window.SpeechSynthesisUtterance)return; /* navigateur sans voix : pas de bouton */
  var LIRE='h2,h3,h4,p,li,tr,figcaption,summary,blockquote,.cs b';
- var SAUTER='button,pre,.code,svg,script,style,.q,.bk-ecoute,[aria-hidden="true"],.exsw,.tree,.mem,.chat,.chk,select,input,textarea';
- var voix=null;
- function choisirVoix(){
-  var v=(ss.getVoices()||[]).filter(function(x){return /^fr([-_]|$)/i.test(x.lang||'')});
-  if(!v.length)return;
-  var bon=/(natural|neural|premium|enhanced|google|amélie|amelie|thomas|audrey|denise|henri|marie|julie)/i;
-  function note(x){return (/^fr[-_]fr/i.test(x.lang)?2:0)+(bon.test(x.name)?1:0)+(x.localService?.5:0)}
-  v.sort(function(a,b){return note(b)-note(a)});voix=v[0];
+ var SAUTER='button,pre,.code,svg,script,style,.q,.bk-ecoute,.bk-panneau,[aria-hidden="true"],.exsw,.tree,.mem,.chat,.chk,select,input,textarea';
+ var VITESSES=[0.75,1,1.25,1.5,2];
+ function lireMem(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function ecrireMem(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var reglage={voix:lireMem('bk-lecture-voix')||'',vitesse:parseFloat(lireMem('bk-lecture-vitesse'))||1};
+ if(VITESSES.indexOf(reglage.vitesse)<0)reglage.vitesse=1;
+ function fmtVit(v){return String(v).replace('.',',')+'×'}
+
+ /* ---------- les voix françaises de l'appareil, les meilleures d'abord ---------- */
+ var BON=/(natural|naturel|neural|online|premium|enhanced|améliorée|amelioree|wavenet|studio)/i;
+ var DROLE=/(eddy|\bflo\b|grandma|grandpa|grand-mère|grand-père|reed|rocko|sandy|shelley|bubbles|jester|bells|boing|cellos|trinoids|whisper|wobble|zarvox|bahh|albert|fred|junior|kathy|ralph|organ|superstar|bad news|good news)/i;
+ var PAYS={FR:'France',CA:'Canada',BE:'Belgique',CH:'Suisse',LU:'Luxembourg'};
+ var liste=[],voix=null;
+ function note(x){var s=0;if(/^fr[-_]fr/i.test(x.lang))s+=2;if(BON.test(x.name))s+=3;if(/google/i.test(x.name))s+=2;if(/microsoft/i.test(x.name))s+=1;if(x.localService)s+=.3;if(DROLE.test(x.name))s-=5;return s}
+ function cle(x){return x.voiceURI||x.name}
+ function nomVoix(x,i){var p=(x.lang||'').split(/[-_]/)[1];return x.name+(p&&PAYS[p.toUpperCase()]?' · '+PAYS[p.toUpperCase()]:'')+(i===0?' (conseillée)':'')}
+ function chargerVoix(){
+  liste=(ss.getVoices()||[]).filter(function(x){return /^fr([-_]|$)/i.test(x.lang||'')});
+  liste.sort(function(a,b){return note(b)-note(a)});
+  voix=liste.filter(function(x){return cle(x)===reglage.voix})[0]||liste[0]||null;
+  majReglages();
  }
- choisirVoix();
- if(ss.addEventListener)ss.addEventListener('voiceschanged',choisirVoix);
+
+ /* ---------- le texte à lire ---------- */
  function nettoyer(t){
   return String(t||'').replace(/\p{Extended_Pictographic}|[\uFE0F\u200D\u20E3]/gu,' ')
    .replace(/[➜→←↑↓⌄↗＋－]/g,' ').replace(/\s·\s/g,', ').replace(/\s+/g,' ').trim();
@@ -427,11 +449,14 @@ showQ();
   items.forEach(function(it){morceaux(it.t).forEach(function(m){out.push({el:it.el,t:m})})});
   return out;
  }
+
+ /* ---------- la lecture ---------- */
+ function phrase(t){var u=new SpeechSynthesisUtterance(t);u.lang=(voix&&voix.lang)||'fr-FR';if(voix)u.voice=voix;u.rate=reglage.vitesse;return u}
  function surligner(el){
   [].forEach.call(document.querySelectorAll('.bk-lu'),function(x){x.classList.remove('bk-lu')});
   if(el)el.classList.add('bk-lu');
  }
- var cur=null,sid=0;
+ var cur=null,sid=0,articles=[];
  function etat(c,m){
   c.mode=m;
   c.btn.setAttribute('aria-pressed',String(m==='lit'));
@@ -440,29 +465,74 @@ showQ();
  }
  function fin(c){c.id=-1;c.idx=0;surligner(null);etat(c,'repos');if(cur===c)cur=null}
  function arreter(){if(!cur)return;var c=cur;c.id=-1;ss.cancel();fin(c)}
- function jouer(c,depuis){
-  var id=++sid;c.id=id;etat(c,'lit');
+ function parler(liste,id,surDebut,surFin){ /* met les phrases en file ; id change = on abandonne */
   function lancer(){
-   if(c.id!==id)return;
-   for(var i=depuis;i<c.parts.length;i++)(function(i){
-    var u=new SpeechSynthesisUtterance(c.parts[i].t);
-    u.lang='fr-FR';if(voix)u.voice=voix;u.rate=1;
-    u.onstart=function(){if(c.id!==id)return;c.idx=i;surligner(c.parts[i].el)};
-    u.onend=function(){if(c.id===id&&i===c.parts.length-1)fin(c)};
-    u.onerror=function(e){if(c.id!==id)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;fin(c)};
+   if(id!==sid)return;
+   liste.forEach(function(t,k){
+    var u=phrase(t);
+    u.onstart=function(){if(id===sid&&surDebut)surDebut(k)};
+    u.onend=function(){if(id===sid&&k===liste.length-1&&surFin)surFin()};
+    u.onerror=function(e){if(id!==sid)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;if(surFin)surFin()};
     ss.speak(u);
-   })(i);
+   });
   }
   if(ss.paused&&ss.resume)ss.resume();
   if(ss.speaking||ss.pending){ss.cancel();setTimeout(lancer,80)}else lancer();
  }
+ function jouer(c,depuis){
+  var id=++sid;c.id=id;etat(c,'lit');
+  parler(c.parts.slice(depuis).map(function(p){return p.t}),id,
+   function(k){if(c.id!==id)return;c.idx=depuis+k;surligner(c.parts[c.idx].el)},
+   function(){if(c.id===id)fin(c)});
+ }
+
+ /* ---------- les réglages : voix et vitesse, les mêmes pour tous les articles ---------- */
+ function majReglages(){
+  articles.forEach(function(c){
+   c.reg.textContent='⚙️ '+fmtVit(reglage.vitesse);
+   [].forEach.call(c.vit.children,function(b){b.setAttribute('aria-pressed',String(parseFloat(b.dataset.v)===reglage.vitesse))});
+   var s=c.sel,val=voix?cle(voix):'';s.replaceChildren();
+   if(!liste.length){var o=document.createElement('option');o.value='';o.textContent='Voix par défaut de l\'appareil';s.appendChild(o)}
+   liste.forEach(function(x,i){var o=document.createElement('option');o.value=cle(x);o.textContent=nomVoix(x,i);s.appendChild(o)});
+   s.value=val;
+  });
+ }
+ function changer(){ /* nouveau réglage : on le garde, et la lecture en cours reprend avec */
+  majReglages();
+  if(cur&&cur.mode==='lit'){var c=cur;c.id=-1;jouer(c,c.idx)}
+ }
+ function essayer(){
+  arreter();var id=++sid;
+  parler(['Bonjour ! Voici la voix qui lira les leçons du Bunker.'],id);
+ }
+
+ /* ---------- un bouton sous le titre de chaque article ---------- */
  [].forEach.call(document.querySelectorAll('section.step'),function(sec){
   var h=sec.querySelector('h2');if(!h)return;
   var box=document.createElement('div');box.className='bk-ecoute';
   var b=document.createElement('button');b.type='button';b.title='Écouter cet article à voix haute';
   var s=document.createElement('button');s.type='button';s.className='bk-stop';s.textContent='⏹ Arrêter';
-  box.appendChild(b);box.appendChild(s);h.insertAdjacentElement('afterend',box);
-  var c={btn:b,stop:s,idx:0,id:-1,parts:[]};etat(c,'repos');
+  var r=document.createElement('button');r.type='button';r.className='bk-reg';r.title='Choisir la voix et la vitesse';r.setAttribute('aria-expanded','false');
+  box.appendChild(b);box.appendChild(s);box.appendChild(r);
+  var pn=document.createElement('div');pn.className='bk-panneau';pn.hidden=true;
+  var l1=document.createElement('p');l1.className='bk-l';l1.textContent='Vitesse';
+  var vit=document.createElement('div');vit.className='bk-vit';
+  VITESSES.forEach(function(v){var k=document.createElement('button');k.type='button';k.dataset.v=v;k.textContent=fmtVit(v);
+   k.addEventListener('click',function(){reglage.vitesse=v;ecrireMem('bk-lecture-vitesse',String(v));changer()});vit.appendChild(k)});
+  var l2=document.createElement('p');l2.className='bk-l';l2.textContent='Voix';
+  var lg=document.createElement('div');lg.className='bk-ligne';
+  var sel=document.createElement('select');sel.setAttribute('aria-label','Voix de lecture');
+  sel.addEventListener('change',function(){voix=liste.filter(function(x){return cle(x)===sel.value})[0]||null;reglage.voix=sel.value;ecrireMem('bk-lecture-voix',sel.value);changer()});
+  var es=document.createElement('button');es.type='button';es.textContent='🔊 Essayer';es.addEventListener('click',essayer);
+  lg.appendChild(sel);lg.appendChild(es);
+  var aide=document.createElement('p');aide.className='bk-aide';
+  aide.textContent='Les voix « naturelles », « améliorées » ou « premium » sonnent bien mieux. Pour en ajouter une : sur iPhone, Réglages › Accessibilité › Contenu énoncé › Voix › Français ; sur Android, Paramètres › Synthèse vocale.';
+  var d1=document.createElement('div');d1.appendChild(l1);d1.appendChild(vit);
+  var d2=document.createElement('div');d2.appendChild(l2);d2.appendChild(lg);
+  pn.appendChild(d1);pn.appendChild(d2);pn.appendChild(aide);
+  h.insertAdjacentElement('afterend',box);box.insertAdjacentElement('afterend',pn);
+  var c={btn:b,stop:s,reg:r,vit:vit,sel:sel,idx:0,id:-1,parts:[]};etat(c,'repos');articles.push(c);
+  r.addEventListener('click',function(){var o=pn.hidden;pn.hidden=!o;r.setAttribute('aria-expanded',String(o))});
   b.addEventListener('click',function(){
    if(c.mode==='lit'){c.id=-1;ss.cancel();etat(c,'pause');return} /* pause : on garde la phrase en cours */
    if(cur&&cur!==c)arreter();
@@ -473,6 +543,8 @@ showQ();
   });
   s.addEventListener('click',function(){if(cur===c)arreter();else fin(c)});
  });
+ chargerVoix();
+ if(ss.addEventListener)ss.addEventListener('voiceschanged',chargerVoix);
  addEventListener('pagehide',function(){ss.cancel()});
 })();
 </script>
