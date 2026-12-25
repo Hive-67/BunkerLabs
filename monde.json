@@ -1,9 +1,170 @@
 {
- "_mode_emploi": "Les News de Rasputine : la section Monde de Bunker News, écrite par Face et signée Rasputine. Un article par objet dans articles, du plus récent au plus ancien. Champs : id (unique, commence par la date), date (ISO avec fuseau), rubrique (Diplomatie, France, Drames ou Éco et tech), titre, resume (1 à 2 phrases pour la carte), corps (la synthèse des faits, 2 courts paragraphes séparés par une ligne vide, texte simple, aucun HTML), avis (1 à 2 phrases de Rasputine, sec et un peu sarcastique), ton (vide, ou grave pour un drame : aucun ton moqueur dans tout l'article, au plus une phrase humaine et sobre, sans blague ni allusion au sarcasme), sources (liste de {nom, url}, au moins deux si possible). On se moque des situations, jamais des victimes, et on ne prend parti pour aucun camp politique. On écrit pour tout le Bunker, jamais à une seule personne. Garder les 30 derniers jours. Ne jamais copier ni traduire un article. Bilan provisoire ou source unique : le dire dans le corps.",
+ "_mode_emploi": "Les News de Rasputine : la section Monde de Bunker News, écrite par Face et signée Rasputine. Un article par objet dans articles, du plus récent au plus ancien. Champs : id (unique, commence par la date), date (ISO avec fuseau), categorie (Monde, France, Tech, Sciences, Culture ou Sport : elle choisit l'onglet de la page), rubrique (un ou deux mots libres, affichés sur la carte : Diplomatie, Drames, Cinéma, Football…), titre, resume (1 à 2 phrases pour la carte), corps (la synthèse des faits, 2 courts paragraphes séparés par une ligne vide, texte simple, aucun HTML), avis (1 à 2 phrases de Rasputine, sec et un peu sarcastique), ton (vide, ou grave pour un drame : aucun ton moqueur dans tout l'article, au plus une phrase humaine et sobre, sans blague ni allusion au sarcasme), sources (liste de {nom, url}, au moins deux si possible). On se moque des situations, jamais des victimes, et on ne prend parti pour aucun camp politique. On écrit pour tout le Bunker, jamais à une seule personne. Chaque matin, au moins deux articles par categorie, et l'info la plus importante de chaque categorie avec l'heure la plus récente : elle passe à la une. Garder les 30 derniers jours. Ne jamais copier ni traduire un article. Bilan provisoire ou source unique : le dire dans le corps.",
  "articles": [
+  {
+   "id": "2026-12-25-collier-ia-friend",
+   "date": "2026-12-25T12:40:00+01:00",
+   "categorie": "Tech",
+   "rubrique": "IA",
+   "titre": "Un collier avec une IA pour copain, à 999 dollars par mois",
+   "resume": "Friend coûtait 129 dollars à sa sortie. La nouvelle version se paie presque 12 000 dollars par an.",
+   "corps": "Friend, c'est un pendentif qui écoute ta journée et t'envoie des messages, comme le ferait un ami. Il était vendu 129 dollars au lancement, puis 249. Son créateur, Avi Schiffmann, annonce une version revue à 999 dollars par mois.\n\nIl promet 40 heures de batterie, un nouveau logiciel et une meilleure reconnaissance des voix. Les anciens colliers marcheront encore, avec un abonnement à 199 dollars par mois après trois mois offerts.",
+   "avis": "À ce prix, un vrai pote t'aide aussi à déménager. Et il ne te facture pas ses messages.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "MacRumors",
+     "url": "https://www.macrumors.com/2026/12/23/friend-ai-necklace-price-increase/"
+    },
+    {
+     "nom": "ByteBrief",
+     "url": "https://bytebrief.ai/article/293a9631c4ea228efe75529f75355a0173c8739482b4a3d4c2535f401d974330"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-chatgpt-mac-intel",
+   "date": "2026-12-25T12:35:00+01:00",
+   "categorie": "Tech",
+   "rubrique": "Logiciels",
+   "titre": "ChatGPT lâche les Mac Intel le 15 janvier",
+   "resume": "L'appli continuera de s'ouvrir, mais sans garantie de correction si elle casse.",
+   "corps": "OpenAI arrête le suivi officiel de ChatGPT et de Codex sur les Mac à processeur Intel le 15 janvier 2027. Raison donnée : Apple abandonne lui-même ces puces.\n\nLes applis déjà installées ne seront pas coupées. Simplement, plus personne ne promet de réparer un bug. Dans le navigateur, ChatGPT marchera toujours.",
+   "avis": "Ton Mac n'est pas mort, il est « plus garanti ». C'est comme la retraite, mais sans le pot de départ.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Le Monde informatique",
+     "url": "https://www.lemondeinformatique.fr/applications-developpement/openai-met-fin-au-support-de-chatgpt-et-codex-sur-les-mac-intel"
+    },
+    {
+     "nom": "MacGeneration",
+     "url": "https://www.macg.co/logiciels/2026/12/openai-abandonne-deja-les-mac-intel-avec-chatgpt-et-codex-313319"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-iss-pompe-noel",
+   "date": "2026-12-25T12:30:00+01:00",
+   "categorie": "Sciences",
+   "rubrique": "Espace",
+   "titre": "Un réveillon à changer une pompe, à 400 km d'altitude",
+   "resume": "Deux sorties dans l'espace étaient au programme de l'ISS, les 24 et 26 décembre, pour réparer le refroidissement.",
+   "corps": "Une pompe extérieure de la Station spatiale est en panne. Elle fait circuler l'ammoniac qui refroidit les installations. La NASA a prévu deux sorties pour la remplacer : le 24 décembre à 13 h 30, heure de Paris, puis le 26 à la même heure.\n\nAnil Menon, de la NASA, et le Canadien Joshua Kutryk devaient s'y coller, pour environ six heures et demie la première fois. Une troisième sortie est gardée en réserve le 29. Info tirée d'une seule source, avant la sortie : on ne sait pas encore comment ça s'est passé.",
+   "avis": "Toi, ton chauffagiste ne répond pas entre Noël et le jour de l'an. Eux, ils sont déjà sur le toit.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Presse-citron",
+     "url": "https://presse-citron.net/noel-iss-sorties-extravehiculaires-astronautes"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-super-lune-noel",
+   "date": "2026-12-25T12:25:00+01:00",
+   "categorie": "Sciences",
+   "rubrique": "Astronomie",
+   "titre": "La pleine Lune de Noël était la plus proche depuis 2018",
+   "resume": "Environ 356 740 km de la Terre : un record depuis janvier 2018.",
+   "corps": "La Lune était pleine le 24 décembre à 2 h 28, heure française, presque au moment où elle passait au plus près de nous. À environ 356 740 km, c'est la pleine Lune la plus proche depuis janvier 2018.\n\nC'était aussi la troisième et dernière « super Lune » de l'année. Elle paraît un peu plus grande et plus brillante que d'habitude.",
+   "avis": "Si tu l'as ratée, c'est qu'il était 2 h 28. Ou qu'il pleuvait. On connaît le pays.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Cité de l'espace",
+     "url": "https://www.cite-espace.com/actualites-spatiales/a-propos-de-la-super-lune-froide-du-24-decembre/"
+    },
+    {
+     "nom": "Phototrend",
+     "url": "https://phototrend.fr/2026/12/photographier-super-lune/"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-avengers-doomsday-france",
+   "date": "2026-12-25T12:20:00+01:00",
+   "categorie": "Culture",
+   "rubrique": "Cinéma",
+   "titre": "Avengers : Doomsday, 2,5 millions d'entrées en une semaine",
+   "resume": "Le Marvel écrase Dune 3, et les cinémas français vivent leur meilleure semaine de l'année.",
+   "corps": "Sorti le 16 décembre, Avengers : Doomsday a attiré 567 029 personnes en France dès le premier jour, et un peu plus de 2,5 millions en une semaine. Seul le dernier Spider-Man a fait mieux cette année.\n\nLe même jour, Dune : Troisième Partie approchait le million d'entrées après le premier week-end. À eux deux, ils offrent aux salles leur meilleure semaine de 2026. Dans le monde, le Marvel a rapporté environ 975 millions de dollars en un week-end.",
+   "avis": "On nous annonce la fin du cinéma tous les ans. Elle doit être coincée dans la file du pop-corn.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Écran Large",
+     "url": "https://www.ecranlarge.com/films/news/doomsday-dune-3-demarrage-bo-france-premier-jour"
+    },
+    {
+     "nom": "CBO Box-office",
+     "url": "https://www.cbo-boxoffice.com/cbo/v4/page000.php"
+    },
+    {
+     "nom": "Palais des goodies",
+     "url": "https://www.palais-des-goodies.fr/blog/actu-marvel/avengers-doomsday-milliard-premiere-semaine-france.html"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-netflix-fetes",
+   "date": "2026-12-25T12:15:00+01:00",
+   "categorie": "Culture",
+   "rubrique": "Séries",
+   "titre": "Netflix : Emily in Paris fait ses valises, Cliff Booth reprend du service",
+   "resume": "La sixième et dernière saison est arrivée le 24 décembre, un jour après le film de David Fincher.",
+   "corps": "Emily in Paris s'arrête : sa sixième saison, sortie le 24 décembre, est la dernière. La veille, Netflix a mis en ligne Les Nouvelles Mésaventures de Cliff Booth, un film de David Fincher écrit par Quentin Tarantino, avec Brad Pitt.\n\nDe quoi tenir jusqu'au jour de l'an, sans bouger du canapé.",
+   "avis": "Six saisons à Paris sans jamais attendre un RER. La science-fiction, ce n'est pas toujours là où on croit.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Movie in the Air",
+     "url": "https://movieintheair.com/2026/12/que-regarder-noel-2026/"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-ligue-1-psg-treve",
+   "date": "2026-12-25T12:10:00+01:00",
+   "categorie": "Sport",
+   "rubrique": "Football",
+   "titre": "Ligue 1 : le PSG passe les fêtes avec huit points d'avance",
+   "resume": "35 points en 14 matchs, et l'OM bien seul derrière.",
+   "corps": "Le PSG a gagné le derby contre le Paris FC (2-0) le 12 décembre, pour son dernier match de championnat de l'année. Bilan : 35 points, avec onze victoires, deux nuls et une défaite.\n\nMarseille suit à huit points, après sa victoire à Lyon (2-1). Rennes a battu Monaco 4-2 et Le Havre reste dernier. Le classement ne bouge plus jusqu'à la reprise.",
+   "avis": "Le suspense est en vacances, lui aussi. Il a prévenu qu'il ne rentrerait peut-être pas.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Ouest-France",
+     "url": "https://www.ouest-france.fr/sport/football/ligue-1/direct/direct-psg-paris-fc-suivez-le-derby-parisien-en-live-dans-le-cadre-de-la-14e-journee-de-ligue-1-42c6e352-f2b5-43a8-8f5c-564dd25e9f71"
+    },
+    {
+     "nom": "Sports Infos",
+     "url": "https://www.ski-nordique.net/ligue-1-20262027-classement-j14-le-psg-remporte-le-derby-et-compte-huit-points-davance-lom-simpose-a-lyon.6751885-581149.html"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-25-ligue-1-buteurs",
+   "date": "2026-12-25T12:05:00+01:00",
+   "categorie": "Sport",
+   "rubrique": "Football",
+   "titre": "Le meilleur buteur de Ligue 1 joue à Rennes, pas à Paris",
+   "resume": "Estéban Lepaul : 12 buts en 11 matchs.",
+   "corps": "À la trêve, Estéban Lepaul mène le classement des buteurs avec 12 buts en 11 matchs pour Rennes. Le Marseillais Amine Gouiri le suit avec un but de moins. Wahi et Sinayoko sont à 9.\n\nLe leader du championnat, lui, n'a personne sur le podium. Info tirée d'une seule source.",
+   "avis": "Plus d'un but par match, sans faire la une. À Rennes, on appelle ça la discrétion.",
+   "ton": "",
+   "sources": [
+    {
+     "nom": "Sports Infos",
+     "url": "https://www.ski-nordique.net/ligue-1-2026-2027-classement-des-buteurs-ferran-torres-commence-fort/"
+    }
+   ]
+  },
   {
    "id": "2026-12-25-treve-noel-ukraine",
    "date": "2026-12-25T09:50:00+01:00",
+   "categorie": "Monde",
    "rubrique": "Diplomatie",
    "titre": "Ukraine : la trêve de Noël finit ce soir, la suivante est déjà dans l'agenda",
    "resume": "48 heures de calme relatif, puis on reprend. Deux autres pauses sont prévues d'ici le 8 janvier.",
@@ -24,6 +185,7 @@
   {
    "id": "2026-12-25-cuba-trump-semaines",
    "date": "2026-12-25T09:48:00+01:00",
+   "categorie": "Monde",
    "rubrique": "Diplomatie",
    "titre": "Cuba : Trump décidera d'une intervention « au cours des prochaines semaines »",
    "resume": "Une guerre éventuelle, annoncée par téléphone la veille de Noël. La date, elle, reste à fixer.",
@@ -40,6 +202,7 @@
   {
    "id": "2026-12-25-onu-pollard-interim",
    "date": "2026-12-25T09:46:00+01:00",
+   "categorie": "Monde",
    "rubrique": "Diplomatie",
    "titre": "ONU : Catherine Pollard, première femme aux commandes, en CDD de deux mois",
    "resume": "Faute d'accord sur le prochain patron, l'ONU prend une intérimaire du 1er janvier au 28 février.",
@@ -60,6 +223,7 @@
   {
    "id": "2026-12-25-liban-finul-apres",
    "date": "2026-12-25T09:44:00+01:00",
+   "categorie": "Monde",
    "rubrique": "Diplomatie",
    "titre": "Liban : les Casques bleus font leurs cartons, la relève reste à inventer",
    "resume": "Macron a fêté Noël avec les soldats français de la Finul et réclame une nouvelle mission internationale.",
@@ -80,6 +244,7 @@
   {
    "id": "2026-12-25-presidentielle-11-25-avril",
    "date": "2026-12-25T09:42:00+01:00",
+   "categorie": "France",
    "rubrique": "France",
    "titre": "Présidentielle 2027 : on vote une semaine plus tôt, les 11 et 25 avril",
    "resume": "Le 1er mai gênait, le calendrier bouge. Il tombe maintenant en pleines vacances scolaires.",
@@ -100,6 +265,7 @@
   {
    "id": "2026-12-25-bhv-ferme-27-decembre",
    "date": "2026-12-25T09:40:00+01:00",
+   "categorie": "France",
    "rubrique": "France",
    "titre": "Le BHV baisse le rideau dimanche, après 170 ans de rue de Rivoli",
    "resume": "Pas de repreneur, plus de trésorerie : la fermeture prévue en janvier est avancée au 27 décembre.",
@@ -120,7 +286,8 @@
   {
    "id": "2026-12-25-usa-chine-treve-puces",
    "date": "2026-12-25T09:38:00+01:00",
-   "rubrique": "Éco et tech",
+   "categorie": "Tech",
+   "rubrique": "Éco",
    "titre": "États-Unis et Chine : la trêve sur les taxes continue, la bagarre sur les puces aussi",
    "resume": "Six mois de répit de plus sur les droits de douane, et une loi sur les puces d'IA qui fâche déjà Pékin.",
    "corps": "La trêve commerciale entre Washington et Pékin est prolongée jusqu'au 10 juillet 2027. Les Américains n'augmentent pas leurs taxes. Les Chinois laissent sortir leurs minerais stratégiques et achètent plus de produits agricoles américains.\n\nLa même semaine, le Congrès américain a voté un texte qui durcit la vente de puces pour l'intelligence artificielle. Trump disait mardi hésiter à y mettre son veto. La Chine promet de riposter si le texte reste.",
@@ -140,7 +307,8 @@
   {
    "id": "2026-12-25-carte-de-presse-piratage",
    "date": "2026-12-25T09:36:00+01:00",
-   "rubrique": "Éco et tech",
+   "categorie": "Tech",
+   "rubrique": "Cybersécurité",
    "titre": "Carte de presse : 156 839 comptes piratés pour 35 000 journalistes en activité",
    "resume": "Identités, coordonnées et photos dans la nature. Un suspect de 19 ans a été interpellé à Tours.",
    "corps": "La commission qui délivre les cartes de presse s'est fait voler les données de 156 839 comptes : identité, coordonnées personnelles, photos. Les données bancaires ne sont pas touchées, selon elle.\n\nLe parquet de Paris a ouvert une enquête et un jeune homme de 19 ans a été arrêté mardi à Tours. Environ 35 000 journalistes en activité ont cette carte : le fichier gardait aussi des retraités et des gens qui ne l'ont pas.",
@@ -160,6 +328,7 @@
   {
    "id": "2026-12-25-pantin-jumelles",
    "date": "2026-12-25T09:35:00+01:00",
+   "categorie": "France",
    "rubrique": "Drames",
    "titre": "Pantin : une des jumelles de trois mois est morte, sa sœur entre la vie et la mort",
    "resume": "Un homme de 48 ans est en garde à vue. Il est soupçonné d'avoir jeté les deux bébés du troisième étage.",
@@ -180,6 +349,7 @@
   {
    "id": "2026-12-25-kinshasa-inondations",
    "date": "2026-12-25T09:34:00+01:00",
+   "categorie": "Monde",
    "rubrique": "Drames",
    "titre": "Kinshasa : au moins 115 morts dans les inondations",
    "resume": "Quatre jours de pluies diluviennes sur la capitale congolaise. Le bilan est encore provisoire.",
@@ -200,6 +370,7 @@
   {
    "id": "2026-12-25-perou-coulee-de-boue",
    "date": "2026-12-25T09:32:00+01:00",
+   "categorie": "Monde",
    "rubrique": "Drames",
    "titre": "Pérou : 61 morts et 60 disparus dans une coulée de boue",
    "resume": "Des véhicules emportés lundi soir sur une route des Andes, à San Gabán.",
@@ -216,6 +387,7 @@
   {
    "id": "2026-12-25-pakistan-attentat-enterrement",
    "date": "2026-12-25T09:30:00+01:00",
+   "categorie": "Monde",
    "rubrique": "Drames",
    "titre": "Pakistan : au moins 27 morts dans un attentat pendant un enterrement",
    "resume": "Un kamikaze a frappé un village proche de la frontière afghane. Info d'une seule agence pour l'instant.",

@@ -220,7 +220,7 @@ html[data-spectre="1"] .une::before, html[data-spectre="1"] .monde-tete::before 
   background: url("spectre-hive.webp") center / contain no-repeat;
   filter: drop-shadow(0 18px 30px rgba(255, 90, 54, .4));
 }
-html[data-section="monde"] .une::before { display: none; }
+html:not([data-section="jeux"]):not([data-section="bunker"]) .une::before { display: none; }
 @keyframes hive-flotte { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
 /* La grille en perspective, derrière le spectre */
 main { position: relative; isolation: isolate; overflow-x: clip; }
