@@ -13,3 +13,4 @@
 - 27/12 : fait (lot 22) : ouverture ralentie à 3,2 s et recentrée au centre de l'écran.
 - 27/12 : fait (lot 23) : articles en cyrillique du relais Steam écartés de la partie Jeux.
 - 27/12 : fait (lot 24) : articles en cyrillique traduits en français au lieu d'être écartés.
+- 27/12 : fait (lot 25) : intitulé Les News des Sept Couronnes sur le thème Steez, hors Jeux et Bunker.
