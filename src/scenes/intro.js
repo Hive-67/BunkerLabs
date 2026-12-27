@@ -1,5 +1,5 @@
-// L'intro « Précédemment dans Stargate » : treize cartes, sans voix. Chaque carte montre une image
-// plein écran (zoom lent, léger relief) ou, tant que l'image n'est pas déposée, un fond animé.
+// L'intro « Précédemment dans Stargate » : un film sans voix, un plan par carte, rendu dans Blender.
+// Si une vidéo ne peut pas se lire, la carte montre son image fixe (zoom lent), ou à défaut un fond animé.
 import './intro.css';
 import * as THREE from 'three';
 import intro from '../donnees/intro.json';
@@ -13,6 +13,16 @@ import { glyphesHasard, dessinerGlyphe } from '../ui/glyphes.js';
 function chercherImage(nom) {
   if (!contenu.images.includes(`${nom}.webp`)) return Promise.resolve(null); // pas encore déposée
   return new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 8 ? i.src : null); i.onerror = () => res(null); i.src = `images/intro/${nom}.webp`; });
+}
+
+/** Prépare la vidéo d'une carte. Résout l'élément prêt à jouer, ou null (absente, illisible, ou trop lente à venir). */
+function preparerVideo(nom) {
+  if (!contenu.videos.includes(`${nom}.mp4`)) return Promise.resolve(null);
+  return new Promise((res) => {
+    const v = el('video', { muted: '', playsinline: '', preload: 'auto', src: `videos/intro/${nom}.mp4` }); v.muted = true; v.playsInline = true;
+    const fin = (r) => { clearTimeout(garde); res(r); }, garde = setTimeout(() => fin(null), 6000);
+    v.addEventListener('canplaythrough', () => fin(v), { once: true }); v.addEventListener('error', () => fin(null), { once: true }); v.load();
+  });
 }
 
 /** Fond animé de remplacement : étoiles, poussière, et un motif simple selon la carte. */
@@ -64,23 +74,30 @@ export async function creer(app) {
   const ecran = el('div.ecran.intro', null, [fond, bandeHaut, bandeBas, el('div.intro-zone', null, [compteur, texte]), passer]);
   ecran.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) accelere = true; });
 
+  const videos = new Map(), video = (i) => { if (i < intro.cartes.length && !videos.has(i)) videos.set(i, preparerVideo(intro.cartes[i].image)); return videos.get(i); };
+  video(0);
+
   async function ecrire(cible, phrase) {
     const v = app.reglages.lire('jeu.vitesseTexte');
     await ecrireTexte(phrase.length, 26 / v, (i) => { cible.textContent = phrase.slice(0, i); }, () => vivant && !accelere, () => app.audio.jouer('texte', { volume: 0.14, hauteur: 0.8, hasard: 0.2 }));
   }
   async function tenir(ms) { const fin = performance.now() + ms; accelere = false; while (vivant && performance.now() < fin && !accelere) await attendre(50); accelere = false; }
   async function carte(c, i) {
-    const calque = el('div.intro-image');
-    if (images[i]) { calque.append(el('div.plan.loin', { style: { backgroundImage: `url("${images[i]}")` } }), el('div.plan.pres', { style: { backgroundImage: `url("${images[i]}")` } })); }
+    const calque = el('div.intro-image'), film = await video(i); video(i + 1); if (!vivant) return;
+    if (i === 1) passer.hidden = false;
+    if (film) { calque.append(film); film.currentTime = 0; film.play().catch(() => {}); }
+    else if (images[i]) { calque.append(el('div.plan.loin', { style: { backgroundImage: `url("${images[i]}")` } }), el('div.plan.pres', { style: { backgroundImage: `url("${images[i]}")` } })); }
     else { const cv = el('canvas', { width: 960, height: 540 }); calque.append(cv); arrets.push(fondAnime(cv, c.motif, c.teinte, i * 31 + 7)); }
     fond.append(calque); requestAnimationFrame(() => requestAnimationFrame(() => calque.classList.add('visible')));
     app.audio.jouer('souffle', { volume: 0.45, hauteur: 0.8 + (i % 4) * 0.08 });
+    const sons = (c.sons || []).map(([nom, t, volume]) => setTimeout(() => { if (vivant) app.audio.jouer(nom, { volume }); }, t * 1000));
     compteur.textContent = `${String(i + 1).padStart(2, '0')} / ${intro.cartes.length}`;
     texte.classList.remove('visible'); await attendre(350); texte.textContent = ''; texte.classList.add('visible');
     await ecrire(texte, c.texte);
     if (c.suite) { await tenir((c.pause || 1) * 1000); const s = el('span.suite'); texte.append(el('br'), s); await ecrire(s, c.suite); await tenir(2600); }
     else await tenir(1200 + c.texte.length * 16);
-    setTimeout(() => { calque.classList.remove('visible'); setTimeout(() => calque.remove(), 1400); }, 100);
+    sons.forEach(clearTimeout);
+    setTimeout(() => { calque.classList.remove('visible'); setTimeout(() => { calque.remove(); if (film) { film.pause(); film.removeAttribute('src'); film.load(); } }, 1400); }, 100);
   }
   let termine = false;
   async function finir() {
@@ -99,6 +116,6 @@ export async function creer(app) {
     nom: 'intro', scene3d, camera, bloom: { force: 0 }, vignette: 0,
     entrer() { app.racine.append(ecran); requestAnimationFrame(() => requestAnimationFrame(() => ecran.classList.add('visible'))); app.audio.musique('intro'); derouler(); },
     sortir() { vivant = false; },
-    liberer() { for (const a of arrets) a(); ecran.remove(); },
+    liberer() { for (const a of arrets) a(); for (const p of videos.values()) p.then((v) => { if (v) { v.pause(); v.removeAttribute('src'); v.load(); } }); ecran.remove(); },
   };
 }

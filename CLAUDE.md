@@ -1,14 +1,14 @@
 # DESTINÉ : règles du projet
 
-Ce fichier est lu au début de chaque session de travail sur la branche `hive-destiny`. Il dit comment le projet est fait et ce qu'il ne faut pas casser.
+Ce fichier est lu au début de chaque session de travail sur la branche `hive-destine`. Il dit comment le projet est fait et ce qu'il ne faut pas casser.
 
 ## D'abord
 
-1. Ce projet vit dans le dépôt Hive-67/BunkerLabs, sur la branche **`hive-destiny`**. Lis `REGLES.md` sur la branche **`main`** et applique-le : il passe avant ce fichier.
-2. Chaque envoi sur `hive-destiny` est un **lot**. Avant d'envoyer : ajoute le lot en haut du bloc `bl-lots` de `index.html` (numéro + 1, prénom, date, une phrase simple), garde les dix derniers. Message de l'envoi : `lot N · Prénom · ce qui change`.
+1. Ce projet vit dans le dépôt Hive-67/BunkerLabs, sur la branche **`hive-destine`**. Lis `REGLES.md` sur la branche **`main`** et applique-le : il passe avant ce fichier.
+2. Chaque envoi sur `hive-destine` est un **lot**. Avant d'envoyer : ajoute le lot en haut du bloc `bl-lots` de `index.html` (numéro + 1, prénom, date, une phrase simple), garde les dix derniers. Message de l'envoi : `lot N · Prénom · ce qui change`.
 3. Le **bandeau BunkerLabs** reste dans `index.html`, mais ne s'affiche qu'au menu de démarrage, en haut. Celui du bas est caché. C'est une décision de Hive pour ce jeu (20 décembre 2026) : ne le remets pas pendant le jeu, ne retire pas son code.
 4. Jamais de clé, de mot de passe ni de jeton dans un fichier.
-5. Après un envoi : une phrase sur ce qui a été poussé, le numéro de lot, et l'adresse https://hive-destiny--atelie-staff.netlify.app.
+5. Après un envoi : une phrase sur ce qui a été poussé, le numéro de lot, et l'adresse https://hive-destine--atelie-staff.netlify.app.
 
 ## Ce qu'est le jeu
 
@@ -23,9 +23,10 @@ Un jeu de fan gratuit, suite imaginée de *Stargate Universe*. Eli Wallace se r�
 
 ### L'histoire est dans les données
 
-- `src/donnees/chapitre1.json` contient les étapes, les objectifs, les déclencheurs, les objets, les textes, les écrans.
+- `src/donnees/chapitre1.json` (étapes 1 à 16) et `chapitre2.json` (17 à 28) contiennent les étapes, les objectifs, les déclencheurs, les objets, les textes, les écrans.
 - **Aucun texte d'histoire dans le code.** Pour changer une phrase, on change le JSON.
-- Pour la V2 : ajoute `chapitre2.json` et charge-le dans `src/histoire/partie.js`. Ne réécris pas le gestionnaire.
+- Les deux chapitres sont fusionnés dans `reunir()` (`src/histoire/partie.js`). Une action du chapitre 2 qui porte le même id passe avant celle du chapitre 1.
+- Deux personnages : `perso` dans une étape dit qui on dirige, le drapeau `duo` permet d'en changer (touche C ou bouton). `["dit", "chloe", "..."]` fait parler quelqu'un.
 
 Une étape :
 
@@ -55,16 +56,16 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 
 - `src/donnees/vaisseau.json` : pièces (rectangles), portes, objets. Unités en mètres, x vers l'est, z vers le sud.
 - Ajouter une salle : une pièce, une porte, des objets. Les murs, les lampes et la navigation se font tout seuls.
-- Les portes de la V2 (infirmerie, observatoire, serres) existent déjà, verrouillées : il suffit de changer leur état et d'ajouter la pièce derrière.
+- Un `k:nom` dans le plan pose l'objet `nom` du kit Blender. **Après avoir déplacé une pièce, une lampe ou un meuble, refais la carte de lumière** (voir « Blender »).
 
 ### Performance : le téléphone d'abord
 
 - Objectif : 60 images par seconde sur un téléphone récent, 30 au minimum sur un milieu de gamme.
 - Ce qui se répète se dessine en **instancing**.
-- L'éclairage fixe va dans la **carte de lumière** (`CarteLumiere`), pas dans des lumières en temps réel.
+- L'éclairage fixe va dans la **carte de lumière** (`CarteLumiere`, images `public/textures/lumiere-*.webp` calculées par Blender), pas dans des lumières en temps réel.
 - **Une seule lumière avec ombres** par scène.
 - Toute nouvelle matière du vaisseau passe par `brancher()` (`src/monde/materiaux.js`), sinon elle ne reçoit ni la carte de lumière ni la coupe des murs.
-- Modèles : GLB compressé Meshopt, par `npm run modeles`. Textures : KTX2, 1024 pixels au plus dans la V1, 2048 au maximum, par `npm run textures`.
+- Modèles : GLB compressé Meshopt, par `scripts/kit.mjs`. Un objet du kit = un seul appel de dessin : métal, rugosité et lueur sont rangés dans les sommets. Textures : KTX2, 2048 pixels au maximum.
 - Pas de nouvelle dépendance lourde sans raison. Le premier écran doit se charger en moins de 10 secondes en 4G.
 
 ### Licences
@@ -84,26 +85,42 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 
 ```
 npm run build      doit passer sans erreur
-npm test           les 16 étapes, sans blocage et sans erreur dans la console
+npm test           les 28 étapes, sans blocage et sans erreur dans la console
 npm run captures   regarde les images de captures/ et corrige ce qui est moche
 ```
 
+Avec une carte graphique, `GPU=1 npm test` va beaucoup plus vite (quatre tests à la fois).
+
 Le test passe par le mode debug pour les déplacements. Si tu ajoutes une étape, ajoute-la au test.
+
+## Blender
+
+Tout le décor est modelé par des scripts, avec Blender 5.3 : pas de fichier `.blend` à garder. Lancer : `blender -b -P scripts/blender/<script>.py -- <arguments>`. L'usage exact est en tête de chaque script.
+
+| Pour refaire | Script | Puis |
+| --- | --- | --- |
+| Les objets et le décor | `kit.py` | `node scripts/kit.mjs <kit.glb>` |
+| Eli, Chloé | `personnages.py` (part du fichier de `npm run modeles`) | `node scripts/kit.mjs <x.glb> eli.glb` |
+| Le Destinée vu de l'extérieur | `destinee.py` | `node scripts/kit.mjs <x.glb> destinee.glb` |
+| Les matières du sol et des murs | `surfaces.py` | `node scripts/surfaces.mjs <dossier>` |
+| Les lumières et les ombres | `node scripts/lumiere.mjs export <dossier>`, puis `lumiere.py` pour chaque mode | `node scripts/lumiere.mjs ranger <dossier>` |
+| Le film d'ouverture | `film.py`, un plan à la fois | copier dans `public/videos/intro/` |
 
 ## Où sont les choses
 
 | Besoin | Fichier |
 | --- | --- |
-| Changer un texte, un objectif, un objet | `src/donnees/chapitre1.json` |
+| Changer un texte, un objectif, un objet | `src/donnees/chapitre1.json`, `chapitre2.json` |
 | Changer le plan du vaisseau | `src/donnees/vaisseau.json` |
 | Changer la planète | `src/donnees/planete.json`, `src/scenes/planete.js` |
-| Changer l'intro | `src/donnees/intro.json` |
+| Changer l'intro | `src/donnees/intro.json` (textes, sons), `scripts/blender/film.py` (images) |
 | Ajouter une commande de script | `src/histoire/partie.js` |
 | Ajouter une cinématique | `_cine_nom()` dans `src/scenes/vaisseau.js` |
-| Ajouter un objet fabriqué | `src/monde/accessoires.js` |
+| Ajouter un objet | `scripts/blender/kit.py`, puis `src/monde/accessoires.js` s'il bouge ou s'allume |
+| Changer un mini-jeu | `src/minijeux/` |
 | Changer un son | `src/noyau/audio.js`, ou un fichier dans `public/audio/effets/` |
 | Changer les couleurs de l'interface | `src/style.css` (variables en haut) |
 
-## Pour la suite (V2)
+## Pour la suite
 
 Les idées sont dans RAPPORT.md. Les fichiers à récupérer par Hive sont dans A-TELECHARGER.md.

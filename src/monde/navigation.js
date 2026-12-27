@@ -24,6 +24,14 @@ export class Navigation {
     if (!r.success || !r.polyRef) return null;
     return { x: r.point.x, z: r.point.z };
   }
+  /** Glisse de p vers q en restant sur le maillage (le long des murs). */
+  glisser(p, q) {
+    const d = this.requete.findNearestPoly({ x: p.x, y: 0.1, z: p.z }, { halfExtents: { x: 0.8, y: 1, z: 0.8 } }); if (!d.success || !d.nearestRef) return p;
+    const r = this.requete.moveAlongSurface(d.nearestRef, d.nearestPoint, { x: q.x, y: d.nearestPoint.y, z: q.z }); if (!r.success) return p;
+    // Le premier pas depuis un point hors du maillage est adouci : pas de téléportation visible.
+    const x = r.resultPosition.x, z = r.resultPosition.z, dd = Math.hypot(x - p.x, z - p.z), max = Math.hypot(q.x - p.x, q.z - p.z) + 0.04; if (dd <= max) return { x, z };
+    return { x: p.x + ((x - p.x) / dd) * max, z: p.z + ((z - p.z) / dd) * max };
+  }
   /** Chemin entre deux points : liste de { x, z }, ou null s'il n'y en a pas. */
   chemin(depuis, vers) {
     const a = this.pointProche(depuis.x, depuis.z, 2.5), b = this.pointProche(vers.x, vers.z, 2.5);

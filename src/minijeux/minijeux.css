@@ -40,3 +40,20 @@
 .hud .bouton.bouton-terrain { position: absolute; left: max(1.6cqw, env(safe-area-inset-left)); bottom: max(2cqh, env(safe-area-inset-bottom)); font-size: .78em !important; background: rgba(7, 12, 17, .82) !important; backdrop-filter: blur(4px); }
 .hud .bouton.bouton-terrain svg { width: 20px; height: 20px; }
 .hud.cinema .bouton-terrain { opacity: 0; pointer-events: none; }
+
+/* Déchiffrage : trois anneaux de signes */
+.zone-anneaux { position: relative; width: clamp(240px, 74cqh, 430px); aspect-ratio: 1; background: radial-gradient(circle, #0b2a2a, #050b0d 70%); overflow: hidden; }
+.anneaux { width: 100%; height: 100%; display: block; color: #3aa79a; touch-action: manipulation; }
+.anneaux .fil { stroke: rgba(125, 255, 233, .35); stroke-width: 1; stroke-dasharray: 3 4; } .anneaux .coeur circle { fill: #041012; stroke: #2b7d74; }
+.anneau { cursor: pointer; transition: transform .28s cubic-bezier(.3, 1.3, .5, 1); outline: none; }
+.anneau .piste { fill: none; stroke: #0f3a38; stroke-width: 25; transition: stroke .2s; pointer-events: stroke; } .anneau:hover .piste, .anneau:focus-visible .piste { stroke: #17524e; }
+.anneau .sillon { fill: none; stroke: #ffb454; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; } .anneau .signe { pointer-events: none; }
+.anneau.juste .sillon { stroke: #d8fff8; filter: drop-shadow(0 0 4px #7dffe9); } .anneau.juste { color: #7dffe9; }
+.anneau.indice .piste { animation: anneau-indice .8s ease 3; } @keyframes anneau-indice { 50% { stroke: #2f9e93; } }
+.zone-anneaux.spasme .anneaux { filter: blur(3px); animation: tremble .12s linear infinite; } @keyframes tremble { 50% { transform: translate(3px, -2px); } }
+.dechiffrage.gagne .coeur circle { fill: #7dffe9; transition: fill .5s; }
+
+/* Pilotage dans l'étoile */
+.pilotage { position: absolute; inset: 0; touch-action: none; cursor: none; } .pilotage .haut { position: absolute; left: 50%; top: max(3cqh, env(safe-area-inset-top)); transform: translateX(-50%); width: min(26em, 60cqw); text-align: center; color: #fff6e4; }
+.pilotage .haut small { letter-spacing: .2em; text-transform: uppercase; font-size: .7em; } .pilotage .barre { height: 8px; margin-top: .4em; background: rgba(0, 0, 0, .55); } .pilotage .barre i { display: block; height: 100%; width: 3%; background: #7dffe9; box-shadow: 0 0 12px #7dffe9; transition: width .4s; }
+.pilotage .aide { position: absolute; left: 50%; bottom: 9cqh; transform: translateX(-50%); padding: .5em 1em; background: rgba(5, 8, 10, .75); color: #fff6e4; transition: opacity .6s; text-align: center; } .pilotage .aide.parti { opacity: 0; }

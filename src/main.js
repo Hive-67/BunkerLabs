@@ -120,7 +120,7 @@ moteur.chaqueImage((dt) => {
 
 // Mode debug caché : taper « kino », ou cinq touchers rapides dans le coin en haut à gauche.
 let frappe = '', coups = [];
-const ouvrirDebug = async () => { const { activerDebug } = await import('./debug.js'); const d = activerDebug(app); d.panneau.hidden = false; };
+const ouvrirDebug = async () => { const { activerDebug } = await import('./debug.js'); const d = await activerDebug(app); d.panneau.hidden = false; };
 window.addEventListener('keydown', (e) => { frappe = (frappe + e.key).slice(-4).toLowerCase(); if (frappe === 'kino') ouvrirDebug(); });
 conteneur.addEventListener('pointerdown', (e) => { const r = conteneur.getBoundingClientRect(); if (e.clientX - r.left > 70 || e.clientY - r.top > 70) { coups = []; return; } const t = performance.now(); coups = coups.filter((x) => t - x < 2500); coups.push(t); if (coups.length >= 5) { coups = []; ouvrirDebug(); } }, true);
 
@@ -132,7 +132,7 @@ async function demarrer() {
   app.chargement(0.2, 'Réveil des systèmes');
   moteur.demarrer();
   const params = new URLSearchParams(location.search);
-  if (params.has('debug')) { const { activerDebug } = await import('./debug.js'); activerDebug(app); }
+  if (params.has('debug')) { const { activerDebug } = await import('./debug.js'); await activerDebug(app); }
   if (params.has('net')) moteur.sansAdaptation = true; // captures : pas de baisse automatique de résolution
   if (params.has('debug') && params.get('etape')) {
     // Raccourci de test : ?debug&etape=7 ouvre directement le jeu au début de l'étape 7.

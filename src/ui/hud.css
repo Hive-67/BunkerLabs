@@ -16,10 +16,10 @@
 .hud-droite { display: flex; flex-direction: column; align-items: flex-end; gap: .35em; }
 .hud-jauges { display: flex; flex-direction: column; gap: .3em; padding: .45em .7em; background: linear-gradient(270deg, rgba(5, 9, 13, .82), rgba(5, 9, 13, .3) 90%, transparent); border-right: 2px solid var(--trait); opacity: 0; transform: translateX(12px); transition: opacity .8s, transform .8s; }
 .hud-jauges.visible { opacity: 1; transform: none; }
-.jauge { display: grid; grid-template-columns: 2.9em 7.2em 2.6em; align-items: center; gap: .5em; font-size: .72em; letter-spacing: .16em; text-transform: uppercase; color: var(--gris); }
+.jauge { display: grid; grid-template-columns: 2.9em 7.2em 3.6em; align-items: center; gap: .5em; font-size: .72em; letter-spacing: .16em; text-transform: uppercase; color: var(--gris); }
 .jauge .barre { height: 5px; background: rgba(255, 255, 255, .12); position: relative; overflow: hidden; }
 .jauge .barre i { position: absolute; inset: 0 auto 0 0; width: 50%; background: var(--sarcelle); box-shadow: 0 0 8px currentColor; transition: width .6s, background .6s; }
-.jauge .val { text-align: right; color: var(--encre); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.jauge .val { text-align: right; white-space: nowrap; color: var(--encre); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 .jauge.faim .barre i { background: var(--ambre); }
 .jauge.bas .barre i { background: var(--rouge); } .jauge.bas { color: #ffc2bb; animation: alarme 1.2s ease-in-out infinite; }
 @keyframes alarme { 50% { opacity: .55; } }
@@ -45,7 +45,7 @@
 .hud-pensee.voix p { font-style: normal; color: #d7f3ff; }
 .hud-pensee .fantome { opacity: 0; }
 
-.hud-tuto { position: absolute; left: 50%; top: 19cqh; transform: translate(-50%, -8px); padding: .5em 1.1em; background: rgba(5, 9, 13, .86); border: 1px solid var(--sarcelle); color: #d9fbfa; letter-spacing: .05em; font-size: .9em; opacity: 0; transition: opacity .5s, transform .5s; pointer-events: none; white-space: nowrap; max-width: 92cqw; box-shadow: 0 0 24px rgba(111, 227, 225, .18); }
+.hud-tuto { position: absolute; left: 50%; top: 14cqh; z-index: 3; transform: translate(-50%, -8px); padding: .5em 1.1em; background: rgba(5, 9, 13, .86); border: 1px solid var(--sarcelle); color: #d9fbfa; letter-spacing: .05em; font-size: .9em; opacity: 0; transition: opacity .5s, transform .5s; pointer-events: none; white-space: nowrap; max-width: 92cqw; box-shadow: 0 0 24px rgba(111, 227, 225, .18); }
 .hud-tuto.visible { opacity: 1; transform: translate(-50%, 0); }
 
 .hud-notifs { position: absolute; left: 50%; top: 9cqh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
@@ -151,3 +151,23 @@
 
 .pause-menu { margin: auto; display: flex; flex-direction: column; gap: 8px; width: min(22em, 90%); padding: 1.1em 1.2em; }
 .pause-menu .bouton { justify-content: center; }
+
+/* Invite d'action et joystick */
+#ui .hud-invite { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .55em; min-height: 48px; padding: .3em .8em .3em .5em; font: inherit; color: #fff6e4; background: rgba(7, 12, 17, .84); border: 1px solid rgba(255, 180, 84, .5); opacity: 0; pointer-events: none; transition: opacity .16s; white-space: nowrap; cursor: pointer; }
+#ui .hud-invite.visible { opacity: 1; pointer-events: auto; }
+.hud-invite kbd { font: 600 .82em var(--police); display: grid; place-items: center; width: 1.9em; height: 1.9em; color: #14100a; background: var(--ambre); }
+.hud-invite span { display: flex; flex-direction: column; text-align: left; line-height: 1.2; } .hud-invite b { font-weight: 500; font-size: .86em; } .hud-invite small { font-size: .66em; color: var(--gris); letter-spacing: .06em; }
+#ui .hud.cinema .hud-invite, .hud.cinema .hud-stick { opacity: 0 !important; pointer-events: none; }
+@media (pointer: coarse) { .hud-invite kbd { display: none; } #ui .hud-invite { padding-left: .8em; } }
+.hud-stick { position: absolute; width: 116px; height: 116px; margin: -58px 0 0 -58px; border: 1px solid rgba(255, 180, 84, .45); border-radius: 50%; background: rgba(7, 12, 17, .35); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.hud-stick.visible { opacity: 1; } .hud-stick i { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 180, 84, .55); }
+
+/* Deux personnages : nom de celui qui parle, bouton de changement, signes de Chloé */
+.hud-pensee [class*="qui-"] { display: inline-block; }
+.hud-pensee .locuteur { display: block; font-weight: 500; font-size: .68em; letter-spacing: .2em; text-transform: uppercase; color: var(--ambre); margin-bottom: .15em; }
+.hud-pensee .qui-chloe .locuteur { color: var(--sarcelle); } .hud-pensee .qui-vaisseau .locuteur { color: var(--gris); }
+#ui .hud-perso { position: absolute; right: max(1.6cqw, env(safe-area-inset-right)); bottom: calc(max(2cqh, env(safe-area-inset-bottom)) + 226px); min-width: 7em; min-height: 52px; padding: .4em .9em; text-align: left; font: inherit; color: #fff6e4; background: rgba(7, 12, 17, .78); border: 0; border-left: 3px solid var(--sarcelle); cursor: pointer; }
+#ui .hud-perso[hidden] { display: none; } .hud-perso b { display: block; font-weight: 500; } .hud-perso small { display: block; font-size: .62em; color: var(--gris); }
+#ui .hud-perso:hover, #ui .hud-perso:focus-visible { background: rgba(20, 40, 46, .9); } #ui .hud.cinema .hud-perso { opacity: 0; pointer-events: none; }
+.hud-signes { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; animation: signes 1.8s ease both; } .hud-signes svg { position: absolute; color: #7dffe9; filter: drop-shadow(0 0 12px #35d6c0); }
+@keyframes signes { 0% { opacity: 0; transform: scale(1.25); } 18% { opacity: .95; } 30% { opacity: .3; } 45% { opacity: .85; } 100% { opacity: 0; transform: scale(.96); } }

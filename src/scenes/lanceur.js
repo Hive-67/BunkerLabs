@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { el, attendre } from '../noyau/outils.js';
 import { Sauvegarde } from '../noyau/sauvegarde.js';
-import { creerDestinee, fabriquerCiel, etoilesVives } from '../monde/espace.js';
+import { Ressources } from '../noyau/ressources.js';
+import { creerDestinee, detaillerDestinee, fabriquerCiel, etoilesVives } from '../monde/espace.js';
 import { bouton, montrer, confirmer, basculerPleinEcran } from '../ui/kit.js';
 import { ouvrirReglages } from '../ui/reglages-ui.js';
 import { texteEnGlyphes } from '../ui/glyphes.js';
@@ -15,7 +16,7 @@ export async function creer(app) {
   scene3d.background = ciel; scene3d.environment = ciel; scene3d.environmentIntensity = 0.5;
   const etoiles = etoilesVives(220, 600); scene3d.add(etoiles);
 
-  const vaisseau = creerDestinee();
+  const vaisseau = creerDestinee(); detaillerDestinee(vaisseau, Ressources.pour(moteur.rendu));
   scene3d.add(vaisseau);
   const gal = ciel.userData.centre;
   // La galaxie éclaire le vaisseau en bleu froid ; un liseré chaud vient de l'arrière.
@@ -33,7 +34,7 @@ export async function creer(app) {
   // ----- Interface -----
   const lettres = [...'DESTINÉ'].map((l) => el('span', { texte: l }));
   const amorce = el('div.amorce');
-  const chapitre = el('div.chapitre', { texte: 'Chapitre 1 · Le réveil' });
+  const chapitre = el('div.chapitre', { texte: 'La suite de la saison 2' });
   const menu = el('nav.menu', { 'aria-label': 'Menu principal' });
   const ecran = el('div.ecran.lanceur', null, [
     el('div.balayage'),

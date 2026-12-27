@@ -30,7 +30,7 @@ test('le chapitre 1 se joue en entier, sans erreur', async ({ page }) => {
   await expect(page.locator('.lanceur h1')).toHaveAttribute('aria-label', 'DESTINÉ');
   await page.getByRole('button', { name: 'Nouvelle partie' }).click({ timeout: 30000 });
 
-  // --- Intro : on touche l'écran pour accélérer les treize cartes ---
+  // --- Intro : on touche l'écran pour accélérer les plans du film ---
   await page.waitForFunction(() => window.__destine.scene?.nom === 'intro', null, { timeout: 30000 });
   await expect(page.locator('.intro-titre')).toHaveText('Précédemment dans Stargate');
   for (let i = 0; i < 400; i++) {
@@ -152,9 +152,10 @@ test('le chapitre 1 se joue en entier, sans erreur', async ({ page }) => {
   // --- 16. Fin du chapitre 1 ---
   await attendreEtape(page, 16, 180000);
   await expect(page.locator('.fin-chapitre h2')).toHaveText('Chapitre 1 terminé', { timeout: 60000 });
-  await page.getByRole('button', { name: 'Rester à bord' }).click();
-  await attendreLibre(page);
-  expect((await etape(page)).objectif).toBe('Pour l\'instant, plus rien à faire.');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  // --- 17. Le chapitre 2 enchaîne (la suite est dans chapitre2.spec.js) ---
+  await attendreEtape(page, 17, 60000); await attendreLibre(page);
+  expect((await etape(page)).objectif).toBe('Retourner à la salle des stases.');
   expect(await page.evaluate(() => window.__debug.etat().air)).toBeGreaterThan(0.5);
   expect(await page.evaluate(() => !!localStorage.getItem('destine.sauvegarde.v1'))).toBe(true);
 

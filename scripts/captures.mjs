@@ -18,12 +18,17 @@ const GROUPES = [
   { etape: 13, attente: 6000, vues: [['10-planete-arrivee', tp(0, 5, 16)], ['11-planete-tache-blanche', tp(36, 57, 20)], ['12-planete-dunes', tp(-60, 90, 30, 2.2)]] },
   { etape: 16, attente: 9000, vues: [['08-salle-des-filtres-air-repare', `(() => { document.querySelector('.fin-chapitre .bouton')?.click(); })()`]] },
   { etape: 6, attente: 5000, vues: [['13-mini-jeu-piratage', '(() => {})()']] },
+  { etape: 19, attente: 4000, vues: [['15-chloe-et-les-signes', '(() => {})()']] },
+  { etape: 21, attente: 4000, vues: [['16-infirmerie', '(() => {})()']] },
+  { etape: 23, attente: 4000, vues: [['17-observatoire', '(() => {})()']] },
+  { etape: 25, attente: 4000, vues: [['18-serres', '(() => {})()']] },
   { etape: 13, attente: 6000, vues: [['14-mini-jeu-calcaire', `(() => { const s = __destine.scene; __debug.tp(38, 59); s.analyser(s.zones[0]); })()`]] },
 ];
 
 // En JPEG : les images du jeu ont du grain, le PNG pèserait dix fois plus lourd.
 const photo = (page, chemin) => page.screenshot({ path: chemin + '.jpg', type: 'jpeg', quality: 86 });
-const nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// Variables facultatives, comme pour les tests : CHROME = un navigateur déjà installé ; GPU=1 = vraie carte graphique.
+const nav = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: [...(process.env.GPU ? ['--use-angle=d3d11', '--headless=new'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--ignore-gpu-blocklist'] });
 for (const [nom, [l, h]] of Object.entries(TAILLES)) {
   if (seul && seul !== nom) continue;
   const dossier = `captures/${nom}`; fs.mkdirSync(dossier, { recursive: true });

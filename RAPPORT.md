@@ -1,6 +1,33 @@
+# Rapport
+
+## La saison 3 (lot 8, 27 décembre 2026)
+
+L'histoire a maintenant un début, une suite et une fin : vingt-huit étapes, deux personnages.
+
+- **Intro** : un film de dix-sept plans rendus dans Blender, des origines de la porte jusqu'à la mise en stase, avec les saisons 1 et 2.
+- **Décor** : tout est remodelé dans Blender (murs, sols, mobilier, caissons, porte des étoiles, vaisseau), avec lumières et ombres calculées à l'avance.
+- **Chapitre 2, « Celle qui entend »** : le caisson 04 s'ouvre, Chloé sort. Elle lit les signes, a des spasmes, sent la balise. Infirmerie, observatoire, serres, plongée dans l'étoile, réveil de l'équipage.
+- **Jouabilité** : joystick au pouce, ZQSD et E au clavier, C pour changer de personnage, caméra qui tourne.
+
+### Vérifié
+
+- Les sept tests automatiques passent : ils jouent les vingt-huit étapes et surveillent la console.
+- L'intro a été regardée en entier dans le jeu : dix-sept plans, 110 secondes.
+- Rien ne se chevauche à l'écran en 667 × 375, 844 × 390 et 1920 × 1080.
+- Le joystick a été essayé avec de vrais événements tactiles, en taille de téléphone.
+- Le pilotage dans l'étoile a été gagné par un robot qui n'utilise que les flèches du clavier (24 secondes).
+
+### Pas vérifié
+
+- **Aucun vrai téléphone.** Les mesures sont faites sur un ordinateur avec carte graphique. La salle des stases est la plus lourde (environ 320 000 triangles, ombres comprises). À regarder en premier, et passer en qualité Basse si besoin.
+- Safari et Firefox.
+- La musique manque toujours (MUSIQUE.md) : des nappes générées la remplacent.
+
+---
+
 # Rapport de la V1
 
-20 décembre 2026.
+20 décembre 2026. Gardé pour mémoire : le décor, l'intro et la suite de l'histoire ont été refaits depuis.
 
 ## En bref
 

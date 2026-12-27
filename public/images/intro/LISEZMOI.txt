@@ -1,3 +1,2 @@
-Dépose ici les 13 images de l'intro, en WebP : intro-01.webp à intro-13.webp.
-Les prompts sont dans IMAGES.md, à la racine du projet.
-Tant qu'une image manque, le jeu affiche un fond animé à sa place.
+Une image fixe par plan du film d'ouverture (intro-01.webp à intro-17.webp).
+Le jeu la montre si la vidéo du même nom (public/videos/intro/) ne peut pas se lire.

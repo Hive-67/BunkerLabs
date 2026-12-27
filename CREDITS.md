@@ -8,31 +8,31 @@ Stargate, Stargate Universe, le Destinée et leurs personnages appartiennent à 
 
 | Nom | Auteur | Licence | Lien | Utilisé pour |
 | --- | --- | --- | --- | --- |
-| Animated Men Pack (« Smooth Male LongSleeve ») | Quaternius | CC0 1.0 | https://quaternius.com/packs/animatedmen.html | Eli (recoloré, 6 animations gardées) |
-| Space Station Kit | Kenney | CC0 1.0 | https://kenney.nl/assets/space-station-kit | Lits, sièges, conteneurs, tables, tuyaux (repeints) |
-| Survival Kit | Kenney | CC0 1.0 | https://kenney.nl/assets/survival-kit | Caisses, barils, couchages, rochers de la planète (repeints) |
-| Blaster Kit | Kenney | CC0 1.0 | https://kenney.nl/assets/blaster-kit | Armes et caisses de l'armurerie (repeintes) |
-| Food Kit | Kenney | CC0 1.0 | https://kenney.nl/assets/food-kit | Bols, gobelets, assiettes du réfectoire (repeints) |
+| Animated Men Pack (« Smooth Male LongSleeve ») | Quaternius | CC0 1.0 | https://quaternius.com/packs/animatedmen.html | Corps et animations d'origine d'Eli, de Chloé et de l'équipage (remodelés et habillés dans Blender) |
 
-Les fichiers ont été pris sur deux copies publiques, elles aussi en CC0 :
+Le fichier a été pris sur une copie publique, elle aussi en CC0 :
 
 - https://huggingface.co/datasets/codepawl/quaternius-glb
-- https://huggingface.co/datasets/codepawl/kenney-glb
 
-La liste exacte des modèles utilisés est dans `scripts/modeles.mjs`. La licence CC0 ne demande pas de crédit ; il est donné ici par politesse.
+La licence CC0 ne demande pas de crédit ; il est donné ici par politesse.
 
-## Fabriqué par le jeu (aucune source externe)
+## Fabriqué pour le jeu (aucune source externe)
 
-- Le vaisseau : murs, sols, portes, pilastres, baie vitrée, rampe.
-- La porte des étoiles, le kino, les caissons de stase, les pupitres, le distributeur, les réservoirs, le module des filtres.
-- La galaxie, les étoiles, le Destinée vu de l'extérieur.
+- Modelé dans Blender par des scripts (`scripts/blender/`) : murs, sols, portes, pilastres, mobilier, consoles, caissons de stase, porte des étoiles, rochers, le Destinée vu de l'extérieur, les vêtements et les cheveux des personnages.
+- L'intro : dix-sept plans rendus dans Blender (`scripts/blender/film.py`). Des silhouettes seulement, aucun visage d'acteur.
+- Les lumières et les ombres du vaisseau, précalculées dans Blender.
+
+Fabriqué par le code du jeu :
+
+- L'assemblage du vaisseau, la baie vitrée, la rampe, l'eau de la porte.
+- La galaxie, les étoiles, la surface de l'étoile.
 - La planète : dunes, ciel, plateforme de pierre.
 - Les glyphes (une écriture inventée pour le jeu).
 - Les silhouettes des souvenirs.
 
 ## Textures
 
-Les quatre matières du jeu (sol, mur, sable, pierre) sont calculées par `scripts/textures.mjs`. Aucune image externe.
+Le sol, le mur et l'usure du vaisseau sont fabriqués dans Blender (`scripts/blender/surfaces.py`). Le sable et la pierre sont calculés par `scripts/textures.mjs`. Aucune image externe.
 
 ## Sons et musique
 
@@ -42,7 +42,7 @@ La musique sera ajoutée plus tard par Hive (voir MUSIQUE.md). Ses crédits sero
 
 ## Images de l'intro
 
-À générer par Hive (voir IMAGES.md). Leurs crédits seront à noter ici.
+Tirées des plans du film. Aucune source externe.
 
 ## Outils et bibliothèques
 
@@ -50,6 +50,7 @@ La musique sera ajoutée plus tard par Hive (voir MUSIQUE.md). Ses crédits sero
 | --- | --- | --- | --- |
 | three.js | mrdoob et contributeurs | MIT | https://threejs.org |
 | recast-navigation-js | Isaac Mason (portage de Recast, de Mikko Mononen) | MIT, zlib | https://github.com/isaac-mason/recast-navigation-js |
+| Blender | Blender Foundation | GPL (l'outil ; ce qu'on fait avec est libre) | https://www.blender.org |
 | Vite | Evan You et contributeurs | MIT | https://vite.dev |
 | glTF Transform | Don McCurdy | MIT | https://gltf-transform.dev |
 | meshoptimizer | Arseny Kapoulkine | MIT | https://meshoptimizer.org |

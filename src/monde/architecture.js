@@ -13,7 +13,7 @@ function boiteMur(H) {
   // Faces +x, -x, +y, -y : on les envoie dans un coin sombre de la texture (ce sont les tranches).
   const uv = g.attributes.uv;
   for (let face = 0; face < 6; face++) {
-    if (face === 4 || face === 5) continue; // +z et -z gardent la texture entière
+    if (face === 4 || face === 5) { for (let k = 0; k < 4; k++) { const i = face * 4 + k; uv.setX(i, uv.getX(i) * 0.5); } continue; } // +z et -z : un des deux motifs de 2 m de la texture
     for (let k = 0; k < 4; k++) { const i = face * 4 + k; uv.setXY(i, 0.01 + uv.getX(i) * 0.02, 0.02 + uv.getY(i) * 0.03); }
   }
   return g;
@@ -36,7 +36,7 @@ function etiquetteSol(texte, couleur = '#ffb454') {
 
 /** Une porte coulissante à deux battants (ou une simple arche, ou une façade condamnée). */
 export class Porte {
-  constructor(def, plan, mat, pieces) {
+  constructor(def, plan, mat, pieces, kit) {
     this.def = def; this.id = def.id; this.etat = def.etat; this.largeur = def.largeur; this.sens = def.sens;
     this.x = def.pos[0]; this.z = def.pos[1]; this.ouverture = this.etat === 'arche' ? 1 : 0; this.cible = this.ouverture;
     this.facade = def.pieces[1] === null; this.interaction = def.interaction || null;
@@ -47,24 +47,16 @@ export class Porte {
     let dec = 0;
     if (this.facade) { const p = pieces.get(def.pieces[0]), cx = (p.rect[0] + p.rect[2]) / 2, cz = (p.rect[1] + p.rect[3]) / 2; const cote = this.sens === 'z' ? Math.sign(cx - this.x) : Math.sign(cz - this.z); dec = (this.sens === 'z' ? -cote : cote) * (EP / 2 + 0.03); this.cote = cote; }
     const cadre = new THREE.Group(); cadre.position.z = dec; g.add(cadre);
-    const prof = this.facade ? 0.14 : EP + 0.18;
-    for (const s of [-1, 1]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, H_PORTE + 0.1, prof), mat.metalCoupe); m.position.set(s * (L / 2 + 0.12), (H_PORTE + 0.1) / 2, 0); m.castShadow = true; cadre.add(m);
-      const filet = new THREE.Mesh(new THREE.BoxGeometry(0.05, H_PORTE, prof + 0.02), mat.laitonCoupe); filet.position.set(s * (L / 2 + 0.005), H_PORTE / 2, 0); cadre.add(filet);
-    }
-    const linteau = new THREE.Mesh(new THREE.BoxGeometry(L + 0.48, H - H_PORTE, prof), mat.metalCoupe); linteau.position.set(0, H_PORTE + (H - H_PORTE) / 2, 0); cadre.add(linteau);
-    // Voyant : une barre lumineuse au-dessus du passage, et deux témoins sur les montants.
+    // Cadre modélisé : deux montants, un linteau étiré à la largeur, et leurs voyants.
     this.matVoyant = lueur('#6fe3e1', 2, { coupe: true });
-    const barre = new THREE.Mesh(new THREE.BoxGeometry(L * 0.5, 0.06, prof + 0.04), this.matVoyant); barre.position.set(0, H_PORTE + 0.16, 0); cadre.add(barre);
-    for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, prof + 0.04), this.matVoyant); t.position.set(s * (L / 2 + 0.12), 0.72, 0); cadre.add(t); }
+    const poser = (nom, x, rot, ex) => { const p = kit.get(nom), ez = this.facade ? 0.42 : 1; for (const [geo, m] of [[p.geo, mat.kitCoupe], [p.parts.sarcelle, this.matVoyant]]) { const o = new THREE.Mesh(geo, m); o.position.x = x; o.rotation.y = rot; o.scale.set(ex, 1, ez); o.castShadow = m === mat.kitCoupe; o.receiveShadow = true; cadre.add(o); } };
+    poser('montant', -(L / 2 + 0.13), 0, 1); poser('montant', L / 2 + 0.13, Math.PI, 1); poser('linteau', 0, 0, L + 0.56);
     // Seuil au sol.
     const seuil = new THREE.Mesh(new THREE.BoxGeometry(L, 0.03, EP + 0.3), mat.laiton); seuil.position.y = 0.015; if (!this.facade) g.add(seuil);
     this.battants = [];
     if (this.etat !== 'arche') {
       for (const s of [-1, 1]) {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(L / 2, H_PORTE, 0.1), mat.porte); b.position.set(s * L / 4, H_PORTE / 2, dec); b.castShadow = true;
-        const uv = b.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.26 + uv.getX(i) * 0.22, 0.09 + uv.getY(i) * 0.2);
-        const joint = new THREE.Mesh(new THREE.BoxGeometry(0.04, H_PORTE * 0.86, 0.13), mat.laitonCoupe); joint.position.set(-s * (L / 4 - 0.06), 0, 0); b.add(joint);
+        const b = new THREE.Mesh(kit.get('battant').geo, mat.kitCoupe); b.position.set(s * L / 4, 0, dec); b.rotation.y = s < 0 ? Math.PI : 0; b.scale.set(L / 2, 1, 1); b.castShadow = b.receiveShadow = true;
         b.userData.cote = s; g.add(b); this.battants.push(b);
       }
     }
@@ -106,7 +98,7 @@ export class Porte {
 /**
  * @returns l'architecture complète : groupes par zone, portes, lampes, murs (pour la navigation), fonctions utiles.
  */
-export function construireArchitecture(plan, mat) {
+export function construireArchitecture(plan, mat, kit) {
   const H = plan.hauteurMur, R = alea(2026);
   const racine = new THREE.Group(); racine.name = 'vaisseau';
   const pieces = new Map(), zones = new Map();
@@ -117,7 +109,7 @@ export function construireArchitecture(plan, mat) {
   // ----- Sols -----
   for (const p of pieces.values()) {
     const [x0, z0, x1, z1] = p.rect, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); g.translate(p.cx, 0, p.cz);
-    const pos = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 2, pos.getZ(i) / 2);
+    const pos = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 4, pos.getZ(i) / 4);
     const m = new THREE.Mesh(g, mat.sol); m.receiveShadow = true; m.name = 'sol:' + p.id; m.userData.sol = true;
     zones.get(p.zone).groupe.add(m); p.sol = m;
   }
@@ -153,7 +145,7 @@ export function construireArchitecture(plan, mat) {
       if (i > 0 && !t.baie) lot.pilastres.push({ type: t.type, x: t.type === 'h' ? t.a + pas * i : t.coord, z: t.type === 'h' ? t.coord : t.a + pas * i });
     }
   }
-  const gMur = boiteMur(H), gPil = new THREE.BoxGeometry(0.26, H, EP + 0.16); gPil.translate(0, H / 2, 0);
+  const gMur0 = boiteMur(H), gPil = kit.get('pilastre').geo;
   const gAllege = new THREE.BoxGeometry(MODULE, 0.85, EP + 0.1); gAllege.translate(0, 0.425, 0);
   const gMeneau = new THREE.BoxGeometry(0.01, 0.01, 0.01); // les montants de la baie sont posés par la scène
   const tmp = new THREE.Object3D();
@@ -161,8 +153,9 @@ export function construireArchitecture(plan, mat) {
   const groupesMurs = [];
   for (const lot of lots.values()) {
     const g = new THREE.Group(); g.name = 'murs:' + lot.zones.join('|');
+    const gMur = gMur0.clone(); gMur.setAttribute('aDecal', new THREE.InstancedBufferAttribute(new Float32Array(lot.murs.map((m) => (Math.abs(Math.round(m.x * 7.3 + m.z * 3.7)) % 5 < 2 ? 0.5 : 0))), 1));
     const a = instancier(gMur, mat.mur, lot.murs, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(m.long / MODULE, 1, 1); });
-    const b = instancier(gPil, mat.metalCoupe, lot.pilastres, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(1, 1, 1); });
+    const b = instancier(gPil, mat.kitCoupe, lot.pilastres, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(1, 1, 1); });
     const c = instancier(gAllege, mat.metal, lot.baies, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(m.long / MODULE, 1, 1); });
     const d = instancier(gMeneau, mat.metalCoupe, lot.baies, (m) => { tmp.position.set(m.x - m.long / 2, 0, m.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1, 1, 1); });
     for (const o of [a, b, c, d]) if (o) g.add(o);
@@ -172,7 +165,7 @@ export function construireArchitecture(plan, mat) {
   // ----- Portes -----
   const portes = new Map(), groupePortes = new THREE.Group(); groupePortes.name = 'portes'; racine.add(groupePortes);
   for (const d of plan.portes) {
-    const p = new Porte(d, plan, mat, pieces); portes.set(d.id, p); groupePortes.add(p.groupe);
+    const p = new Porte(d, plan, mat, pieces, kit); portes.set(d.id, p); groupePortes.add(p.groupe);
     if (p.etiquette) zones.get(pieces.get(p.pieceEtiquette).zone).groupe.add(p.etiquette);
     p.zones = [...new Set(d.pieces.filter(Boolean).map((id) => pieces.get(id).zone))];
     if (!p.facade) { // les montants gênent le passage : on les signale à la navigation
@@ -183,26 +176,29 @@ export function construireArchitecture(plan, mat) {
 
   // ----- Lampes : appliques sur les murs, et bandes lumineuses au sol dans les couloirs -----
   const lampes = [], appliques = [], bandes = new Map();
-  const gApplique = new THREE.BoxGeometry(0.62, 0.09, 0.07), gBande = new THREE.BoxGeometry(1, 0.025, 0.06);
+  const gApplique = new THREE.BoxGeometry(0.66, 0.07, 0.09), gBande = new THREE.BoxGeometry(1, 0.025, 0.028);
   for (const p of pieces.values()) {
     const zone = zones.get(p.zone), [x0, z0, x1, z1] = p.rect;
     const cotes = [['h', z0, x0, x1, 1], ['h', z1, x0, x1, -1], ['v', x0, z0, z1, 1], ['v', x1, z0, z1, -1]];
     // Budget : environ une lampe pour 26 m², réparties sur les murs les plus longs.
     const aire = (x1 - x0) * (z1 - z0), budget = Math.max(1, Math.round(aire / 26)), perim = 2 * (x1 - x0 + z1 - z0), ecart = Math.max(4.2, perim / budget);
-    for (const [type, coord, a, b, dedans] of cotes) {
-      const L = b - a, n = L < Math.min(x1 - x0, z1 - z0) + 0.01 && budget < 3 && type === 'h' ? 0 : Math.max(aire < 40 ? 0 : 1, Math.round(L / ecart));
+    // Deux passes : si aucun mur ne convient au premier tour, la pièce reçoit quand même une lampe, qui marche.
+    let posees = 0;
+    for (const secours of [false, true]) for (const [type, coord, a, b, dedans] of cotes) {
+      if (secours && posees) break;
+      const L = b - a, n = secours ? 2 : p.gabarit === 'chambre' ? (type === 'h' && dedans > 0 ? 1 : 0) : L < Math.min(x1 - x0, z1 - z0) + 0.01 && budget < 3 && type === 'h' ? 0 : Math.max(aire < 40 ? 0 : 1, Math.round(L / ecart));
       for (let i = 0; i < n; i++) {
         const c = a + (L / n) * (i + 0.5);
         // Pas de lampe sur une porte ni sur la baie.
         const surPorte = plan.portes.some((d) => (d.sens === 'x' ? 'h' : 'v') === type && Math.abs((type === 'h' ? d.pos[1] : d.pos[0]) - coord) < 0.01 && Math.abs((type === 'h' ? d.pos[0] : d.pos[1]) - c) < d.largeur / 2 + 0.7);
-        if (surPorte || (p.baie === 'nord' && type === 'h' && coord === z0)) continue;
-        const h = R(), base = h < 0.16 ? 'morte' : h < 0.34 ? 'gresille' : 'ok';
+        if (surPorte || (secours && posees) || (p.baie === 'nord' && type === 'h' && coord === z0)) continue;
+        posees++; const h = secours ? 1 : R(), base = h < 0.16 ? 'morte' : h < 0.34 ? 'gresille' : 'ok';
         const mx = type === 'h' ? c : coord + dedans * (EP / 2 + 0.035), mz = type === 'h' ? coord + dedans * (EP / 2 + 0.035) : c;
         const lx = type === 'h' ? c : coord + dedans * 1.5, lz = type === 'h' ? coord + dedans * 1.5 : c;
         const lampe = { x: lx, z: lz, mx, mz, type, piece: p, zone: p.zone, couleur: zone.lampe, base, force: 0, rayon: Math.min(5.5, Math.max(3.4, Math.min(x1 - x0, z1 - z0) * 0.8)), secours: (lampes.length % 2) === 0, indice: appliques.length, phase: R() * 100 };
         lampes.push(lampe); zone.lampes.push(lampe); appliques.push(lampe);
       }
-      if (p.bandes) {
+      if (p.bandes && !secours) {
         // Bandes au sol le long de ce côté, interrompues par les portes.
         const trous = plan.portes.filter((d) => (d.sens === 'x' ? 'h' : 'v') === type && Math.abs((type === 'h' ? d.pos[1] : d.pos[0]) - coord) < 0.01).map((d) => { const cc = type === 'h' ? d.pos[0] : d.pos[1]; return [cc - d.largeur / 2 - 0.3, cc + d.largeur / 2 + 0.3]; }).sort((u, v) => u[0] - v[0]);
         let debut = a + 0.3; const fin = b - 0.3, segs = [];
@@ -217,6 +213,8 @@ export function construireArchitecture(plan, mat) {
   const imAppliques = new THREE.InstancedMesh(gApplique, matApplique, appliques.length); imAppliques.frustumCulled = false;
   appliques.forEach((l, i) => { tmp.position.set(l.mx, 2.25, l.mz); tmp.rotation.set(0, l.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(1, 1, 1); tmp.updateMatrix(); imAppliques.setMatrixAt(i, tmp.matrix); imAppliques.setColorAt(i, new THREE.Color(0, 0, 0)); });
   racine.add(imAppliques);
+  // Le boîtier de chaque applique, tourné vers sa pièce.
+  const imBoitiers = instancier(kit.get('applique').geo, mat.kitCoupe, appliques, (l) => { const s = Math.sign(l.type === 'h' ? l.z - l.mz : l.x - l.mx); tmp.position.set(l.mx - (l.type === 'v' ? s * 0.01 : 0), 2.25, l.mz - (l.type === 'h' ? s * 0.01 : 0)); tmp.rotation.set(0, l.type === 'h' ? (s > 0 ? 0 : Math.PI) : s * Math.PI / 2, 0); tmp.scale.set(1, 1, 1); }); imBoitiers.castShadow = false; racine.add(imBoitiers);
   const matBandes = new Map();
   for (const [zid, liste] of bandes) {
     const m = lueur(zones.get(zid).lampe, 0.5); matBandes.set(zid, m);

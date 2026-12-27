@@ -4,11 +4,12 @@
 .intro-image { opacity: 0; transition: opacity 1.3s ease; overflow: hidden; }
 .intro-image.visible { opacity: 1; }
 .intro-image canvas { width: 100%; height: 100%; object-fit: cover; display: block; animation: intro-zoom 16s linear forwards; }
+.intro-image video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .intro-image .plan { position: absolute; inset: -4%; background-size: cover; background-position: center; }
 /* Léger effet de profondeur : le fond zoome lentement, le premier plan (centre de l'image) un peu plus vite. */
 .intro-image .plan.loin { animation: intro-zoom 16s linear forwards; }
 .intro-image .plan.pres { animation: intro-zoom-pres 16s linear forwards; -webkit-mask-image: radial-gradient(ellipse at 55% 55%, #000 22%, transparent 58%); mask-image: radial-gradient(ellipse at 55% 55%, #000 22%, transparent 58%); }
-.intro-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(2, 3, 4, .88) 0, rgba(2, 3, 4, .45) 42%, transparent 70%), linear-gradient(0deg, rgba(2, 3, 4, .7), transparent 40%); }
+.intro-image::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 12% 88%, rgba(2, 3, 4, .82), rgba(2, 3, 4, .4) 45%, transparent 75%); }
 @keyframes intro-zoom { from { transform: scale(1) translateX(0); } to { transform: scale(1.12) translateX(-1.5%); } }
 @keyframes intro-zoom-pres { from { transform: scale(1.02); } to { transform: scale(1.2) translateX(-2.5%); } }
 .intro-bande { position: absolute; left: 0; right: 0; height: 7cqh; background: #000; display: flex; align-items: center; overflow: hidden; z-index: 2; font-size: .8em; }

@@ -2,10 +2,10 @@
 
 Un jeu de fan en 3D, dans le navigateur, téléphone d'abord. Il imagine une suite à *Stargate Universe* : Eli Wallace se réveille seul, amnésique, dans un vaisseau à l'abandon.
 
-La V1 contient le chapitre 1 : du lanceur jusqu'au retour de la première planète.
+Le jeu raconte une histoire complète, en deux chapitres et vingt-huit étapes : Eli se réveille seul, répare l'air, puis le caisson de Chloé s'ouvre.
 
-- En ligne : https://hive-destiny--atelie-staff.netlify.app
-- Dépôt : Hive-67/BunkerLabs, branche `hive-destiny`
+- En ligne : https://hive-destine--atelie-staff.netlify.app
+- Dépôt : Hive-67/BunkerLabs, branche `hive-destine`
 - Les règles du labo sont dans `REGLES.md`, sur la branche `main`.
 
 Jeu de fan gratuit, sans lien officiel. Voir CREDITS.md.
@@ -16,9 +16,10 @@ Le jeu se joue en paysage.
 
 | | Au doigt | Clavier et souris |
 | --- | --- | --- |
-| Marcher | Toucher le sol | Clic |
-| Courir | Double toucher | Double clic |
-| Agir sur un objet | Toucher l'objet, puis choisir dans le cercle | Clic sur l'objet |
+| Marcher | Glisser le pouce à gauche (joystick), ou toucher le sol | ZQSD ou flèches, ou clic |
+| Courir | Pousser le joystick à fond, ou double toucher | Maj, ou double clic |
+| Agir sur un objet | Toucher l'invite, ou l'objet puis choisir dans le cercle | E, ou clic sur l'objet |
+| Changer de personnage | Bouton à droite | C |
 | Zoomer | Pincer | Molette |
 | Tourner la vue | Tourner à deux doigts | Clic droit glissé |
 | Déplacer la vue | Glisser un doigt | ZQSD ou flèches |
@@ -48,15 +49,15 @@ npm run preview
 
 Le site est statique : aucun serveur.
 
-**Dans BunkerLabs**, il n'y a rien à faire. Chaque envoi sur la branche `hive-destiny` est construit et mis en ligne par Netlify, grâce au fichier `netlify.toml` (commande `npm run build`, dossier `dist`). La page est à jour une à deux minutes après l'envoi.
+**Dans BunkerLabs**, il n'y a rien à faire. Chaque envoi sur la branche `hive-destine` est construit et mis en ligne par Netlify, grâce au fichier `netlify.toml` (commande `npm run build`, dossier `dist`). La page est à jour une à deux minutes après l'envoi.
 
 **Ailleurs**, lance `npm run build` et publie le contenu du dossier `dist` sur n'importe quel hébergeur de fichiers.
 
-## Ajouter les images et la musique
+## Ajouter la musique
 
-Le jeu marche sans. Il les prend tout seul dès qu'elles sont là.
+La musique manque encore. Le jeu marche sans, et la prend tout seul dès qu'elle est là.
 
-- **Images de l'intro** : 13 fichiers WebP dans `public/images/intro/`. Les prompts sont dans IMAGES.md.
+- **Film d'ouverture** : déjà là (`public/videos/intro/`, et une image fixe par plan dans `public/images/intro/`).
 - **Musique** : 4 fichiers MP3 dans `public/audio/musique/`. Les descriptions sont dans MUSIQUE.md.
 - La liste des fichiers présents est faite quand le site est construit : après un dépôt, il suffit d'envoyer (ou de relancer `npm run dev` en local).
 - **Sons et modèles en plus** : voir A-TELECHARGER.md.
@@ -68,11 +69,11 @@ Le jeu marche sans. Il les prend tout seul dès qu'elles sont là.
 | `npm run dev` | Lance le jeu en local, avec rechargement à chaud. |
 | `npm run build` | Construit le site dans `dist`. |
 | `npm run preview` | Sert `dist` sur http://localhost:4173. |
-| `npm test` | Joue les 16 étapes automatiquement (Playwright). Dix minutes environ sans carte graphique. |
+| `npm test` | Joue les 28 étapes automatiquement (Playwright). Avec une carte graphique : `GPU=1 npm test`, bien plus rapide. |
 | `npm run captures` | Refait les captures d'écran de `captures/`. |
 | `npm run mesures` | Mesure les images par seconde et le chargement. |
-| `npm run modeles` | Refabrique `public/modeles/` à partir des packs CC0. |
-| `npm run textures` | Refabrique `public/textures/`. |
+| `npm run modeles` | Prépare le corps d'origine des personnages, pour Blender (voir CLAUDE.md). |
+| `npm run textures` | Refabrique le sable et la pierre. Le sol et les murs viennent de Blender. |
 
 ## Le mode debug
 
@@ -93,4 +94,4 @@ Un petit panneau apparaît : aller à une étape, remplir les jauges. Le compteu
 | RAPPORT.md | Ce qui marche, les mesures, les limites, des idées pour la V2. |
 | CREDITS.md | Auteurs et licences. |
 | A-TELECHARGER.md | Ce que Hive doit récupérer lui-même. |
-| IMAGES.md, MUSIQUE.md | Les images et les morceaux à générer. |
+| IMAGES.md, MUSIQUE.md | Les idées d'images d'origine (remplacées par le film) et les morceaux à générer. |

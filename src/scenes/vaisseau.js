@@ -15,7 +15,7 @@ import { fabriquerCiel } from '../monde/espace.js';
 
 const RAD = Math.PI / 180;
 const MODES = { // éclairage selon l'histoire : secours (au réveil), normal (courant revenu), stable (air réparé)
-  secours: { ambiance: 1.55, exposition: 1.22 }, normal: { ambiance: 1.5, exposition: 1.2 }, stable: { ambiance: 2.0, exposition: 1.25 },
+  secours: { ambiance: 1.55, exposition: 1.22, carte: 7 }, normal: { ambiance: 1.5, exposition: 1.2, carte: 11 }, stable: { ambiance: 2.0, exposition: 1.25, carte: 12 }, plein: { ambiance: 2.3, exposition: 1.28, carte: 13 },
 };
 
 export async function creer(app, options = {}) {
@@ -34,9 +34,9 @@ class Vaisseau extends Exploration {
   async charger(options) {
     const { app, moteur } = this, res = Ressources.pour(moteur.rendu), p = moteur.profil;
     app.chargement(0.05, 'Chargement du vaisseau');
-    const [sol, mur, kit, gEli] = await Ressources.suivre([res.matiere('sol', p.aniso), res.matiere('mur', p.aniso), res.accessoires(), res.gltf('modeles/eli.glb')], (k) => app.chargement(0.05 + k * 0.45, 'Chargement du vaisseau'));
-    this.mat = creerMatieres({ sol, mur }); const mat = this.mat;
-    const archi = this.archi = construireArchitecture(plan, mat); this.scene3d.add(archi.racine);
+    const [sol, mur, usure, kit, gEli, gChloe] = await Ressources.suivre([res.matiere('sol', p.aniso), res.matiere('mur', p.aniso), res.matiere('usure', 2), res.kit(), res.gltf('modeles/eli.glb'), res.gltf('modeles/chloe.glb')], (k) => app.chargement(0.05 + k * 0.45, 'Chargement du vaisseau'));
+    this.mat = creerMatieres({ sol, mur, usure }); const mat = this.mat;
+    const archi = this.archi = construireArchitecture(plan, mat, kit); this.scene3d.add(archi.racine);
     app.chargement(0.55, 'Assemblage des salles'); await attendre(0);
     const fab = this.fab = new Fabrique(kit, mat), obstacles = [], aInscrire = [];
     const vapeurs = [];
@@ -59,7 +59,7 @@ class Vaisseau extends Exploration {
     this._plateforme(obstacles); this._baie();
 
     // ----- Lumières -----
-    this.carte = new CarteLumiere(archi.limites, 7);
+    this.carte = new CarteLumiere(archi.limites); await this.carte.charger(Object.keys(MODES));
     this.hemi = new THREE.HemisphereLight(0x33485c, 0x0c0906, 0.5); this.scene3d.add(this.hemi);
     this.pool = []; for (let i = 0; i < p.lumieres; i++) { const l = new THREE.PointLight(0xffffff, 0, 11, 1.5); l.position.set(0, 2.3, 0); this.scene3d.add(l); this.pool.push({ l, lampe: null }); }
     this.alarme = new THREE.PointLight(0xff2a1a, 0, 22, 1.3); this.alarme.position.set(0, 2.7, 23); this.scene3d.add(this.alarme);
@@ -76,8 +76,10 @@ class Vaisseau extends Exploration {
 
     // ----- Eli -----
     app.chargement(0.9, 'Réveil d\'Eli'); await attendre(0);
-    this.joueur = new Joueur(gEli, { audio: this.audio }); this.joueur.hauteurSol = (x, z) => this.solEn(x, z); this.scene3d.add(this.joueur.objet);
-    const dep = this.partie.etape.depart || [...plan.depart.pos, plan.depart.cap]; this.joueur.placer(dep[0], dep[1], dep[2]);
+    this.persos = {}; this.equipage = []; this._modeles = { eli: gEli, chloe: gChloe, tj: gChloe };
+    for (const qui of ['eli', 'chloe']) { const j = this.persos[qui] = new Joueur(this._modeles[qui], { audio: this.audio, qui, lumieres: qui === 'eli' }); j.hauteurSol = (x, z) => this.solEn(x, z); this.scene3d.add(j.objet); }
+    this.joueur = this.persos.eli; this.persos.chloe.objet.visible = false; this._quiJoue(true);
+    const dep = this.partie.etape.depart || [...plan.depart.pos, plan.depart.cap]; this.joueur.placer(dep[0], dep[1], dep[2]); this._poserCompagnon();
 
     // ----- Objets à toucher -----
     for (const { def, r } of aInscrire) {
@@ -94,7 +96,7 @@ class Vaisseau extends Exploration {
     }
 
     this.appliquerEtat(true);
-    this._zoneInitiale();
+    this._zoneInitiale(); this.appliquerVue();
     this.calerCamera();
     moteur.rendu.compile(this.scene3d, this.camera);
     app.chargement(1, 'Prêt');
@@ -102,6 +104,7 @@ class Vaisseau extends Exploration {
 
   // ---------- Construction ----------
   _versPiece(def) {
+    if (def.mur) return { x: Math.sin(def.rot * RAD), z: Math.cos(def.rot * RAD) };
     if (def.rot !== undefined && !def.type.startsWith('k:') && def.y === undefined) return { x: Math.sin(def.rot * RAD), z: Math.cos(def.rot * RAD) };
     const p = this.archi.pieces.get(def.piece), dx = p.cx - def.pos[0], dz = p.cz - def.pos[1], l = Math.hypot(dx, dz) || 1; return { x: dx / l, z: dz / l };
   }
@@ -110,18 +113,18 @@ class Vaisseau extends Exploration {
   /** Mobilier d'une chambre : lit, table, casier, et l'objet de son occupant. */
   _chambre(piece) {
     const [x0, z0, x1, z1] = piece.rect, c = plan.chambres[piece.occupant], id = piece.id, d = [];
-    d.push({ type: 'k:space-station-kit/bed-single', piece: id, pos: [x0 + 1.35, z1 - 0.8], rot: 90 });
-    d.push({ type: 'k:space-station-kit/table', piece: id, pos: [x0 + 1.25, z0 + 0.75], rot: 0 });
-    d.push({ type: 'k:space-station-kit/container-tall', piece: id, pos: [x1 - 0.85, z0 + 0.85], rot: 0 });
+    d.push({ type: 'k:lit', piece: id, pos: [x0 + 1.35, z1 - 0.8], rot: 0 });
+    d.push({ type: 'k:table', piece: id, pos: [x0 + 1.25, z0 + 0.75], rot: 0 });
+    d.push({ type: 'k:armoire', piece: id, pos: [x1 - 0.85, z0 + 0.85], rot: 0 });
     const surTable = { piece: id, pos: [x0 + 1.25, z0 + 0.8], y: 0.82 };
     const o = { tablette: { type: 'tablette', ...surTable, rot: 20 }, carnet: { type: 'carnet', ...surTable, rot: -15 }, carnet_dessins: { type: 'carnet_dessins', ...surTable, rot: 25 }, trousse: { type: 'trousse', ...surTable, rot: 8 },
-      plaque: { type: 'plaque', piece: id, pos: [x0 + 0.75, z1 - 0.8], y: 0.62, rot: 30 }, halteres: { type: 'halteres', piece: id, pos: [x0 + 3.6, z1 - 1.3], rot: 20 } }[c.objet];
+      plaque: { type: 'plaque', piece: id, pos: [x0 + 0.75, z1 - 0.8], y: 0.49, rot: 30 }, halteres: { type: 'halteres', piece: id, pos: [x0 + 3.6, z1 - 1.3], rot: 20 } }[c.objet];
     d.push({ ...o, id: c.interaction, interaction: c.interaction });
     for (const e of c.extras) {
       if (e === 'photo') d.push({ type: 'photo', piece: id, pos: [x0 + 1.7, z0 + 0.62], y: 0.82, rot: -20, ...(piece.occupant === 'eli' ? { id: 'photo_eli', interaction: 'photo_eli' } : {}) });
       if (e === 'calculs') d.push({ type: 'griffonnages', motif: 'calculs', piece: id, pos: [x0, z0], mur: [x0 + 0.18, 1.75, (z0 + z1) / 2], rot: 90 });
       if (e === 'dessins') d.push({ type: 'griffonnages', motif: 'dessins', piece: id, pos: [x0, z0], mur: [(x0 + x1) / 2 - 0.6, 1.75, z0 + 0.18], rot: 0 });
-      if (e === 'vetements') d.push({ type: 'k:survival-kit/bedroll', piece: id, pos: [x0 + 3.8, z1 - 1.0], rot: 35 });
+      if (e === 'vetements') d.push({ type: 'k:duvet', piece: id, pos: [x0 + 3.8, z1 - 1.0], rot: 35 });
       if (e === 'bottes') d.push({ type: 'bottes', piece: id, pos: [x0 + 2.9, z1 - 0.55], rot: 180 });
     }
     return d;
@@ -145,7 +148,7 @@ class Vaisseau extends Exploration {
     }
   }
   _porteEtoiles(def, obstacles) {
-    const m = this.mat, porte = this.porte = new PorteEtoiles({ metal: m.metalCoupe, sombre: m.sombreCoupe, laiton: m.laitonCoupe }, { rayon: 2.5, pied: 0.3 });
+    const m = this.mat, porte = this.porte = new PorteEtoiles(this.fab.kit, m.kitCoupe, { rayon: 2.5, pied: 0.3 });
     porte.groupe.position.set(def.pos[0], 0.3, def.pos[1]); porte.groupe.rotation.y = (def.rot || 0) * RAD;
     this.archi.zones.get('embarquement').groupe.add(porte.groupe);
     obstacles.push({ x0: def.pos[0] - 4.4, z0: def.pos[1] - 0.4, x1: def.pos[0] + 4.4, z1: def.pos[1] + 0.4, h: 3 });
@@ -156,10 +159,16 @@ class Vaisseau extends Exploration {
     const m = this.mat, g = this.archi.zones.get('embarquement').groupe, X = this._defPorte.pos[0], Z = this._defPorte.pos[1];
     const zNord = this.archi.pieces.get('embarquement').rect[1], prof = Z + 2.4 - zNord;
     const plat = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.3, prof), m.sol); plat.position.set(X, 0.15, zNord + prof / 2); plat.receiveShadow = true;
-    const uv = plat.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4.7, uv.getY(i) * (prof / 2)); g.add(plat);
+    const uv = plat.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.35, uv.getY(i) * (prof / 4)); g.add(plat);
     const f = new THREE.Shape(); f.moveTo(0, 0); f.lineTo(3, 0); f.lineTo(0, 0.3); f.closePath();
-    const rampe = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 4.2, bevelEnabled: false }), m.sol); rampe.rotation.y = -Math.PI / 2; rampe.position.set(X + 2.1, 0, Z + 2.4); rampe.receiveShadow = true; g.add(rampe);
-    for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 3.0), lueur('#ffb060', 0.9)); b.position.set(X + s * 1.95, 0.17, Z + 3.9); b.rotation.x = Math.atan2(0.3, 3); g.add(b); }
+    const rampe = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 4.2, bevelEnabled: false }), m.sol); { const u = rampe.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 4, u.getY(i) / 4); } rampe.rotation.y = -Math.PI / 2; rampe.position.set(X + 2.1, 0, Z + 2.4); rampe.receiveShadow = true; g.add(rampe);
+    // Bordures sombres, et une file de petites balises.
+    const bord = brancher(new THREE.MeshStandardMaterial({ color: 0x4a3a2a, metalness: 0.7, roughness: 0.45 })), feux = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.03, 0.16), lueur('#ffb060', 1.6), 14), o = new THREE.Object3D(); o.rotation.x = Math.atan2(0.3, 3);
+    [-1, 1].forEach((s, k) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 3.02), bord); b.position.set(X + s * 2.02, 0.17, Z + 3.9); b.rotation.x = o.rotation.x; b.castShadow = b.receiveShadow = true; g.add(b);
+      for (let i = 0; i < 7; i++) { o.position.set(X + s * 2.02, 0.22 + 0.3 * (3 - i) / 7.2, Z + 3.9 + (i - 3) * 0.42); o.updateMatrix(); feux.setMatrixAt(k * 7 + i, o.matrix); }
+    });
+    g.add(feux);
     this.rampe = { x0: X - 4.7, x1: X + 4.7, xr0: X - 2.1, xr1: X + 2.1, zPlat: Z + 2.4, zBas: Z + 5.4 };
   }
   solEn(x, z) {
@@ -172,9 +181,9 @@ class Vaisseau extends Exploration {
     this.ciel = fabriquerCiel(this.moteur.rendu, { taille: this.moteur.mobile ? 512 : 1024, centre: new THREE.Vector3(-0.12, 0.3, -1), etendue: 1.0 });
     // La vitre montre le ciel dans la direction du regard : une vraie fenêtre sur l'espace.
     const verre = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, HB - 0.85), new THREE.ShaderMaterial({
-      uniforms: { uCiel: { value: this.ciel }, uForce: { value: 1.5 } }, fog: false,
+      uniforms: { uCiel: { value: this.ciel }, uForce: { value: 1.5 }, uEtoile: { value: 0 } }, fog: false,
       vertexShader: 'varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: 'uniform samplerCube uCiel; uniform float uForce; varying vec3 vP; void main(){ vec3 d = normalize(vP - cameraPosition); d.y = abs(d.y) * 0.6 + 0.12; gl_FragColor = vec4(textureCube(uCiel, normalize(d)).rgb * uForce + vec3(0.004, 0.012, 0.016), 1.0); }',
+      fragmentShader: 'uniform samplerCube uCiel; uniform float uForce, uEtoile; varying vec3 vP; void main(){ vec3 d = normalize(vP - cameraPosition); d.y = abs(d.y) * 0.6 + 0.12; gl_FragColor = vec4(textureCube(uCiel, normalize(d)).rgb * uForce + vec3(0.004, 0.012, 0.016), 1.0); float f = 0.5 + 0.5 * sin(d.x * 19.0 + sin(d.y * 31.0) * 2.0) * sin(d.y * 23.0 + d.x * 7.0); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(3.4, 1.5, 0.45) * (0.7 + 0.9 * f * f), uEtoile); }',
     }));
     verre.position.set((x0 + x1) / 2, 0.85 + (HB - 0.85) / 2, z0 - 0.05); g.add(verre); this.verreBaie = verre;
     const poutre = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.4, 0.26, 0.5), m.metal); poutre.position.set((x0 + x1) / 2, HB, z0); g.add(poutre);
@@ -186,7 +195,7 @@ class Vaisseau extends Exploration {
     // Une petite « pièce » fabriquée pour les reflets du métal : deux bandes ambrées, un panneau sarcelle.
     const s = new THREE.Scene(); s.background = new THREE.Color(0x05070a);
     const b = (c, i, x, y, z, l, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-    b(0xffb060, 5, 6, 3, 0, 5, 1.2); b(0xffb060, 4, -6, 2, 2, 4, 1); b(0x6fe3e1, 3, 0, 5, -6, 6, 2); b(0x8090a0, 1.2, 0, 8, 0, 9, 9); b(0x201810, 1, 0, -6, 0, 12, 12);
+    b(0xffb060, 5, 6, 3, 0, 5, 1.2); b(0xffb060, 4, -6, 2, 2, 4, 1); b(0x9fb8c0, 1.6, 0, 5, -7, 6, 1.4); b(0xa89880, 0.7, 0, 8, 0, 9, 9); b(0x201810, 1, 0, -6, 0, 12, 12);
     const pm = new THREE.PMREMGenerator(this.moteur.rendu); this.env = pm.fromScene(s, 0.05).texture; pm.dispose();
     this.scene3d.environment = this.env; this.scene3d.environmentIntensity = 1.0;
     s.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
@@ -196,7 +205,8 @@ class Vaisseau extends Exploration {
   appliquerEtat(premier = false) {
     const d = this.partie.etat.drapeaux, portes = this.archi.portes;
     if (premier && this._aCaissons && !this._caissonsInscrits) { this._caissonsInscrits = true; this._inscrireCaissons(); this._inscrirePorteEtoiles(); }
-    const mode = d.air_repare ? 'stable' : d.courant ? 'normal' : 'secours';
+    this._quiJoue(); this._etatChapitre2(d, portes);
+    const mode = d.energie ? 'plein' : d.air_repare ? 'stable' : d.courant ? 'normal' : 'secours';
     if (mode !== this.mode && !this._modeBloque) this.definirMode(mode);
     const pm = portes.get('p_morte'), pl = portes.get('p_liaison');
     if (d.courant) { if (pm.etat !== 'ouverte') { pm.definirEtat('ouverte'); if (premier) { pm.ouverture = 0.999; } } if (pl.etat !== 'auto') pl.definirEtat('auto'); }
@@ -223,23 +233,19 @@ class Vaisseau extends Exploration {
 
   /** Change l'éclairage du vaisseau : appliques, bandes au sol, carte de lumière. */
   definirMode(mode) {
-    this.mode = mode; const a = this.archi, R = alea(5);
+    this.mode = mode; const a = this.archi;
     for (const l of a.lampes) {
-      if (l.base === 'morte') l.force = 0;
+      if (l.base === 'morte' && mode !== 'plein') l.force = 0;
       else if (mode === 'secours') l.force = l.secours ? 0.42 : 0;
       else if (mode === 'normal') l.force = l.base === 'gresille' ? 0.5 : 0.78;
-      else l.force = 0.9;
-      l.gresille = mode !== 'stable' && l.base === 'gresille' && l.force > 0; void R;
+      else l.force = mode === 'plein' ? 1 : 0.9;
+      l.gresille = (mode === 'secours' || mode === 'normal') && l.base === 'gresille' && l.force > 0;
     }
-    const pieces = [...a.pieces.values()].map((p) => ({ rect: p.rect, fond: mode === 'secours' ? (p.zone === 'stases' ? '#160505' : a.zones.get(p.zone).fond) : mode === 'normal' ? '#0b0a09' : '#12100e' }));
-    const lampes = a.lampes.map((l) => ({ x: l.x, z: l.z, rayon: l.rayon, couleur: mode === 'secours' && l.zone === 'stases' ? '#4a7fd0' : l.couleur, force: l.force * 0.55, piece: l.piece.rect }));
-    // Quelques sources en plus : la baie vitrée, l'horizon de la porte, les écrans.
-    lampes.push({ x: 0, z: -30, rayon: 10, couleur: '#3f8f9a', force: 0.32, piece: a.pieces.get('controle').rect });
-    this.carte.dessiner(pieces, lampes);
+    this.carte.choisir(mode);
     const c = new THREE.Color();
     a.lampes.forEach((l) => { c.set(l.couleur).multiplyScalar(l.force * 3.4); a.imAppliques.setColorAt(l.indice, c); }); a.imAppliques.instanceColor.needsUpdate = true;
     for (const [zid, m] of a.matBandes) reglerLueur(m, mode === 'secours' ? 0.55 : mode === 'normal' ? 1.2 : 1.5, a.zones.get(zid).lampe);
-    const M = MODES[mode]; this.hemi.intensity = 1.1 * M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = mode === 'secours' ? 6.2 : mode === 'normal' ? 4.6 : 5.4;
+    const M = MODES[mode]; this.hemi.intensity = 1.1 * M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = M.carte;
     for (const r of this.animes) if (r.ecran) r.ecran.userData.force = mode === 'secours' ? 0.75 : 1;
   }
 
@@ -255,7 +261,7 @@ class Vaisseau extends Exploration {
     this.moteur.rendu.shadowMap.needsUpdate = true;
   }
   surZone(zoneId) {
-    this._visibilite(zoneId); const z = this.archi.zones.get(zoneId);
+    this._visibilite(zoneId); const z = this.archi.zones.get(zoneId); this.appliquerVue();
     if (this._zonesVues?.has(zoneId) !== true) { (this._zonesVues = this._zonesVues || new Set()).add(zoneId); this.hud.notif(z.nom, 'Zone'); }
     if (zoneId === 'quartiers' && this.indice.visible) { this.indice.visible = false; }
   }
@@ -276,12 +282,31 @@ class Vaisseau extends Exploration {
     }
     return { points: c.points };
   }
+  /** Déplacement direct : on glisse le long des murs et des meubles, et une porte fermée arrête. */
+  contraindre(p, q) {
+    for (const porte of this.archi.portes.values()) {
+      if (porte.facade || !porte.bloque || porte.etat === 'auto' || porte.etat === 'arche') continue;
+      const dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, s = porte.segment;
+      if (croise(p.x, p.z, q.x + (dx / l) * 0.55, q.z + (dz / l) * 0.55, s[0], s[1], s[2], s[3]) !== null) { if (performance.now() - (this._tPorte || 0) > 5000) { this._tPorte = performance.now(); this.surPorteBloquee(porte); } return p; }
+    }
+    return this.nav.glisser(p, q);
+  }
+  /** Chaque salle a son cadrage : large devant la porte des étoiles, serré dans les chambres. */
+  appliquerVue() {
+    if (this._vueMain) return; const v = plan.zones[this._zoneId]?.vue || [10.5, 0.72], piece = this.archi.pieces.get(this._pieceId);
+    this.cam.distVoulue = piece?.gabarit === 'chambre' ? 7.5 : v[0]; this.cam.tangageVoulu = v[1];
+  }
   surPorteBloquee(porte) { this.joueur.regarder(porte.x, porte.z); if (porte.interaction) this.partie.interagir(porte.interaction, 'ouvrir', porte.id); }
 
   // ---------- Mini-jeux ----------
   async minijeu(nom) {
     this.verrouiller(true);
-    try { const m = await import('../minijeux/piratage.js'); if (nom === 'piratage') return await m.jouerPiratage(this.app); return false; }
+    try {
+      if (nom === 'piratage') return await (await import('../minijeux/piratage.js')).jouerPiratage(this.app);
+      if (nom === 'dechiffrage') return await (await import('../minijeux/dechiffrage.js')).jouerDechiffrage(this.app);
+      if (nom === 'pilotage') { await this.app.fondu(true, { blanc: true, duree: 500 }); return await (await import('../minijeux/pilotage.js')).jouerPilotage(this.app); }
+      return false;
+    }
     finally { this.verrouiller(false); }
   }
 
@@ -290,15 +315,15 @@ class Vaisseau extends Exploration {
   _poseCine(fov) { const c = this.camCine; return c ? { pos: c.pos.clone(), cible: c.cible.clone(), fov } : this.poseJeu(); }
   async cinematique(nom) { const f = this['_cine_' + nom]; if (!f) { console.warn('Cinématique inconnue :', nom); return; } return f.call(this); }
   async _cine_reveil_ouverture() {
-    const c = this.caissons.ouvert, j = this.joueur, couv = this.caissons.groupe.userData.couvercle, V = THREE.Vector3;
+    const c = this.caissons.ouvert, j = this.joueur, V = THREE.Vector3;
     this.verrouiller(true); this.hud.cinema(true); this._effetForce = true;
-    j.objet.visible = false; couv.rotation.x = 0;
+    j.objet.visible = false; this.caissons.ouvrir(c.indice, 0);
     this.camCine = { pos: new V(c.x + 1.1, 1.75, c.z - 2.7), cible: new V(c.x, 1.45, c.z), fov: 30 };
     this.moteur.effet('trouble', 0.5);
     await attendre(1700);
     this.audio.jouer('caisson', { volume: 0.9 });
     const fin = this.travelling({ pos: new V(c.x + 1.1, 1.75, c.z - 2.7), cible: new V(c.x, 1.45, c.z), fov: 30 }, { pos: new V(c.x + 1.9, 1.25, c.z - 3.4), cible: new V(c.x, 0.9, c.z - 1.3), fov: 34 }, 4.2);
-    for (let t = 0; t < 1; t += 0.02) { couv.rotation.x = -1.95 * (t * t * (3 - 2 * t)); await attendre(36); }
+    for (let t = 0; t < 1; t += 0.02) { this.caissons.ouvrir(c.indice, t * t * (3 - 2 * t)); await attendre(36); }
     j.placer(c.x, c.z - 1.35, 180); j.objet.visible = true;
     const a = j.forcer('chute', { une_fois: true, fondu: 0.05 }); a.timeScale = 1.0;
     await attendre(640); a.paused = true; this.audio.jouer('pas_metal', { volume: 0.6, hauteur: 0.7 }); this.secousse = 0.25;
@@ -414,6 +439,97 @@ class Vaisseau extends Exploration {
     await this.travelling(this._poseCine(38), this.poseJeu(), 2.0);
     this.camCine = null; this.hud.cinema(false); this.verrouiller(false);
   }
+  // ---------- Chapitre 2 ----------
+  /** Le personnage dirigé, d'après la partie. La lampe et la caméra passent de l'un à l'autre. */
+  _quiJoue(premier = false) {
+    const e = this.partie.etat, duo = !!e.drapeaux.duo, qui = duo ? e.perso || 'eli' : 'eli', j = this.persos?.[qui]; if (!j) return;
+    if (this.joueur !== j) { const avant = this.joueur; avant.arreter(); avant.donnerLumieres(j); this.joueur = j; j.objet.visible = true; this._suivi = 0; if (!premier) { this.recentrer(); this._tContours = 0; } }
+    const nom = (q) => this.partie.donnees.personnages[q].nom; this.hud.perso(duo ? { actif: nom(qui), autre: nom(qui === 'eli' ? 'chloe' : 'eli') } : null);
+  }
+  changerPerso() {
+    if (!this.libre || this._enAction || !this.partie.drapeau('duo')) return;
+    this.partie.choisirPerso(this.joueur.qui === 'eli' ? 'chloe' : 'eli'); this.audio.jouer('ui_valide', { volume: 0.4 });
+  }
+  get compagnon() { return this.partie.drapeau('duo') ? this.persos[this.joueur.qui === 'eli' ? 'chloe' : 'eli'] : null; }
+  _poserCompagnon() {
+    const c = this.compagnon, j = this.joueur; if (!c) return; c.objet.visible = true;
+    for (const a of [2.4, -2.4, 1.3, -1.3, 3.1, 0]) { const x = j.x + Math.sin(j.cap + a) * 1.3, z = j.z + Math.cos(j.cap + a) * 1.3, p = this.nav.pointProche(x, z, 0.8); if (p && this.pieceEn(p.x, p.z)?.id === this.pieceEn(j.x, j.z)?.id) { c.placer(p.x, p.z, j.cap / RAD); return; } }
+    c.placer(j.x, j.z, j.cap / RAD);
+  }
+  /** Le compagnon suit : il marche, court s'il est loin, et s'arrête à côté. */
+  _majCompagnon(dt, t) {
+    const c = this.compagnon, j = this.joueur; if (!c) return; c.maj(dt, t);
+    if (c.animForcee || this.verrous) return; const d = Math.hypot(c.x - j.x, c.z - j.z);
+    this._suivi = (this._suivi || 0) - dt; if (d < 1.5) { if (c.enMarche) c.arreter(); return; }
+    if (d < 2.5 || this._suivi > 0) return; this._suivi = 0.45;
+    if (d > 16) { this._poserCompagnon(); return; }
+    const ch = this.cheminVers({ x: c.x, z: c.z }, { x: j.x, z: j.z }); if (ch && ch.points.length && !ch.bloque) c.aller(ch.points, { courir: d > 4.5 }); else if (d > 8) this._poserCompagnon();
+  }
+  _etatChapitre2(d, portes) {
+    for (const [f, id] of [['infirmerie', 'p_infirmerie'], ['observatoire', 'p_observatoire'], ['serres', 'p_serres']]) { const p = portes.get(id), v = d[f] ? 'auto' : 'verrouillee'; if (p.etat !== v) p.definirEtat(v); }
+    const c = this.caissons, C = 3; // caisson 04
+    if (d.chloe_reveillee && !c.liste[C].vide) { c.vider(C); if (!this._cineCaisson) c.ouvrir(C, 1); }
+    if (d.duo && !this.persos.chloe.objet.visible) { this._poserCompagnon(); }
+    for (const id of ['signe_1', 'signe_2', 'signe_3']) { const o = this.objets.get(id); o.objet.visible = !!d.chloe_reveillee && this.joueur.qui === 'chloe'; o.signe.userData.lu = !!d[id.replace('_', '')]; }
+    this.objets.get('balise').balise.userData.mort = !!d.balise_eteinte;
+    if (d.equipage_reveille && !this._cineEquipage && !this.equipage.length) { c.liste.forEach((k, i) => { c.vider(i); c.ouvrir(i, 1); }); this._creerEquipage(true); }
+  }
+  _creerEquipage(visible) {
+    for (const [qui, i, dz] of [['young', 5, 2.5], ['rush', 6, 2.0], ['tj', 4, 1.7], ['greer', 7, 2.3]]) {
+      const k = this.caissons.liste[i], j = new Joueur(this._modeles[qui] || this._modeles.eli, { audio: null, qui, lumieres: false }); j.placer(k.x, k.z - dz, 200 + i * 9); j.objet.visible = visible; j.caisson = i;
+      this.scene3d.add(j.objet); this.equipage.push(j);
+    }
+  }
+  async _ouvrirCaisson(i, duree = 2) { this.audio.jouer('caisson', { volume: 0.7, hasard: 0.1 }); const t0 = performance.now(); for (;;) { const k = Math.min(1, (performance.now() - t0) / duree / 1000); this.caissons.ouvrir(i, k * k * (3 - 2 * k)); if (k >= 1 || !this.vivante) return; await attendre(16); } }
+  /** Un personnage marche jusqu'à un point pendant une cinématique. */
+  _marcher(j, x, z, courir = false) { return new Promise((res) => j.aller([{ x: j.x, z: j.z }, { x, z }], { courir, surArrivee: res, surAnnule: res })); }
+  async _cine_chloe_sort() {
+    const V = THREE.Vector3, k = this.caissons.liste[3], c = this.persos.chloe, e = this.persos.eli;
+    this.verrouiller(true); this.hud.cinema(true); this._cineCaisson = true;
+    e.placer(k.x + 1.9, k.z - 4.4, 330); this._visibilite('stases'); this._zoneId = 'stases';
+    const a = { pos: new V(k.x - 2.6, 1.5, k.z - 4.2), cible: new V(k.x, 1.35, k.z), fov: 36 }, b = { pos: new V(k.x - 1.5, 1.55, k.z - 3.2), cible: new V(k.x, 1.4, k.z - 0.4), fov: 32 };
+    const mouv = this.travelling(a, b, 5.5); this.audio.jouer('alerte_temps', { volume: 0.4 }); await attendre(1400);
+    this.moteur.effet('pouls', 0.6); this.caissons.vider(3); c.placer(k.x, k.z - 0.15, 180); c.objet.visible = true;
+    await this._ouvrirCaisson(3, 2.6); this.audio.jouer('vapeur', { volume: 0.7 }); await attendre(500);
+    c.sortie = true; await this._marcher(c, k.x, k.z - 1.6); this.audio.jouer('toux', { volume: 0.6, hauteur: 1.35 });
+    c.forcer('chute', { une_fois: true, vitesse: 0.9 }); await attendre(560); c.actions.chute.paused = true; this.secousse = 0.15; await mouv;
+    const d = { pos: new V(k.x - 3.1, 1.25, k.z - 3.4), cible: new V(k.x + 0.7, 1.05, k.z - 2.4), fov: 34 };
+    const m2 = this.travelling(b, d, 3); await this._marcher(e, k.x + 1.0, k.z - 2.7); e.regarder(c.x, c.z); await m2;
+    c.actions.chute.paused = false; c.actions.chute.timeScale = -0.8; await attendre(750); c.forcer(null); c.regarder(e.x, e.z); await attendre(500);
+    this.moteur.effet('pouls', 0); this._cineCaisson = false;
+    await this.travelling(this._poseCine(34), this.poseJeu(), 2); this.camCine = null; this.hud.cinema(false); this.verrouiller(false);
+  }
+  /** Un spasme : la vue bat, des signes passent, Chloé plie. */
+  async _cine_spasme() {
+    const c = this.persos.chloe; this.verrouiller(true); this._effetForce = true;
+    const { signesSvg } = await import('../ui/signes.js'); this.hud.signes(signesSvg());
+    this.audio.jouer('souvenir', { volume: 0.9, hauteur: 0.6 }); const b = this.audio.boucle('coeur', { volume: 0.6, bus: 'effets' });
+    vibrer([60, 40, 120, 40, 60], this.app.reglages); this.moteur.effet('trouble', 0.6); this.moteur.effet('pouls', 1); this.secousse = 0.4;
+    c.forcer('chute', { une_fois: true, vitesse: 1.3 }); await attendre(420); c.actions.chute.paused = true; await attendre(1000);
+    this.moteur.effet('trouble', 0); this.moteur.effet('pouls', 0); b.arreter(1.2);
+    c.actions.chute.paused = false; c.actions.chute.timeScale = -0.9; await attendre(600); c.forcer(null); this._effetForce = false; this.verrouiller(false);
+  }
+  async _cine_traversee_etoile() {
+    const V = THREE.Vector3, u = this.verreBaie.material.uniforms; this.verrouiller(true); this.hud.cinema(true); this._visibilite('controle');
+    this.persos.chloe.placer(0.6, -27.2, 180); this.persos.eli.placer(-0.9, -26.6, 180);
+    this.audio.musique('merveille', { fondu: 1 }); this.audio.jouer('grondement', { volume: 0.7 });
+    u.uEtoile.value = 1; this.moteur.rendu.toneMappingExposure = 2.4;
+    const fin = this.travelling({ pos: new V(3.4, 2.2, -21.6), cible: new V(-0.4, 2.0, -30), fov: 44 }, { pos: new V(1.6, 1.8, -24.2), cible: new V(-0.4, 2.6, -32), fov: 40 }, 7.5, { lisse: false });
+    await this.app.fondu(false, { blanc: true, duree: 900 }); await attendre(2600);
+    this.audio.jouer('courant_revient', { volume: 0.9 }); this.definirMode('plein');
+    const t0 = performance.now(); for (;;) { const k = Math.min(1, (performance.now() - t0) / 3200); u.uEtoile.value = 1 - k; if (k >= 1 || !this.vivante) break; await attendre(16); }
+    await fin; await this.travelling(this._poseCine(40), this.poseJeu(), 2); this.camCine = null; this._visibilite(this._zoneId); this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 4 });
+  }
+  async _cine_equipage_sort() {
+    const V = THREE.Vector3, c = this.caissons, e = this.persos.eli, ch = this.persos.chloe; this.verrouiller(true); this.hud.cinema(true); this._cineEquipage = true; this._visibilite('stases');
+    e.placer(1.2, 22.6, 0); ch.placer(-0.2, 22.3, 0); this.audio.musique('merveille', { fondu: 1 });
+    this._creerEquipage(false); for (const j of this.equipage) { const k = c.liste[j.caisson]; j.fin = { x: j.x, z: j.z }; j.placer(k.x, k.z - 0.15, 180); }
+    const mouv = this.travelling({ pos: new V(-4.2, 1.7, 23.2), cible: new V(3, 1.4, 29), fov: 42 }, { pos: new V(-1.6, 1.9, 21.8), cible: new V(3.8, 1.2, 28), fov: 40 }, 9.5, { lisse: false });
+    const lever = async (i, delai) => { await attendre(delai); const j = this.equipage.find((x) => x.caisson === i); c.vider(i); if (j) j.objet.visible = true; await this._ouvrirCaisson(i, 1.8); if (j) { await this._marcher(j, j.fin.x, j.fin.z); j.regarder(e.x, e.z); } };
+    await Promise.all(c.liste.map((k, i) => (k.k >= 1 ? null : lever(i, 900 + ((i * 5) % 14) * 380)))); await mouv;
+    await this.travelling(this._poseCine(40), this.poseJeu(), 2.4); this.camCine = null; this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 5 });
+  }
+
   surEchec() { this.verrouiller(true); this.porte.fermer(this.audio); this.secousse = 1; }
 
   // ---------- Boucle ----------
@@ -426,7 +542,8 @@ class Vaisseau extends Exploration {
   }
   maj(dt, t) {
     const j = this.joueur, a = this.archi;
-    this.majBase(dt, t);
+    this.majBase(dt, t); this._majCompagnon(dt, t); for (const p of this.equipage) p.maj(dt, t);
+    if (!this.compagnon && this.persos.chloe.objet.visible) this.persos.chloe.maj(dt, t);
     for (const p of a.portes.values()) if (p.groupe.visible) p.maj(dt, j, this.audio);
     for (const r of this.animes) if (r.maj) r.maj(dt, t);
     this.porte.maj(dt, t);
@@ -467,7 +584,7 @@ class Vaisseau extends Exploration {
       const l = p.lampe; p.fondu = amortir(p.fondu ?? 0, l ? 1 : 0, 4, dt);
       let k = l ? l.force : 0;
       if (l?.gresille) { const n = Math.sin(t * 23 + l.phase) * Math.sin(t * 7.3 + l.phase * 2); k *= n > 0.55 ? 0.15 : n < -0.8 ? 0 : 1; c.set(l.couleur).multiplyScalar(k * 3.4); this.archi.imAppliques.setColorAt(l.indice, c); touche = true; }
-      p.l.intensity = k * 42 * p.fondu;
+      p.l.intensity = k * 12 * p.fondu;
     }
     if (touche) this.archi.imAppliques.instanceColor.needsUpdate = true;
   }

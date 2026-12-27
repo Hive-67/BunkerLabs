@@ -1,4 +1,6 @@
-# Images de l'intro à générer
+# Images de l'intro (ancienne version)
+
+**Plus rien à générer** : depuis le 27 décembre 2026, l'intro est un film rendu dans Blender (`scripts/blender/film.py`). Ce fichier est gardé pour les idées.
 
 L'intro « Précédemment dans Stargate » montre treize images. Tant qu'une image manque, le jeu affiche à sa place un fond animé. Dès qu'elle est déposée, il la prend tout seul.
 

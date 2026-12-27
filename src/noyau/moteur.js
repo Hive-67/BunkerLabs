@@ -66,7 +66,7 @@ export class Moteur extends Emetteur {
     this.rendu.setClearColor(0x05080c, 1);
     this.rendu.toneMapping = THREE.AgXToneMapping;
     this.rendu.toneMappingExposure = 1.0;
-    this.rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.rendu.shadowMap.type = THREE.PCFShadowMap;
     this.rendu.info.autoReset = false;
     this.temps = 0; this.ips = 60; this.echelleAuto = 1; this._dernierAjust = 0; this._tempsBas = 0; this._tempsHaut = 0;
     this.sceneJeu = null; this._majs = new Set(); this._enMarche = false; this._dernier = 0;
@@ -150,6 +150,11 @@ export class Moteur extends Emetteur {
     if (sceneJeu) { this._brancherScene(); this.redimensionner(); sceneJeu.entrer?.(); this.rendu.shadowMap.needsUpdate = true; }
   }
 
+  /** Montre une autre scène un moment (mini-jeu), sans quitter celle du jeu. Retourne la fonction qui revient. */
+  intermede(autre) {
+    const avant = this.sceneJeu, poser = (s) => { this.sceneJeu = s; this._brancherScene(); this.redimensionner(); this.rendu.shadowMap.needsUpdate = true; };
+    poser(autre); return () => { if (this.sceneJeu === autre) poser(avant); };
+  }
   /** Inscrit une fonction appelée à chaque image, en plus de la scène. */
   chaqueImage(f) { this._majs.add(f); return () => this._majs.delete(f); }
 

@@ -204,3 +204,13 @@ export function creerDestinee() {
   groupe.userData.materiaux = { coque, sombre, lueur };
   return groupe;
 }
+
+/** Remplace la silhouette simple par le modèle détaillé (public/modeles/destinee.glb) dès qu'il est arrivé. S'il ne vient pas, la silhouette reste. */
+export async function detaillerDestinee(groupe, ressources) {
+  let g; try { g = await ressources.gltf('modeles/destinee.glb'); } catch { return; }
+  const { lueur } = groupe.userData.materiaux, uni = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness });
+  const mats = { coque: uni(0x5d6066, 0.72, 0.46), sombre: uni(0x211f1d, 0.7, 0.6), laiton: uni(0x9a7038, 0.85, 0.35), hublot: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.68, 0.36).multiplyScalar(1.7) }), lueur, moteur: lueur };
+  const modele = g.scene.clone(true); modele.rotation.y = Math.PI;
+  modele.traverse((o) => { if (o.isMesh) o.material = mats[o.material.name] || mats.coque; });
+  groupe.traverse((o) => o.geometry?.dispose()); groupe.clear(); groupe.add(modele);
+}

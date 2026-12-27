@@ -1,4 +1,4 @@
-// Fabrique les textures PBR du jeu (sol et murs du vaisseau, sable, pierre), puis les compresse en KTX2.
+// Fabrique les textures de la planète (sable, pierre), puis les compresse en KTX2. Le sol et les murs viennent de Blender : scripts/blender/surfaces.py.
 //   npm run textures
 // Tout est calculé ici : aucun fichier externe, aucune licence à gérer. Chaque texture se répète sans couture.
 // Sortie : public/textures/<nom>-couleur.ktx2, -normale.ktx2, -orm.ktx2 (R = occlusion, V = rugosité, B = métal).
@@ -29,62 +29,6 @@ const melC = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2
 
 // ---------- Les matières : pour chaque point (u, v), hauteur, couleur, rugosité, métal ----------
 const MATIERES = {
-  // Sol du vaisseau : 2 m × 2 m, quatre plaques dont une grille.
-  sol: { taille: 1024, relief: 5.5, f(u, v) {
-    const cu = u * 2, cv = v * 2, iu = Math.floor(cu), iv = Math.floor(cv), fu = cu - iu, fv = cv - iv, id = iu + iv * 2;
-    const e = Math.min(fu, 1 - fu, fv, 1 - fv);
-    let h = 0.25 + 0.75 * ss(0.006, 0.022, e); const joint = 1 - ss(0.004, 0.014, e);
-    let fosse = joint, clair = ss(0.05, 0.02, e) * (1 - joint), sombre = 0;
-    if (id === 1) { // grille : fentes parallèles
-      const dedans = ss(0.1, 0.12, e), bande = Math.abs(fract(fv / 0.058) - 0.5), fente = ss(0.3, 0.22, bande) * dedans * ss(0.16, 0.2, Math.min(fu, 1 - fu));
-      h -= fente * 0.6; sombre = fente; clair += ss(0.2, 0.3, bande) * ss(0.36, 0.3, bande) * dedans * 0.5;
-    } else if (id === 0) { // plaque à cadre creusé
-      const ei = Math.abs(e - 0.13); const rainure = ss(0.008, 0.002, ei); h -= rainure * 0.25; fosse = Math.max(fosse, rainure * 0.8);
-    } else if (id === 2) { // plaque antidérapante : petits losanges
-      const dedans = ss(0.09, 0.11, e), a = fract((fu + fv) / 0.07), b = fract((fu - fv) / 0.07 + 0.5), lo = ss(0.18, 0.08, Math.abs(a - 0.5)) * ss(0.42, 0.3, Math.abs(b - 0.5));
-      h += lo * 0.22 * dedans; clair += lo * dedans * 0.35;
-    } else { // trappe à câbles : deux longues trappes
-      const dx = Math.abs(fu - 0.5), t1 = ss(0.006, 0.001, Math.abs(Math.abs(fv - 0.5) - 0.2)) * ss(0.4, 0.38, dx), t2 = ss(0.006, 0.001, Math.abs(dx - 0.38)) * ss(0.21, 0.2, Math.abs(fv - 0.5));
-      const r = Math.max(t1, t2); h -= r * 0.22; fosse = Math.max(fosse, r * 0.7);
-    }
-    // Rivets aux quatre coins de chaque plaque.
-    const rx = Math.min(fu, 1 - fu) - 0.055, ry = Math.min(fv, 1 - fv) - 0.055, rd = Math.hypot(rx, ry), rivet = ss(0.014, 0.006, rd);
-    h += rivet * 0.3; clair += rivet * 0.5;
-    const grand = fbm(u, v, 4, 4, 1), fin = fbm(u * 1, v * 8 % 1, 64, 3, 9), rouille = ss(0.56, 0.74, fbm(u, v, 6, 5, 21) * 0.8 + fosse * 0.25);
-    h += (fin - 0.5) * 0.05 + (grand - 0.5) * 0.08;
-    const rayure = ss(0.985, 1.0, bruit(u * 0.25 + v, v, 256, 55)) * 0.6;
-    let c = melC([44, 40, 36], [66, 58, 50], grand);
-    c = melC(c, [112, 98, 78], sat(clair * (0.5 + 0.6 * fbm(u, v, 24, 3, 5)) + rayure));
-    c = melC(c, [84, 46, 26], rouille * 0.5); c = melC(c, [12, 11, 10], sat(fosse * 0.9 + sombre));
-    const ru = sat(0.52 - clair * 0.2 + rouille * 0.3 + fosse * 0.3 + (fin - 0.5) * 0.2), me = sat(0.85 - rouille * 0.5 - fosse * 0.4);
-    return { h, c, ru, me, ao: sat(1 - fosse * 0.75 - sombre * 0.6) };
-  } },
-  // Mur du vaisseau : 2 m de large (se répète), toute la hauteur du mur (3,2 m) dans v. v = 0 : le pied du mur.
-  mur: { taille: 1024, relief: 6.5, f(u, v) {
-    const y = v * 3.2, x = u * 2;
-    const dp = Math.min(x, 2 - x); // distance au pilastre (posé sur la couture)
-    const pil = ss(0.1, 0.075, dp), pilBord = ss(0.012, 0.0, Math.abs(dp - 0.088));
-    let h = 0.45, clair = 0, fosse = 0, laiton = 0;
-    const plinthe = ss(0.27, 0.25, y); h = mix(h, 0.95, plinthe);
-    const ceinture = ss(1.0, 1.02, y) * ss(1.22, 1.2, y); h = mix(h, 0.85, ceinture); laiton = ceinture * ss(1.04, 1.06, y) * ss(1.18, 1.16, y);
-    const corniche = ss(2.72, 2.75, y); h = mix(h, 0.7 + 0.25 * ss(2.95, 2.98, y), corniche);
-    // Panneau bas : deux caissons d'un mètre, cadre creusé.
-    if (y > 0.27 && y < 1.0) { const px = fract(x), ex = Math.min(px, 1 - px), ey = Math.min(y - 0.27, 1.0 - y), e = Math.min(ex, ey); const r = ss(0.012, 0.003, Math.abs(e - 0.07)); h -= r * 0.25 * (1 - pil); fosse += r * 0.8 * (1 - pil); h += ss(0.07, 0.1, e) * 0.08; }
-    // Panneau haut : nervures verticales.
-    if (y > 1.22 && y < 2.72) { const n = Math.abs(fract(x / 0.25) - 0.5), nerv = ss(0.16, 0.08, n) * ss(1.22, 1.3, y) * ss(2.72, 2.62, y); h += nerv * 0.22 * (1 - pil); clair += nerv * 0.25 * (1 - pil); fosse += ss(0.44, 0.5, n) * 0.5 * (1 - pil); }
-    // Gravures sur la ceinture : petits traits, comme une écriture.
-    if (laiton > 0) { const k = Math.floor(x / 0.07), r = h2(k, 3, 77), px = fract(x / 0.07), py = (y - 1.06) / 0.1; const trait = (r > 0.25 ? ss(0.12, 0.05, Math.abs(px - 0.5)) * ss(0.0, 0.1, py) * ss(r, r - 0.1, py * 0.9) : 0) + (h2(k, 5, 78) > 0.6 ? ss(0.08, 0.03, Math.abs(py - h2(k, 9, 79))) * ss(0.1, 0.2, px) * ss(0.9, 0.8, px) : 0); h -= sat(trait) * 0.2 * laiton; fosse += sat(trait) * 0.6 * laiton; }
-    h = mix(h, 1.0, pil); fosse += pilBord * 0.7; clair += pil * 0.2;
-    const lignes = ss(0.008, 0.0, Math.abs(y - 0.25)) + ss(0.008, 0.0, Math.abs(y - 1.0)) + ss(0.008, 0.0, Math.abs(y - 1.22)) + ss(0.008, 0.0, Math.abs(y - 2.73));
-    fosse = sat(fosse + lignes * 0.7);
-    const grand = fbm(u, v, 3, 4, 3), fin = fbm(u * 8 % 1, v, 64, 3, 12), coulure = ss(0.6, 0.85, fbm(u, v * 0.25, 24, 3, 40)) * ss(2.9, 1.2, y) * 0.6, rouille = ss(0.6, 0.78, fbm(u, v, 5, 5, 61));
-    h += (fin - 0.5) * 0.04;
-    let c = melC([38, 35, 33], [62, 55, 48], grand); c = melC(c, [26, 24, 23], plinthe * 0.6);
-    c = melC(c, [98, 86, 70], sat(clair + ss(0.9, 1.0, h) * 0.25 * fbm(u, v, 20, 3, 8)));
-    c = melC(c, [126, 92, 44], laiton * 0.85); c = melC(c, [80, 44, 26], rouille * 0.4); c = melC(c, [14, 13, 12], sat(fosse * 0.85 + coulure * 0.5));
-    const ru = sat(0.55 - laiton * 0.2 - clair * 0.1 + rouille * 0.25 + coulure * 0.2 + (fin - 0.5) * 0.15), me = sat(0.82 - rouille * 0.45 - coulure * 0.3);
-    return { h, c, ru, me, ao: sat(1 - fosse * 0.7) };
-  } },
   // Sable du désert : 4 m × 4 m, rides du vent. Couleur claire et neutre : le jeu la teinte (doré, ou blanc pour le calcaire).
   sable: { taille: 1024, relief: 3.2, f(u, v) {
     const warp = fbm(u, v, 3, 4, 2) * 0.9, r = fract(v * 22 + warp * 6 + Math.sin(u * Math.PI * 2 * 2 + warp * 3) * 0.35);

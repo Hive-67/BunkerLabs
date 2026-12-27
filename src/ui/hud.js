@@ -23,11 +23,12 @@ export class Hud extends Emetteur {
       bouton('', { classe: 'rond', icone: 'plein', titre: 'Plein écran', action: () => basculerPleinEcran(app) }),
       bouton('', { classe: 'rond', icone: 'pause', titre: 'Pause', action: () => this.emettre('pause') }),
       bouton('', { classe: 'rond', icone: 'journal', titre: 'Journal', action: () => this.emettre('journal') }),
-      bouton('', { classe: 'rond', icone: 'centrer', titre: 'Recentrer sur Eli', action: () => this.emettre('centrer') }),
+      bouton('', { classe: 'rond', icone: 'centrer', titre: 'Recentrer la vue', action: () => this.emettre('centrer') }),
     ]);
+    this.ePerso = el('button.hud-perso', { type: 'button', title: 'Changer de personnage', hidden: true, onclick: () => this.emettre('perso') }, [el('small'), el('b')]);
     this.racine = el('div.hud.bandes-cinema', null, [
       el('div.hud-haut', null, [this.eObjectif, el('div.hud-droite', null, [this.eJauges, this.eCompte])]),
-      this.eListe, this.eTuto, this.eNotifs, this.ePensee, this.eBoutons,
+      this.eListe, this.eTuto, this.eNotifs, this.ePensee, this.eBoutons, this.ePerso,
     ]);
     app.racine.prepend(this.racine);
     this._taille = () => this.racine.style.setProperty('--taille-st', this.reglages.lire('jeu.tailleSousTitres'));
@@ -67,13 +68,13 @@ export class Hud extends Emetteur {
 
   // ---------- Pensées d'Eli (sous-titres) ----------
   /** Affiche une pensée, lettre par lettre. La promesse se résout quand elle a été lue. */
-  pensee(texte, duree = null, { voix = false } = {}) {
-    return new Promise((res) => { this._file.push({ texte, duree, voix, res }); if (!this._enCours) this._suivante(); });
+  pensee(texte, duree = null, { voix = false, nom = null, qui = null } = {}) {
+    return new Promise((res) => { this._file.push({ texte, duree, voix, nom, qui, res }); if (!this._enCours) this._suivante(); });
   }
   async _suivante() {
     const p = this._file.shift(); if (!p) { this._enCours = false; return; }
     this._enCours = true;
-    const v = this.reglages.lire('jeu.vitesseTexte'), vu = el('span'), reste = el('span.fantome', { texte: p.texte }), ligne = el('p', null, [vu, reste]);
+    const v = this.reglages.lire('jeu.vitesseTexte'), vu = el('span'), reste = el('span.fantome', { texte: p.texte }), ligne = el('p' + (p.qui ? '.qui-' + p.qui : ''), null, [p.nom ? el('b.locuteur', { texte: p.nom }) : null, vu, reste]);
     this.ePensee.classList.toggle('voix', !!p.voix); this.ePensee.replaceChildren(ligne);
     let saute = false; this._passer = () => { saute = true; };
     const pas = 1000 / (42 * v);
@@ -115,6 +116,27 @@ export class Hud extends Emetteur {
   fermerRadial() { if (this._radial) { this._radial.finir(null); return true; } return false; }
   get radialOuvert() { return !!this._radial; }
 
+  /** L'invite d'action au-dessus de l'objet proche : « E · Examiner ». Un bouton au doigt. */
+  invite(i) {
+    if (!this.eInvite) { this.eInvite = el('button.hud-invite', { type: 'button' }, [el('kbd', { texte: 'E' }), el('span', null, [el('b'), el('small')])]); this.eInvite.addEventListener('click', () => this._agir?.()); this.racine.append(this.eInvite); }
+    const v = !!i && i.devant && !this.radialOuvert && !this.occupe; this.eInvite.classList.toggle('visible', v); if (!v) return; this._agir = i.agir;
+    const r = this.app.moteur, x = borner(i.x, 90, r.largeur - (this.ePerso.hidden ? 160 : 230)); // à droite : la colonne de boutons
+    // Sous le nom de la zone tant qu'il est affiché au milieu.
+    const haut = this.eNotifs.childElementCount && Math.abs(x - r.largeur / 2) < 190 ? this.eNotifs.offsetTop + this.eNotifs.offsetHeight + 62 : 126;
+    this.eInvite.style.transform = `translate(-50%,-100%) translate(${x}px,${borner(i.y, haut, r.hauteur - 40)}px)`;
+    const cle = i.nom + i.action; if (cle !== this._cleInvite) { this._cleInvite = cle; this.eInvite.querySelector('b').textContent = i.action || ''; this.eInvite.querySelector('small').textContent = i.nom || ''; }
+  }
+  /** Le joystick au doigt : deux ronds, là où le pouce est posé. */
+  stick(e) {
+    if (!this.eStick) { this.eStick = el('div.hud-stick', null, [el('i')]); this.racine.append(this.eStick); }
+    this.eStick.classList.toggle('visible', !!e); if (!e) return; this.eStick.style.left = e.x0 + 'px'; this.eStick.style.top = e.y0 + 'px'; this.eStick.firstChild.style.transform = `translate(${e.dx}px,${e.dy}px)`;
+  }
+
+  /** Le bouton qui montre qui on dirige. noms : { actif, autre }, ou null pour le cacher. */
+  perso(noms) { this.ePerso.hidden = !noms; if (!noms) return; this.ePerso.querySelector('b').textContent = noms.actif; this.ePerso.querySelector('small').textContent = 'Passer à ' + noms.autre; }
+  /** Des signes extraterrestres qui envahissent la vue pendant un spasme de Chloé. */
+  signes(html, duree = 1800) { const e = el('div.hud-signes', { html }); this.app.racine.append(e); setTimeout(() => e.remove(), duree); }
+
   // ---------- Moments forts ----------
   async competence(def) {
     this.audio.jouer('competence', { volume: 0.8 });
@@ -147,7 +169,7 @@ export class Hud extends Emetteur {
     try {
       if (nom === 'distributeur') return await this._distributeur(def);
       if (nom === 'kino_planete') return await this._kinoPlanete(def);
-      if (nom === 'fin_chapitre') return await this._finChapitre(def);
+      if (nom.startsWith('fin_')) return await this._finChapitre(def);
       if (nom === 'echec') return await this._echec(def);
       return await this._console(def);
     } finally { this.modales--; }
@@ -248,9 +270,9 @@ export class Hud extends Emetteur {
       this.audio.jouer('fin_chapitre', { volume: 0.9 });
       const ecran = el('div.ecran.voile', { role: 'dialog', 'aria-modal': 'true' }, [el('div.fin-chapitre', null, [
         el('h1', { texte: def.titre }), el('div.trait'), el('h2', { texte: def.sous_titre }),
-        el('dl', null, [el('dd', { texte: `${b.souvenirs} / 2` }), el('dt', { texte: 'Souvenirs retrouvés' }), el('dd', { texte: `${b.equipage} / 5` }), el('dt', { texte: 'Objets de l\'équipage' }), el('dd', { texte: formatDuree(b.temps) }), el('dt', { texte: 'Temps de jeu' })]),
+        el('dl', null, [el('dd', { texte: `${b.souvenirs} / ${def.souvenirs}` }), el('dt', { texte: 'Souvenirs retrouvés' }), el('dd', { texte: `${b.equipage} / 5` }), el('dt', { texte: 'Objets de l\'équipage' }), el('dd', { texte: formatDuree(b.temps) }), el('dt', { texte: 'Temps de jeu' })]),
         el('div.suite', { texte: def.suite }),
-        bouton('Rester à bord', { classe: 'centre', action: async () => { await fermer(); resoudre(); } }),
+        bouton(def.bouton, { classe: 'centre', action: async () => { await fermer(); resoudre(); } }),
       ])]);
       const fermer = montrer(this.app.racine, ecran, this.audio, null);
     });
@@ -299,7 +321,7 @@ export class Hud extends Emetteur {
   _plan({ plan, position, piece }) {
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (const p of plan.pieces) { x0 = Math.min(x0, p.rect[0]); z0 = Math.min(z0, p.rect[1]); x1 = Math.max(x1, p.rect[2]); z1 = Math.max(z1, p.rect[3]); }
-    const noms = { stases: 'Stases', filtres: 'Filtres', couloir: 'Couloir', controle: 'Contrôle', quartiers: 'Quartiers', refectoire: 'Réfectoire', armurerie: 'Armurerie', embarquement: 'Embarquement' };
+    const noms = { stases: 'Stases', filtres: 'Filtres', couloir: 'Couloir', controle: 'Contrôle', quartiers: 'Quartiers', refectoire: 'Réfectoire', armurerie: 'Armurerie', embarquement: 'Embarquement', infirmerie: 'Infirmerie', observatoire: 'Observatoire', serres: 'Serres' };
     let svg = `<svg class="plan-vaisseau" viewBox="${x0 - 2} ${z0 - 2} ${x1 - x0 + 4} ${z1 - z0 + 4}" role="img" aria-label="Plan du vaisseau">`;
     for (const p of plan.pieces) svg += `<rect class="piece${piece === p.id ? ' ici' : ''}" x="${p.rect[0]}" y="${p.rect[1]}" width="${p.rect[2] - p.rect[0]}" height="${p.rect[3] - p.rect[1]}"/>`;
     for (const d of plan.portes) if (d.etiquette && d.etat === 'verrouillee') svg += `<circle class="v2" cx="${d.pos[0]}" cy="${d.pos[1]}" r=".9"/>`;

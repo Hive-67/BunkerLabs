@@ -1,15 +1,25 @@
 // La partie en cours : l'état du joueur et le gestionnaire d'histoire.
 // L'histoire est lue dans donnees/chapitre1.json : étapes, objectifs, déclencheurs, scripts. Aucun texte d'histoire ici.
-import chapitre from '../donnees/chapitre1.json';
+import chapitre1 from '../donnees/chapitre1.json';
+import chapitre2 from '../donnees/chapitre2.json';
 import { Emetteur, attendre, borner, amortir, vibrer } from '../noyau/outils.js';
 import { Sauvegarde } from '../noyau/sauvegarde.js';
 import { DUREES_PORTE } from '../noyau/reglages.js';
 
 const ABANDON = Symbol('abandon');
+/** Réunit les chapitres : les étapes se suivent, les textes s'ajoutent. Une action du chapitre récent passe avant une action de même id plus ancienne. */
+function reunir(a, b) {
+  const r = { ...a, etapes: [...a.etapes, ...b.etapes], personnages: b.personnages };
+  for (const k of ['scripts', 'competences', 'souvenirs', 'ecrans', 'zones']) r[k] = { ...a[k], ...b[k] };
+  r.objets = { ...a.objets };
+  for (const [id, o] of Object.entries(b.objets)) { const avant = a.objets[id]; r.objets[id] = avant ? { ...avant, ...o, actions: [...o.actions, ...avant.actions] } : o; }
+  return r;
+}
+const chapitre = reunir(chapitre1, chapitre2);
 export const CHAPITRE = chapitre;
 
 function etatNeuf() {
-  return { etape: 0, debutFait: false, drapeaux: {}, inventaire: [], competences: [], souvenirs: [], equipage: [], caches: [], vus: {}, faim: 0.5, air: 0.62, compte: null, conteneurs: 0, temps: 0, objectif: null, liste: null, hasard: 0 };
+  return { etape: 0, debutFait: false, drapeaux: {}, inventaire: [], competences: [], souvenirs: [], equipage: [], caches: [], vus: {}, faim: 0.5, air: 0.62, compte: null, conteneurs: 0, temps: 0, objectif: null, liste: null, hasard: 0, perso: 'eli' };
 }
 
 export class Partie extends Emetteur {
@@ -31,6 +41,7 @@ export class Partie extends Emetteur {
     if (c.etape_max !== undefined && this.numero > c.etape_max) return false;
     if (c.drapeau && !e.drapeaux[c.drapeau]) return false;
     if (c.sans && e.drapeaux[c.sans]) return false;
+    if (c.perso && (e.perso || 'eli') !== c.perso) return false;
     if (c.a && !e.inventaire.includes(c.a)) return false;
     if (c.pas && e.inventaire.includes(c.pas)) return false;
     if (c.competence && !e.competences.includes(c.competence)) return false;
@@ -38,6 +49,8 @@ export class Partie extends Emetteur {
     if (c.equipage_min !== undefined && e.equipage.length < c.equipage_min) return false;
     return true;
   }
+  /** Change le personnage dirigé (Eli ou Chloé). */
+  choisirPerso(p) { if (this.etat.perso === p) return; this.etat.perso = p; this.emettre('etat'); this.scene?.appliquerEtat?.(); }
   drapeau(n) { return !!this.etat.drapeaux[n]; }
   possede(n) { return this.etat.inventaire.includes(n); }
 
@@ -147,8 +160,11 @@ export class Partie extends Emetteur {
   async _commande([nom, a, b]) {
     const s = this.etat, hud = this.hud, scene = this.scene, audio = this.app.audio;
     switch (nom) {
-      case 'pensee': return hud.pensee(a, b);
-      case 'pensee_hasard': return hud.pensee(a[(s.hasard++) % a.length]);
+      // À deux, on précise que c'est Eli qui parle.
+      case 'pensee': return hud.pensee(a, b, { nom: s.drapeaux.duo ? chapitre.personnages.eli.nom : null });
+      case 'pensee_hasard': return this._commande(['pensee', a[(s.hasard++) % a.length]]);
+      case 'dit': return hud.pensee(b, null, { nom: chapitre.personnages[a].nom, qui: a });
+      case 'perso': this.choisirPerso(a); return;
       case 'attendre': return attendre(a * 1000);
       case 'son': audio.jouer(a, { volume: b ?? 0.8 }); return;
       case 'musique': audio.musique(a); return;
@@ -166,7 +182,7 @@ export class Partie extends Emetteur {
         if (nouveau) { hud.notif(d.nom, `Journal · Équipage ${s.equipage.length}/5`); this.sauver(); this.evenement('evt:equipage'); }
         return;
       }
-      case 'ecran': return hud.ecran(a, chapitre.ecrans[a]);
+      case 'ecran': { const d = chapitre.ecrans[a], v = (d.variantes || []).find((x) => this.si(x.si)); return hud.ecran(a, v ? { ...d, suite: `${v.texte} ${d.suite}` } : d); }
       case 'cinematique': return scene?.cinematique?.(a);
       case 'objectif': s.objectif = a; hud.objectif(a); return;
       case 'objectif_si': if (this.numero === a) { s.objectif = b; hud.objectif(b); } return;
@@ -231,18 +247,18 @@ export class Partie extends Emetteur {
 
   // ---------- Sauvegarde et saut d'étape ----------
   sauver() { Sauvegarde.ecrire({ version: 1, etat: this.etat, etape: this.etape.id }); }
-  /** Reconstruit l'état tel qu'il est au début de l'étape n (1 à 16). Sert au mode debug et à la reprise après un échec. */
+  /** Reconstruit l'état tel qu'il est au début de l'étape n. Sert au mode debug et à la reprise après un échec. */
   allerEtape(n) {
     n = borner(n, 1, this.etapes.length);
     const s = this.etat = etatNeuf();
     for (let i = 0; i < n - 1; i++) { s.etape = i; this._acquerir(this.etapes[i]); }
     s.etape = n - 1; const e = this.etape;
-    s.faim = e.faim ?? 0.5; s.air = e.air ?? 0.5; s.debutFait = false;
+    s.faim = e.faim ?? 0.5; s.air = e.air ?? 0.5; s.debutFait = false; s.perso = e.perso || 'eli';
     if (n >= 12 && n <= 14) { s.compte = DUREES_PORTE[this.app.reglages.lire('jeu.compteARebours')] || DUREES_PORTE.normal; }
     if (n === 12) s.liste = null;
     if (n >= 13) s.vus.liste_preparation = true;
     if (n === 13) { s.conteneurs = 0; s.inventaire = s.inventaire.filter((i) => i !== 'calcaire'); }
-    for (const z of Object.keys(chapitre.zones)) for (const r of chapitre.zones[z]) if (r.une_fois) s.vus[r.une_fois] = true;
+    for (const z of Object.keys(chapitre.zones)) for (const r of chapitre.zones[z]) if (r.une_fois && (n < 17 || chapitre1.zones[z])) s.vus[r.une_fois] = true;
     this._transition = false; this._enEchec = false;
   }
   /** Résumé pour l'écran de fin. */

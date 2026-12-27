@@ -45,7 +45,7 @@
       "titre": "Les caissons",
       "scene": "vaisseau",
       "depart": [
-        -4.0,
+        -4,
         26.6,
         180
       ],
@@ -73,7 +73,7 @@
       "scene": "vaisseau",
       "depart": [
         0.6,
-        24.0,
+        24,
         180
       ],
       "air": 0.6,
@@ -543,8 +543,13 @@
           "fin_chapitre"
         ]
       ],
-      "objectif": "Pour l'instant, plus rien à faire.",
-      "fin_si": []
+      "objectif": "Reprendre ton souffle.",
+      "fin_si": [
+        "evt:suite"
+      ],
+      "deja": {
+        "drapeau": "air_repare"
+      }
     }
   ],
   "scripts": {
@@ -933,29 +938,6 @@
             [
               "pensee",
               "Verrouillée. Pour plus tard."
-            ]
-          ]
-        }
-      ]
-    },
-    "porte_v2": {
-      "nom": "Porte condamnée",
-      "actions": [
-        {
-          "id": "ouvrir",
-          "texte": "Ouvrir",
-          "script": [
-            [
-              "son",
-              "porte_refus"
-            ],
-            [
-              "tuto",
-              "Accès impossible."
-            ],
-            [
-              "pensee",
-              "Accès impossible. Pas aujourd'hui."
             ]
           ]
         }
@@ -1839,7 +1821,9 @@
     "fin_chapitre": {
       "titre": "DESTINÉ",
       "sous_titre": "Chapitre 1 terminé",
-      "suite": "À suivre."
+   "souvenirs": 2,
+      "suite": "Mais quelque chose vient de bouger dans la salle des stases.",
+      "bouton": "Continuer"
     },
     "echec_planete": {
       "titre": "Le Destinée est reparti sans toi.",

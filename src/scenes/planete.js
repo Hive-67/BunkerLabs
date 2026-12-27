@@ -5,7 +5,7 @@ import monde from '../donnees/planete.json';
 import { Exploration } from './exploration.js';
 import { Ressources } from '../noyau/ressources.js';
 import { attendre, alea, fbm2, lisseEntre, borner } from '../noyau/outils.js';
-import { U } from '../monde/materiaux.js';
+import { U, matiereKit } from '../monde/materiaux.js';
 import { Fabrique } from '../monde/accessoires.js';
 import { PorteEtoiles } from '../monde/porte-etoiles.js';
 import { Joueur } from '../monde/joueur.js';
@@ -39,7 +39,7 @@ class Planete extends Exploration {
   async charger() {
     const { app, moteur } = this, res = Ressources.pour(moteur.rendu), p = moteur.profil;
     app.chargement(0.1, 'Traversée de la porte');
-    const [sable, pierre, kit, gEli] = await Ressources.suivre([res.matiere('sable', p.aniso), res.matiere('pierre', p.aniso), res.accessoires(), res.gltf('modeles/eli.glb')], (k) => app.chargement(0.1 + k * 0.5, 'Traversée de la porte'));
+    const [sable, pierre, usure, kit, gEli] = await Ressources.suivre([res.matiere('sable', p.aniso), res.matiere('pierre', p.aniso), res.matiere('usure', 2), res.kit(), res.gltf('modeles/eli.glb')], (k) => app.chargement(0.1 + k * 0.5, 'Traversée de la porte'));
     U.uCoupeActif.value = 0; U.uCarteForce.value = 0; // pas de murs à couper ni de carte de lumière ici
     const sc = this.scene3d, R = alea(31), etat = this.partie.etat;
     etat.zonesFaites = etat.zonesFaites || []; etat.zonesTestees = etat.zonesTestees || [];
@@ -82,21 +82,24 @@ class Planete extends Exploration {
     const plat = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 9, 1.2, 10), mPierre); plat.position.y = -0.38; plat.receiveShadow = true; plat.castShadow = true;
     { const u = plat.geometry.attributes.uv, q = plat.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, q.getX(i) / 2, q.getZ(i) / 2); }
     sc.add(plat);
+    const mKit = matiereKit(usure); mKit.envMapIntensity = 0; mKit.metalness = 0.55;
     const mMetal = new THREE.MeshStandardMaterial({ color: 0x6a5c4c, metalness: 0.7, roughness: 0.5 }), mSombre = new THREE.MeshStandardMaterial({ color: 0x1a1816, metalness: 0.6, roughness: 0.6 }), mLaiton = new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 0.85, roughness: 0.4 });
-    this.porte = new PorteEtoiles({ metal: mMetal, sombre: mSombre, laiton: mLaiton }, { rayon: 2.5, pied: 0.2, coupe: false }); this.porte.groupe.position.set(0, 0.22, 0); sc.add(this.porte.groupe); this.porte.ouvrirTout();
+    this.porteeContour = 60; // désert ouvert : on repère de loin
+    this.porte = new PorteEtoiles(kit, mKit, { rayon: 2.5, pied: 0.2, coupe: false }); this.porte.groupe.position.set(0, 0.22, 0); sc.add(this.porte.groupe); this.porte.ouvrirTout();
     this.porte.groupe.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     for (let i = 0; i < 7; i++) { const a = 0.6 + i * 0.85 + R() * 0.3, d = 7 + R() * 5, b = new THREE.Mesh(new THREE.BoxGeometry(0.9 + R() * 1.4, 0.5 + R() * 2.2, 0.9 + R() * 1.2), mPierre); b.position.set(Math.cos(a) * d, hauteur(Math.cos(a) * d, Math.sin(a) * d) + 0.2, Math.sin(a) * d); b.rotation.set(R() * 0.3, R() * 3, R() * 0.4); b.castShadow = true; b.receiveShadow = true; sc.add(b); }
     sc.environment = null;
 
     // ----- Taches blanches : rochers clairs et croûtes -----
-    const fab = this.fab = new Fabrique(kit, { metal: mMetal, sombre: mSombre, laiton: mLaiton });
-    const modelesRoche = { calcaire: ['survival-kit/rock-a', 'survival-kit/rock-b', 'survival-kit/rock-c', 'survival-kit/resource-stone-large'], gypse: ['survival-kit/rock-flat', 'survival-kit/rock-sand-a', 'survival-kit/resource-stone-large'], sel: ['survival-kit/rock-flat', 'survival-kit/resource-stone'] };
+    const fab = this.fab = new Fabrique(kit, { metal: mMetal, sombre: mSombre, laiton: mLaiton, kit: mKit, kitCoupe: mKit });
+    const mRoche = new THREE.MeshStandardMaterial({ map: pierre.couleur, normalMap: pierre.normale, roughnessMap: pierre.orm, metalness: 0, roughness: 1, vertexColors: true, color: 0xfffaf0 });
+    const modelesRoche = { calcaire: ['roche_a', 'roche_b', 'roche_c'], gypse: ['roche_plate', 'roche_c', 'cristaux'], sel: ['roche_plate', 'cristaux'] };
     for (const zn of monde.zones) {
       const groupe = new THREE.Group(), n = zn.type === 'sel' ? 6 : 9, maillages = [];
       for (let i = 0; i < n; i++) {
         const a = R() * Math.PI * 2, d = Math.sqrt(R()) * zn.rayon * 0.8, x = zn.pos[0] + Math.cos(a) * d, z = zn.pos[1] + Math.sin(a) * d;
-        const m = fab.modele(R.choix(modelesRoche[zn.type]), { taille: zn.type === 'sel' ? 1.2 + R() * 1.6 : 0.9 + R() * 2.4 });
-        m.position.set(x, hauteur(x, z) - 0.12, z); m.rotation.y = R() * 6; if (zn.type !== 'calcaire') m.scale.y = 0.45; groupe.add(m);
+        const m = new THREE.Group(); m.add(new THREE.Mesh(kit.get(R.choix(modelesRoche[zn.type])).geo, mRoche)); m.scale.setScalar(zn.type === 'sel' ? 1.0 + R() * 1.4 : 0.8 + R() * 2.0);
+        m.position.set(x, hauteur(x, z) - 0.12, z); m.rotation.y = R() * 6; if (zn.type !== 'calcaire') m.scale.y *= 0.7; groupe.add(m);
         m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; maillages.push(o); } });
       }
       sc.add(groupe);
@@ -110,8 +113,6 @@ class Planete extends Exploration {
         boite: new THREE.Box3(new THREE.Vector3(zn.pos[0] - zn.rayon * 0.75, y - 1.5, zn.pos[1] - zn.rayon * 0.75), new THREE.Vector3(zn.pos[0] + zn.rayon * 0.75, y + 1.6, zn.pos[1] + zn.rayon * 0.75)),
         actions: () => [{ id: 'analyser', texte: 'Prélever', icone: 'analyser' }], surAction: () => this.analyser(zone) });
     }
-    // Matière des rochers : la lumière du soleil suffit, pas d'émission.
-    sc.traverse((o) => { if (o.isMesh && o.material?.name?.startsWith('palette-')) { o.material.emissiveIntensity = 0; o.material.metalness = 0; } });
 
     // ----- Le vieux kino ensablé (accroche pour la suite) -----
     const vk = fab.kino(), kp = monde.vieux_kino.pos; vk.position.set(kp[0], hauteur(kp[0], kp[1]) + 0.02, kp[1]); vk.rotation.set(0.7, 1.2, 0.3); vk.traverse((o) => { if (o.isMesh) o.castShadow = true; }); vk.userData.lentille.color.setRGB(0.1, 0.25, 0.25); sc.add(vk); vk.updateMatrixWorld(true);

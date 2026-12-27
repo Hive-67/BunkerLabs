@@ -4,7 +4,7 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 
 ## Le projet
 
-1. **Le jeu vit sur la branche `hive-destiny` de BunkerLabs**, pas dans un nouveau dépôt. C'est ce que Hive a demandé. L'ancien prototype a été retiré ; il reste dans l'historique (lot 1).
+1. **Le jeu vit sur la branche `hive-destine` de BunkerLabs** (la V1, lots 1 à 7, reste sur `hive-destiny`), pas dans un nouveau dépôt. C'est ce que Hive a demandé. L'ancien prototype a été retiré ; il reste dans l'historique (lot 1).
 2. **Le bandeau BunkerLabs ne s'affiche qu'au menu de démarrage, en haut.** Au départ il était gardé en haut et en bas, comme le veulent les règles du labo. Hive a demandé le 20 décembre 2026 de retirer celui du bas et de cacher celui du haut pendant le jeu : sur un téléphone, il prenait 50 pixels de haut. Son code reste dans la page.
 3. **Les copies de `REGLES.md`, `bandeau.html` et `boite-aux-lettres/` ont été retirées de cette branche.** Elles venaient de `main` et pouvaient vieillir. Les règles se lisent sur `main`.
 4. **Netlify construit le site** grâce à `netlify.toml` (`npm run build`, dossier `dist`). Le fichier `index.html` est bien à la racine, comme le veulent les règles.
@@ -43,3 +43,12 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 28. **Sauvegarde** : au début de chaque étape, et après chaque objet pris. « Continuer » replace Eli au point de départ de l'étape.
 30. **Plein écran** : un bouton au lanceur, un dans le jeu, un dans le menu de pause. L'iPhone ne permet pas le plein écran dans le navigateur : le jeu explique alors comment l'ajouter à l'écran d'accueil, où il s'ouvre sans barres.
 29. **Mode debug** : `?debug` dans l'adresse, ou taper « kino » au clavier, ou cinq touchers rapides dans le coin en haut à gauche.
+
+## La saison 3 (27 décembre 2026)
+
+31. **Tout le décor est modelé par des scripts Blender**, à la place des kits Kenney : un seul style, et tout peut être refait ou corrigé sans fichier `.blend`.
+32. **La lumière fixe est calculée par Blender** (vraies ombres des meubles, rebonds), une image par ambiance. La décision 12 (carte dessinée au chargement) est remplacée.
+33. **L'intro est un film de dix-sept plans rendus dans Blender**, avec les textes par-dessus. Des silhouettes seulement. Elle dure environ deux minutes ; « Passer » apparaît dès le deuxième plan.
+34. **Deux personnages jouables.** Eli répare, Chloé lit les signes et ouvre les serrures. Un bouton (ou C) passe de l'un à l'autre, l'autre suit.
+35. **Joystick au pouce, ZQSD au clavier, touche E pour agir.** Toucher le sol marche toujours.
+36. **L'histoire a une fin** : la balise, l'étoile, le réveil de l'équipage.

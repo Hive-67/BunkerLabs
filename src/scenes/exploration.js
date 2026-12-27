@@ -29,7 +29,7 @@ export class Exploration {
     this.app = app; this.nom = nom; this.moteur = app.moteur; this.audio = app.audio; this.partie = app.partie;
     this.scene3d = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(34, 1, 0.3, 400);
-    this.cam = { cible: new THREE.Vector3(), decal: new THREE.Vector3(), lacet: 0.32, tangage: 0.86, distance: 13, distMin: 6.5, distMax: 20, lacetVoulu: 0.32, distVoulue: 13, suit: true };
+    this.cam = { cible: new THREE.Vector3(), decal: new THREE.Vector3(), lacet: 0.32, tangage: 0.72, distance: 10.5, distMin: 4.5, distMax: 20, lacetVoulu: 0.32, tangageVoulu: 0.72, distVoulue: 10.5, suit: true };
     this.camCine = null; // { pos: Vector3, cible: Vector3, fov } pendant une cinématique
     this.secousse = 0;
     this.interactifs = new Map(); this.verrous = 0; this.rayon = new THREE.Raycaster(); this.vivante = true;
@@ -39,14 +39,17 @@ export class Exploration {
     this.entrees = new Entrees(app.moteur.canvas);
     const s = () => app.reglages.lire('controles.sensibilite');
     this.entrees.sur('toucher', (e) => this._toucher(e));
-    this.entrees.sur('zoom', (k) => { if (this.libre) this.cam.distVoulue = borner(this.cam.distVoulue * (1 + (k - 1) * s()), this.cam.distMin, this.cam.distMax); });
+    this.entrees.sur('zoom', (k) => { if (this.libre) this._vueMain = true, this.cam.distVoulue = borner(this.cam.distVoulue * (1 + (k - 1) * s()), this.cam.distMin, this.cam.distMax); });
     this.entrees.sur('tourner', (a) => { if (this.libre) this.cam.lacetVoulu += a * s(); });
+    this.entrees.sur('orbite', (dx, dy) => { if (!this.libre) return; this._vueMain = true; this.cam.lacetVoulu -= dx * 0.0055 * s(); this.cam.tangageVoulu = borner(this.cam.tangageVoulu + dy * 0.004 * s(), 0.34, 1.25); });
+    this.entrees.sur('stick', (e) => this.hud.stick(e));
     this.entrees.sur('glisser', (dx, dy) => { if (this.libre) this._deplacerVue(-dx * 0.0016 * this.cam.distance * s(), -dy * 0.0024 * this.cam.distance * s()); });
     this.entrees.sur('touche', (code) => {
       if (this.hud.occupe) return;
+      if (code === 'KeyE' || code === 'Enter') { this._agirProche(); return; } if (code === 'KeyC') { this.changerPerso?.(); return; }
       if (code === 'Space') this.recentrer(); else if (code === 'KeyJ') this.ouvrirJournal(); else if (code === 'Escape') { if (!this.hud.fermerRadial()) this.pause(); }
     });
-    this.hud.sur('centrer', () => this.recentrer()); this.hud.sur('journal', () => this.ouvrirJournal()); this.hud.sur('pause', () => this.pause());
+    this.hud.sur('centrer', () => this.recentrer()); this.hud.sur('perso', () => this.changerPerso?.()); this.hud.sur('journal', () => this.ouvrirJournal()); this.hud.sur('pause', () => this.pause());
     this._tContours = 0; this._zoneId = null; this._pieceId = null; this._declActifs = new Set();
   }
   /** Vrai quand le joueur a la main (pas de cinématique, pas d'écran ouvert). */
@@ -74,16 +77,31 @@ export class Exploration {
     // Contour : une copie des maillages, avec la matière « coque gonflée ».
     it.groupeContour = new THREE.Group(); it.groupeContour.visible = false;
     const sources = it.contour || []; if (!it.contour && it.objet3D) it.objet3D.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.material?.type !== 'MeshBasicMaterial') sources.push(o); });
-    for (const m of sources) { const c = new THREE.Mesh(m.geometry, this.matContour); c.matrixAutoUpdate = false; m.updateWorldMatrix(true, false); c.matrix.copy(m.matrixWorld); c.frustumCulled = false; it.groupeContour.add(c); }
+    for (const m of sources) { const c = new THREE.Mesh(m.geometry, this.matContour); c.matrixAutoUpdate = false; m.updateWorldMatrix(true, false); c.matrix.copy(m.matrixWorld); it.groupeContour.add(c); }
     this.contours.add(it.groupeContour);
     this.interactifs.set(it.id, it); return it;
+  }
+  /** L'objet utile le plus proche, plutôt devant le personnage. */
+  _objetProche() {
+    const j = this.joueur; let mieux = null, note = Infinity;
+    for (const it of this.interactifs.values()) {
+      if (!it.visible || !it.utile) continue; const a = it.approche || it.position;
+      const d = Math.min(Math.hypot(a.x - j.x, a.z - j.z), Math.hypot(it.position.x - j.x, it.position.z - j.z)); if (d > (it.portee || 1.9)) continue;
+      const cap = Math.atan2(it.position.x - j.x, it.position.z - j.z) - j.cap, n = d + (1 - Math.cos(cap)) * 0.6; if (n < note) { note = n; mieux = it; }
+    }
+    return mieux;
+  }
+  /** Touche E, ou bouton d'action : une seule action part tout de suite, plusieurs ouvrent le menu. */
+  _agirProche() {
+    if (this.hud.accelerer()) return; if (!this.libre || this._enAction) return; const it = this._objetProche(); if (!it) return;
+    const actions = this.actionsDe(it); if (actions.length === 1) this.agir(it, actions[0].id); else this._ouvrirMenu(it);
   }
   retirerInteractif(id) { const it = this.interactifs.get(id); if (!it) return; this.contours.remove(it.groupeContour); this.interactifs.delete(id); }
   actionsDe(it) { return it.actions ? it.actions() : this.partie.actions(it.objetId); }
   _majContours() {
     for (const it of this.interactifs.values()) {
       const utile = it.visible && (!it.zone || this.zoneVisible?.(it.zone) !== false) && this.actionsDe(it).length > 0;
-      it.utile = utile; it.groupeContour.visible = utile;
+      it.utile = utile; it.groupeContour.visible = utile && Math.hypot(it.position.x - this.joueur.x, it.position.z - this.joueur.z) < (this.porteeContour || 9); // de près seulement : léger pour un téléphone
     }
   }
 
@@ -126,9 +144,9 @@ export class Exploration {
       const a = it.approche || { x: it.position.x, z: it.position.z };
       if (Math.hypot(a.x - this.joueur.x, a.z - this.joueur.z) > 0.5) {
         const c = this.cheminVers({ x: this.joueur.x, z: this.joueur.z }, a);
-        if (!c || c.bloque) { if (c?.bloque) this.joueur.aller(c.points, { surArrivee: () => this.surPorteBloquee?.(c.bloque) }); else this.hud.pensee('Je peux pas y aller d\'ici.'); return; }
-        const arrive = await new Promise((res) => { this.joueur.aller(c.points, { courir: c.points.length > 6, surArrivee: () => res(true) }); this._annulerMarche = () => res(false); });
-        this._annulerMarche = null; if (!arrive || !this.vivante) return;
+        if (!c || !c.points.length || c.bloque) { if (c?.bloque) this.joueur.aller(c.points, { surArrivee: () => this.surPorteBloquee?.(c.bloque) }); else this.hud.pensee('Je peux pas y aller d\'ici.'); return; }
+        const arrive = await new Promise((res) => { this.joueur.aller(c.points, { courir: c.points.length > 6, surArrivee: () => res(true), surAnnule: () => res(false) }); });
+        if (!arrive || !this.vivante) return;
       }
       this.joueur.regarder(it.position.x, it.position.z);
       await attendre(220);
@@ -142,17 +160,17 @@ export class Exploration {
     const c = this.cam, s = Math.sin(c.lacet), co = Math.cos(c.lacet);
     c.decal.x += dx * co + dz * s; c.decal.z += -dx * s + dz * co; c.decal.clampLength(0, 14);
   }
-  recentrer() { this.cam.decal.set(0, 0, 0); this.audio.jouer('ui_clic', { volume: 0.3 }); }
+  recentrer() { this.cam.decal.set(0, 0, 0); this._vueMain = false; this.appliquerVue?.(); this.audio.jouer('ui_clic', { volume: 0.3 }); }
   _versEcran(p) { const v = p.clone().project(this.camera); return { x: (v.x * 0.5 + 0.5) * this.moteur.largeur, y: (-v.y * 0.5 + 0.5) * this.moteur.hauteur, devant: v.z < 1 }; }
   /** Place tout de suite la caméra à sa position de jeu (sans glissement). */
-  calerCamera() { const c = this.cam; c.cible.set(this.joueur.x, this.solEn(this.joueur.x, this.joueur.z) + 1.0, this.joueur.z); c.lacet = c.lacetVoulu; c.distance = c.distVoulue; this._majCamera(0); }
+  calerCamera() { const c = this.cam; c.cible.set(this.joueur.x, this.solEn(this.joueur.x, this.joueur.z) + 1.0, this.joueur.z); c.lacet = c.lacetVoulu; c.distance = c.distVoulue; c.tangage = c.tangageVoulu; this._majCamera(0); }
   positionCameraJeu(cible = null) {
     const c = this.cam, t = cible || c.cible, ch = Math.cos(c.tangage);
     return new THREE.Vector3(t.x + Math.sin(c.lacet) * ch * c.distance, t.y + Math.sin(c.tangage) * c.distance, t.z + Math.cos(c.lacet) * ch * c.distance);
   }
   _majCamera(dt) {
     const c = this.cam, cam = this.camera, j = this.joueur;
-    if (this.libre) { const a = this.entrees.axe(); if (a.x || a.y) this._deplacerVue(a.x * dt * 9, -a.y * dt * 9); }
+    c.tangage = amortir(c.tangage, c.tangageVoulu, 9, dt || 1);
     c.lacet = amortir(c.lacet, c.lacetVoulu, 10, dt || 1); c.distance = amortir(c.distance, c.distVoulue, 9, dt || 1);
     _v.set(j.x + c.decal.x, this.solEn(j.x, j.z) + 1.0, j.z + c.decal.z);
     if (dt) c.cible.x = amortir(c.cible.x, _v.x, 5.5, dt), c.cible.y = amortir(c.cible.y, _v.y, 4, dt), c.cible.z = amortir(c.cible.z, _v.z, 5.5, dt); else c.cible.copy(_v);
@@ -197,13 +215,24 @@ export class Exploration {
   }
 
   // ---------- Boucle ----------
+  /** Clavier et joystick : on marche dans la direction de l'écran. */
+  _piloter() {
+    const a = this.libre && !this.hud.radialOuvert ? this.entrees.axe() : { x: 0, y: 0 }, n = Math.hypot(a.x, a.y);
+    if (n < 0.12) { this.joueur.piloter(null); return; }
+    this.cam.decal.multiplyScalar(0.9); const s = Math.sin(this.cam.lacet), co = Math.cos(this.cam.lacet);
+    this.joueur.piloter({ x: a.x * co - a.y * s, z: -a.x * s - a.y * co }, this.entrees.court, (p, q) => this.contraindre(p, q));
+    if (!this._aBouge) { this._aBouge = true; this.partie.evenement('evt:deplacement'); }
+  }
+  contraindre(p, q) { return q; }
   majBase(dt, t) {
+    this._piloter();
     this.joueur.maj(dt, t);
     this.secousse = amortir(this.secousse, 0, 1.2, dt);
     this._majCamera(dt);
     this.marqueur.userData.maj(dt);
     this.matContour.uniforms.uForce.value = 0.3 + 0.22 * Math.sin(t * 3.2);
     this._tContours -= dt; if (this._tContours <= 0) { this._tContours = 0.5; this._majContours(); this._majZone(); }
+    const pr = this.libre && !this._enAction ? this._objetProche() : null; this.hud.invite(pr ? { ...this._versEcran(_v.copy(pr.position).setY(pr.boite.max.y + 0.15)), nom: pr.nom || this.partie.nomObjet(pr.objetId), action: this.actionsDe(pr)[0]?.texte, agir: () => this._agirProche() } : null);
     this.partie.maj(dt);
     // La faim trouble la vue et ralentit Eli.
     const faim = this.partie.etat.faim, affame = this.partie.drapeau('jauges') && faim < 0.15;
