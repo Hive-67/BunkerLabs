@@ -680,7 +680,11 @@
     return fetch(RELAIS + "?" + s.params, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
       .then(function (d) {
-        return (Array.isArray(d.items) ? d.items : []).map(function (x) {
+        /* Le relais Steam remonte aussi la presse mondiale sans filtre de langue :
+           on écarte les articles en cyrillique, illisibles ici. */
+        return (Array.isArray(d.items) ? d.items : []).filter(function (x) {
+          return !/[\u0400-\u04FF]/.test(String(x.title || "") + " " + String(x.summary || ""));
+        }).map(function (x) {
           var date = new Date(x.date);
           return {
             source: s, titre: court(x.title, 160) || "Sans titre", resume: court(x.summary, 220),
@@ -1145,6 +1149,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 23,
+   "qui": "Steez",
+   "date": "27/12/2026",
+   "quoi": "Partie Jeux : les articles en cyrillique remontés par le relais Steam sont écartés."
+  },
+  {
    "lot": 22,
    "qui": "Steez",
    "date": "27/12/2026",
@@ -1197,12 +1207,6 @@
    "qui": "Hive",
    "date": "25/12/2026",
    "quoi": "En-tête refait pour tous les thèmes : repères de lecture, et le petit spectre qui avance au bord quand on descend. Boutons et cartes répondent mieux au doigt."
-  },
-  {
-   "lot": 13,
-   "qui": "Hive",
-   "date": "25/12/2026",
-   "quoi": "Le bandeau du haut reste collé : il disparaît quand on descend et revient quand on remonte, avec l'en-tête."
   }
  ]
 }
