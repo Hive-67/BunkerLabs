@@ -613,7 +613,7 @@
     memoire("bunker-news-theme", t);
   }
   /* Le spectre rouge va avec les thèmes chauds, le spectre glace avec les autres */
-  var SPECTRES = { hive: "spectre-hive.webp", kiddy: "spectre-hive.webp" };
+  var SPECTRES = { hive: "spectre-hive.webp", kiddy: "spectre-hive.webp", steez: "dragon-steez.webp" };
   function majCouleurs() {
     var s = SPECTRES[root.dataset.appTheme] || "spectre-givre.webp", i = $("progres-image");
     if (i.getAttribute("src") !== s) i.src = s;
@@ -1145,6 +1145,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 17,
+   "qui": "Steez",
+   "date": "27/12/2026",
+   "quoi": "Le bouclier du thème Steez devient un trône forgé d'épées, et le spectre de progression devient un dragon."
+  },
+  {
    "lot": 16,
    "qui": "Steez",
    "date": "27/12/2026",
@@ -1197,12 +1203,6 @@
    "qui": "Hive",
    "date": "21/12/2026",
    "quoi": "Boutons Thème et jour/nuit en icônes SVG, menu des prénoms plus petit, jour/nuit sur les trois thèmes."
-  },
-  {
-   "lot": 7,
-   "qui": "Hive",
-   "date": "21/12/2026",
-   "quoi": "Bouton Thème à côté du jour/nuit : les trois prénoms sortent au toucher pour choisir le thème."
   }
  ]
 }

@@ -64,7 +64,7 @@ Ces onglets lisent le fichier `monde.json`, à la racine de la branche : des syn
 
 ## Thème Steez
 
-`theme-steez.css` (lot 16) : esthétique Game of Thrones, pierre sombre, parchemin, or ancien, rouge sang et glace, avec un bouclier couronné dessiné en CSS. Il a un mode jour et un mode nuit.
+`theme-steez.css` (lot 16) : esthétique Game of Thrones, pierre sombre, parchemin, or ancien, rouge sang et glace, avec un trône forgé d'épées (`trone-steez.webp`) et un dragon (`dragon-steez.webp`) à la place du spectre de progression. Il a un mode jour et un mode nuit.
 
 ## Les phrases du jour (phrases.json)
 
@@ -76,4 +76,4 @@ Un horoscope pour rire, dans l'onglet Détente (lot 12). On touche son signe, la
 
 ## L'en-tête (lot 14)
 
-Il est le même pour tous les thèmes et prend leurs couleurs, leurs polices et leurs formes. En descendant, le haut se range : il reste la ligne des catégories et la progression, avec le petit spectre qui avance. Spectre rouge pour Hive et Kiddy, spectre glace (`spectre-givre.webp`) pour Qamar, Atchoum et Steez. Les blocs suivis par les repères sont dans `LISTES`, dans `index.html`.
+Il est le même pour tous les thèmes et prend leurs couleurs, leurs polices et leurs formes. En descendant, le haut se range : il reste la ligne des catégories et la progression, avec le petit spectre qui avance. Spectre rouge pour Hive et Kiddy, spectre glace (`spectre-givre.webp`) pour Qamar et Atchoum, dragon pour Steez. Les blocs suivis par les repères sont dans `LISTES`, dans `index.html`.

@@ -2,7 +2,7 @@
    Thème « Steez » : esthétique Game of Thrones
    Pierre sombre et fer noir, parchemin, or ancien, rouge sang et glace.
    Titres gravés en Cinzel, texte en Spectral, coins presque droits,
-   bordures dorées et un bouclier couronné dessiné en CSS, sans image.
+   bordures dorées, un trône forgé d'épées et un dragon à la place du spectre.
    Mêmes variables et mêmes classes que les autres thèmes.
    ========================================================================== */
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Spectral:ital,wght@0,400;0,600;0,700;1,400&display=swap");
@@ -221,22 +221,22 @@ html[data-theme="light"] {
 }
 @keyframes th-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
-/* ---------- Le visuel Steez : bouclier couronné et neige lente ---------- */
+/* ---------- Le visuel Steez : trône d'épées, dragon et neige lente ---------- */
 .th-page { background-repeat: no-repeat; overflow-x: clip; }
-/* En haut des sections : un bouclier de fer noir cerclé d'or, surmonté de
-   trois pointes de couronne, dessiné en CSS. Il flotte lentement. */
+/* En haut des sections : le trône forgé d'épées (trone-steez.webp, image
+   générée pour ce thème). Les bords fondent dans le fond de la page. */
 .une::before, .monde-tete::before {
-  content: ""; display: block; width: 104px; aspect-ratio: .86; margin: 34px auto 40px; grid-column: 1 / -1;
-  clip-path: polygon(8% 14%, 22% 2%, 38% 12%, 50% 0, 62% 12%, 78% 2%, 92% 14%, 92% 52%, 78% 82%, 50% 100%, 22% 82%, 8% 52%);
-  background:
-    radial-gradient(circle at 50% 42%, #dcbc55 0 7%, #8a6d1f 8% 13%, transparent 14%),
-    linear-gradient(90deg, transparent 47%, rgba(201,162,39,.85) 47% 53%, transparent 53%),
-    linear-gradient(180deg, #2b313b, #14171c 62%, #0d0f12);
-  filter: drop-shadow(0 18px 28px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(201,162,39,.28));
-  animation: steez-flotte 6s ease-in-out infinite;
+  content: ""; display: block; width: min(64vw, 300px); aspect-ratio: 4 / 5; margin: 18px auto 26px; grid-column: 1 / -1;
+  background: url("trone-steez.webp") center / contain no-repeat;
+  -webkit-mask-image: radial-gradient(72% 72% at 50% 46%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(72% 72% at 50% 46%, #000 62%, transparent 98%);
+  filter: drop-shadow(0 22px 34px rgba(0,0,0,.7));
+  animation: steez-flotte 7s ease-in-out infinite;
 }
+/* Le dragon remplace le spectre sur la barre de progression, un peu plus grand */
+.progres-spectre { width: 46px; height: 41px; top: -20px; }
 html:not([data-section="jeux"]):not([data-section="bunker"]) .une::before { display: none; }
-@keyframes steez-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes steez-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 /* Derrière : un mur de pierre en lignes fines, et la neige qui tombe doucement */
 main { position: relative; isolation: isolate; overflow-x: clip; }
 main::before {
