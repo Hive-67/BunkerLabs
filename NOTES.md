@@ -25,3 +25,4 @@
 - 27/12 : fait (lot 34) : ailes du dragon qui battent pendant l'ouverture.
 - 27/12 : fait (lot 35) : battement d'ailes en deux images alternées.
 - 27/12 : fait (lot 36) : ouverture dragon recentrée, flammes à l'écran.
+- 27/12 : fait (lot 37) : jet de feu en image, particules qui s'envolent et retombent.

@@ -303,19 +303,6 @@ body::before {
   filter: drop-shadow(0 0 6px rgba(255,150,50,.9));
   animation: steez-braises 4.2s ease-in-out forwards;
 }
-/* Quelques étoiles lointaines, deux couches en décalé */
-.th-grille::before, .th-grille::after {
-  content: ""; position: fixed; inset: 0; z-index: 201; pointer-events: none;
-  background:
-    radial-gradient(1.5px 1.5px at 14% 18%, #fff, transparent 62%),
-    radial-gradient(1.2px 1.2px at 36% 8%, rgba(255,255,255,.85), transparent 62%),
-    radial-gradient(1.7px 1.7px at 72% 12%, #fff, transparent 62%),
-    radial-gradient(1.2px 1.2px at 90% 30%, rgba(255,230,200,.9), transparent 62%),
-    radial-gradient(1.4px 1.4px at 10% 40%, rgba(255,255,255,.8), transparent 62%),
-    radial-gradient(1.3px 1.3px at 84% 74%, #fff, transparent 62%);
-}
-.th-grille::before { animation: steez-etoiles 4.2s ease-in-out forwards; }
-.th-grille::after { transform: scaleX(-1); animation: steez-etoiles 4.2s ease-in-out .45s backwards; }
 /* Le dragon : il entre par la gauche, survole le centre, sort par la droite */
 html::before {
   content: ""; position: fixed; left: 50%; top: 44%; z-index: 203; pointer-events: none;
@@ -339,37 +326,43 @@ html::before {
   52%, 92% { opacity: 1; }
   100% { opacity: 0; }
 }
-/* Le feu qu'il crache : des flammes qui bougent, en couches fondues */
+/* Le feu qu'il crache : un vrai jet de flammes en image, qui danse */
 html::after {
   content: ""; position: fixed; left: 50%; top: 40%; z-index: 204; pointer-events: none;
-  width: min(50vw, 380px); height: min(30vw, 210px);
-  background:
-    radial-gradient(38% 34% at 16% 50%, rgba(255,255,245,.98), rgba(255,224,150,.85) 55%, transparent 78%),
-    radial-gradient(34% 30% at 34% 42%, rgba(255,190,90,.92), rgba(255,138,42,.55) 60%, transparent 80%),
-    radial-gradient(30% 36% at 40% 60%, rgba(255,160,60,.9), rgba(240,100,30,.5) 62%, transparent 82%),
-    radial-gradient(28% 26% at 58% 46%, rgba(255,140,50,.85), rgba(224,80,25,.42) 62%, transparent 84%),
-    radial-gradient(24% 30% at 66% 58%, rgba(255,120,40,.8), rgba(200,55,18,.36) 64%, transparent 86%),
-    radial-gradient(20% 20% at 82% 50%, rgba(255,105,35,.72), rgba(180,45,15,.28) 66%, transparent 88%),
-    radial-gradient(14% 14% at 94% 44%, rgba(255,95,30,.6), transparent 80%);
-  -webkit-mask: radial-gradient(78% 66% at 48% 50%, #000 26%, rgba(0,0,0,.66) 58%, transparent 90%);
-  mask: radial-gradient(78% 66% at 48% 50%, #000 26%, rgba(0,0,0,.66) 58%, transparent 90%);
-  filter: blur(7px) saturate(1.2);
-  transform-origin: 6% 50%;
+  width: min(56vw, 430px); aspect-ratio: 720 / 297;
+  background: url("feu-steez.webp") left center / contain no-repeat;
+  filter: drop-shadow(0 0 18px rgba(255,120,30,.55));
+  transform-origin: 0 50%;
   animation: steez-dragon-feu 4.2s ease-in-out forwards;
 }
-/* Le cœur blanc du feu, plus petit, qui pulse dans les flammes */
-.pied::before {
-  content: ""; position: fixed; left: 50%; top: 41%; z-index: 205; pointer-events: none;
-  width: min(32vw, 240px); height: min(16vw, 110px);
+/* Particules de feu : elles jaillissent, s'envolent puis retombent */
+.pied::before, .th-grille::before, .th-grille::after {
+  content: ""; position: fixed; left: 50%; top: 42%; z-index: 206; pointer-events: none;
+  width: min(60vw, 460px); height: min(34vw, 260px);
   background:
-    radial-gradient(42% 46% at 20% 50%, rgba(255,255,255,.98), rgba(255,236,180,.88) 52%, transparent 76%),
-    radial-gradient(34% 36% at 48% 44%, rgba(255,214,130,.9), rgba(255,160,60,.45) 62%, transparent 82%),
-    radial-gradient(26% 28% at 72% 56%, rgba(255,180,90,.78), transparent 80%);
-  -webkit-mask: radial-gradient(76% 68% at 46% 50%, #000 22%, transparent 88%);
-  mask: radial-gradient(76% 68% at 46% 50%, #000 22%, transparent 88%);
-  filter: blur(4px);
-  transform-origin: 8% 50%;
-  animation: steez-dragon-feu 4.2s ease-in-out forwards;
+    radial-gradient(4px 4px at 12% 52%, #fff3c4, rgba(255,170,60,.9) 55%, transparent 72%),
+    radial-gradient(3px 3px at 24% 40%, #ffd98a, rgba(255,140,40,.9) 55%, transparent 72%),
+    radial-gradient(5px 5px at 36% 58%, #ffe9b0, rgba(255,150,50,.92) 55%, transparent 72%),
+    radial-gradient(3px 3px at 48% 34%, #ffc46b, rgba(255,120,35,.9) 55%, transparent 72%),
+    radial-gradient(4px 4px at 60% 50%, #fff3c4, rgba(255,160,55,.9) 55%, transparent 72%),
+    radial-gradient(3px 3px at 72% 38%, #ffd98a, rgba(255,130,40,.88) 55%, transparent 72%),
+    radial-gradient(4px 4px at 84% 56%, #ffe9b0, rgba(255,140,45,.9) 55%, transparent 72%),
+    radial-gradient(2.5px 2.5px at 92% 44%, #ffc46b, rgba(255,115,30,.85) 55%, transparent 72%),
+    radial-gradient(3px 3px at 30% 68%, #ffd98a, rgba(255,135,40,.88) 55%, transparent 72%),
+    radial-gradient(2.5px 2.5px at 66% 70%, #fff3c4, rgba(255,150,50,.85) 55%, transparent 72%);
+  filter: drop-shadow(0 0 7px rgba(255,150,50,.95));
+}
+.pied::before { animation: steez-particules 4.2s ease-in-out forwards; }
+.th-grille::before { animation: steez-particules 4.2s ease-in-out .28s backwards; }
+.th-grille::after { animation: steez-particules 4.2s ease-in-out .55s backwards; }
+@keyframes steez-particules {
+  0%, 26% { opacity: 0; transform: translate(calc(-6% - 40vw), -46%) scale(.7); }
+  38% { opacity: 1; transform: translate(calc(-6% - 14vw), -72%) scale(1); }
+  50% { transform: translate(calc(-6% + 2vw), -88%) scale(1.06); }
+  62% { opacity: .95; transform: translate(calc(-6% + 16vw), -70%) scale(1.02); }
+  74% { transform: translate(calc(-6% + 30vw), -38%) scale(.96); }
+  86% { opacity: .5; transform: translate(calc(-6% + 44vw), -6%) scale(.9); }
+  96%, 100% { opacity: 0; visibility: hidden; transform: translate(calc(-6% + 54vw), 18%) scale(.84); }
 }
 /* La lueur chaude qui suit le dragon */
 .etat-ligne::after {
