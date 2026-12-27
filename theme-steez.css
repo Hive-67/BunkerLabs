@@ -229,8 +229,8 @@ html[data-theme="light"] {
   content: ""; display: block; width: min(64vw, 300px); aspect-ratio: 4 / 5; margin: 18px auto 26px; grid-column: 1 / -1;
   background: url("trone-steez.webp") center / contain no-repeat;
   filter: drop-shadow(0 22px 34px rgba(0,0,0,.7));
-  animation: steez-trone 1s cubic-bezier(.23, 1, .32, 1) 2.65s backwards,
-             steez-flotte 7s ease-in-out 3.65s infinite;
+  animation: steez-trone 1s cubic-bezier(.23, 1, .32, 1) 3.45s backwards,
+             steez-flotte 7s ease-in-out 4.45s infinite;
 }
 /* Le dragon remplace le spectre sur la barre de progression, un peu plus grand */
 .progres-spectre { width: 46px; height: 41px; top: -20px; }
@@ -280,13 +280,13 @@ main::before {
 /* ---------- Ouverture Steez : le dragon ----------
    Le dragon survole la page de gauche à droite en crachant du feu,
    le logo du Bunker apparaît dans son sillage, puis tout s'efface.
-   3,4 secondes, sans bloquer le doigt. */
+   4,2 secondes, sans bloquer le doigt. */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none;
   background:
     radial-gradient(80vmin 60vmin at 50% 46%, rgba(224,123,36,.16), transparent 70%),
     radial-gradient(120% 90% at 50% 42%, #14100c 0%, #0b0908 58%, #050505 100%);
-  animation: steez-ouverture-fond 3.4s ease forwards;
+  animation: steez-ouverture-fond 4.2s ease forwards;
 }
 /* Les braises qui montent dans le ciel sombre */
 .etat-ligne::before {
@@ -300,7 +300,7 @@ body::before {
     radial-gradient(1.4px 1.4px at 88% 60%, rgba(255,120,40,.8), transparent 62%),
     radial-gradient(1.8px 1.8px at 8% 52%, rgba(255,190,80,.85), transparent 62%),
     radial-gradient(1.5px 1.5px at 55% 40%, rgba(255,150,60,.75), transparent 62%);
-  animation: steez-braises 3.4s ease-in-out forwards;
+  animation: steez-braises 4.2s ease-in-out forwards;
 }
 /* Quelques étoiles lointaines, deux couches en décalé */
 .th-grille::before, .th-grille::after {
@@ -313,27 +313,27 @@ body::before {
     radial-gradient(1.4px 1.4px at 10% 40%, rgba(255,255,255,.8), transparent 62%),
     radial-gradient(1.3px 1.3px at 84% 74%, #fff, transparent 62%);
 }
-.th-grille::before { animation: steez-etoiles 3.4s ease-in-out forwards; }
-.th-grille::after { transform: scaleX(-1); animation: steez-etoiles 3.4s ease-in-out .45s backwards; }
+.th-grille::before { animation: steez-etoiles 4.2s ease-in-out forwards; }
+.th-grille::after { transform: scaleX(-1); animation: steez-etoiles 4.2s ease-in-out .45s backwards; }
 /* Le dragon : il entre par la gauche, survole le centre, sort par la droite */
-.plus::before {
+html::before {
   content: ""; position: fixed; left: 50%; top: 44%; z-index: 203; pointer-events: none;
-  width: min(66vw, 360px); aspect-ratio: 320 / 282;
+  width: min(78vw, 430px); aspect-ratio: 320 / 282;
   background: url("dragon-steez.webp") center / contain no-repeat;
-  filter: drop-shadow(0 14px 30px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(224,123,36,.35));
-  animation: steez-dragon-vol 3.4s cubic-bezier(.45, .05, .55, .95) forwards;
+  filter: brightness(1.25) drop-shadow(0 14px 30px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(255,150,50,.75));
+  animation: steez-dragon-vol 4.2s cubic-bezier(.45, .05, .55, .95) forwards;
 }
 /* Le feu qu'il crache : un cône de flammes devant sa gueule */
-.plus::after {
+html::after {
   content: ""; position: fixed; left: 50%; top: 40%; z-index: 204; pointer-events: none;
-  width: min(58vw, 420px); height: min(30vw, 190px);
+  width: min(70vw, 500px); height: min(38vw, 240px);
   background:
     radial-gradient(60% 50% at 18% 50%, rgba(255,255,240,.98) 0%, rgba(255,214,120,.92) 30%,
                     rgba(255,138,42,.78) 55%, rgba(214,60,20,.45) 78%, transparent 100%);
   clip-path: polygon(0 42%, 62% 6%, 100% 22%, 92% 50%, 100% 78%, 62% 94%, 0 58%);
   filter: blur(4px);
   transform-origin: 0 50%;
-  animation: steez-dragon-feu 3.4s ease-in-out forwards;
+  animation: steez-dragon-feu 4.2s ease-in-out forwards;
 }
 /* La lueur chaude qui suit le dragon */
 .etat-ligne::after {
@@ -341,7 +341,7 @@ body::before {
   width: min(110vmin, 620px); height: min(56vmin, 320px); border-radius: 50%;
   background: radial-gradient(50% 50% at 50% 50%, rgba(255,150,50,.34), rgba(214,80,25,.16) 55%, transparent 75%);
   filter: blur(8px);
-  animation: steez-dragon-lueur 3.4s ease-in-out forwards;
+  animation: steez-dragon-lueur 4.2s ease-in-out forwards;
 }
 /* Le logo du Bunker apparaît dans le sillage du dragon */
 body::after {
@@ -351,7 +351,7 @@ body::after {
   text-align: center; font-family: "Cinzel", serif; font-weight: 700;
   font-size: 17px; letter-spacing: .34em; text-indent: .34em; color: #f3e5c0;
   text-shadow: 0 2px 14px rgba(120,40,5,.9);
-  animation: steez-ouverture-logo 3.4s cubic-bezier(.23, 1, .32, 1) forwards;
+  animation: steez-ouverture-logo 4.2s cubic-bezier(.23, 1, .32, 1) forwards;
 }
 @keyframes steez-ouverture-fond {
   0%, 84% { opacity: 1; visibility: visible; }
@@ -430,30 +430,30 @@ body::after {
   from { filter: brightness(1.12) drop-shadow(0 0 3px rgba(201,162,39,.55)); }
   to { filter: brightness(1.3) drop-shadow(0 0 8px rgba(201,162,39,.95)); }
 }
-.entete { animation: steez-descend .5s cubic-bezier(.23, 1, .32, 1) 2.7s backwards; }
-.une-media { animation: steez-entree .6s cubic-bezier(.23, 1, .32, 1) 2.82s backwards; }
-.une-texte > * { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) 2.2.65s backwards; }
-.une-texte > *:nth-child(1) { animation-delay: 2.88s; }
-.une-texte > *:nth-child(2) { animation-delay: 2.925s; }
-.une-texte > *:nth-child(3) { animation-delay: 2.97s; }
-.une-texte > *:nth-child(4) { animation-delay: 3.015s; }
-.section-tete, .presse-bunker, .jour { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) 2.2.65s backwards; }
-.th-titre::after { transform-origin: left; animation: steez-filet .7s cubic-bezier(.23, 1, .32, 1) 2.2.65s backwards; }
-.th-carte { animation: steez-entree .5s cubic-bezier(.23, 1, .32, 1) 2.9s backwards; }
-.th-carte:nth-child(2) { animation-delay: 2.945s; }
-.th-carte:nth-child(3) { animation-delay: 2.99s; }
-.th-carte:nth-child(4) { animation-delay: 3.035s; }
-.th-carte:nth-child(5) { animation-delay: 3.08s; }
-.th-carte:nth-child(6) { animation-delay: 3.125s; }
-.th-carte:nth-child(7) { animation-delay: 3.17s; }
-.th-carte:nth-child(8) { animation-delay: 3.215s; }
+.entete { animation: steez-descend .5s cubic-bezier(.23, 1, .32, 1) 3.5s backwards; }
+.une-media { animation: steez-entree .6s cubic-bezier(.23, 1, .32, 1) 3.62s backwards; }
+.une-texte > * { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) 2.3.45s backwards; }
+.une-texte > *:nth-child(1) { animation-delay: 3.68s; }
+.une-texte > *:nth-child(2) { animation-delay: 3.725s; }
+.une-texte > *:nth-child(3) { animation-delay: 3.77s; }
+.une-texte > *:nth-child(4) { animation-delay: 3.815s; }
+.section-tete, .presse-bunker, .jour { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) 2.3.45s backwards; }
+.th-titre::after { transform-origin: left; animation: steez-filet .7s cubic-bezier(.23, 1, .32, 1) 2.3.45s backwards; }
+.th-carte { animation: steez-entree .5s cubic-bezier(.23, 1, .32, 1) 3.7s backwards; }
+.th-carte:nth-child(2) { animation-delay: 3.745s; }
+.th-carte:nth-child(3) { animation-delay: 3.79s; }
+.th-carte:nth-child(4) { animation-delay: 3.835s; }
+.th-carte:nth-child(5) { animation-delay: 3.88s; }
+.th-carte:nth-child(6) { animation-delay: 3.925s; }
+.th-carte:nth-child(7) { animation-delay: 3.97s; }
+.th-carte:nth-child(8) { animation-delay: 4.015s; }
 .progres-spectre img { animation: steez-dragon 1.8s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
   .th-point-direct, .une::before, .monde-tete::before, main::before, .monde-tete h1,
   .entete, .une-media, .une-texte > *, .section-tete, .presse-bunker, .jour,
   .th-titre::after, .th-carte, .progres-spectre img, .monde-tete h1::after { animation: none; }
-  body::before, body::after, .plus::before, .plus::after,
+  body::before, body::after, html::before, html::after,
   .etat-ligne::before, .etat-ligne::after, .th-grille::before, .th-grille::after { display: none; }
   .th-carte, .th-carte__media img, .th-bouton { transition: none; }
 }
