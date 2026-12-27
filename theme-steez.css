@@ -277,170 +277,88 @@ main::before {
 
 
 
-/* ---------- Ouverture Steez : le dragon ----------
-   Le dragon survole la page de gauche à droite en crachant du feu,
-   le logo du Bunker apparaît dans son sillage, puis tout s'efface.
-   4,2 secondes, sans bloquer le doigt. */
+/* ---------- Ouverture Steez : le brasier ----------
+   Un brasier naît au centre de l'écran, explose sur tout l'écran
+   avec des particules de feu, puis disparaît et laisse le logo.
+   3 secondes, sans bloquer le doigt. */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none;
-  background:
-    radial-gradient(80vmin 60vmin at 50% 46%, rgba(224,123,36,.16), transparent 70%),
-    radial-gradient(120% 90% at 50% 42%, #14100c 0%, #0b0908 58%, #050505 100%);
-  animation: steez-ouverture-fond 4.2s ease forwards;
+  background: radial-gradient(120% 90% at 50% 50%, #14100c 0%, #0b0908 58%, #050505 100%);
+  animation: steez-ouverture-fond 3s ease forwards;
 }
-/* Les braises qui montent dans le ciel sombre */
-.etat-ligne::before {
-  content: ""; position: fixed; inset: 0; z-index: 201; pointer-events: none;
-  background:
-    radial-gradient(5.1px 5.1px at 16% 78%, rgba(255,170,60,.95), transparent 62%),
-    radial-gradient(2.7px 2.7px at 30% 64%, rgba(255,120,40,.9), transparent 62%),
-    radial-gradient(5.8px 5.8px at 48% 84%, rgba(255,190,80,.95), transparent 62%),
-    radial-gradient(2.5px 2.5px at 63% 70%, rgba(255,140,50,.85), transparent 62%),
-    radial-gradient(3px 3px at 78% 88%, rgba(255,170,60,.9), transparent 62%),
-    radial-gradient(1.4px 1.4px at 88% 60%, rgba(255,120,40,.8), transparent 62%),
-    radial-gradient(1.8px 1.8px at 8% 52%, rgba(255,190,80,.85), transparent 62%),
-    radial-gradient(1.5px 1.5px at 55% 40%, rgba(255,150,60,.75), transparent 62%);
-  filter: drop-shadow(0 0 6px rgba(255,150,50,.9));
-  animation: steez-braises 4.2s ease-in-out forwards;
-}
-/* Le dragon : il entre par la gauche, survole le centre, sort par la droite */
+/* Le brasier qui explose depuis le centre */
 html::before {
-  content: ""; position: fixed; left: 50%; top: 44%; z-index: 203; pointer-events: none;
-  width: min(64vw, 380px); aspect-ratio: 320 / 282;
-  background: url("dragon-steez.webp") center / contain no-repeat;
-  filter: brightness(1.25) drop-shadow(0 14px 30px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(255,150,50,.75));
-  animation: steez-dragon-vol 4.2s cubic-bezier(.45, .05, .55, .95) forwards;
+  content: ""; position: fixed; left: 50%; top: 50%; z-index: 203; pointer-events: none;
+  width: 130vmax; height: 130vmax;
+  background: url("brasier-steez.webp") center / contain no-repeat;
+  animation: steez-brasier 3s cubic-bezier(.16, .84, .3, 1) forwards;
 }
-/* Les ailes battent : une seconde image du dragon, ailes baissées,
-   apparaît en alternance rapide avec les ailes levées */
-.pied::after {
-  content: ""; position: fixed; left: 50%; top: 44%; z-index: 204; pointer-events: none;
-  width: min(64vw, 380px); aspect-ratio: 320 / 282;
-  background: url("dragon-steez-bas.webp") center / contain no-repeat;
-  filter: brightness(1.25) drop-shadow(0 14px 30px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(255,150,50,.75));
-  animation: steez-dragon-vol 4.2s cubic-bezier(.45, .05, .55, .95) forwards,
-             steez-battement .72s ease-in-out infinite;
+@keyframes steez-brasier {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.06) rotate(-6deg); filter: brightness(2.2); }
+  10% { opacity: 1; }
+  34% { opacity: 1; transform: translate(-50%, -50%) scale(.62) rotate(2deg); filter: brightness(1.45); }
+  58% { opacity: .96; transform: translate(-50%, -50%) scale(1.08) rotate(5deg); filter: brightness(1.12); }
+  82% { opacity: .45; transform: translate(-50%, -54%) scale(1.34) rotate(7deg); filter: brightness(.85); }
+  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -58%) scale(1.52) rotate(8deg); filter: brightness(.7); }
 }
-@keyframes steez-battement {
-  0%, 42% { opacity: 0; }
-  52%, 92% { opacity: 1; }
-  100% { opacity: 0; }
-}
-/* Le feu qu'il crache : un vrai jet de flammes en image, qui danse */
-html::after {
-  content: ""; position: fixed; left: 50%; top: 40%; z-index: 204; pointer-events: none;
-  width: min(56vw, 430px); aspect-ratio: 720 / 297;
-  background: url("feu-steez.webp") left center / contain no-repeat;
-  filter: drop-shadow(0 0 18px rgba(255,120,30,.55));
-  transform-origin: 0 50%;
-  animation: steez-dragon-feu 4.2s ease-in-out forwards;
-}
-/* Particules de feu : elles jaillissent, s'envolent puis retombent */
-.pied::before, .th-grille::before, .th-grille::after {
-  content: ""; position: fixed; left: 50%; top: 42%; z-index: 206; pointer-events: none;
-  width: min(60vw, 460px); height: min(34vw, 260px);
-  background:
-    radial-gradient(4px 4px at 12% 52%, #fff3c4, rgba(255,170,60,.9) 55%, transparent 72%),
-    radial-gradient(3px 3px at 24% 40%, #ffd98a, rgba(255,140,40,.9) 55%, transparent 72%),
-    radial-gradient(5px 5px at 36% 58%, #ffe9b0, rgba(255,150,50,.92) 55%, transparent 72%),
-    radial-gradient(3px 3px at 48% 34%, #ffc46b, rgba(255,120,35,.9) 55%, transparent 72%),
-    radial-gradient(4px 4px at 60% 50%, #fff3c4, rgba(255,160,55,.9) 55%, transparent 72%),
-    radial-gradient(3px 3px at 72% 38%, #ffd98a, rgba(255,130,40,.88) 55%, transparent 72%),
-    radial-gradient(4px 4px at 84% 56%, #ffe9b0, rgba(255,140,45,.9) 55%, transparent 72%),
-    radial-gradient(2.5px 2.5px at 92% 44%, #ffc46b, rgba(255,115,30,.85) 55%, transparent 72%),
-    radial-gradient(3px 3px at 30% 68%, #ffd98a, rgba(255,135,40,.88) 55%, transparent 72%),
-    radial-gradient(2.5px 2.5px at 66% 70%, #fff3c4, rgba(255,150,50,.85) 55%, transparent 72%);
-  filter: drop-shadow(0 0 7px rgba(255,150,50,.95));
-}
-.pied::before { animation: steez-particules 4.2s ease-in-out forwards; }
-.th-grille::before { animation: steez-particules 4.2s ease-in-out .28s backwards; }
-.th-grille::after { animation: steez-particules 4.2s ease-in-out .55s backwards; }
-@keyframes steez-particules {
-  0%, 26% { opacity: 0; transform: translate(calc(-6% - 40vw), -46%) scale(.7); }
-  38% { opacity: 1; transform: translate(calc(-6% - 14vw), -72%) scale(1); }
-  50% { transform: translate(calc(-6% + 2vw), -88%) scale(1.06); }
-  62% { opacity: .95; transform: translate(calc(-6% + 16vw), -70%) scale(1.02); }
-  74% { transform: translate(calc(-6% + 30vw), -38%) scale(.96); }
-  86% { opacity: .5; transform: translate(calc(-6% + 44vw), -6%) scale(.9); }
-  96%, 100% { opacity: 0; visibility: hidden; transform: translate(calc(-6% + 54vw), 18%) scale(.84); }
-}
-/* La lueur chaude qui suit le dragon */
+/* L'éclair de l'explosion */
 .etat-ligne::after {
-  content: ""; position: fixed; left: 50%; top: 46%; z-index: 202; pointer-events: none;
-  width: min(84vmin, 470px); height: min(44vmin, 250px); border-radius: 50%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(255,150,50,.20), rgba(214,80,25,.09) 55%, transparent 75%);
-  filter: blur(8px);
-  animation: steez-dragon-lueur 4.2s ease-in-out forwards;
+  content: ""; position: fixed; inset: 0; z-index: 204; pointer-events: none;
+  background: radial-gradient(70vmin 70vmin at 50% 50%, rgba(255,244,214,.95), rgba(255,170,70,.55) 42%, transparent 72%);
+  animation: steez-eclair 3s ease-out forwards;
 }
-/* Le logo du Bunker apparaît dans le sillage du dragon */
+@keyframes steez-eclair {
+  0%, 6% { opacity: 0; transform: scale(.4); }
+  16% { opacity: 1; transform: scale(1); }
+  42%, 100% { opacity: 0; visibility: hidden; transform: scale(1.5); }
+}
+/* Les particules de feu : projetées vers l'extérieur, puis elles retombent */
+.pied::before, .th-grille::before, .th-grille::after, .etat-ligne::before {
+  content: ""; position: fixed; left: 50%; top: 50%; z-index: 205; pointer-events: none;
+  width: 90vmin; height: 90vmin;
+  background:
+    radial-gradient(5px 5px at 50% 50%, #fff6d8, rgba(255,170,60,.95) 55%, transparent 72%),
+    radial-gradient(4px 4px at 38% 44%, #ffe9b0, rgba(255,150,50,.92) 55%, transparent 72%),
+    radial-gradient(3px 3px at 62% 42%, #ffd98a, rgba(255,140,40,.9) 55%, transparent 72%),
+    radial-gradient(4.5px 4.5px at 44% 62%, #fff3c4, rgba(255,160,55,.92) 55%, transparent 72%),
+    radial-gradient(3px 3px at 58% 60%, #ffc46b, rgba(255,125,35,.9) 55%, transparent 72%),
+    radial-gradient(3.5px 3.5px at 30% 54%, #ffe9b0, rgba(255,145,45,.9) 55%, transparent 72%),
+    radial-gradient(3px 3px at 70% 52%, #ffd98a, rgba(255,135,40,.88) 55%, transparent 72%),
+    radial-gradient(2.5px 2.5px at 48% 30%, #fff6d8, rgba(255,165,60,.88) 55%, transparent 72%),
+    radial-gradient(2.5px 2.5px at 54% 72%, #ffc46b, rgba(255,120,35,.85) 55%, transparent 72%),
+    radial-gradient(3px 3px at 36% 34%, #ffe9b0, rgba(255,150,50,.88) 55%, transparent 72%),
+    radial-gradient(2.5px 2.5px at 66% 68%, #fff3c4, rgba(255,140,45,.85) 55%, transparent 72%),
+    radial-gradient(2px 2px at 42% 50%, #ffd98a, rgba(255,130,40,.82) 55%, transparent 72%);
+  filter: drop-shadow(0 0 8px rgba(255,150,50,.95));
+}
+.pied::before { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) forwards; }
+.th-grille::before { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) .18s backwards; }
+.th-grille::after { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) .36s backwards; }
+.etat-ligne::before { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) .54s backwards; }
+@keyframes steez-particules {
+  0%, 8% { opacity: 0; transform: translate(-50%, -50%) scale(.18) rotate(0deg); }
+  22% { opacity: 1; }
+  48% { opacity: .95; transform: translate(-50%, -58%) scale(1.25) rotate(14deg); }
+  74% { opacity: .6; transform: translate(-50%, -40%) scale(1.75) rotate(24deg); }
+  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -22%) scale(2.1) rotate(32deg); }
+}
+/* Le logo, révélé par l'explosion */
 body::after {
-  content: "BUNKER NEWS"; position: fixed; left: 50%; top: 58%; z-index: 205;
-  width: min(72vw, 250px); padding-top: 126px; pointer-events: none;
-  background: url("logo-bunker.webp") center top / 112px auto no-repeat;
-  text-align: center; font-family: "Cinzel", serif; font-weight: 700;
-  font-size: 17px; letter-spacing: .34em; text-indent: .34em; color: #f3e5c0;
-  text-shadow: 0 2px 14px rgba(120,40,5,.9);
-  animation: steez-ouverture-logo 4.2s cubic-bezier(.23, 1, .32, 1) forwards;
+  content: "BUNKER NEWS"; position: fixed; left: 50%; top: 50%; z-index: 206; pointer-events: none;
+  padding-top: min(34vw, 170px); width: min(52vw, 260px); text-align: center;
+  background: url("logo-bunker.webp") top center / min(34vw, 170px) auto no-repeat;
+  font: 700 clamp(20px, 6vw, 34px)/1.1 Cinzel, Georgia, serif; letter-spacing: .34em; text-indent: .34em;
+  color: #e8cf8a; text-shadow: 0 0 24px rgba(255,160,60,.65), 0 2px 10px rgba(0,0,0,.8);
+  animation: steez-ouverture-logo 3s cubic-bezier(.23, 1, .32, 1) forwards;
 }
 @keyframes steez-ouverture-fond {
-  0%, 84% { opacity: 1; visibility: visible; }
+  0%, 72% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; }
-}
-@keyframes steez-braises {
-  0% { opacity: 0; transform: translateY(26px); }
-  20% { opacity: 1; }
-  70% { opacity: .9; }
-  100% { opacity: 0; visibility: hidden; transform: translateY(-46px); }
-}
-@keyframes steez-etoiles {
-  0% { opacity: 0; }
-  14% { opacity: .9; }
-  32% { opacity: .4; }
-  52% { opacity: .95; }
-  72% { opacity: .5; }
-  86% { opacity: .8; }
-  100% { opacity: 0; visibility: hidden; }
-}
-@keyframes steez-dragon-vol {
-  0% { opacity: 0; transform: translate(calc(-50% - 88vw), -52%) rotate(-6deg) scale(.92, .94); }
-  8% { opacity: 1; }
-  15% { transform: translate(calc(-50% - 62vw), -63%) rotate(4deg) scale(1, 1.06); }
-  23% { transform: translate(calc(-50% - 42vw), -54%) rotate(-4deg) scale(1.02, .94); }
-  31% { transform: translate(calc(-50% - 26vw), -62%) rotate(3deg) scale(1.03, 1.06); }
-  39% { transform: translate(calc(-50% - 12vw), -55%) rotate(-3deg) scale(1.05, .95); }
-  47% { transform: translate(calc(-50% + 1vw), -62%) rotate(3deg) scale(1.05, 1.06); }
-  55% { transform: translate(calc(-50% + 13vw), -55%) rotate(-3deg) scale(1.04, .95); }
-  63% { transform: translate(calc(-50% + 25vw), -61%) rotate(2deg) scale(1.02, 1.05); }
-  71% { transform: translate(calc(-50% + 37vw), -56%) rotate(-2deg) scale(1, .96); }
-  79% { transform: translate(calc(-50% + 50vw), -60%) rotate(2deg) scale(.98, 1.04); }
-  87% { opacity: 1; transform: translate(calc(-50% + 64vw), -55%) rotate(-1deg) scale(.96, .97); }
-  100% { opacity: 0; visibility: hidden; transform: translate(calc(-50% + 94vw), -60%) rotate(-3deg) scale(.94, .96); }
-}
-@keyframes steez-dragon-feu {
-  0%, 24% { opacity: 0; transform: translate(calc(4% - 54vw), -50%) scaleX(.2) scaleY(.55) skewY(0deg); }
-  32% { opacity: .92; transform: translate(calc(4% - 26vw), -56%) scaleX(.82) scaleY(.92) skewY(-4deg); }
-  38% { opacity: 1; transform: translate(calc(4% - 12vw), -58%) scaleX(1.02) scaleY(1.06) skewY(4deg); }
-  43% { transform: translate(calc(4% - 4vw), -55%) scaleX(.9) scaleY(.9) skewY(-5deg); }
-  48% { transform: translate(calc(4% + 4vw), -59%) scaleX(1.1) scaleY(1.1) skewY(4deg); }
-  53% { opacity: 1; transform: translate(calc(4% + 12vw), -54%) scaleX(.94) scaleY(.88) skewY(-4deg); }
-  58% { transform: translate(calc(4% + 20vw), -58%) scaleX(1.08) scaleY(1.08) skewY(5deg); }
-  63% { transform: translate(calc(4% + 28vw), -55%) scaleX(.92) scaleY(.92) skewY(-4deg); }
-  68% { transform: translate(calc(4% + 36vw), -58%) scaleX(1.04) scaleY(1.04) skewY(4deg); }
-  74% { opacity: .94; transform: translate(calc(4% + 46vw), -56%) scaleX(.96) scaleY(.94) skewY(-1deg); }
-  82% { opacity: .55; transform: translate(calc(4% + 60vw), -55%) scaleX(.7) scaleY(.72) skewY(1deg); }
-  90%, 100% { opacity: 0; visibility: hidden; transform: translate(calc(4% + 78vw), -54%) scaleX(.34) scaleY(.5) skewY(0deg); }
-}
-@keyframes steez-dragon-lueur {
-  0% { opacity: 0; transform: translate(calc(-50% - 70vw), -50%); }
-  30% { opacity: 1; }
-  54% { transform: translate(calc(-50% + 8vw), -50%); }
-  78% { opacity: .9; transform: translate(calc(-50% + 48vw), -50%); }
-  100% { opacity: 0; visibility: hidden; transform: translate(calc(-50% + 84vw), -50%); }
 }
 @keyframes steez-ouverture-logo {
-  0%, 46% { opacity: 0; transform: translate(-50%, -38%) scale(.92); }
-  64% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  86% { opacity: 1; }
+  0%, 52% { opacity: 0; transform: translate(-50%, -42%) scale(.92); }
+  68% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  88% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; transform: translate(-50%, -56%) scale(1.02); }
 }
 
@@ -470,23 +388,23 @@ body::after {
   from { filter: brightness(1.12) drop-shadow(0 0 3px rgba(201,162,39,.55)); }
   to { filter: brightness(1.3) drop-shadow(0 0 8px rgba(201,162,39,.95)); }
 }
-.entete { animation: steez-descend .5s cubic-bezier(.23, 1, .32, 1) 3.5s backwards; }
-.une-media { animation: steez-entree .6s cubic-bezier(.23, 1, .32, 1) 3.62s backwards; }
-.une-texte > * { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) 2.3.45s backwards; }
-.une-texte > *:nth-child(1) { animation-delay: 3.68s; }
-.une-texte > *:nth-child(2) { animation-delay: 3.725s; }
-.une-texte > *:nth-child(3) { animation-delay: 3.77s; }
-.une-texte > *:nth-child(4) { animation-delay: 3.815s; }
-.section-tete, .presse-bunker, .jour { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) 2.3.45s backwards; }
-.th-titre::after { transform-origin: left; animation: steez-filet .7s cubic-bezier(.23, 1, .32, 1) 2.3.45s backwards; }
-.th-carte { animation: steez-entree .5s cubic-bezier(.23, 1, .32, 1) 3.7s backwards; }
-.th-carte:nth-child(2) { animation-delay: 3.745s; }
-.th-carte:nth-child(3) { animation-delay: 3.79s; }
-.th-carte:nth-child(4) { animation-delay: 3.835s; }
-.th-carte:nth-child(5) { animation-delay: 3.88s; }
-.th-carte:nth-child(6) { animation-delay: 3.925s; }
-.th-carte:nth-child(7) { animation-delay: 3.97s; }
-.th-carte:nth-child(8) { animation-delay: 4.015s; }
+.entete { animation: steez-descend .5s cubic-bezier(.23, 1, .32, 1) 2.3s backwards; }
+.une-media { animation: steez-entree .6s cubic-bezier(.23, 1, .32, 1) 2.42s backwards; }
+.une-texte > * { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) 2.48s backwards; }
+.une-texte > *:nth-child(1) { animation-delay: 2.48s; }
+.une-texte > *:nth-child(2) { animation-delay: 2.525s; }
+.une-texte > *:nth-child(3) { animation-delay: 2.57s; }
+.une-texte > *:nth-child(4) { animation-delay: 2.615s; }
+.section-tete, .presse-bunker, .jour { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) 2.48s backwards; }
+.th-titre::after { transform-origin: left; animation: steez-filet .7s cubic-bezier(.23, 1, .32, 1) 2.48s backwards; }
+.th-carte { animation: steez-entree .5s cubic-bezier(.23, 1, .32, 1) 2.5s backwards; }
+.th-carte:nth-child(2) { animation-delay: 2.545s; }
+.th-carte:nth-child(3) { animation-delay: 2.59s; }
+.th-carte:nth-child(4) { animation-delay: 2.635s; }
+.th-carte:nth-child(5) { animation-delay: 2.68s; }
+.th-carte:nth-child(6) { animation-delay: 2.725s; }
+.th-carte:nth-child(7) { animation-delay: 2.77s; }
+.th-carte:nth-child(8) { animation-delay: 2.815s; }
 .progres-spectre img { animation: steez-dragon 1.8s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {

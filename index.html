@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="appli.webmanifest">
 <link rel="preconnect" href="https://formation-news--bunkerwebb.netlify.app" crossorigin>
-<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=37">
+<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=38">
 <script>
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
@@ -26,7 +26,7 @@
     } catch (e) {}
     if (themes.indexOf(t) < 0) t = "steez"; /* branche de Steez : son thème par défaut */
     if (mode !== "clair" && mode !== "sombre") mode = t === "atchoum" ? "clair" : "sombre";
-    document.getElementById("theme-css").href = "theme-" + t + ".css?v=37";
+    document.getElementById("theme-css").href = "theme-" + t + ".css?v=38";
     document.documentElement.dataset.appTheme = t;
     document.documentElement.dataset.theme = mode === "clair" ? "light" : "dark";
   })();
@@ -589,7 +589,7 @@
   /* ---------- Thèmes ---------- */
   var enAttente = null; /* feuille de style en cours de chargement */
   function appliquerTheme(t) {
-    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=37";
+    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=38";
     root.dataset.appTheme = t;
     /* le mode jour/nuit choisi reste le même quand on change de thème */
     if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
@@ -1189,6 +1189,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 38,
+   "qui": "Steez",
+   "date": "27/12/2026",
+   "quoi": "Ouverture brasier : explosion de flammes depuis le centre, particules, puis le logo."
+  },
+  {
    "lot": 37,
    "qui": "Steez",
    "date": "27/12/2026",
@@ -1241,12 +1247,6 @@
    "qui": "Steez",
    "date": "27/12/2026",
    "quoi": "Ouverture du thème Steez : le dragon survole la page en crachant du feu, à la place de la porte des étoiles."
-  },
-  {
-   "lot": 28,
-   "qui": "Steez",
-   "date": "27/12/2026",
-   "quoi": "Ouverture porte des étoiles gardée telle quelle, accélérée un tout petit peu."
   }
  ]
 }
