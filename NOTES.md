@@ -21,3 +21,4 @@
 - 27/12 : fait (lot 30) : thème Steez par défaut sur sa branche, ouverture dragon visible dès l'arrivée.
 - 27/12 : fait (lot 31) : dragon d'ouverture au premier plan, plus grand et lumineux, 4,2 s.
 - 27/12 : fait (lot 32) : ouverture dragon plus réaliste, flammes en mouvement.
+- 27/12 : fait (lot 33) : vol du dragon plus ondulant, feu fondu, braises visibles.

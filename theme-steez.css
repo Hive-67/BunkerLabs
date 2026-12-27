@@ -241,10 +241,10 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
 main::before {
   content: ""; position: absolute; left: 0; right: 0; top: -30px; height: 460px; z-index: -1; pointer-events: none;
   background-image:
-    radial-gradient(2px 2px at 18% 12%, rgba(236,229,211,.75), transparent 70%),
-    radial-gradient(1.6px 1.6px at 42% 34%, rgba(236,229,211,.55), transparent 70%),
-    radial-gradient(2.2px 2.2px at 68% 8%, rgba(236,229,211,.65), transparent 70%),
-    radial-gradient(1.5px 1.5px at 86% 42%, rgba(236,229,211,.5), transparent 70%),
+    radial-gradient(3.4px 3.4px at 18% 12%, rgba(236,229,211,.75), transparent 70%),
+    radial-gradient(2.7px 2.7px at 42% 34%, rgba(236,229,211,.55), transparent 70%),
+    radial-gradient(3.7px 3.7px at 68% 8%, rgba(236,229,211,.65), transparent 70%),
+    radial-gradient(2.5px 2.5px at 86% 42%, rgba(236,229,211,.5), transparent 70%),
     linear-gradient(rgba(201,162,39,.14) 1px, transparent 1px),
     linear-gradient(90deg, rgba(201,162,39,.1) 1px, transparent 1px);
   background-size: 340px 340px, 280px 280px, 420px 420px, 300px 300px, 92px 46px, 92px 46px;
@@ -292,14 +292,15 @@ body::before {
 .etat-ligne::before {
   content: ""; position: fixed; inset: 0; z-index: 201; pointer-events: none;
   background:
-    radial-gradient(3px 3px at 16% 78%, rgba(255,170,60,.95), transparent 62%),
-    radial-gradient(1.6px 1.6px at 30% 64%, rgba(255,120,40,.9), transparent 62%),
-    radial-gradient(3.4px 3.4px at 48% 84%, rgba(255,190,80,.95), transparent 62%),
-    radial-gradient(1.5px 1.5px at 63% 70%, rgba(255,140,50,.85), transparent 62%),
+    radial-gradient(5.1px 5.1px at 16% 78%, rgba(255,170,60,.95), transparent 62%),
+    radial-gradient(2.7px 2.7px at 30% 64%, rgba(255,120,40,.9), transparent 62%),
+    radial-gradient(5.8px 5.8px at 48% 84%, rgba(255,190,80,.95), transparent 62%),
+    radial-gradient(2.5px 2.5px at 63% 70%, rgba(255,140,50,.85), transparent 62%),
     radial-gradient(3px 3px at 78% 88%, rgba(255,170,60,.9), transparent 62%),
     radial-gradient(1.4px 1.4px at 88% 60%, rgba(255,120,40,.8), transparent 62%),
     radial-gradient(1.8px 1.8px at 8% 52%, rgba(255,190,80,.85), transparent 62%),
     radial-gradient(1.5px 1.5px at 55% 40%, rgba(255,150,60,.75), transparent 62%);
+  filter: drop-shadow(0 0 6px rgba(255,150,50,.9));
   animation: steez-braises 4.2s ease-in-out forwards;
 }
 /* Quelques étoiles lointaines, deux couches en décalé */
@@ -335,9 +336,9 @@ html::after {
     radial-gradient(24% 30% at 66% 58%, rgba(255,120,40,.8), rgba(200,55,18,.36) 64%, transparent 86%),
     radial-gradient(20% 20% at 82% 50%, rgba(255,105,35,.72), rgba(180,45,15,.28) 66%, transparent 88%),
     radial-gradient(14% 14% at 94% 44%, rgba(255,95,30,.6), transparent 80%);
-  -webkit-mask: radial-gradient(72% 62% at 42% 50%, #000 34%, rgba(0,0,0,.72) 62%, transparent 88%);
-  mask: radial-gradient(72% 62% at 42% 50%, #000 34%, rgba(0,0,0,.72) 62%, transparent 88%);
-  filter: blur(6px) saturate(1.15);
+  -webkit-mask: radial-gradient(78% 66% at 48% 50%, #000 26%, rgba(0,0,0,.66) 58%, transparent 90%);
+  mask: radial-gradient(78% 66% at 48% 50%, #000 26%, rgba(0,0,0,.66) 58%, transparent 90%);
+  filter: blur(7px) saturate(1.2);
   transform-origin: 6% 50%;
   animation: steez-dragon-feu 4.2s ease-in-out forwards;
 }
@@ -349,8 +350,8 @@ html::after {
     radial-gradient(42% 46% at 20% 50%, rgba(255,255,255,.98), rgba(255,236,180,.88) 52%, transparent 76%),
     radial-gradient(34% 36% at 48% 44%, rgba(255,214,130,.9), rgba(255,160,60,.45) 62%, transparent 82%),
     radial-gradient(26% 28% at 72% 56%, rgba(255,180,90,.78), transparent 80%);
-  -webkit-mask: radial-gradient(70% 64% at 40% 50%, #000 30%, transparent 86%);
-  mask: radial-gradient(70% 64% at 40% 50%, #000 30%, transparent 86%);
+  -webkit-mask: radial-gradient(76% 68% at 46% 50%, #000 22%, transparent 88%);
+  mask: radial-gradient(76% 68% at 46% 50%, #000 22%, transparent 88%);
   filter: blur(4px);
   transform-origin: 8% 50%;
   animation: steez-dragon-feu 4.2s ease-in-out forwards;
@@ -393,27 +394,30 @@ body::after {
   100% { opacity: 0; visibility: hidden; }
 }
 @keyframes steez-dragon-vol {
-  0% { opacity: 0; transform: translate(calc(-50% - 88vw), -56%) rotate(-5deg) scale(.92, .96); }
+  0% { opacity: 0; transform: translate(calc(-50% - 88vw), -52%) rotate(-6deg) scale(.92, .94); }
   8% { opacity: 1; }
-  18% { transform: translate(calc(-50% - 52vw), -68%) rotate(3deg) scale(1, 1.03); }
-  30% { transform: translate(calc(-50% - 28vw), -54%) rotate(-3deg) scale(1.02, .97); }
-  42% { transform: translate(calc(-50% - 10vw), -66%) rotate(2deg) scale(1.04, 1.03); }
-  54% { transform: translate(calc(-50% + 6vw), -53%) rotate(-2deg) scale(1.05, .97); }
-  66% { transform: translate(calc(-50% + 22vw), -65%) rotate(2deg) scale(1.03, 1.02); }
-  78% { transform: translate(calc(-50% + 42vw), -55%) rotate(-2deg) scale(1, .98); }
-  90% { opacity: 1; transform: translate(calc(-50% + 68vw), -63%) rotate(1deg) scale(.97, 1.01); }
-  100% { opacity: 0; visibility: hidden; transform: translate(calc(-50% + 94vw), -57%) rotate(-3deg) scale(.94, .97); }
+  15% { transform: translate(calc(-50% - 62vw), -70%) rotate(4deg) scale(1, 1.06); }
+  23% { transform: translate(calc(-50% - 42vw), -50%) rotate(-4deg) scale(1.02, .94); }
+  31% { transform: translate(calc(-50% - 26vw), -69%) rotate(3deg) scale(1.03, 1.06); }
+  39% { transform: translate(calc(-50% - 12vw), -51%) rotate(-3deg) scale(1.05, .95); }
+  47% { transform: translate(calc(-50% + 1vw), -68%) rotate(3deg) scale(1.05, 1.06); }
+  55% { transform: translate(calc(-50% + 13vw), -52%) rotate(-3deg) scale(1.04, .95); }
+  63% { transform: translate(calc(-50% + 25vw), -67%) rotate(2deg) scale(1.02, 1.05); }
+  71% { transform: translate(calc(-50% + 37vw), -53%) rotate(-2deg) scale(1, .96); }
+  79% { transform: translate(calc(-50% + 50vw), -66%) rotate(2deg) scale(.98, 1.04); }
+  87% { opacity: 1; transform: translate(calc(-50% + 64vw), -55%) rotate(-1deg) scale(.96, .97); }
+  100% { opacity: 0; visibility: hidden; transform: translate(calc(-50% + 94vw), -60%) rotate(-3deg) scale(.94, .96); }
 }
 @keyframes steez-dragon-feu {
   0%, 24% { opacity: 0; transform: translate(calc(-8% - 54vw), -50%) scaleX(.2) scaleY(.55) skewY(0deg); }
-  32% { opacity: .92; transform: translate(calc(-8% - 26vw), -56%) scaleX(.82) scaleY(.92) skewY(-2deg); }
-  38% { opacity: 1; transform: translate(calc(-8% - 12vw), -58%) scaleX(1.02) scaleY(1.06) skewY(2deg); }
-  43% { transform: translate(calc(-8% - 4vw), -55%) scaleX(.9) scaleY(.9) skewY(-3deg); }
-  48% { transform: translate(calc(-8% + 4vw), -59%) scaleX(1.1) scaleY(1.1) skewY(2deg); }
-  53% { opacity: 1; transform: translate(calc(-8% + 12vw), -54%) scaleX(.94) scaleY(.88) skewY(-2deg); }
-  58% { transform: translate(calc(-8% + 20vw), -58%) scaleX(1.08) scaleY(1.08) skewY(3deg); }
-  63% { transform: translate(calc(-8% + 28vw), -55%) scaleX(.92) scaleY(.92) skewY(-2deg); }
-  68% { transform: translate(calc(-8% + 36vw), -58%) scaleX(1.04) scaleY(1.04) skewY(2deg); }
+  32% { opacity: .92; transform: translate(calc(-8% - 26vw), -56%) scaleX(.82) scaleY(.92) skewY(-4deg); }
+  38% { opacity: 1; transform: translate(calc(-8% - 12vw), -58%) scaleX(1.02) scaleY(1.06) skewY(4deg); }
+  43% { transform: translate(calc(-8% - 4vw), -55%) scaleX(.9) scaleY(.9) skewY(-5deg); }
+  48% { transform: translate(calc(-8% + 4vw), -59%) scaleX(1.1) scaleY(1.1) skewY(4deg); }
+  53% { opacity: 1; transform: translate(calc(-8% + 12vw), -54%) scaleX(.94) scaleY(.88) skewY(-4deg); }
+  58% { transform: translate(calc(-8% + 20vw), -58%) scaleX(1.08) scaleY(1.08) skewY(5deg); }
+  63% { transform: translate(calc(-8% + 28vw), -55%) scaleX(.92) scaleY(.92) skewY(-4deg); }
+  68% { transform: translate(calc(-8% + 36vw), -58%) scaleX(1.04) scaleY(1.04) skewY(4deg); }
   74% { opacity: .94; transform: translate(calc(-8% + 46vw), -56%) scaleX(.96) scaleY(.94) skewY(-1deg); }
   82% { opacity: .55; transform: translate(calc(-8% + 60vw), -55%) scaleX(.7) scaleY(.72) skewY(1deg); }
   90%, 100% { opacity: 0; visibility: hidden; transform: translate(calc(-8% + 78vw), -54%) scaleX(.34) scaleY(.5) skewY(0deg); }
