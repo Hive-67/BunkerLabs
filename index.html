@@ -14,7 +14,7 @@
 <script>
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
-    var themes = ["qamar", "kiddy", "atchoum", "hive"];
+    var themes = ["qamar", "kiddy", "atchoum", "hive", "steez"];
     var t = null, mode = null;
     try {
       t = localStorage.getItem("bunker-news-theme");
@@ -367,6 +367,7 @@
           <button type="button" data-theme-choix="kiddy" title="Bungie News, le design de Kiddy">Kiddy</button>
           <button type="button" data-theme-choix="atchoum" title="Bunker News, le design d’Atchoum">Atchoum</button>
           <button type="button" data-theme-choix="hive" title="Rouge et noir, le design de Hive">Hive</button>
+          <button type="button" data-theme-choix="steez" title="Game of Thrones, le design de Steez">Steez</button>
         </div>
       </div>
       <button type="button" class="mode" id="mode-clair" aria-label="Passer en mode clair" title="Mode clair / sombre" aria-pressed="false"><svg class="icone-soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg><svg class="icone-lune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.8A8.6 8.6 0 1 1 9.2 3.8a7 7 0 0 0 11 11Z"/></svg></button>
@@ -441,7 +442,7 @@
 
   <footer class="pied th-etiquette">
     <p>Jeux : Bungie, Steam et Jeuxvideo.com, via le relais de la formation. Bunker : les articles écrits pour nous. Monde, France, Tech, Sciences, Culture et Sport : Les News de Rasputine (fichier monde.json), des synthèses avec le lien de chaque source ; l’avis n’engage que lui.</p>
-    <p>Thèmes : Qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News), Hive (rouge et noir). Résumés complets Bungie écrits chaque matin à 6 h, lisibles dans l’appli. Aucune clé dans ce code.</p>
+    <p>Thèmes : Qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News), Hive (rouge et noir), Steez (Game of Thrones). Résumés complets Bungie écrits chaque matin à 6 h, lisibles dans l’appli. Aucune clé dans ce code.</p>
   </footer>
 </main>
 
@@ -1141,8 +1142,14 @@
 <script type="application/json" id="bl-lots">
 {
  "version": "v1.0",
- "branche": "hive-resume-bungie",
+ "branche": "steez-bunker-news",
  "lots": [
+  {
+   "lot": 16,
+   "qui": "Steez",
+   "date": "27/12/2026",
+   "quoi": "Nouveau thème Steez, dans une esthétique Game of Thrones : pierre sombre, parchemin, or ancien et rouge sang. Il a aussi son mode jour."
+  },
   {
    "lot": 15,
    "qui": "Hive",
@@ -1196,12 +1203,6 @@
    "qui": "Hive",
    "date": "21/12/2026",
    "quoi": "Bouton Thème à côté du jour/nuit : les trois prénoms sortent au toucher pour choisir le thème."
-  },
-  {
-   "lot": 6,
-   "qui": "Hive",
-   "date": "21/12/2026",
-   "quoi": "Image officielle DokeV de Pearl Abyss sur l'article Presse Bunker, carte et panneau."
   }
  ]
 }

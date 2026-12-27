@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Thème « Steez » : esthétique Game of Thrones
+   Pierre sombre et fer noir, parchemin, or ancien, rouge sang et glace.
+   Titres gravés en Cinzel, texte en Spectral, coins presque droits,
+   bordures dorées et un bouclier couronné dessiné en CSS, sans image.
+   Mêmes variables et mêmes classes que les autres thèmes.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Spectral:ital,wght@0,400;0,600;0,700;1,400&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Couleurs : la nuit, la pierre, l'or ---------- */
+  --couleur-fond: #0d0f12;
+  --couleur-fond-2: #12151a;
+  --couleur-surface: #171b21;
+  --couleur-surface-2: #20262f;
+  --couleur-texte: #ece5d3;
+  --couleur-texte-doux: #c9bfa8;
+  --couleur-texte-discret: #9d937c;
+  --couleur-bordure: rgba(201,162,39,.16);
+  --couleur-bordure-forte: #4d4632;
+  --couleur-accent: #c9a227;
+  --couleur-accent-2: #7fb3c8;
+  --couleur-accent-texte: #dcbc55;
+  --couleur-sur-accent: #171207;
+  --couleur-alerte: #8e1f1f;
+  --couleur-sur-alerte: #f3e9d2;
+  --couleur-inverse-fond: #ece5d3;
+  --couleur-inverse-texte: #14161a;
+
+  /* Catégories : or, glace, sang, mousse, brume */
+  --couleur-cat-1: #c9a227;
+  --couleur-cat-2: #7fb3c8;
+  --couleur-cat-3: #a63a2e;
+  --couleur-cat-4: #7d8c5c;
+  --couleur-cat-5: #9a8fb5;
+  --hachures: radial-gradient(90% 90% at 80% 10%, rgba(201,162,39,.22), transparent 60%);
+  --degrade-cat-1: var(--hachures), linear-gradient(150deg, #4d3d10, #14100a);
+  --degrade-cat-2: var(--hachures), linear-gradient(150deg, #274b5c, #0c1418);
+  --degrade-cat-3: var(--hachures), linear-gradient(150deg, #5c1d16, #170b09);
+  --degrade-cat-4: var(--hachures), linear-gradient(150deg, #3d4a2a, #10130c);
+  --degrade-cat-5: var(--hachures), linear-gradient(150deg, #413a5c, #12101c);
+  --degrade-accent: linear-gradient(100deg, #a8841c, #dcbc55 55%, #a8841c);
+  --voile-image: linear-gradient(0deg, rgba(10,11,14,.85), transparent 60%);
+  --fond-entete: rgba(13,15,18,.9);
+  --texture-fond:
+    radial-gradient(760px 430px at 85% -5%, rgba(127,179,200,.14), transparent 65%),
+    radial-gradient(640px 520px at -10% 28%, rgba(142,31,31,.12), transparent 65%),
+    radial-gradient(560px 420px at 110% 82%, rgba(201,162,39,.1), transparent 65%);
+  --taille-texture: 100% 100%;
+
+  /* ---------- Polices : gravé pour les titres, parchemin pour le texte ---------- */
+  --police-titre: "Cinzel", "Spectral", Georgia, serif;
+  --police-texte: "Spectral", Georgia, serif;
+  --police-etiquette: "Cinzel", "Spectral", Georgia, serif;
+  --graisse-titre: 700;
+  --graisse-texte: 400;
+  --casse-titre: uppercase;
+  --interlettre-titre: .035em;
+  --interlettre-etiquette: .14em;
+  --casse-etiquette: uppercase;
+  --taille-texte: 17px;
+  --taille-etiquette: 11.5px;
+  --taille-titre-une: clamp(38px, 7.5vw, 88px);
+  --taille-titre-section: clamp(26px, 4.6vw, 40px);
+  --taille-titre-carte: 20px;
+  --interligne-titre: 1.14;
+  --interligne-texte: 1.58;
+
+  /* ---------- Rayons et formes : presque droits, comme taillés ---------- */
+  --rayon-carte: 4px;
+  --rayon-media: 0;
+  --rayon-bouton: 2px;
+  --rayon-pastille: 2px;
+  --rayon-grand: 4px;
+  --forme-carte: none;
+  --forme-bouton: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --forme-pastille: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+
+  /* ---------- Bordures ---------- */
+  --bordure-carte: 1px solid #3d3826;
+  --bordure-carte-gauche: var(--bordure-carte);
+  --bordure-carte-survol: #c9a227;
+  --bordure-section: 1px solid #3d3826;
+
+  /* ---------- Ombres et lueurs ---------- */
+  --ombre-carte: 0 14px 34px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(236,229,211,.05);
+  --ombre-carte-survol: 0 18px 40px -16px rgba(0,0,0,.9), 0 0 0 1px rgba(201,162,39,.35);
+  --ombre-bouton: 0 8px 20px -10px rgba(0,0,0,.8);
+  --ombre-flottante: 0 16px 38px rgba(0,0,0,.55);
+  --lueur-accent: 0 0 0 3px rgba(201,162,39,.28);
+  --lueur-texte: none;
+  --flou-verre: blur(10px);
+
+  /* ---------- Mouvement : lent, comme une bannière ---------- */
+  --duree-rapide: .14s;
+  --duree: .2s;
+  --duree-entree: .34s;
+  --courbe: ease;
+  --courbe-entree: cubic-bezier(.2, .9, .25, 1);
+  --survol-carte: translateY(-3px);
+  --zoom-media: scale(1.04);
+  --appui: translateY(2px);
+
+  /* ---------- Mise en page ---------- */
+  --largeur-max: 1280px;
+  --marge-page: clamp(20px, 3vw, 40px);
+  --ecart-grille: 22px;
+  --largeur-carte-min: 300px;
+}
+
+/* Variante de jour : parchemin clair, encre brune, or plus sombre */
+html[data-theme="light"] {
+  color-scheme: light;
+  --couleur-fond: #e9dfc8; --couleur-fond-2: #ded0ae;
+  --couleur-surface: #f4ecd9; --couleur-surface-2: #e7dbc0;
+  --couleur-texte: #241d12; --couleur-texte-doux: #4d4230; --couleur-texte-discret: #6f6249;
+  --couleur-bordure: rgba(120,92,28,.22); --couleur-bordure-forte: #b3a077;
+  --couleur-accent: #8a6d1f; --couleur-accent-2: #33657c; --couleur-accent-texte: #755c16; --couleur-sur-accent: #fff8e6;
+  --couleur-alerte: #7c1d1d; --couleur-sur-alerte: #f7ecd4;
+  --couleur-inverse-fond: #241d12; --couleur-inverse-texte: #f4ecd9;
+  --degrade-accent: linear-gradient(100deg, #755c16, #a8841c 55%, #755c16);
+  --fond-entete: rgba(233,223,200,.92);
+  --texture-fond:
+    radial-gradient(760px 430px at 85% -5%, rgba(51,101,124,.16), transparent 65%),
+    radial-gradient(640px 520px at -10% 28%, rgba(124,29,29,.1), transparent 65%),
+    radial-gradient(560px 420px at 110% 82%, rgba(138,109,31,.16), transparent 65%);
+  --bordure-carte: 1px solid #c4b28a; --bordure-carte-survol: #8a6d1f; --bordure-section: 1px solid #c4b28a;
+  --ombre-carte: 0 12px 28px -16px rgba(74,58,28,.5);
+  --ombre-carte-survol: 0 16px 34px -16px rgba(74,58,28,.55), 0 0 0 1px rgba(138,109,31,.4);
+}
+
+.th-page, .th-page *, .th-page *::before, .th-page *::after { box-sizing: border-box; }
+
+.th-page {
+  margin: 0;
+  background-color: var(--couleur-fond);
+  background-image: var(--texture-fond);
+  background-size: var(--taille-texture);
+  color: var(--couleur-texte);
+  font: var(--graisse-texte) var(--taille-texte) / var(--interligne-texte) var(--police-texte);
+}
+.th-page ::selection { background: var(--couleur-accent); color: var(--couleur-sur-accent); }
+.th-conteneur { max-width: var(--largeur-max); margin: 0 auto; padding: 0 var(--marge-page); }
+
+.th-etiquette {
+  font-family: var(--police-etiquette); font-size: var(--taille-etiquette); font-weight: 700;
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  color: var(--couleur-texte-discret);
+}
+.th-titre-une, .th-titre, .th-carte__titre {
+  font-family: var(--police-titre); font-weight: var(--graisse-titre);
+  text-transform: var(--casse-titre); letter-spacing: var(--interlettre-titre);
+  line-height: var(--interligne-titre); margin: 0;
+}
+.th-titre-une { font-size: var(--taille-titre-une); text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.th-titre-une em { font-style: normal; background: var(--couleur-accent); color: var(--couleur-sur-accent); padding: 0 .12em; }
+.th-titre { font-size: var(--taille-titre-section); }
+/* Filet doré sous les titres de section, comme une ligne de chronique */
+.th-titre::after {
+  content: ""; display: block; width: 72px; height: 2px; margin-top: 10px;
+  background: linear-gradient(90deg, var(--couleur-accent), transparent);
+}
+
+.th-grille { display: grid; gap: var(--ecart-grille); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--largeur-carte-min)), 1fr)); }
+
+.th-carte {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(165deg, var(--couleur-surface-2), var(--couleur-surface) 55%);
+  color: inherit;
+  border: var(--bordure-carte); border-left: var(--bordure-carte-gauche);
+  border-radius: var(--rayon-carte); clip-path: var(--forme-carte);
+  box-shadow: var(--ombre-carte);
+  transition: transform var(--duree) var(--courbe), border-color var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+}
+@media (hover: hover) and (pointer: fine) { .th-carte:hover { transform: var(--survol-carte); border-color: var(--bordure-carte-survol); box-shadow: var(--ombre-carte-survol); } }
+.th-carte__media { aspect-ratio: 16 / 9; background: var(--degrade-cat-1); border-radius: var(--rayon-media); overflow: hidden; border-bottom: 1px solid var(--couleur-bordure-forte); }
+.th-carte__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s var(--courbe); filter: saturate(.88) contrast(1.04); }
+@media (hover: hover) and (pointer: fine) { .th-carte:hover .th-carte__media img { transform: var(--zoom-media); } }
+.th-carte__corps { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.th-carte__titre { font-size: var(--taille-titre-carte); line-height: 1.28; font-weight: 700; }
+.th-carte__texte { margin: 0; color: var(--couleur-texte-doux); }
+.th-carte__meta { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--couleur-bordure-forte); }
+
+.th-bouton {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 24px;
+  border: 0; cursor: pointer; text-decoration: none;
+  font: 700 15px/1 var(--police-titre); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--degrade-accent); color: var(--couleur-sur-accent);
+  border-radius: var(--rayon-bouton); clip-path: var(--forme-bouton); box-shadow: var(--ombre-bouton);
+  transition: transform var(--duree-rapide) var(--courbe), background var(--duree-rapide) var(--courbe), color var(--duree-rapide) var(--courbe);
+}
+@media (hover: hover) and (pointer: fine) { .th-bouton:hover { background: var(--couleur-texte); color: var(--couleur-fond); } }
+.th-bouton:active { transform: var(--appui); }
+.th-bouton--secondaire { background: transparent; color: var(--couleur-texte); box-shadow: inset 0 0 0 1.5px var(--couleur-accent); }
+@media (hover: hover) and (pointer: fine) { .th-bouton--secondaire:hover { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); box-shadow: none; } }
+
+.th-pastille {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
+  font: 700 var(--taille-etiquette) / 1.2 var(--police-etiquette);
+  letter-spacing: var(--interlettre-etiquette); text-transform: var(--casse-etiquette);
+  background: transparent; color: var(--couleur-texte-doux); box-shadow: inset 0 0 0 1px var(--couleur-bordure-forte);
+  border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+}
+.th-pastille--accent { background: var(--couleur-accent); color: var(--couleur-sur-accent); box-shadow: none; }
+.th-pastille--alerte { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); box-shadow: none; }
+
+.th-filtre {
+  min-height: 44px; padding: 8px 16px; cursor: pointer;
+  font: 700 14px/1 var(--police-titre); letter-spacing: .06em; text-transform: uppercase;
+  background: transparent; color: var(--couleur-texte); border: 1.5px solid var(--couleur-bordure-forte);
+  border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+}
+.th-filtre[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
+
+.th-point-direct {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--couleur-accent); box-shadow: var(--lueur-accent);
+  animation: th-pulse 2.2s infinite;
+}
+@keyframes th-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---------- Le visuel Steez : bouclier couronné et neige lente ---------- */
+.th-page { background-repeat: no-repeat; overflow-x: clip; }
+/* En haut des sections : un bouclier de fer noir cerclé d'or, surmonté de
+   trois pointes de couronne, dessiné en CSS. Il flotte lentement. */
+.une::before, .monde-tete::before {
+  content: ""; display: block; width: 104px; aspect-ratio: .86; margin: 34px auto 40px; grid-column: 1 / -1;
+  clip-path: polygon(8% 14%, 22% 2%, 38% 12%, 50% 0, 62% 12%, 78% 2%, 92% 14%, 92% 52%, 78% 82%, 50% 100%, 22% 82%, 8% 52%);
+  background:
+    radial-gradient(circle at 50% 42%, #dcbc55 0 7%, #8a6d1f 8% 13%, transparent 14%),
+    linear-gradient(90deg, transparent 47%, rgba(201,162,39,.85) 47% 53%, transparent 53%),
+    linear-gradient(180deg, #2b313b, #14171c 62%, #0d0f12);
+  filter: drop-shadow(0 18px 28px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(201,162,39,.28));
+  animation: steez-flotte 6s ease-in-out infinite;
+}
+html:not([data-section="jeux"]):not([data-section="bunker"]) .une::before { display: none; }
+@keyframes steez-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+/* Derrière : un mur de pierre en lignes fines, et la neige qui tombe doucement */
+main { position: relative; isolation: isolate; overflow-x: clip; }
+main::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -30px; height: 460px; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 18% 12%, rgba(236,229,211,.75), transparent 70%),
+    radial-gradient(1.6px 1.6px at 42% 34%, rgba(236,229,211,.55), transparent 70%),
+    radial-gradient(2.2px 2.2px at 68% 8%, rgba(236,229,211,.65), transparent 70%),
+    radial-gradient(1.5px 1.5px at 86% 42%, rgba(236,229,211,.5), transparent 70%),
+    linear-gradient(rgba(201,162,39,.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,162,39,.1) 1px, transparent 1px);
+  background-size: 340px 340px, 280px 280px, 420px 420px, 300px 300px, 92px 46px, 92px 46px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 92%); mask-image: radial-gradient(closest-side, #000 30%, transparent 92%);
+  animation: steez-neige 26s linear infinite;
+}
+@keyframes steez-neige {
+  to { background-position: 24px 340px, -18px 280px, 30px 420px, -22px 300px, 0 0, 0 0; }
+}
+.monde-tete h1 {
+  background: linear-gradient(100deg, var(--couleur-texte) 25%, var(--couleur-accent-texte), var(--couleur-accent-2), var(--couleur-texte) 78%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: steez-brille 8s linear infinite;
+}
+@keyframes steez-brille { to { background-position: -250% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .th-point-direct, .une::before, .monde-tete::before, main::before, .monde-tete h1 { animation: none; }
+  .th-carte, .th-carte__media img, .th-bouton { transition: none; }
+}
