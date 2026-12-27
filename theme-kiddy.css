@@ -231,7 +231,7 @@
   -webkit-backdrop-filter: var(--flou-verre); backdrop-filter: var(--flou-verre);
   transition: transform var(--duree-rapide) var(--courbe), border-color var(--duree) var(--courbe);
 }
-.th-carte:hover { transform: var(--survol-carte); border-color: var(--bordure-carte-survol); border-left: var(--bordure-carte-gauche); }
+@media (hover: hover) and (pointer: fine) { .th-carte:hover { transform: var(--survol-carte); border-color: var(--bordure-carte-survol); border-left: var(--bordure-carte-gauche); } }
 .th-carte:active { transform: scale(.985); }
 .th-carte__media { position: relative; height: 150px; background: var(--degrade-cat-1); overflow: hidden; }
 .th-carte__media img { width: 100%; height: 100%; object-fit: cover; }
@@ -248,7 +248,7 @@
   border-radius: var(--rayon-bouton); clip-path: var(--forme-bouton); box-shadow: var(--ombre-bouton);
   transition: transform var(--duree-rapide) var(--courbe), filter var(--duree) var(--courbe);
 }
-.th-bouton:hover { filter: brightness(1.08); }
+@media (hover: hover) and (pointer: fine) { .th-bouton:hover { filter: brightness(1.08); } }
 .th-bouton:active { transform: var(--appui); }
 .th-bouton--secondaire {
   background: rgba(10, 12, 16, .65); color: var(--couleur-texte); box-shadow: none;

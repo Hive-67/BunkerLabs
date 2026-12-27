@@ -4,18 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bunker News</title>
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#0c0e0a">
+<meta name="description" content="Les news jeux vidéo, le monde, la tech, les sciences, la culture et le sport, en court, par Le Bunker.">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="manifest" href="appli.webmanifest">
+<link rel="preconnect" href="https://formation-news--bunkerwebb.netlify.app" crossorigin>
 <link rel="stylesheet" id="theme-css" href="theme-qamar.css">
 <script>
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
-    var themes = ["qamar", "kiddy", "atchoum"];
-    var t = null, clair = false;
-    try { t = localStorage.getItem("bunker-news-theme"); clair = localStorage.getItem("bunker-news-qamar-clair") === "1"; } catch (e) {}
+    var themes = ["qamar", "kiddy", "atchoum", "hive"];
+    var t = null, mode = null;
+    try {
+      t = localStorage.getItem("bunker-news-theme");
+      mode = localStorage.getItem("bunker-news-mode");
+      if (mode !== "clair" && mode !== "sombre") {
+        var ancien = localStorage.getItem("bunker-news-qamar-clair");
+        mode = ancien === null ? null : (ancien === "1" ? "clair" : "sombre");
+      }
+    } catch (e) {}
     if (themes.indexOf(t) < 0) t = "qamar";
+    if (mode !== "clair" && mode !== "sombre") mode = t === "atchoum" ? "clair" : "sombre";
     document.getElementById("theme-css").href = "theme-" + t + ".css";
     document.documentElement.dataset.appTheme = t;
-    if (t === "qamar" && clair) document.documentElement.dataset.theme = "light";
+    document.documentElement.dataset.theme = mode === "clair" ? "light" : "dark";
   })();
 </script>
 <style>
@@ -25,29 +38,115 @@
   :focus-visible { outline: 3px solid var(--couleur-accent); outline-offset: 2px; }
   [hidden] { display: none !important; }
 
+  /* Bases tactiles : pas de flash gris, pas de délai, les boutons ne se sélectionnent pas */
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  button, a { touch-action: manipulation; }
+  button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body { overflow-anchor: none; } /* la page ne saute pas quand un bloc arrive ou quand on change de thème */
+  html[data-app-theme="kiddy"][data-theme="light"] .th-page .th-pastille--alerte { background: var(--couleur-alerte); color: var(--couleur-sur-alerte); }
+  :root { --sortie: cubic-bezier(.23, 1, .32, 1); }
+
+  /* ---------- En-tête, commun à tous les thèmes, pensé d'abord pour le téléphone ----------
+     Une ligne : le logo, le nom, la date, les réglages. Une ligne : les catégories, qui défilent au doigt.
+     Au bord : la progression, avec le petit spectre.
+     Quand on descend, la première ligne se range ; les catégories et le spectre restent. */
   .entete {
-    position: sticky; top: 0; z-index: 50;
-    background: var(--fond-entete); border-bottom: var(--bordure-section);
+    position: sticky; top: 0; z-index: 50; background: var(--fond-entete);
     -webkit-backdrop-filter: var(--flou-verre); backdrop-filter: var(--flou-verre);
+    padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
+    transition: transform .28s var(--sortie), top .28s var(--sortie);
   }
-  .entete .th-conteneur { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 10px; padding-bottom: 10px; }
+  .entete .th-conteneur { container-type: inline-size; padding-top: 0; padding-bottom: 0; }
+  .entete-haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0 3px; }
+  .marque-bloc { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .marque-bloc img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+  .marque-textes { min-width: 0; display: grid; gap: 3px; }
   .marque {
     font-family: var(--police-titre); font-weight: var(--graisse-titre); text-transform: var(--casse-titre);
-    letter-spacing: .05em; font-size: 22px; line-height: 1; margin: 0; white-space: nowrap;
+    letter-spacing: 0; font-size: 20px; line-height: 1; margin: 0; white-space: nowrap;
   }
   .marque b { color: var(--couleur-accent-texte); font-weight: inherit; }
-  .aujourdhui { margin-left: auto; white-space: nowrap; }
-  .aujourdhui time { color: var(--couleur-texte); }
-  .themes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
-  .themes .th-etiquette { margin-right: 2px; }
-  .themes button {
-    min-height: 34px; padding: 6px 12px; cursor: pointer;
-    font: 600 13px/1 var(--police-texte); letter-spacing: 0; text-transform: none;
-    color: var(--couleur-texte); background: var(--couleur-surface);
-    border: 1px solid var(--couleur-bordure-forte); border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+  .aujourdhui { margin: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; line-height: 1.2; letter-spacing: .03em; font-size: 11px; }
+  .aujourdhui time { color: var(--couleur-texte-doux); font-variant-numeric: tabular-nums; }
+  .aujourdhui .th-point-direct { flex: none; width: 6px; height: 6px; }
+  /* Boutons Thème et jour/nuit : icônes SVG seules, côte à côte. */
+  .themes { flex: none; display: flex; gap: 2px; align-items: center; }
+  .themes > button, .theme-choix > button {
+    width: 44px; height: 44px; padding: 0; cursor: pointer; display: grid; place-items: center;
+    color: var(--couleur-texte); background: transparent;
+    border: 0; border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+    transition: color .15s ease, background-color .15s ease, transform .14s var(--sortie);
   }
-  .themes button[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
-  .themes .mode { margin-left: auto; }
+  @media (hover: hover) and (pointer: fine) {
+    .themes > button:hover, .theme-choix > button:hover { color: var(--couleur-accent-texte); background: color-mix(in srgb, var(--couleur-accent) 16%, transparent); }
+  }
+  .themes > button:active, .theme-choix > button:active { transform: scale(.94); }
+  .themes svg { width: 21px; height: 21px; display: block; }
+  .theme-choix { position: relative; }
+  .theme-choix > button[aria-expanded="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); }
+  /* Soleil en mode nuit (aller vers le jour), lune en mode jour. */
+  .themes .icone-lune { display: none; }
+  html[data-theme="light"] .themes .icone-lune { display: block; }
+  html[data-theme="light"] .themes .icone-soleil { display: none; }
+  /* Menu des trois prénoms : petit, fin, sous le bouton Thème. */
+  .theme-liste {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 70;
+    display: grid; gap: 2px; width: 128px; padding: 5px;
+    background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-forte);
+    border-radius: 14px; box-shadow: 0 10px 26px rgba(0,0,0,.28);
+    transform-origin: top right;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-liste:not([hidden]) { animation: theme-liste-ouvre .14s ease-out; }
+    @keyframes theme-liste-ouvre { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+  }
+  .theme-liste button {
+    width: 100%; min-height: 44px; padding: 8px 12px; cursor: pointer; text-align: left;
+    font: 600 13px/1 var(--police-texte); letter-spacing: 0; text-transform: none;
+    color: var(--couleur-texte); background: transparent;
+    border: 0; border-radius: 9px;
+  }
+  @media (hover: hover) and (pointer: fine) { .theme-liste button:not([aria-pressed="true"]):hover { background: var(--couleur-surface-2); } }
+  .theme-liste button[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); }
+
+  /* Jour/nuit sur tous les thèmes. Qamar a déjà sa variante claire dans
+     theme-qamar.css. Ici : le clair de Kiddy et le sombre d'Atchoum,
+     dans l'esprit de chaque thème, sans toucher à leurs fichiers. */
+  html[data-app-theme="kiddy"][data-theme="light"] {
+    color-scheme: light;
+    --couleur-fond: #f4f6fa; --couleur-fond-2: #e9edf5;
+    --couleur-surface: #ffffff; --couleur-surface-2: #eef1f7;
+    --couleur-texte: #141926; --couleur-texte-doux: #47536b; --couleur-texte-discret: #5b677d;
+    --couleur-bordure: #d8deea; --couleur-bordure-forte: #aeb9cf;
+    --couleur-accent-texte: color-mix(in srgb, var(--couleur-accent) 66%, #000);
+    --couleur-alerte: #d61f1f;
+    --couleur-inverse-fond: #141926; --couleur-inverse-texte: #f4f6fa;
+    --degrade-surface: linear-gradient(160deg, #ffffff, var(--couleur-surface-2));
+    --fond-entete: rgba(244, 246, 250, .9);
+    --texture-fond:
+      radial-gradient(700px 420px at 85% -5%, color-mix(in srgb, var(--couleur-accent) 12%, transparent), transparent 65%),
+      radial-gradient(600px 500px at -10% 30%, rgba(214, 31, 31, .06), transparent 65%),
+      radial-gradient(500px 400px at 110% 80%, rgba(56, 160, 220, .08), transparent 65%);
+    --lueur-texte: none;
+    --ombre-flottante: 0 12px 34px rgba(20, 25, 38, .18);
+  }
+  html[data-app-theme="kiddy"][data-theme="light"] .th-bouton--secondaire { background: rgba(255,255,255,.72); }
+  html[data-app-theme="kiddy"][data-theme="light"] .th-pastille { background: rgba(255,255,255,.85); }
+  html[data-app-theme="kiddy"][data-theme="light"] .th-pastille--accent { color: var(--couleur-accent-texte); }
+  html[data-app-theme="kiddy"][data-theme="light"] .th-filtre[aria-pressed="true"] { color: var(--couleur-texte); }
+  html[data-app-theme="atchoum"][data-theme="dark"] {
+    color-scheme: dark;
+    --couleur-fond: #17141f; --couleur-fond-2: #1e1a2b;
+    --couleur-surface: #221d33; --couleur-surface-2: #2a2440;
+    --couleur-texte: #f6f4ef; --couleur-texte-doux: #c9c3d8; --couleur-texte-discret: #a79fc0;
+    --couleur-bordure: #332c4d; --couleur-bordure-forte: #4a406e;
+    --couleur-accent: #a855f7; --couleur-accent-2: #c084fc; --couleur-accent-texte: #c084fc;
+    --couleur-alerte: #f6f4ef; --couleur-sur-alerte: #17141f;
+    --couleur-inverse-fond: #f6f4ef; --couleur-inverse-texte: #17141f;
+    --couleur-etiquette-fond: #33235e; --couleur-etiquette-texte: #ddd0ff;
+    --degrade-accent: #f6f4ef;
+    --fond-entete: rgba(23, 20, 31, .92);
+  }
 
   .une { padding: 22px 0 6px; display: grid; gap: 14px; }
   @media (min-width: 900px) { .une { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 28px; } }
@@ -74,17 +173,170 @@
   .th-carte { position: relative; }
   .th-carte__texte { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-  .article { padding: 18px 0 10px; max-width: 760px; margin: 0 auto; }
-  .article h1 { font-size: clamp(28px, 6vw, 46px); overflow-wrap: anywhere; margin: 14px 0 10px; }
-  .article .corps p { margin: 0 0 14px; line-height: 1.65; font-size: 1.05em; }
-  .article .sources { margin-top: 24px; padding-top: 14px; border-top: var(--bordure-section); display: grid; gap: 6px; }
-  .article .sources a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-  .article-media { overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--rayon-grand); clip-path: var(--forme-carte); background: var(--degrade-cat-1); margin: 14px 0; }
-  .article-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Panneau résumé Bungie : lecture dans l'appli, sans sortir */
+  .panneau { position: fixed; inset: 0; z-index: 90; overflow-y: auto; background: var(--couleur-fond); color: var(--couleur-texte); font-family: var(--police-texte); }
+  .panneau-contenu { max-width: 760px; margin: 0 auto; padding: 14px 16px 48px; display: grid; gap: 14px; }
+  .panneau-barre { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 0; background: var(--couleur-fond); }
+  .panneau-fermer { min-height: 44px; padding: 10px 16px; cursor: pointer; font: 700 15px/1 var(--police-texte); color: var(--couleur-sur-accent); background: var(--couleur-accent); border: 1px solid var(--couleur-accent); border-radius: var(--rayon-pastille); }
+  .panneau-media { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--rayon-grand); background: var(--degrade-cat-1); }
+  .panneau-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .panneau-titre { font-family: var(--police-titre); font-weight: var(--graisse-titre); font-size: clamp(26px, 6vw, 42px); line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
+  .panneau-meta { margin: 0; color: var(--couleur-texte-doux); }
+  .panneau-texte { display: grid; gap: 12px; font-size: 1.05em; line-height: 1.65; }
+  .panneau-texte p { margin: 0; overflow-wrap: anywhere; }
+  .panneau-note { margin: 0; padding: 12px 14px; border: 1px dashed var(--couleur-bordure-forte); border-radius: var(--rayon-carte); color: var(--couleur-texte-doux); background: var(--couleur-surface); }
+  .panneau-lien { justify-self: start; }
+  body.panneau-ouvert { overflow: hidden; }
+
   .vide { padding: 40px 16px; text-align: center; border: 1px dashed var(--couleur-bordure-forte); border-radius: var(--rayon-carte); }
   .plus { display: flex; justify-content: center; margin-top: 22px; }
   .pied { margin: 40px 0 30px; padding-top: 14px; border-top: var(--bordure-section); display: grid; gap: 6px; }
   .pied p { margin: 0; }
+
+
+  /* Presse Bunker : section interne dédiée, distincte des flux extérieurs.
+     Pour un nouvel article interne : ajouter une carte .article-bunker dans
+     .presse-bunker-liste et son panneau .panneau, sur le même modèle. */
+  .presse-bunker { margin: 30px 0 4px; padding: 18px 16px 16px; border: 2px solid var(--couleur-accent); border-radius: var(--rayon-grand); background: var(--couleur-surface); }
+  .presse-bunker-tete { display: grid; gap: 6px; margin-bottom: 14px; }
+  .presse-bunker-tete .th-titre { margin: 0; }
+  .presse-bunker-sous { margin: 0; color: var(--couleur-texte-doux); }
+  .presse-bunker-liste { display: grid; gap: 14px; }
+  .article-bunker { margin: 0; border: 1px solid var(--couleur-bordure-forte); border-radius: var(--rayon-grand); overflow: hidden; background: var(--couleur-surface); }
+  .article-bunker-media { position: relative; aspect-ratio: 1200 / 628; background: var(--couleur-surface-2); }
+  .article-bunker-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .article-bunker-media::after { content: ""; position: absolute; inset: 0; background: var(--voile-image); pointer-events: none; }
+  .article-bunker-credit { margin: 0; color: var(--couleur-texte-doux); font-size: .85em; }
+  .article-bunker-corps { display: grid; gap: 10px; padding: 16px; }
+  .article-bunker-titre { font-family: var(--police-titre); font-weight: var(--graisse-titre); font-size: clamp(22px, 5vw, 34px); line-height: 1.18; margin: 0; overflow-wrap: anywhere; }
+  .article-bunker-resume { margin: 0; color: var(--couleur-texte-doux); }
+  .article-bunker .th-bouton { justify-self: start; cursor: pointer; }
+  .panneau-texte h3 { font-family: var(--police-titre); font-weight: var(--graisse-titre); font-size: 1.25em; line-height: 1.25; margin: 10px 0 0; overflow-wrap: anywhere; }
+  .panneau-texte ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+  .panneau-media--article { aspect-ratio: 1200 / 628; }
+
+  /* Les catégories : une seule ligne, elle défile au doigt et s'estompe aux bords */
+  .sections {
+    display: flex; gap: 2px; margin: 0 calc(-1 * var(--marge-page)); padding: 0 36px 8px var(--marge-page);
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 48px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 34px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 34px), transparent);
+  }
+  .sections::-webkit-scrollbar { display: none; }
+  .sections button {
+    flex: none; min-height: 40px; padding: 6px 14px; cursor: pointer; border: 0; background: transparent; white-space: nowrap;
+    font: 600 15px/1 var(--police-texte); color: var(--couleur-texte-doux);
+    border-radius: var(--rayon-pastille); clip-path: var(--forme-pastille);
+    transition: color .18s ease, background-color .18s ease, transform .14s var(--sortie);
+  }
+  .sections button:active { transform: scale(.95); }
+  .sections button[aria-pressed="true"] { color: var(--couleur-sur-accent); background: var(--couleur-accent); font-weight: 700; }
+  @container (max-width: 310px) {
+    .marque-bloc { gap: 7px; } .marque-bloc img { width: 32px; height: 32px; }
+    .marque { font-size: 17px; } .aujourdhui { font-size: 9.5px; letter-spacing: 0; gap: 5px; }
+  }
+
+  /* La progression : un trait au bord de l'en-tête, et le spectre qui avance dessus */
+  .progres { position: relative; height: 3px; background: var(--couleur-bordure-forte); pointer-events: none; }
+  .progres i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--couleur-accent), var(--couleur-accent-2)); transform: scaleX(0); transform-origin: left; }
+  .progres-spectre { position: absolute; left: 0; top: -13px; width: 30px; height: 30px; will-change: transform; }
+  .progres-spectre img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(1.25) drop-shadow(0 0 5px var(--couleur-accent)); transition: transform .35s var(--sortie); }
+  @media (prefers-reduced-transparency: reduce) { .entete { background: var(--couleur-fond); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+  /* Les touches : appui, apparition, filtres sur une ligne */
+  .th-titre-une, .th-titre, .th-carte__titre, .panneau-titre { text-wrap: balance; }
+  .th-carte:active { transform: scale(.985); }
+  .th-filtre, .signes button { transition: transform .14s var(--sortie), background-color .18s ease, color .18s ease; }
+  .th-filtre:active, .signes button:active { transform: scale(.96); }
+  html:not([data-section="jeux"]) .une-media.squelette { display: none; }
+  @media (max-width: 760px) {
+    #filtres { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 calc(-1 * var(--marge-page)); padding: 2px var(--marge-page); max-width: 100vw; }
+    #filtres::-webkit-scrollbar { display: none; }
+    #filtres .th-filtre { flex: none; }
+    .section-tete { min-width: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .panneau:not([hidden]) .panneau-contenu { animation: panneau-monte .3s cubic-bezier(.32, .72, 0, 1); }
+    @keyframes panneau-monte { from { opacity: .6; transform: translateY(28px); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .entete, .progres-spectre img, .themes button, .sections button { transition: none; }
+  }
+  .monde-tete { padding: 24px 0 0; text-align: center; }
+  .monde-tete h1 { font-size: clamp(34px, 9vw, 68px); padding-bottom: .08em; }
+  .monde-tete p { margin: 8px auto 0; max-width: 34em; color: var(--couleur-texte-doux); }
+  @media (min-width: 900px) { .une.une--texte { grid-template-columns: 1fr; } }
+  .avis { padding: 14px 16px; border-left: 4px solid var(--couleur-accent); background: var(--couleur-surface); border-radius: 0 var(--rayon-carte) var(--rayon-carte) 0; }
+  .avis b { display: block; margin-bottom: 4px; }
+  .avis p { margin: 0; line-height: 1.6; }
+  .panneau-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .panneau-sources a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border: 1.5px solid var(--couleur-accent); border-radius: var(--rayon-pastille); font-weight: 600; text-decoration: none; }
+
+  /* Les trois phrases du jour */
+  .jour { margin: 26px 0 0; }
+  .jour .th-titre { margin: 0 0 14px; }
+  .jour-liste { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .jour-liste { grid-template-columns: repeat(3, 1fr); } }
+  .jour figure { margin: 0; padding: 16px 18px; display: grid; gap: 8px; align-content: start; background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-forte); border-left: 4px solid var(--couleur-accent); border-radius: var(--rayon-carte); }
+  .jour blockquote { margin: 0; font-size: 1.12em; line-height: 1.5; }
+  .jour figure p, .jour figcaption { margin: 0; }
+  .jour figcaption { color: var(--couleur-texte-doux); font-size: .9em; }
+
+  /* L'horoscope de Rasputine */
+  .signes { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .signes button { min-height: 58px; padding: 6px 4px; cursor: pointer; display: grid; gap: 3px; place-items: center; font: 600 13px/1.1 var(--police-texte); color: var(--couleur-texte); background: var(--couleur-surface); border: 1px solid var(--couleur-bordure-forte); border-radius: min(var(--rayon-carte), 14px); }
+  .signes button span { font-size: 19px; line-height: 1; }
+  .signes button[aria-pressed="true"] { background: var(--couleur-accent); color: var(--couleur-sur-accent); border-color: var(--couleur-accent); }
+  .horo-note { margin: 8px 0 0; color: var(--couleur-texte-doux); font-size: .85em; }
+
+  /* La ligne « Mis à jour » et son bouton */
+  .etat-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
+  .etat-ligne .etat { margin: 0; min-width: 0; }
+  .maj {
+    flex: none; min-height: 44px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    font: 600 14px/1 var(--police-texte); color: var(--couleur-texte); background: transparent;
+    border: 1px solid var(--couleur-bordure-forte); border-radius: var(--rayon-pastille);
+    transition: transform .14s var(--sortie), opacity .2s ease;
+  }
+  .maj:active { transform: scale(.96); }
+  .maj:disabled { opacity: .6; }
+  .maj svg { width: 17px; height: 17px; }
+  @media (prefers-reduced-motion: no-preference) { .maj:disabled svg { animation: maj-tourne .8s linear infinite; } @keyframes maj-tourne { to { transform: rotate(360deg); } } }
+
+  /* Glisser change de catégorie : sans ça, le navigateur reviendrait à la page d'avant */
+  html, body { overscroll-behavior-x: none; }
+
+  /* ---------- Téléphone ---------- */
+  @media (max-width: 640px) {
+    .une { padding: 14px 0 0; gap: 12px; }
+    .une-texte { gap: 9px; }
+    .une .th-titre-une { font-size: clamp(25px, 7.2vw, 32px); line-height: 1.1; }
+    .une-resume { font-size: 1em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .une-media { margin: 0 calc(-1 * var(--marge-page)); border-radius: 0; clip-path: none; } /* l'image va d'un bord à l'autre */
+    .monde-tete { padding: 18px 0 0; }
+    .monde-tete h1 { font-size: clamp(24px, 7vw, 32px); }
+    .monde-tete p { margin-top: 4px; font-size: .95em; }
+    html[data-spectre="1"] .une::before, html[data-spectre="1"] .monde-tete::before { width: 104px; margin: 0 auto 4px; }
+    .section-tete { margin: 24px 0 12px; }
+    .section-tete .th-titre, .jour .th-titre, .presse-bunker .th-titre { font-size: 24px; }
+    .th-grille { gap: 10px; }
+    .th-carte__corps { padding: 13px 14px 14px; gap: 6px; }
+    .th-carte__titre { font-size: 18px; line-height: 1.18; }
+    .th-carte__texte { -webkit-line-clamp: 2; font-size: 14.5px; }
+    .th-carte__meta, .th-carte .suite { display: none; } /* la source est déjà écrite en haut de la carte */
+    /* une carte avec image : le titre à gauche, la vignette à droite */
+    .th-carte--image { display: grid; grid-template-columns: minmax(0, 1fr) 116px; }
+    .th-carte--image .th-carte__media { order: 2; height: auto; min-height: 116px; aspect-ratio: auto; }
+    .th-carte--image .th-carte__media img { position: absolute; inset: 0; }
+    .th-carte--image .th-carte__texte { display: none; }
+    .th-carte--image .th-carte__titre { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .th-carte--vide .th-carte__media { display: none; }
+    .signes { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .signes button { min-height: 54px; font-size: 12px; }
+    .presse-bunker { margin-top: 16px; padding: 14px 12px 12px; }
+    .pied { margin-top: 32px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  }
 
   /* Squelette pendant le premier chargement */
   .squelette .th-carte__media, .squelette .barre { background: var(--couleur-surface-2); }
@@ -99,21 +351,38 @@
 
 <header class="entete">
   <div class="th-conteneur">
-    <p class="marque">Bunker <b>News</b></p>
-    <p class="th-etiquette aujourdhui" aria-live="off">
-      <span class="th-point-direct"></span>&nbsp; Aujourd’hui · <time id="horloge">--</time>
-    </p>
+    <div class="entete-haut">
+      <div class="marque-bloc">
+        <img src="logo-bunker.webp" alt="" width="42" height="42">
+        <div class="marque-textes">
+          <p class="marque">Bunker <b>News</b></p>
+          <p class="th-etiquette aujourdhui"><span class="th-point-direct"></span><time id="horloge">--</time></p>
+        </div>
+      </div>
     <div class="themes" role="group" aria-label="Thème de l’appli">
-      <span class="th-etiquette">Thème</span>
-      <button type="button" data-theme-choix="qamar" title="RUNNER//FEED, le design de qamar">qamar</button>
-      <button type="button" data-theme-choix="kiddy" title="Bungie News, le design de Kiddy">Kiddy</button>
-      <button type="button" data-theme-choix="atchoum" title="Bunker News, le design d’Atchoum">Atchoum</button>
-      <button type="button" class="mode" id="mode-clair" aria-pressed="false" hidden>Mode clair</button>
+      <div class="theme-choix">
+        <button type="button" id="theme-bouton" aria-label="Thème" title="Thème" aria-expanded="false" aria-haspopup="true" aria-controls="theme-liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-.8-.6-1.3-.6-2.1 0-.9.7-1.6 1.7-1.6H17a4.5 4.5 0 0 0 4.5-4.5C21.5 6.4 17.2 3.5 12 3.5Z"/><circle cx="7.6" cy="10.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="11" cy="7.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.2" r="1.15" fill="currentColor" stroke="none"/></svg></button>
+        <div class="theme-liste" id="theme-liste" role="group" aria-label="Choisir un thème" hidden>
+          <button type="button" data-theme-choix="qamar" title="RUNNER//FEED, le design de Qamar">Qamar</button>
+          <button type="button" data-theme-choix="kiddy" title="Bungie News, le design de Kiddy">Kiddy</button>
+          <button type="button" data-theme-choix="atchoum" title="Bunker News, le design d’Atchoum">Atchoum</button>
+          <button type="button" data-theme-choix="hive" title="Rouge et noir, le design de Hive">Hive</button>
+        </div>
+      </div>
+      <button type="button" class="mode" id="mode-clair" aria-label="Passer en mode clair" title="Mode clair / sombre" aria-pressed="false"><svg class="icone-soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg><svg class="icone-lune" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.8A8.6 8.6 0 1 1 9.2 3.8a7 7 0 0 0 11 11Z"/></svg></button>
     </div>
+    </div>
+    <nav class="sections" id="sections" aria-label="Catégories"></nav>
   </div>
+  <div class="progres" aria-hidden="true"><i id="progres-trait"></i><span class="progres-spectre" id="progres-spectre"><img id="progres-image" src="spectre-givre.webp" alt=""></span></div>
 </header>
 
 <main class="th-conteneur">
+  <section class="monde-tete" id="monde-tete" hidden>
+    <h1 class="th-titre-une">Les News de Rasputine</h1>
+    <p id="monde-sous"></p>
+  </section>
+
   <section class="une" id="une" aria-label="À la une">
     <div class="une-media squelette" id="une-media"></div>
     <div class="une-texte">
@@ -122,36 +391,105 @@
       <p class="une-resume" id="une-resume"></p>
       <div class="ligne">
         <a class="th-bouton" id="une-lien" href="#actus" hidden>Lire l’article →</a>
-        <button type="button" class="th-bouton th-bouton--secondaire" id="actualiser">Actualiser</button>
       </div>
     </div>
   </section>
 
-  <p class="th-etiquette etat" id="etat" role="status" aria-live="polite"></p>
+  <section class="presse-bunker" id="presse-bunker" aria-label="Presse Bunker, articles internes de la communauté">
+    <div class="presse-bunker-tete">
+      <p class="th-etiquette ligne"><span class="th-pastille th-pastille--alerte">Presse Bunker</span></p>
+      <h2 class="th-titre">Presse Bunker</h2>
+      <p class="presse-bunker-sous">Nos articles, écrits par la communauté. Pas un flux de presse extérieure : de l’interne, signé BunkerWeb.</p>
+    </div>
+    <div class="presse-bunker-liste">
+    <article class="article-bunker">
+    <div class="article-bunker-media"><img src="https://s1.playblackdesert.com/dokev/contents/img/meta/og_en.jpg" alt="Image officielle DokeV : Summer et les Dokebi dans le ciel" loading="lazy" width="1200" height="628"></div>
+    <div class="article-bunker-corps">
+      <p class="th-etiquette ligne"><span class="th-pastille th-pastille--alerte">Presse Bunker · Article du Bunker</span> <span>BunkerWeb · 21 décembre 2026</span></p>
+      <h2 class="article-bunker-titre">DokeV : le retour d'entre les morts (en version colorée)</h2>
+      <p class="article-bunker-resume">Si tu traînes dans les parages depuis la Gamescom 2021, tu te souviens probablement de DokeV. Cette curiosité sud-coréenne avait fait tourner quelques têtes avant de disparaître des radars pendant près de cinq ans.</p>
+      <button type="button" class="th-bouton" id="article-bunker-ouvrir">Lire l’article dans l’appli →</button>
+    </div>
+    </article>
+    </div>
+  </section>
+
+  <div class="etat-ligne" id="etat-ligne">
+    <p class="th-etiquette etat" id="etat" role="status" aria-live="polite"></p>
+    <button type="button" class="maj" id="actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.200"/><path d="M20.500 5v6h-6"/></svg><span id="actualiser-mot">Actualiser</span></button>
+  </div>
+
+  <section class="jour" id="jour" hidden aria-labelledby="jour-titre">
+    <h2 class="th-titre" id="jour-titre">Les phrases du jour</h2>
+    <div class="jour-liste" id="jour-liste"></div>
+  </section>
+
+  <section class="jour" id="horoscope" hidden aria-labelledby="horo-titre">
+    <h2 class="th-titre" id="horo-titre">L’horoscope de Rasputine</h2>
+    <div class="signes" id="signes" role="group" aria-label="Choisis ton signe"></div>
+    <figure id="horo-texte" aria-live="polite"></figure>
+    <p class="horo-note">Aucun astre n’a été consulté. C’est pour rire.</p>
+  </section>
 
   <div class="section-tete" id="actus">
-    <h2 class="th-titre">Dernières news</h2>
+    <h2 class="th-titre" id="actus-titre">Dernières news</h2>
     <div class="ligne" id="filtres" role="group" aria-label="Filtrer les news"></div>
   </div>
 
   <div class="th-grille" id="grille"></div>
   <div class="plus"><button type="button" class="th-bouton th-bouton--secondaire" id="plus" hidden>Afficher plus</button></div>
 
-  <article class="article" id="article" hidden aria-label="Article Le Bunker">
-    <button type="button" class="th-bouton th-bouton--secondaire" id="article-retour">← Retour aux news</button>
-    <p class="th-etiquette" id="article-meta" style="margin:16px 0 0"></p>
-    <h1 class="th-titre-une" id="article-titre"></h1>
-    <div class="article-media" id="article-media" hidden></div>
-    <div class="corps" id="article-corps"></div>
-    <div class="sources" id="article-sources"></div>
-  </article>
-
   <footer class="pied th-etiquette">
-    <p>Sources : Le Bunker (articles écrits pour l'appli, fichier actus.json), Bungie (news officielles), Steam (actus Destiny 2) et Jeuxvideo.com (flux RSS), via le relais de la formation.</p>
-    <p>Thèmes : qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News). Aucune clé dans ce code.</p>
+    <p>Jeux : Bungie, Steam et Jeuxvideo.com, via le relais de la formation. Bunker : les articles écrits pour nous. Monde, France, Tech, Sciences, Culture et Sport : Les News de Rasputine (fichier monde.json), des synthèses avec le lien de chaque source ; l’avis n’engage que lui.</p>
+    <p>Thèmes : Qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News), Hive (rouge et noir). Résumés complets Bungie écrits chaque matin à 6 h, lisibles dans l’appli. Aucune clé dans ce code.</p>
   </footer>
 </main>
 
+<div class="panneau" id="panneau" hidden role="dialog" aria-modal="true" aria-labelledby="panneau-titre">
+  <div class="panneau-contenu">
+    <div class="panneau-barre">
+      <button type="button" class="panneau-fermer" id="panneau-fermer">← Retour aux news</button>
+    </div>
+    <div class="panneau-media" id="panneau-media"></div>
+    <p class="th-etiquette panneau-meta" id="panneau-meta"></p>
+    <h2 class="panneau-titre" id="panneau-titre"></h2>
+    <div class="panneau-texte" id="panneau-texte"></div>
+    <div class="avis" id="panneau-avis" hidden><b id="panneau-avis-nom"></b><p id="panneau-avis-texte"></p></div>
+    <p class="panneau-note" id="panneau-note" hidden></p>
+    <div class="panneau-sources" id="panneau-sources" hidden></div>
+    <a class="th-bouton panneau-lien" id="panneau-lien" href="#" target="_blank" rel="noopener">Lire l’article d’origine chez Bungie →</a>
+  </div>
+</div>
+
+<div class="panneau" id="panneau-article" hidden role="dialog" aria-modal="true" aria-labelledby="panneau-article-titre">
+  <div class="panneau-contenu">
+    <div class="panneau-barre">
+      <button type="button" class="panneau-fermer" id="panneau-article-fermer">← Retour aux news</button>
+    </div>
+    <div class="panneau-media panneau-media--article"><img src="https://s1.playblackdesert.com/dokev/contents/img/meta/og_en.jpg" alt="Image officielle DokeV : Summer et les Dokebi dans le ciel" width="1200" height="628"></div>
+    <p class="article-bunker-credit">Image officielle : Pearl Abyss</p>
+    <p class="th-etiquette panneau-meta">Presse Bunker · Article du Bunker · BunkerWeb · 21 décembre 2026</p>
+    <h2 class="panneau-titre" id="panneau-article-titre">DokeV : le retour d'entre les morts (en version colorée)</h2>
+    <div class="panneau-texte">
+      <p>Si tu traînes dans les parages depuis la Gamescom 2021, tu te souviens probablement de DokeV. Cette curiosité sud-coréenne avait fait tourner quelques têtes avant de disparaître des radars pendant près de cinq ans. Bonne nouvelle pour les patients : le studio Pearl Abyss (déjà responsable de Black Desert Online et Crimson Desert) a enfin décidé de prouver que le projet n'était pas une hallucination collective.</p>
+      <p>Le 16 décembre 2026, une nouvelle vidéo de gameplay (Development Update: 2026 Gameplay) a refait surface. Analyse rapide de ce qui t'attend.</p>
+      <h3>Le concept : exploration, folklore et pistolets à eau</h3>
+      <p>Oublie les environnements post-apocalyptiques grisâtres qui saturent le marché. DokeV te plonge dans un jeu d'action-aventure en monde ouvert, lumineux et d'inspiration coréenne. Tu y explores une ville côtière mêlant palais historiques, artères modernes et parcs verdoyants.</p>
+      <p>L'objectif repose sur la collection de créatures appelées Dokebi, inspirées des esprits espiègles du folklore coréen (dokkaebi). Détail amusant : les adultes ne peuvent plus les voir. Tu incarnes donc Summer, une jeune héroïne équipée de gadgets ludiques, dont des pistolets à eau, pour partir à la chasse et interagir avec cet écosystème.</p>
+      <h3>Ce que l'on sait techniquement</h3>
+      <p>Pearl Abyss n'a pas encore jugé utile de tout dévoiler, mais les bases sont posées :</p>
+      <ul>
+        <li>Moteur graphique : BlackSpace Engine, la technologie maison du studio.</li>
+        <li>Plateformes attendues : PC, PS5 et Xbox Series X|S.</li>
+        <li>Fenêtre de sortie visée : 2028. (Oui, il va encore falloir faire preuve de patience. Aucune date précise ni aucun tarif n'ont été annoncés.)</li>
+      </ul>
+      <h3>Pourquoi on garde un oeil dessus au Bunker</h3>
+      <p>Une proposition qui mise sur la fraîcheur et l'exploration plutôt que sur la surenchère de toxicité compétitive colle parfaitement à l'esprit de notre communauté. On suivra l'évolution du développement de près d'ici 2028. En attendant, surveille le mur d'annonces Frères d'armes si Pearl Abyss décide de lâcher de nouvelles informations avant la prochaine décennie.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://hive-resumes--atelie-staff.netlify.app/resumes-bungie.js"></script>
 <script>
 (function () {
   "use strict";
@@ -159,17 +497,57 @@
   /* ---------- Réglages ---------- */
   var RELAIS = "https://formation-news--bunkerwebb.netlify.app/api/news";
   var SOURCES = [
-    { id: "bunker", nom: "Le Bunker",     params: null,            cat: 1, doctrine: "solaire" },
     { id: "bungie", nom: "Bungie",        params: "source=bungie", cat: 1, doctrine: "solaire" },
     { id: "steam",  nom: "Steam",         params: "source=steam",  cat: 2, doctrine: "cryo" },
-    { id: "rss",    nom: "Jeuxvideo.com", params: "source=rss&url=" + encodeURIComponent("https://www.jeuxvideo.com/rss/rss-news.xml"), cat: 3, doctrine: "abysse" }
+    { id: "rss",    nom: "Jeuxvideo.com", params: "source=rss&url=" + encodeURIComponent("https://www.jeuxvideo.com/rss/rss-news.xml"), cat: 3, doctrine: "abysse" },
+    { id: "bunker", nom: "Le Bunker",     fichier: "actus-bunker.json", cat: 4, doctrine: "filobscur" },
+    { id: "monde",  nom: "Rasputine",     fichier: "monde.json",   cat: 3, doctrine: "solaire" }
   ];
+  /* Les onglets. Un article de monde.json va dans l'onglet de sa « categorie ». Un onglet Rasputine sans article ne s'affiche pas. */
+  var CATEGORIES = [
+    { id: "jeux",     nom: "Jeux",     liste: "Dernières news" },
+    { id: "bunker",   nom: "Bunker",   liste: "Les articles du Bunker" },
+    { id: "monde",    nom: "Monde",    liste: "Aussi dans le monde", sous: "Le monde en court. Les faits d’abord, le sarcasme ensuite." },
+    { id: "france",   nom: "France",   liste: "Aussi en France",     sous: "Le pays en court. On râle, mais avec les sources." },
+    { id: "tech",     nom: "Tech",     liste: "Aussi dans la tech",  sous: "Les machines vont bien. Leurs prix aussi." },
+    { id: "sciences", nom: "Sciences", liste: "Aussi en sciences",   sous: "Ce qu’on a appris, sans la blouse blanche." },
+    { id: "culture",  nom: "Culture",  liste: "Aussi en culture",    sous: "Films, séries et compagnie. Sans spoiler." },
+    { id: "sport",    nom: "Sport",    liste: "Aussi en sport",      sous: "Les scores, et ce qu’il faut en penser." },
+    { id: "detente",  nom: "Détente",  sous: "Trois phrases et un horoscope. Rien d’urgent ici." }
+  ];
+  var RUBRIQUES_ANCIENNES = { "France": "france", "Éco et tech": "tech" }; /* articles écrits avant les catégories */
   var PAR_PAGE = 12;
   var RAFRAICHIR_MS = 10 * 60 * 1000; /* le relais garde ses réponses 10 minutes */
 
-  var etat = { news: [], filtre: "tout", montrees: PAR_PAGE, erreurs: [], majA: null, enCours: false };
+  var etat = { section: "jeux", news: [], filtre: "tout", montrees: PAR_PAGE, erreurs: [], majA: null, enCours: false, une: null, retourFocus: null };
   var root = document.documentElement;
+  var CALME = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Les cartes et les blocs se posent en douceur la première fois qu'on les voit */
+  var vus = new WeakSet(), guetteur = !CALME && "IntersectionObserver" in window && Element.prototype.animate ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      guetteur.unobserve(e.target);
+      e.target.animate([{ opacity: .6, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.23, 1, .32, 1)" });
+    });
+  }, { threshold: .05 }) : null;
+  function poser(e) { if (guetteur && e && !vus.has(e)) { vus.add(e); guetteur.observe(e); } }
   var $ = function (id) { return document.getElementById(id); };
+  function categorie(id) { return CATEGORIES.filter(function (c) { return c.id === id; })[0]; }
+  function rasputine() { return !!(categorie(etat.section) || {}).sous; }
+  if (categorie(location.hash.slice(1))) etat.section = location.hash.slice(1);
+  function sansAccent(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+  function ranger(x) { /* l'onglet d'un article de Rasputine */
+    var c = sansAccent(x.categorie);
+    return c !== "detente" && (categorie(c) || {}).sous ? c : RUBRIQUES_ANCIENNES[x.rubrique] || "monde";
+  }
+  function newsSection() { return etat.news.filter(function (n) { return n.categorie === etat.section; }); }
+
+  /* Images du thème Hive : utilisées seulement si elles sont dans la branche */
+  (function () {
+    var i = new Image();
+    i.onload = function () { root.dataset.spectre = "1"; };
+    i.src = "spectre-hive.webp";
+  })();
 
   /* ---------- Outils ---------- */
   function el(tag, cls, texte) {
@@ -212,16 +590,16 @@
   function appliquerTheme(t) {
     var actuel = $("theme-css"), href = "theme-" + t + ".css";
     root.dataset.appTheme = t;
-    if (t !== "qamar") delete root.dataset.theme;
-    else if (memoire("bunker-news-qamar-clair") === "1") root.dataset.theme = "light";
+    /* le mode jour/nuit choisi reste le même quand on change de thème */
     if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
     if (actuel.getAttribute("href") !== href) {
       /* on charge le nouveau thème avant de retirer l'ancien : pas de page « nue » */
       var nouveau = document.createElement("link");
       nouveau.rel = "stylesheet"; nouveau.href = href;
-      nouveau.onload = function () {
-        if (enAttente !== nouveau) return;
-        actuel.remove(); nouveau.id = "theme-css"; enAttente = null;
+      /* onerror aussi : si les polices Google sont bloquées, le thème est quand même là */
+      nouveau.onload = nouveau.onerror = function () {
+        if (enAttente !== nouveau || !nouveau.sheet) return;
+        actuel.remove(); nouveau.id = "theme-css"; enAttente = null; majCouleurs(); dispatchEvent(new Event("resize"));
       };
       enAttente = nouveau;
       actuel.after(nouveau);
@@ -229,10 +607,23 @@
     document.querySelectorAll("[data-theme-choix]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.themeChoix === t));
     });
-    $("mode-clair").hidden = t !== "qamar";
-    $("mode-clair").setAttribute("aria-pressed", String(root.dataset.theme === "light"));
+    majBoutonMode();
     $("une-titre").classList.toggle("th-glitch", t === "qamar");
     memoire("bunker-news-theme", t);
+  }
+  /* Le spectre rouge va avec les thèmes chauds, le spectre glace avec les autres */
+  var SPECTRES = { hive: "spectre-hive.webp", kiddy: "spectre-hive.webp" };
+  function majCouleurs() {
+    var s = SPECTRES[root.dataset.appTheme] || "spectre-givre.webp", i = $("progres-image");
+    if (i.getAttribute("src") !== s) i.src = s;
+    var fond = getComputedStyle(root).getPropertyValue("--couleur-fond").trim();
+    if (fond) document.querySelector('meta[name="theme-color"]').content = fond;
+  }
+  function majBoutonMode() {
+    majCouleurs();
+    var clair = root.dataset.theme === "light";
+    $("mode-clair").setAttribute("aria-pressed", String(clair));
+    $("mode-clair").setAttribute("aria-label", clair ? "Passer en mode sombre" : "Passer en mode clair");
   }
   function memoire(cle, valeur) {
     try {
@@ -240,31 +631,47 @@
       localStorage.setItem(cle, valeur);
     } catch (e) { return null; }
   }
+  function fermerThemes() {
+    $("theme-liste").hidden = true;
+    $("theme-bouton").setAttribute("aria-expanded", "false");
+  }
   document.querySelector(".themes").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.themeChoix) appliquerTheme(b.dataset.themeChoix);
+    if (b.id === "theme-bouton") {
+      var ouvrir = $("theme-liste").hidden;
+      $("theme-liste").hidden = !ouvrir;
+      b.setAttribute("aria-expanded", String(ouvrir));
+    }
+    if (b.dataset.themeChoix) { appliquerTheme(b.dataset.themeChoix); fermerThemes(); }
     if (b.id === "mode-clair") {
       var clair = root.dataset.theme !== "light";
-      if (clair) root.dataset.theme = "light"; else delete root.dataset.theme;
-      memoire("bunker-news-qamar-clair", clair ? "1" : "0");
-      b.setAttribute("aria-pressed", String(clair));
+      root.dataset.theme = clair ? "light" : "dark";
+      memoire("bunker-news-mode", clair ? "clair" : "sombre");
+      majBoutonMode();
     }
+  });
+  document.addEventListener("click", function (e) {
+    if (!$("theme-liste").hidden && !e.target.closest(".theme-choix")) fermerThemes();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("theme-liste").hidden) { fermerThemes(); $("theme-bouton").focus(); }
   });
   appliquerTheme(root.dataset.appTheme || "qamar");
 
   /* ---------- Chargement des trois sources ---------- */
   function chargerSource(s) {
-    if (s.id === "bunker") {
-      return fetch("actus.json", { cache: "no-store" })
+    if (s.fichier) { /* articles écrits pour l'appli, à lire dedans : Rasputine et Le Bunker */
+      return fetch(s.fichier, { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
         .then(function (d) {
           return (Array.isArray(d.articles) ? d.articles : []).map(function (x) {
             var date = new Date(x.date);
             return {
-              source: s, id: String(x.id || ""), titre: court(x.titre, 160) || "Sans titre",
-              resume: court(x.resume, 220), lien: null, image: lienSur(x.image), auteur: "Le Bunker",
-              corps: String(x.corps || ""), sourcesArticle: Array.isArray(x.sources) ? x.sources : [],
-              tags: Array.isArray(x.tags) ? x.tags : [], date: isNaN(date) ? null : date
+              source: s, titre: court(x.titre, 160) || "Sans titre", resume: court(x.resume, 220), lien: null,
+              image: lienSur(x.image), auteur: s.nom, date: isNaN(date) ? null : date,
+              interne: true, categorie: s.id === "monde" ? ranger(x) : "bunker",
+              rubrique: String(x.rubrique || ""), corps: String(x.corps || ""), avis: String(x.avis || ""),
+              grave: x.ton === "grave", sources: Array.isArray(x.sources) ? x.sources : []
             };
           });
         });
@@ -276,7 +683,7 @@
           var date = new Date(x.date);
           return {
             source: s, titre: court(x.title, 160) || "Sans titre", resume: court(x.summary, 220),
-            lien: lienSur(x.url), image: lienSur(x.image), auteur: x.author ? String(x.author) : "",
+            categorie: "jeux", lien: lienSur(x.url), image: lienSur(x.image), auteur: x.author ? String(x.author) : "",
             date: isNaN(date) ? null : date
           };
         });
@@ -286,7 +693,7 @@
   function charger() {
     if (etat.enCours) return;
     etat.enCours = true;
-    $("actualiser").disabled = true; $("actualiser").textContent = "Chargement…";
+    $("actualiser").disabled = true; $("actualiser-mot").textContent = "Un instant…";
     if (!etat.news.length) squelette();
     Promise.allSettled(SOURCES.map(chargerSource)).then(function (res) {
       var toutes = [], vus = {}, erreurs = [];
@@ -300,20 +707,20 @@
       toutes.sort(function (a, b) { return (b.date || 0) - (a.date || 0); });
       if (toutes.length || !etat.news.length) etat.news = toutes; /* si tout échoue, on garde l'ancienne liste */
       etat.erreurs = erreurs; etat.majA = new Date(); etat.montrees = PAR_PAGE;
-      afficher();
+      afficherCategories(); appliquerSection(); afficher();
     }).finally(function () {
       etat.enCours = false;
-      $("actualiser").disabled = false; $("actualiser").textContent = "Actualiser";
+      $("actualiser").disabled = false; $("actualiser-mot").textContent = "Actualiser";
     });
   }
 
   /* ---------- Affichage ---------- */
   function filtrees() {
     var now = new Date();
-    return etat.news.filter(function (n) {
+    return newsSection().filter(function (n) {
       if (etat.filtre === "tout") return true;
       if (etat.filtre === "aujourdhui") return n.date && memeJour(n.date, now);
-      return n.source.id === etat.filtre;
+      return n.source.id === etat.filtre || n.rubrique === etat.filtre;
     });
   }
 
@@ -322,43 +729,53 @@
     if (n.image) {
       var img = el("img"); img.alt = ""; img.loading = "lazy"; img.decoding = "async";
       img.referrerPolicy = "no-referrer";
-      img.onerror = function () { img.remove(); };
+      img.onerror = function () { img.remove(); var c = conteneur.closest(".th-carte"); if (c) c.className = "th-carte th-carte--vide"; };
       img.src = n.image;
       conteneur.appendChild(img);
     }
   }
 
   function afficherUne() {
-    var n = filtrees()[0] || etat.news[0];
+    var n = filtrees()[0] || newsSection()[0];
     var m = $("une-media"); m.replaceChildren(); m.classList.remove("squelette");
+    m.hidden = etat.section !== "jeux" && !(n && n.image); /* sans image, on lit le texte, sans cadre vide */
+    $("une").classList.toggle("une--texte", m.hidden);
+    etat.une = n || null;
     if (!n) {
       $("une-titre").textContent = "Aucune news pour le moment";
+      $("une-meta").replaceChildren(el("span", "th-pastille th-pastille--alerte", "À la une"));
       $("une-resume").textContent = "Touchez « Actualiser » pour réessayer.";
       $("une-lien").hidden = true;
       return;
     }
     media(m, n);
     var meta = $("une-meta"); meta.replaceChildren(el("span", "th-pastille th-pastille--alerte", "À la une"),
-      el("span", "", n.source.nom + " · " + quand(n.date)));
+      el("span", "", (n.rubrique || n.source.nom) + " · " + quand(n.date)));
     $("une-titre").textContent = n.titre;
     $("une-resume").textContent = n.resume;
     var a = $("une-lien");
-    if (n.source.id === "bunker") {
-      a.hidden = false; a.removeAttribute("target"); a.href = "#article";
-      a.onclick = function (e) { e.preventDefault(); ouvrirArticle(n); };
-    } else {
-      a.hidden = !n.lien; a.onclick = null;
-      if (n.lien) { a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; }
+    a.hidden = !n.lien && !n.interne;
+    if (n.interne) {
+      a.href = "#"; a.removeAttribute("target"); a.textContent = n.source.id === "monde" ? "Lire la synthèse →" : "Lire l’article →";
+    } else if (n.lien && n.source.id === "bungie") {
+      a.href = "#"; a.removeAttribute("target"); a.textContent = "Lire le résumé →";
+    } else if (n.lien) {
+      a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Lire l’article →";
     }
   }
 
   function afficherFiltres() {
-    var now = new Date();
-    var defs = [{ id: "tout", nom: "Tout" }, { id: "aujourdhui", nom: "Aujourd’hui" }].concat(SOURCES);
+    var now = new Date(), liste = newsSection();
+    var defs = [{ id: "tout", nom: "Tout" }], autres = [];
+    if (liste.some(function (n) { return !n.date || !memeJour(n.date, now); })) defs.push({ id: "aujourdhui", nom: "Aujourd’hui" });
+    if (etat.section === "jeux") autres = SOURCES.filter(function (s) { return !s.fichier; });
+    else liste.forEach(function (n) { if (n.rubrique && !autres.some(function (x) { return x.id === n.rubrique; })) autres.push({ id: n.rubrique, nom: n.rubrique }); });
+    if (autres.length > 1) defs = defs.concat(autres);
+    $("filtres").hidden = defs.length < 2 || liste.length < 5; /* trois articles n'ont pas besoin de filtre */
     $("filtres").replaceChildren.apply($("filtres"), defs.map(function (f) {
-      var nb = f.id === "tout" ? etat.news.length
-        : f.id === "aujourdhui" ? etat.news.filter(function (n) { return n.date && memeJour(n.date, now); }).length
-        : etat.news.filter(function (n) { return n.source.id === f.id; }).length;
+      var nb = f.id === "tout" ? liste.length
+        : f.id === "aujourdhui" ? liste.filter(function (n) { return n.date && memeJour(n.date, now); }).length
+        : liste.filter(function (n) { return n.source.id === f.id || n.rubrique === f.id; }).length;
       var b = el("button", "th-filtre", f.nom);
       b.type = "button"; b.dataset.filtre = f.id;
       b.setAttribute("aria-pressed", String(etat.filtre === f.id));
@@ -368,17 +785,25 @@
   }
 
   function carte(n) {
-    var c = el("article", "th-carte");
-    var m = el("div", "th-carte__media"); media(m, n); c.appendChild(m);
+    var c = el("article", "th-carte " + (n.image ? "th-carte--image" : "th-carte--vide"));
+    if (n.image || etat.section === "jeux") { var m = el("div", "th-carte__media"); media(m, n); c.appendChild(m); }
     var corps = el("div", "th-carte__corps");
-    var meta = el("p", "th-etiquette", n.source.nom + " · " + quand(n.date)); meta.style.margin = "0";
+    var meta = el("p", "th-etiquette", (n.rubrique || n.source.nom) + " · " + quand(n.date)); meta.style.margin = "0";
     corps.appendChild(meta);
     var h = el("h3", "th-carte__titre");
-    if (n.source.id === "bunker") { var a = el("a", "", n.titre); a.href = "#article"; a.addEventListener("click", function (e) { e.preventDefault(); ouvrirArticle(n); }); h.appendChild(a); }
-    else if (n.lien) { var a = el("a", "", n.titre); a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a); }
+    if (n.interne) {
+      var a = el("a", "", n.titre); a.href = "#";
+      a.addEventListener("click", function (e) { e.preventDefault(); ouvrirPanneau(n, a); });
+      h.appendChild(a);
+    } else if (n.lien && n.source.id === "bungie") {
+      var a = el("a", "", n.titre); a.href = "#"; a.setAttribute("aria-label", n.titre + " : lire le résumé complet dans l’appli");
+      a.addEventListener("click", function (e) { e.preventDefault(); ouvrirPanneau(n, a); });
+      h.appendChild(a);
+    } else if (n.lien) { var a = el("a", "", n.titre); a.href = n.lien; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a); }
     else h.textContent = n.titre;
     corps.appendChild(h);
     if (n.resume) corps.appendChild(el("p", "th-carte__texte", n.resume));
+    if (n.source.id === "bungie") corps.appendChild(el("p", "th-etiquette suite", "Résumé complet dans l’appli →"));
     var pied = el("div", "th-carte__meta");
     pied.appendChild(el("span", "th-pastille th-pastille--accent", n.source.nom));
     if (n.auteur && n.auteur !== n.source.nom) pied.appendChild(el("span", "th-pastille", court(n.auteur, 28)));
@@ -389,6 +814,11 @@
 
   function afficherGrille() {
     var liste = filtrees(), g = $("grille");
+    if (liste.length) { /* l'article à la une n'est pas répété dans la liste */
+      liste = liste.filter(function (n) { return n !== etat.une; });
+      $("actus-titre").hidden = !liste.length;
+      if (!liste.length) { g.replaceChildren(); $("plus").hidden = true; return; }
+    }
     if (!liste.length) {
       var v = el("div", "vide");
       v.appendChild(el("p", "th-titre", etat.filtre === "aujourdhui" ? "Rien de publié aujourd’hui" : "Aucune news"));
@@ -397,24 +827,158 @@
       g.replaceChildren(v); $("plus").hidden = true; return;
     }
     g.replaceChildren.apply(g, liste.slice(0, etat.montrees).map(carte));
+    if (!etat.pose) { etat.pose = true; Array.prototype.forEach.call(g.children, poser); }
     $("plus").hidden = liste.length <= etat.montrees;
   }
 
+  function concerne(s) { return s.id === "monde" ? rasputine() : s.id === "bunker" ? etat.section === "bunker" : etat.section === "jeux"; }
   function afficherEtat() {
     var e = $("etat"); e.replaceChildren();
     if (etat.majA) e.appendChild(el("span", "", "Mis à jour à " + fmtHeure.format(etat.majA)));
     SOURCES.forEach(function (s) {
-      var nb = etat.news.filter(function (n) { return n.source.id === s.id; }).length;
+      if (!concerne(s)) return;
+      var nb = newsSection().filter(function (n) { return n.source.id === s.id; }).length;
       if (etat.erreurs.indexOf(s.nom) < 0) e.appendChild(el("span", "", s.nom + " : " + nb));
     });
-    if (etat.erreurs.length) e.appendChild(el("span", "erreur", "Indisponible pour l’instant : " + etat.erreurs.join(", ")));
+    var ko = SOURCES.filter(function (s) { return concerne(s) && etat.erreurs.indexOf(s.nom) >= 0; }).map(function (s) { return s.nom; });
+    if (ko.length) e.appendChild(el("span", "erreur", "Indisponible pour l’instant : " + ko.join(", ")));
   }
 
   function afficher() {
     var s = SOURCES.filter(function (x) { return x.id === etat.filtre; })[0];
     root.dataset.doctrine = s ? s.doctrine : (etat.filtre === "aujourdhui" ? "stase" : "solaire"); /* couleurs du thème Kiddy */
-    afficherUne(); afficherFiltres(); afficherGrille(); afficherEtat();
+    afficherUne(); afficherFiltres(); afficherGrille(); afficherEtat(); afficherJour();
   }
+
+  /* ---------- Les trois phrases du jour (phrases.json) : une par liste, selon la date ---------- */
+  var phrases = null;
+  function afficherJour() {
+    var d = new Date(), jour = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+    afficherHoroscope(d, jour);
+    $("jour").hidden = etat.section !== "detente" || !phrases;
+    if (!phrases) return;
+    $("jour-liste").replaceChildren.apply($("jour-liste"), [
+      ["citation", "💬 La citation du jour"], ["philosophie", "🏛️ La phrase philosophique du jour"], ["motivation", "🔥 La motivation du jour"]
+    ].map(function (t) {
+      var liste = phrases[t[0]], p = Array.isArray(liste) && liste.length ? liste[jour % liste.length] : null;
+      if (!p) return "";
+      var f = el("figure");
+      f.appendChild(el("p", "th-etiquette", t[1]));
+      f.appendChild(el("blockquote", "", "« " + p.texte + " »"));
+      f.appendChild(el("figcaption", "", p.auteur));
+      return f;
+    }));
+  }
+  /* L'horoscope (horoscope.json) : une humeur, un conseil et un porte-bonheur, selon la date et le signe */
+  var horo = null;
+  function signeDuJour(d) { /* au premier passage, on propose le signe de la période */
+    var debuts = [120, 219, 321, 420, 521, 621, 723, 823, 923, 1023, 1122, 1222], rang = [10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    var n = (d.getMonth() + 1) * 100 + d.getDate(), s = 9;
+    debuts.forEach(function (x, i) { if (n >= x) s = rang[i]; });
+    return s;
+  }
+  function afficherHoroscope(d, jour) {
+    $("horoscope").hidden = etat.section !== "detente" || !horo;
+    if (!horo) return;
+    var memo = memoire("bunker-news-signe"), choisi = horo.signes.map(function (s) { return s.nom; }).indexOf(memo);
+    if (choisi < 0) choisi = signeDuJour(d);
+    $("signes").replaceChildren.apply($("signes"), horo.signes.map(function (s, i) {
+      var b = el("button"); b.type = "button"; b.dataset.signe = s.nom;
+      b.setAttribute("aria-pressed", String(i === choisi));
+      var y = el("span", "", s.symbole + "\uFE0E"); y.setAttribute("aria-hidden", "true");
+      b.appendChild(y); b.appendChild(document.createTextNode(s.nom));
+      return b;
+    }));
+    function tirer(liste, pas) { return liste[(jour * pas + choisi) % liste.length]; }
+    $("horo-texte").replaceChildren(
+      el("p", "th-etiquette", horo.signes[choisi].nom + " · aujourd’hui"),
+      el("blockquote", "", tirer(horo.humeur, 5)),
+      el("p", "", "Le conseil : " + tirer(horo.conseil, 7)),
+      el("figcaption", "", "Porte-bonheur : " + tirer(horo.porte_bonheur, 3)));
+  }
+  $("signes").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-signe]"); if (!b) return;
+    memoire("bunker-news-signe", b.dataset.signe);
+    afficherJour();
+    var n = $("signes").querySelector('[aria-pressed="true"]'); if (n) n.focus();
+  });
+  fetch("horoscope.json", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
+    .then(function (d) { horo = d; afficherJour(); })
+    .catch(function () { /* sans le fichier, le bloc reste caché */ });
+
+  fetch("phrases.json", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
+    .then(function (d) { phrases = d; afficherJour(); })
+    .catch(function () { /* sans le fichier, le bloc reste caché */ });
+
+  /* ---------- Les catégories ---------- */
+  function visibles() {
+    return CATEGORIES.filter(function (c) {
+      return !c.sous || c.id === "detente" || c.id === etat.section || !etat.majA || etat.news.some(function (n) { return n.categorie === c.id; });
+    });
+  }
+  function afficherCategories() {
+    var nav = $("sections"), voulu = visibles().map(function (c) { return c.id; }).join();
+    if (nav.dataset.liste === voulu) return;
+    nav.dataset.liste = voulu;
+    nav.replaceChildren.apply(nav, visibles().map(function (c) {
+      var b = el("button", "", c.nom); b.type = "button"; b.dataset.sectionChoix = c.id; return b;
+    }));
+  }
+  function appliquerSection() {
+    var c = categorie(etat.section), detente = c.id === "detente";
+    root.dataset.section = c.id;
+    $("monde-tete").hidden = !c.sous;
+    $("monde-sous").textContent = c.sous || "";
+    $("presse-bunker").hidden = c.id !== "bunker";
+    ["une", "etat-ligne", "actus", "grille"].forEach(function (id) { $(id).hidden = detente; });
+    if (detente) $("plus").hidden = true;
+    $("actus-titre").textContent = c.liste || "";
+    afficherJour();
+    Array.prototype.forEach.call($("sections").children, function (b) {
+      var on = b.dataset.sectionChoix === c.id;
+      b.setAttribute("aria-pressed", String(on));
+      if (on) $("sections").scrollTo({ left: b.offsetLeft - ($("sections").clientWidth - b.offsetWidth) / 2, behavior: CALME ? "auto" : "smooth" });
+    });
+  }
+  function choisirSection(id, sens) {
+    if (id === etat.section) { window.scrollTo({ top: 0, behavior: CALME ? "auto" : "smooth" }); return; }
+    etat.section = id; etat.filtre = "tout"; etat.montrees = PAR_PAGE;
+    try { history.replaceState(null, "", id === "jeux" ? location.pathname + location.search : "#" + id); } catch (err) {}
+    appliquerSection();
+    if (etat.majA) afficher();
+    window.scrollTo(0, 0);
+    var page = document.querySelector("main");
+    if (!CALME && page.animate) page.animate([{ opacity: .6, transform: "translateX(" + (sens || 0) * 24 + "px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.23, 1, .32, 1)" });
+  }
+  $("sections").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-section-choix]"); if (b) choisirSection(b.dataset.sectionChoix);
+  });
+  window.addEventListener("hashchange", function () {
+    var id = location.hash.slice(1); if (categorie(id) && id !== etat.section) choisirSection(id);
+  });
+  /* Glisser à gauche ou à droite dans la page : la catégorie d'à côté */
+  (function () {
+    var x = 0, y = 0, t = 0, suivi = false;
+    var page = document.querySelector("main");
+    page.addEventListener("touchstart", function (e) {
+      var d = e.touches[0];
+      /* pas depuis le bord (retour du téléphone), ni sur une rangée qui défile déjà */
+      suivi = e.touches.length === 1 && d.clientX > 28 && d.clientX < window.innerWidth - 28 && !e.target.closest("#filtres");
+      x = d.clientX; y = d.clientY; t = Date.now();
+    }, { passive: true });
+    page.addEventListener("touchend", function (e) {
+      if (!suivi) return; suivi = false;
+      var d = e.changedTouches[0], dx = d.clientX - x, dy = d.clientY - y;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2.2 || Date.now() - t > 600) return;
+      if (window.visualViewport && window.visualViewport.scale > 1.05) return; /* page zoomée : on la laisse bouger */
+      var l = visibles(), i = l.map(function (c) { return c.id; }).indexOf(etat.section) + (dx < 0 ? 1 : -1);
+      if (l[i]) choisirSection(l[i].id, dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
+  afficherCategories();
+  appliquerSection();
 
   function squelette() {
     var g = $("grille"), cartes = [];
@@ -428,38 +992,66 @@
     g.replaceChildren.apply(g, cartes);
   }
 
-  /* ---------- Article Le Bunker, lu en entier dans l'appli ---------- */
-  function ouvrirArticle(n) {
-    $("article-meta").textContent = n.source.nom + " · " + quand(n.date) + (n.tags && n.tags.length ? " · " + n.tags.join(", ") : "");
-    $("article-titre").textContent = n.titre;
-    var m = $("article-media"); m.replaceChildren(); m.hidden = !n.image;
-    if (n.image) media(m, n);
-    var corps = $("article-corps"); corps.replaceChildren();
-    String(n.corps || n.resume || "").split(/\n\s*\n/).forEach(function (para) {
-      if (para.trim()) corps.appendChild(el("p", "", para.trim()));
-    });
-    var src = $("article-sources"); src.replaceChildren(el("p", "th-etiquette", "Sources"));
-    (n.sourcesArticle || []).forEach(function (s) {
-      var url = lienSur(s && s.url); if (!url) return;
-      var a = el("a", "", (s.nom ? s.nom + " : " : "") + url);
-      a.href = url; a.target = "_blank"; a.rel = "noopener";
-      src.appendChild(a);
-    });
-    $("une").hidden = true; $("etat").hidden = true;
-    document.querySelector(".section-tete").hidden = true;
-    $("grille").hidden = true; $("plus").hidden = true;
-    $("article").hidden = false;
-    window.scrollTo(0, 0);
-    $("article-retour").focus();
+
+  /* ---------- Panneau résumé Bungie ---------- */
+  function ouvrirPanneau(n, declencheur) {
+    etat.retourFocus = declencheur || document.activeElement;
+    var donnees = (window.BUNKER_RESUMES_BUNGIE || {})[n.lien];
+    var monde = !!n.interne;
+    var m = $("panneau-media"); m.replaceChildren(); media(m, n);
+    m.hidden = monde && !n.image;
+    $("panneau-meta").textContent = n.source.nom + (n.rubrique ? " · " + n.rubrique : "") + " · " + quand(n.date) + (n.auteur && n.auteur !== n.source.nom ? " · " + n.auteur : "");
+    $("panneau-titre").textContent = n.titre;
+    var texte = $("panneau-texte"); texte.replaceChildren();
+    var note = $("panneau-note");
+    $("panneau-avis").hidden = !n.avis;
+    $("panneau-avis-nom").textContent = n.grave ? "Un mot de Rasputine" : "🎯 L’avis de Rasputine";
+    $("panneau-avis-texte").textContent = n.avis || "";
+    var liens = $("panneau-sources"); liens.hidden = !monde;
+    liens.replaceChildren(el("span", "th-etiquette", "Lire l’article d’origine"));
+    if (monde) {
+      n.sources.forEach(function (s) {
+        var url = lienSur(s && s.url); if (!url) return;
+        var a = el("a", "", (s.nom || url) + " ↗"); a.href = url; a.target = "_blank"; a.rel = "noopener";
+        liens.appendChild(a);
+      });
+      (n.corps || n.resume).split(/\n\s*\n/).forEach(function (par) {
+        par = par.trim(); if (par) texte.appendChild(el("p", "", par));
+      });
+      note.hidden = true;
+    } else if (donnees && donnees.resume) {
+      String(donnees.resume).split(/\n\s*\n/).forEach(function (par) {
+        par = par.trim(); if (par) texte.appendChild(el("p", "", par));
+      });
+      if (donnees.complet === false) {
+        note.textContent = "Résumé partiel pour l’instant : l’article entier n’a pas pu être lu. Il sera complété au prochain passage de 6 h.";
+        note.hidden = false;
+      } else note.hidden = true;
+    } else {
+      if (n.resume) texte.appendChild(el("p", "", n.resume));
+      note.textContent = "Le résumé complet de cet article arrive au passage de 6 h. En attendant, voici le résumé donné par Bungie.";
+      note.hidden = false;
+    }
+    var lien = $("panneau-lien");
+    lien.hidden = !n.lien;
+    if (n.lien) lien.href = n.lien;
+    $("panneau").hidden = false;
+    $("panneau").scrollTop = 0;
+    document.body.classList.add("panneau-ouvert");
+    $("panneau-fermer").focus();
   }
-  function fermerArticle() {
-    $("article").hidden = true;
-    $("une").hidden = false; $("etat").hidden = false;
-    document.querySelector(".section-tete").hidden = false;
-    $("grille").hidden = false;
-    afficher();
+  function fermerPanneau() {
+    $("panneau").hidden = true;
+    document.body.classList.remove("panneau-ouvert");
+    if (etat.retourFocus && etat.retourFocus.focus) etat.retourFocus.focus();
   }
-  $("article-retour").addEventListener("click", fermerArticle);
+  $("panneau-fermer").addEventListener("click", fermerPanneau);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("panneau").hidden) fermerPanneau();
+  });
+  $("une-lien").addEventListener("click", function (e) {
+    if (etat.une && (etat.une.source.id === "bungie" || etat.une.interne)) { e.preventDefault(); ouvrirPanneau(etat.une, $("une-lien")); }
+  });
 
   /* ---------- Actions ---------- */
   $("filtres").addEventListener("click", function (e) {
@@ -473,15 +1065,90 @@
     if (!document.hidden && etat.majA && Date.now() - etat.majA > RAFRAICHIR_MS) charger();
   });
 
+  ["presse-bunker", "jour", "horoscope"].forEach(function (id) { poser($(id)); });
   charger();
 })();
+</script>
+<script>
+  /* L'en-tête : la première ligne se range quand on descend et revient quand on remonte, en même temps
+     que le bandeau du labo. Les catégories restent, avec le spectre qui avance au bord. */
+  (function () {
+    var root = document.documentElement, entete = document.querySelector(".entete"), barre = document.getElementById("sections");
+    var trait = document.getElementById("progres-trait"), spectre = document.getElementById("progres-spectre"), image = document.getElementById("progres-image");
+    var calme = matchMedia("(prefers-reduced-motion: reduce)");
+    var largeur = 0, range = false, attente = false, dernier = window.scrollY || 0, repos = 0;
+
+    function ranger(v) {
+      range = v;
+      entete.style.transform = v ? "translateY(-" + (barre.offsetTop - 5) + "px)" : "";
+    }
+    function mesurer() { largeur = entete.clientWidth; if (range) ranger(true); avancer(); }
+    function avancer() {
+      attente = false;
+      var y = Math.max(0, window.scrollY || 0), max = root.scrollHeight - window.innerHeight;
+      var p = max > 0 ? Math.min(1, y / max) : 0;
+      trait.style.transform = "scaleX(" + p + ")";
+      spectre.style.transform = "translateX(" + (4 + p * (largeur - 38)) + "px)";
+      if (!calme.matches) { /* il se penche dans le sens du mouvement, puis se redresse */
+        var pas = Math.max(-20, Math.min(20, (y - dernier) * .7));
+        if (Math.abs(pas) > 1) image.style.transform = "rotate(" + pas + "deg)";
+        clearTimeout(repos); repos = setTimeout(function () { image.style.transform = ""; }, 90);
+      }
+      dernier = y;
+    }
+    function bientot() { if (!attente) { attente = true; requestAnimationFrame(avancer); } }
+    window.addEventListener("scroll", bientot, { passive: true });
+    window.addEventListener("resize", mesurer);
+    document.querySelector(".entete-haut").addEventListener("focusin", function () { if (range) ranger(false); });
+    if ("ResizeObserver" in window) new ResizeObserver(bientot).observe(document.querySelector("main"));
+    document.addEventListener("DOMContentLoaded", function () {
+      var bandeau = document.querySelector(".bl-haut");
+      if (bandeau) new MutationObserver(function () {
+        var v = bandeau.classList.contains("bl-cache");
+        if (v !== range) { ranger(v); if (v) { document.getElementById("theme-liste").hidden = true; document.getElementById("theme-bouton").setAttribute("aria-expanded", "false"); } }
+      }).observe(bandeau, { attributes: true, attributeFilter: ["class"] });
+      mesurer();
+    });
+    mesurer();
+  })();
+</script>
+<script>
+  /* Article du Bunker : lecture dans l'appli, retour sans perdre la place. */
+  (function () {
+    var panneau = document.getElementById("panneau-article");
+    var ouvrir = document.getElementById("article-bunker-ouvrir");
+    var fermer = document.getElementById("panneau-article-fermer");
+    if (!panneau || !ouvrir || !fermer) return;
+    function ouvrirArticle() {
+      panneau.hidden = false;
+      panneau.scrollTop = 0;
+      document.body.classList.add("panneau-ouvert");
+      fermer.focus();
+    }
+    function fermerArticle() {
+      panneau.hidden = true;
+      document.body.classList.remove("panneau-ouvert");
+      ouvrir.focus();
+    }
+    ouvrir.addEventListener("click", ouvrirArticle);
+    fermer.addEventListener("click", fermerArticle);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panneau.hidden) fermerArticle();
+    });
+  })();
 </script>
 <!-- Versions BunkerLabs : la version de Bunker News et les dix derniers lots de cette branche. À chaque envoi, Muse ajoute le nouveau lot en haut de la liste. -->
 <script type="application/json" id="bl-lots">
 {
- "version": "v1.0",
+ "version": "v1.1",
  "branche": "bunker-news",
  "lots": [
+  {
+   "lot": 7,
+   "qui": "Hive",
+   "date": "27/12/2026",
+   "quoi": "La version de Hive devient Bunker News : neuf catégories, thème Hive, nouvel en-tête, Les News de Rasputine, phrases du jour et horoscope. Les articles du Bunker sont gardés."
+  },
   {
    "lot": 6,
    "qui": "Hive",
@@ -521,26 +1188,33 @@
  ]
 }
 </script>
-<!-- Bandeau BunkerLabs : dépôt, branche et adresse, en haut et en bas. Ne pas retirer. La branche se lit toute seule dans l'adresse.
-     En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
+<!-- Bandeau BunkerLabs : discret, en haut et en bas. Ne pas retirer. Un toucher sur « Dépôt » affiche le dépôt, la branche et l'adresse ; la branche se lit toute seule dans l'adresse.
+     En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots.
+     Le bandeau du haut reste collé tout en haut : il disparaît complètement quand on descend dans la page et revient quand on remonte, en même temps que l'en-tête. -->
 <style>
-.bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:7px 14px;background:#11161c;color:#c9d1d9;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
-.bl-bandeau span,.bl-bandeau a{white-space:nowrap}
-.bl-bandeau b{color:#fff;font-weight:800}
-.bl-bandeau a{color:#7cb0f5;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;white-space:normal}
-.bl-version{font:inherit;color:#fff;background:#24303d;border:1px solid #3d5266;border-radius:999px;padding:2px 11px;cursor:pointer}
-.bl-version:hover,.bl-version[aria-expanded="true"]{background:#2f4257;border-color:#7cb0f5}
-.bl-version:focus-visible{outline:2px solid #7cb0f5;outline-offset:2px}
+.bl-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:4px 10px;background:#11161c;color:#c9d1d9;font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;position:relative;z-index:60}
+.bl-haut{position:fixed;top:0;left:0;right:0;transition:transform .25s ease,visibility 0s linear 0s}
+.bl-haut.bl-cache{transform:translateY(-100%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+@media (prefers-reduced-motion:reduce){.bl-haut,.bl-haut.bl-cache{transition:none}}
+.bl-bt{font:inherit;color:#c9d1d9;background:transparent;border:1px solid #30363d;border-radius:999px;padding:1px 10px;cursor:pointer}
+.bl-bt:hover,.bl-bt[aria-expanded="true"]{color:#fff;background:#24303d;border-color:#7cb0f5}
+.bl-bt:focus-visible{outline:2px solid #7cb0f5;outline-offset:2px}
+.bl-version{color:#fff;background:#24303d;border-color:#3d5266}
+.bl-infos{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;padding:2px 0 3px}
+.bl-infos[hidden]{display:none}
+.bl-infos span{white-space:nowrap}
+.bl-infos b{color:#fff;font-weight:800}
+.bl-infos a{color:#7cb0f5;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .bl-lots{position:absolute;top:100%;left:0;right:0;margin:0 auto;width:min(560px,calc(100% - 20px));max-height:65vh;overflow:auto;background:#161b22;color:#c9d1d9;border:1px solid #30363d;border-top:0;border-radius:0 0 12px 12px;box-shadow:0 14px 30px rgba(0,0,0,.45);text-align:left;font:400 14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:6px 16px 12px}
 .bl-lots[hidden]{display:none}
 .bl-lots h2{font:700 13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#8b949e;margin:8px 0 6px}
 .bl-lots ol{list-style:none;margin:0;padding:0}
 .bl-lots li{padding:9px 0 9px 12px;border-left:3px solid #30363d;margin:0 0 2px}
 .bl-lots li:first-child{border-left-color:#7cb0f5}
-.bl-lots .bl-tete{font:700 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#fff;white-space:normal}
-.bl-lots .bl-tete span{color:#8b949e;font-weight:600;white-space:normal}
+.bl-lots .bl-tete{font:700 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#fff}
+.bl-lots .bl-tete span{color:#8b949e;font-weight:600}
 .bl-lots p{margin:3px 0 0}
-.bl-lots .bl-tout{display:inline-block;margin-top:8px;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.bl-lots .bl-tout{display:inline-block;margin-top:8px;color:#7cb0f5;font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
 </style>
 <script data-branche="bunker-news">
 (function(){
@@ -548,37 +1222,64 @@
  if(m)b=m[1];else if(location.hostname==='atelie-staff.netlify.app')b='main';
  var u=b==='main'?'https://atelie-staff.netlify.app':'https://'+b+'--atelie-staff.netlify.app';
  var L=null;try{var j=document.getElementById('bl-lots');if(j)L=JSON.parse(j.textContent)}catch(e){L=null}
- function bar(r){var d=document.createElement('div');d.className='bl-bandeau';d.setAttribute('role',r);
-  var a=document.createElement('span');a.innerHTML='📦 Dépôt <b></b>';a.querySelector('b').textContent='Hive-67/BunkerLabs';
+ var ouverts=[];
+ function fermerTout(sauf){ouverts.forEach(function(o){if(o!==sauf)o(false)})}
+ function bouton(cls,texte,cible,titre){var k=document.createElement('button');k.type='button';k.className='bl-bt '+cls;k.textContent=texte;k.title=titre;k.setAttribute('aria-expanded','false');k.setAttribute('aria-controls',cible.id);
+  function basculer(o){cible.hidden=!o;k.setAttribute('aria-expanded',o?'true':'false')}
+  ouverts.push(basculer);
+  k.addEventListener('click',function(ev){ev.stopPropagation();var o=cible.hidden;fermerTout(basculer);basculer(o)});
+  cible.addEventListener('click',function(ev){ev.stopPropagation()});
+  return k}
+ function infos(id){var d=document.createElement('div');d.className='bl-infos';d.id=id;d.hidden=true;
+  var a=document.createElement('span');a.innerHTML='📦 <b></b>';a.querySelector('b').textContent='Hive-67/BunkerLabs';
   var c=document.createElement('span');c.innerHTML='⎇ Branche <b></b>';c.querySelector('b').textContent=b;
   var l=document.createElement('a');l.href=u;l.textContent=u.replace('https://','');
   var w=document.createElement('span');w.textContent='🔗 ';w.appendChild(l);
   d.appendChild(a);d.appendChild(c);d.appendChild(w);return d}
- function versions(d){
-  if(!L||!L.lots||!L.lots.length)return;
-  var dernier=L.lots[0],t=(L.version?L.version+' · ':'')+'lot '+dernier.lot;
-  var k=document.createElement('button');k.type='button';k.className='bl-version';k.textContent=t;
-  k.setAttribute('aria-expanded','false');k.setAttribute('aria-controls','bl-lots-liste');k.title='Voir qui a fait quoi';
-  var p=document.createElement('div');p.className='bl-lots';p.id='bl-lots-liste';p.hidden=true;
-  var h=document.createElement('h2');h.textContent='Les derniers lots';p.appendChild(h);
-  var o=document.createElement('ol');
-  L.lots.slice(0,10).forEach(function(x){
-   var li=document.createElement('li'),e=document.createElement('div');e.className='bl-tete';
-   e.textContent='lot '+x.lot+' · '+(x.qui||'?');
-   if(x.date){var dt=document.createElement('span');dt.textContent=' · '+x.date;e.appendChild(dt)}
-   var q=document.createElement('p');q.textContent=x.quoi||'';
-   li.appendChild(e);li.appendChild(q);o.appendChild(li)});
-  p.appendChild(o);
-  if(L.branche){var g=document.createElement('a');g.className='bl-tout';g.href='https://github.com/Hive-67/BunkerLabs/commits/'+encodeURIComponent(L.branche);g.target='_blank';g.rel='noopener';g.textContent='Tout l\'historique sur GitHub';p.appendChild(g)}
-  function basculer(ouvrir){p.hidden=!ouvrir;k.setAttribute('aria-expanded',ouvrir?'true':'false')}
-  k.addEventListener('click',function(ev){ev.stopPropagation();basculer(p.hidden)});
-  p.addEventListener('click',function(ev){ev.stopPropagation()});
-  document.addEventListener('click',function(){if(!p.hidden)basculer(false)});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!p.hidden){basculer(false);k.focus()}});
-  d.insertBefore(k,d.firstChild);d.appendChild(p)}
- var haut=bar('note');versions(haut);
- document.body.insertBefore(haut,document.body.firstChild);
- document.body.appendChild(bar('note'));
+ function bar(suffixe,avecLots){var d=document.createElement('div');d.className='bl-bandeau';d.setAttribute('role','note');
+  if(avecLots&&L&&L.lots&&L.lots.length){
+   var p=document.createElement('div');p.className='bl-lots';p.id='bl-lots-liste';p.hidden=true;
+   var h=document.createElement('h2');h.textContent='Les derniers lots';p.appendChild(h);
+   var o=document.createElement('ol');
+   L.lots.slice(0,10).forEach(function(x){
+    var li=document.createElement('li'),e=document.createElement('div');e.className='bl-tete';
+    e.textContent='lot '+x.lot+' · '+(x.qui||'?');
+    if(x.date){var dt=document.createElement('span');dt.textContent=' · '+x.date;e.appendChild(dt)}
+    var q=document.createElement('p');q.textContent=x.quoi||'';
+    li.appendChild(e);li.appendChild(q);o.appendChild(li)});
+   p.appendChild(o);
+   if(L.branche){var g=document.createElement('a');g.className='bl-tout';g.href='https://github.com/Hive-67/BunkerLabs/commits/'+encodeURIComponent(L.branche);g.target='_blank';g.rel='noopener';g.textContent='Tout l\'historique sur GitHub';p.appendChild(g)}
+   d.appendChild(bouton('bl-version',(L.version?L.version+' · ':'')+'lot '+L.lots[0].lot,p,'Voir qui a fait quoi'));
+   d.appendChild(p)}
+  var i=infos('bl-infos-'+suffixe);
+  d.insertBefore(bouton('bl-depot','📦 Dépôt',i,'Voir le dépôt, la branche et l\'adresse'),d.querySelector('.bl-lots'));
+  d.appendChild(i);return d}
+ document.addEventListener('click',function(){fermerTout(null)});
+ document.addEventListener('keydown',function(ev){if(ev.key==='Escape')fermerTout(null)});
+ var haut=bar('haut',true),place=document.createElement('div');
+ haut.classList.add('bl-haut');place.className='bl-place';place.setAttribute('aria-hidden','true');
+ document.body.insertBefore(place,document.body.firstChild);
+ document.body.insertBefore(haut,place);
+ document.body.appendChild(bar('bas',false));
+ // L'en-tête de la page (collé en haut) descend sous le bandeau quand il est là, et remonte quand il part.
+ var h=0,visible=true,dernier=Math.max(0,window.scrollY||0),attente=false,colles=[];
+ Array.prototype.forEach.call(document.body.querySelectorAll('*'),function(el){
+  if(el.closest('.bl-bandeau,[role="dialog"]'))return;
+  var cs=getComputedStyle(el);
+  if(cs.top!=='0px')return;
+  if(cs.position==='sticky'||(cs.position==='fixed'&&el.offsetHeight<window.innerHeight*0.3)){
+   colles.push({el:el,top:el.style.top});
+   if(cs.transitionDuration==='0s')el.style.transition='top .25s ease'}});
+ function decaler(){colles.forEach(function(c){c.el.style.top=visible?h+'px':c.top})}
+ function mesurer(){if(haut.querySelector('[aria-expanded="true"]'))return;h=haut.offsetHeight;place.style.height=h+'px';decaler()}
+ function montrer(v){if(v===visible)return;visible=v;if(!v)fermerTout(null);haut.classList.toggle('bl-cache',!v);decaler()}
+ function defiler(){attente=false;var y=Math.max(0,window.scrollY||0);
+  if(y<=h)montrer(true);else if(y>dernier+4)montrer(false);else if(y<dernier-4)montrer(true);
+  dernier=y}
+ window.addEventListener('scroll',function(){if(!attente){attente=true;requestAnimationFrame(defiler)}},{passive:true});
+ window.addEventListener('resize',mesurer);
+ haut.addEventListener('focusin',function(){montrer(true)});
+ mesurer();
 })();
 </script>
 </body>
