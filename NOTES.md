@@ -32,3 +32,4 @@
 - 27/12 : fait (lot 41) : brasier refait de A à Z en animation image par image, particules conservées.
 - 27/12 : fait (lot 42) : brasier HD, flammes plus réalistes, préchargement.
 - 27/12 : fait (lot 43) : particules terminées avant la fin de l'ouverture.
+- 27/12 : fait (lot 44) : particules invisibles après l'ouverture (remplissage both).

@@ -315,7 +315,7 @@ html::before {
 /* Les particules de feu : projetées vers l'extérieur, puis elles retombent */
 .pied::before, .th-grille::before, .th-grille::after, .etat-ligne::before {
   content: ""; position: fixed; left: 50%; top: 50%; z-index: 205; pointer-events: none;
-  width: 90vmin; height: 90vmin;
+  width: 90vmin; height: 90vmin; opacity: 0; visibility: hidden;
   background:
     radial-gradient(5px 5px at 50% 50%, #fff6d8, rgba(255,170,60,.95) 55%, transparent 72%),
     radial-gradient(4px 4px at 38% 44%, #ffe9b0, rgba(255,150,50,.92) 55%, transparent 72%),
@@ -332,9 +332,9 @@ html::before {
   will-change: transform, opacity;
 }
 .pied::before { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) forwards; }
-.th-grille::before { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .15s backwards; }
-.th-grille::after { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .3s backwards; }
-.etat-ligne::before { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .45s backwards; }
+.th-grille::before { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .15s both; }
+.th-grille::after { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .3s both; }
+.etat-ligne::before { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .45s both; }
 @keyframes steez-particules {
   0%, 8% { opacity: 0; transform: translate(-50%, -50%) scale(.18) rotate(0deg); }
   22% { opacity: 1; }

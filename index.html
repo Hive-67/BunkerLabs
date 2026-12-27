@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="appli.webmanifest">
 <link rel="preconnect" href="https://formation-news--bunkerwebb.netlify.app" crossorigin>
-<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=43">
+<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=44">
 <script>
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
@@ -26,7 +26,7 @@
     } catch (e) {}
     if (themes.indexOf(t) < 0) t = "steez"; /* branche de Steez : son thème par défaut */
     if (mode !== "clair" && mode !== "sombre") mode = t === "atchoum" ? "clair" : "sombre";
-    document.getElementById("theme-css").href = "theme-" + t + ".css?v=43";
+    document.getElementById("theme-css").href = "theme-" + t + ".css?v=44";
     document.documentElement.dataset.appTheme = t;
     document.documentElement.dataset.theme = mode === "clair" ? "light" : "dark";
   })();
@@ -590,7 +590,7 @@
   /* ---------- Thèmes ---------- */
   var enAttente = null; /* feuille de style en cours de chargement */
   function appliquerTheme(t) {
-    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=43";
+    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=44";
     root.dataset.appTheme = t;
     /* le mode jour/nuit choisi reste le même quand on change de thème */
     if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
@@ -1190,6 +1190,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 44,
+   "qui": "Steez",
+   "date": "27/12/2026",
+   "quoi": "Ouverture brasier : particules supprimées après l'animation, plus rien de fixe à l'écran."
+  },
+  {
    "lot": 43,
    "qui": "Steez",
    "date": "27/12/2026",
@@ -1242,12 +1248,6 @@
    "qui": "Steez",
    "date": "27/12/2026",
    "quoi": "Ouverture dragon : vrai battement d'ailes, ailes levées et baissées en alternance."
-  },
-  {
-   "lot": 34,
-   "qui": "Steez",
-   "date": "27/12/2026",
-   "quoi": "Ouverture dragon : les ailes battent pendant la traversée."
   }
  ]
 }
