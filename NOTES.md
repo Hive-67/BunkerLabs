@@ -17,3 +17,4 @@
 - 27/12 : fait (lot 26) : ancien intitulé Rasputine masqué sur le thème Steez.
 - 27/12 : fait (lot 27) : ouverture descendue au centre de l'écran, ralentie à 3,8 s.
 - 27/12 : fait (lot 28) : ouverture accélérée un peu, 3,4 s.
+- 27/12 : fait (lot 29) : ouverture dragon qui survole la page en crachant du feu.

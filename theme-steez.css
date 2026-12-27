@@ -277,144 +277,131 @@ main::before {
 
 
 
-/* ---------- Ouverture Steez : la porte des étoiles ----------
-   À l'ouverture du thème : une petite galaxie tourne lentement derrière,
-   les étoiles scintillent, l'anneau de la porte tourne sur lui-même et
-   se verrouille par paliers, le faisceau d'ouverture jaillit, l'horizon
-   bleu se stabilise, le logo du Bunker émerge au centre, puis tout
-   s'efface et laisse la page. 3,4 secondes, bien au centre de l'écran, sans bloquer le doigt. */
+/* ---------- Ouverture Steez : le dragon ----------
+   Le dragon survole la page de gauche à droite en crachant du feu,
+   le logo du Bunker apparaît dans son sillage, puis tout s'efface.
+   3,4 secondes, sans bloquer le doigt. */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none;
   background:
-    radial-gradient(70vmin 70vmin at 50% 50%, rgba(56,130,246,.18), transparent 70%),
-    radial-gradient(120% 90% at 50% 42%, #0e1219 0%, #090b0f 58%, #050607 100%);
+    radial-gradient(80vmin 60vmin at 50% 46%, rgba(224,123,36,.16), transparent 70%),
+    radial-gradient(120% 90% at 50% 42%, #14100c 0%, #0b0908 58%, #050505 100%);
   animation: steez-ouverture-fond 3.4s ease forwards;
 }
-/* La petite galaxie : spirale floue qui tourne derrière la porte */
+/* Les braises qui montent dans le ciel sombre */
 .etat-ligne::before {
-  content: ""; position: fixed; left: 50%; top: 50%; z-index: 200; pointer-events: none;
-  width: min(118vmin, 640px); aspect-ratio: 1; border-radius: 50%;
+  content: ""; position: fixed; inset: 0; z-index: 201; pointer-events: none;
   background:
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.85) 0 1.2%, rgba(191,219,254,.45) 4%, transparent 12%),
-    conic-gradient(from 0deg, transparent 0deg, rgba(147,197,253,.34) 42deg, transparent 96deg,
-                   rgba(201,162,39,.26) 150deg, transparent 205deg,
-                   rgba(147,197,253,.30) 258deg, transparent 312deg, rgba(224,231,255,.22) 345deg, transparent 360deg);
-  -webkit-mask: radial-gradient(farthest-side, #000 8%, rgba(0,0,0,.75) 42%, transparent 72%);
-  mask: radial-gradient(farthest-side, #000 8%, rgba(0,0,0,.75) 42%, transparent 72%);
-  filter: blur(7px);
-  animation: steez-galaxie 3.4s linear forwards;
+    radial-gradient(2px 2px at 16% 78%, rgba(255,170,60,.95), transparent 62%),
+    radial-gradient(1.6px 1.6px at 30% 64%, rgba(255,120,40,.9), transparent 62%),
+    radial-gradient(2.2px 2.2px at 48% 84%, rgba(255,190,80,.95), transparent 62%),
+    radial-gradient(1.5px 1.5px at 63% 70%, rgba(255,140,50,.85), transparent 62%),
+    radial-gradient(2px 2px at 78% 88%, rgba(255,170,60,.9), transparent 62%),
+    radial-gradient(1.4px 1.4px at 88% 60%, rgba(255,120,40,.8), transparent 62%),
+    radial-gradient(1.8px 1.8px at 8% 52%, rgba(255,190,80,.85), transparent 62%),
+    radial-gradient(1.5px 1.5px at 55% 40%, rgba(255,150,60,.75), transparent 62%);
+  animation: steez-braises 3.4s ease-in-out forwards;
 }
-/* Les étoiles scintillantes, deux couches qui clignotent en décalé */
+/* Quelques étoiles lointaines, deux couches en décalé */
 .th-grille::before, .th-grille::after {
   content: ""; position: fixed; inset: 0; z-index: 201; pointer-events: none;
   background:
-    radial-gradient(1.6px 1.6px at 14% 20%, #fff, transparent 62%),
-    radial-gradient(1.2px 1.2px at 32% 8%, rgba(255,255,255,.85), transparent 62%),
-    radial-gradient(1.8px 1.8px at 74% 14%, #fff, transparent 62%),
-    radial-gradient(1.2px 1.2px at 90% 34%, rgba(191,219,254,.9), transparent 62%),
-    radial-gradient(1.5px 1.5px at 8% 66%, rgba(255,255,255,.8), transparent 62%),
-    radial-gradient(1.2px 1.2px at 24% 88%, #fff, transparent 62%),
-    radial-gradient(1.7px 1.7px at 66% 90%, rgba(255,255,255,.85), transparent 62%),
-    radial-gradient(1.3px 1.3px at 88% 78%, #fff, transparent 62%),
-    radial-gradient(1.1px 1.1px at 52% 6%, rgba(255,255,255,.75), transparent 62%),
-    radial-gradient(1.4px 1.4px at 44% 94%, rgba(191,219,254,.85), transparent 62%);
+    radial-gradient(1.5px 1.5px at 14% 18%, #fff, transparent 62%),
+    radial-gradient(1.2px 1.2px at 36% 8%, rgba(255,255,255,.85), transparent 62%),
+    radial-gradient(1.7px 1.7px at 72% 12%, #fff, transparent 62%),
+    radial-gradient(1.2px 1.2px at 90% 30%, rgba(255,230,200,.9), transparent 62%),
+    radial-gradient(1.4px 1.4px at 10% 40%, rgba(255,255,255,.8), transparent 62%),
+    radial-gradient(1.3px 1.3px at 84% 74%, #fff, transparent 62%);
 }
 .th-grille::before { animation: steez-etoiles 3.4s ease-in-out forwards; }
 .th-grille::after { transform: scaleX(-1); animation: steez-etoiles 3.4s ease-in-out .45s backwards; }
-/* L'anneau : acier sombre, chevrons orangés, il tourne sur lui-même */
+/* Le dragon : il entre par la gauche, survole le centre, sort par la droite */
 .plus::before {
-  content: ""; position: fixed; left: 50%; top: 50%; z-index: 202; pointer-events: none;
-  width: min(80vmin, 430px); aspect-ratio: 1; border-radius: 50%;
-  background:
-    repeating-conic-gradient(from -4deg, #e07b24 0deg 7deg, transparent 7deg 40deg),
-    repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 2deg, transparent 2deg 10deg),
-    conic-gradient(from 210deg, #4b5563, #1f2937 18%, #6b7280 34%, #111827 52%, #565f6e 70%, #1f2937 86%, #4b5563);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 38px), #000 calc(100% - 37px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 38px), #000 calc(100% - 37px));
-  filter: drop-shadow(0 0 20px rgba(56,130,246,.4));
-  animation: steez-porte-anneau 3.4s cubic-bezier(.23, 1, .32, 1) forwards;
+  content: ""; position: fixed; left: 50%; top: 44%; z-index: 203; pointer-events: none;
+  width: min(66vw, 360px); aspect-ratio: 320 / 282;
+  background: url("dragon-steez.webp") center / contain no-repeat;
+  filter: drop-shadow(0 14px 30px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(224,123,36,.35));
+  animation: steez-dragon-vol 3.4s cubic-bezier(.45, .05, .55, .95) forwards;
 }
-/* Le faisceau d'ouverture : le jet lumineux qui jaillit de la porte */
-.etat-ligne::after {
-  content: ""; position: fixed; left: 50%; top: 50%; z-index: 204; pointer-events: none;
-  width: min(124vmin, 680px); height: min(30vmin, 164px); border-radius: 50%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,.98) 0%, rgba(191,219,254,.85) 26%,
-              rgba(59,130,246,.42) 52%, transparent 72%);
-  filter: blur(3px);
-  animation: steez-porte-faisceau 3.4s cubic-bezier(.23, 1, .32, 1) forwards;
-}
-/* L'horizon : l'eau bleue qui jaillit puis se stabilise */
+/* Le feu qu'il crache : un cône de flammes devant sa gueule */
 .plus::after {
-  content: ""; position: fixed; left: 50%; top: 50%; z-index: 203; pointer-events: none;
-  width: min(63vmin, 338px); aspect-ratio: 1; border-radius: 50%;
+  content: ""; position: fixed; left: 50%; top: 40%; z-index: 204; pointer-events: none;
+  width: min(58vw, 420px); height: min(30vw, 190px);
   background:
-    repeating-radial-gradient(circle at 50% 50%, rgba(191,219,254,.20) 0 2px, transparent 2px 13px),
-    radial-gradient(circle at 42% 38%, #dbeafe 0%, #93c5fd 26%, #3b82f6 55%, #1d4ed8 82%, #172554 100%);
-  box-shadow: inset 0 0 46px rgba(219,234,254,.75), inset 0 0 12px rgba(255,255,255,.8),
-              0 0 54px rgba(59,130,246,.65);
-  animation: steez-porte-horizon 3.4s cubic-bezier(.23, 1, .32, 1) forwards;
+    radial-gradient(60% 50% at 18% 50%, rgba(255,255,240,.98) 0%, rgba(255,214,120,.92) 30%,
+                    rgba(255,138,42,.78) 55%, rgba(214,60,20,.45) 78%, transparent 100%);
+  clip-path: polygon(0 42%, 62% 6%, 100% 22%, 92% 50%, 100% 78%, 62% 94%, 0 58%);
+  filter: blur(4px);
+  transform-origin: 0 50%;
+  animation: steez-dragon-feu 3.4s ease-in-out forwards;
 }
-/* Le logo du Bunker émerge au centre de l'horizon */
+/* La lueur chaude qui suit le dragon */
+.etat-ligne::after {
+  content: ""; position: fixed; left: 50%; top: 46%; z-index: 202; pointer-events: none;
+  width: min(110vmin, 620px); height: min(56vmin, 320px); border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255,150,50,.34), rgba(214,80,25,.16) 55%, transparent 75%);
+  filter: blur(8px);
+  animation: steez-dragon-lueur 3.4s ease-in-out forwards;
+}
+/* Le logo du Bunker apparaît dans le sillage du dragon */
 body::after {
-  content: "BUNKER NEWS"; position: fixed; left: 50%; top: 50%; z-index: 205;
+  content: "BUNKER NEWS"; position: fixed; left: 50%; top: 58%; z-index: 205;
   width: min(72vw, 250px); padding-top: 126px; pointer-events: none;
   background: url("logo-bunker.webp") center top / 112px auto no-repeat;
   text-align: center; font-family: "Cinzel", serif; font-weight: 700;
   font-size: 17px; letter-spacing: .34em; text-indent: .34em; color: #f3e5c0;
-  text-shadow: 0 2px 14px rgba(23,37,84,.9);
+  text-shadow: 0 2px 14px rgba(120,40,5,.9);
   animation: steez-ouverture-logo 3.4s cubic-bezier(.23, 1, .32, 1) forwards;
 }
 @keyframes steez-ouverture-fond {
   0%, 84% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
 }
-@keyframes steez-galaxie {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.9) rotate(0deg); }
-  18% { opacity: .95; }
-  84% { opacity: .95; }
-  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(1.06) rotate(52deg); }
+@keyframes steez-braises {
+  0% { opacity: 0; transform: translateY(26px); }
+  20% { opacity: 1; }
+  70% { opacity: .9; }
+  100% { opacity: 0; visibility: hidden; transform: translateY(-46px); }
 }
 @keyframes steez-etoiles {
   0% { opacity: 0; }
-  12% { opacity: 1; }
-  26% { opacity: .35; }
-  40% { opacity: 1; }
-  55% { opacity: .45; }
-  70% { opacity: 1; }
-  84% { opacity: .8; }
+  14% { opacity: .9; }
+  32% { opacity: .4; }
+  52% { opacity: .95; }
+  72% { opacity: .5; }
+  86% { opacity: .8; }
   100% { opacity: 0; visibility: hidden; }
 }
-@keyframes steez-porte-anneau {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.92) rotate(-164deg); }
-  16% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-112deg); }
-  22% { transform: translate(-50%, -50%) scale(1) rotate(-108deg); }
-  38% { transform: translate(-50%, -50%) scale(1) rotate(-54deg); }
-  44% { transform: translate(-50%, -50%) scale(1) rotate(-50deg); }
-  60% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
-  84% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
-  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(1.04) rotate(5deg); }
+@keyframes steez-dragon-vol {
+  0% { opacity: 0; transform: translate(calc(-50% - 88vw), -58%) rotate(-4deg) scale(.92); }
+  10% { opacity: 1; }
+  34% { transform: translate(calc(-50% - 24vw), -66%) rotate(2deg) scale(1); }
+  54% { transform: translate(calc(-50% + 4vw), -52%) rotate(-2deg) scale(1.04); }
+  74% { transform: translate(calc(-50% + 34vw), -64%) rotate(2deg) scale(1); }
+  92% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; transform: translate(calc(-50% + 92vw), -56%) rotate(-3deg) scale(.94); }
 }
-@keyframes steez-porte-faisceau {
-  0%, 56% { opacity: 0; transform: translate(-50%, -50%) scale(.18, .5); }
-  64% { opacity: 1; transform: translate(-50%, -50%) scale(1.12, 1.25); }
-  72% { opacity: .75; transform: translate(-50%, -50%) scale(1, .9); }
-  84% { opacity: 0; transform: translate(-50%, -50%) scale(1.18, .65); }
-  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(1.18, .65); }
+@keyframes steez-dragon-feu {
+  0%, 26% { opacity: 0; transform: translate(calc(-6% - 52vw), -50%) scaleX(.25) scaleY(.6); }
+  38% { opacity: 1; transform: translate(calc(-6% - 8vw), -58%) scaleX(1) scaleY(1); }
+  46% { transform: translate(calc(-6% + 2vw), -56%) scaleX(.88) scaleY(1.12); }
+  54% { opacity: 1; transform: translate(calc(-6% + 14vw), -50%) scaleX(1.08) scaleY(.94); }
+  62% { transform: translate(calc(-6% + 24vw), -54%) scaleX(.92) scaleY(1.1); }
+  72% { opacity: .95; transform: translate(calc(-6% + 40vw), -58%) scaleX(1) scaleY(1); }
+  84%, 100% { opacity: 0; visibility: hidden; transform: translate(calc(-6% + 66vw), -54%) scaleX(.4) scaleY(.6); }
 }
-@keyframes steez-porte-horizon {
-  0%, 54% { opacity: 0; transform: translate(-50%, -50%) scale(.22); }
-  66% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
-  75% { opacity: 1; transform: translate(-50%, -50%) scale(.985); }
-  82%, 86% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(1.05); }
+@keyframes steez-dragon-lueur {
+  0% { opacity: 0; transform: translate(calc(-50% - 70vw), -50%); }
+  30% { opacity: 1; }
+  54% { transform: translate(calc(-50% + 8vw), -50%); }
+  78% { opacity: .9; transform: translate(calc(-50% + 48vw), -50%); }
+  100% { opacity: 0; visibility: hidden; transform: translate(calc(-50% + 84vw), -50%); }
 }
 @keyframes steez-ouverture-logo {
-  0%, 62% { opacity: 0; transform: translate(-50%, -38%) scale(.8);
-            filter: drop-shadow(0 0 0 rgba(147,197,253,0)); }
-  78% { opacity: 1; transform: translate(-50%, -51%) scale(1.03);
-        filter: drop-shadow(0 10px 22px rgba(23,37,84,.8)) drop-shadow(0 0 18px rgba(191,219,254,.75)); }
-  84%, 88% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -56%) scale(.96); }
+  0%, 46% { opacity: 0; transform: translate(-50%, -38%) scale(.92); }
+  64% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  86% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -56%) scale(1.02); }
 }
 
 /* ---------- Motion design Steez ----------
