@@ -289,36 +289,34 @@ body::before {
 /* Le brasier qui explose depuis le centre */
 html::before {
   content: ""; position: fixed; left: 50%; top: 50%; z-index: 203; pointer-events: none;
-  width: 130vmax; height: 130vmax;
-  background: url("brasier-steez.webp") center / contain no-repeat;
+  width: 112vmax; height: 112vmax; will-change: transform, opacity;
+  background: url("brasier-steez.webp") center / contain no-repeat; filter: brightness(1.18);
   animation: steez-brasier 3s cubic-bezier(.16, .84, .3, 1) forwards;
 }
 @keyframes steez-brasier {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.06) rotate(-6deg); filter: brightness(2.2); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.06) rotate(-6deg); }
   10% { opacity: 1; }
-  26% { opacity: 1; transform: translate(-50%, -50%) scale(.5) rotate(1deg); filter: brightness(1.6); }
-  38% { transform: translate(-50%, -51%) scale(.72) rotate(3deg); filter: brightness(1.3); }
-  50% { transform: translate(-50%, -50%) scale(.94) rotate(4deg); filter: brightness(1.42); }
-  62% { opacity: .96; transform: translate(-50%, -52%) scale(1.14) rotate(6deg); filter: brightness(1.08); }
-  72% { transform: translate(-50%, -53%) scale(1.24) rotate(6.5deg); filter: brightness(1.2); }
-  82% { opacity: .45; transform: translate(-50%, -54%) scale(1.34) rotate(7deg); filter: brightness(.85); }
-  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -58%) scale(1.52) rotate(8deg); filter: brightness(.7); }
+  26% { opacity: 1; transform: translate(-50%, -50%) scale(.5) rotate(1deg); }
+  38% { transform: translate(-50%, -51%) scale(.72) rotate(3deg); }
+  50% { transform: translate(-50%, -50%) scale(.94) rotate(4deg); }
+  62% { opacity: .96; transform: translate(-50%, -52%) scale(1.14) rotate(6deg); }
+  72% { transform: translate(-50%, -53%) scale(1.24) rotate(6.5deg); }
+  82% { opacity: .45; transform: translate(-50%, -54%) scale(1.34) rotate(7deg); }
+  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -58%) scale(1.52) rotate(8deg); }
 }
 /* Le feu bouge : une seconde forme de flammes alterne avec la première,
    en fondu rapide, pendant toute l'explosion */
 html::after {
   content: ""; position: fixed; left: 50%; top: 50%; z-index: 203; pointer-events: none;
-  width: 130vmax; height: 130vmax;
+  width: 112vmax; height: 112vmax; will-change: transform, opacity;
   background: url("brasier-steez-2.webp") center / contain no-repeat;
   animation: steez-brasier 3s cubic-bezier(.16, .84, .3, 1) forwards,
              steez-feu-bouge 3s ease-in-out forwards;
 }
 @keyframes steez-feu-bouge {
   0%, 8% { opacity: 0; }
-  14% { opacity: .8; } 20% { opacity: .25; } 26% { opacity: .85; } 32% { opacity: .3; }
-  38% { opacity: .85; } 44% { opacity: .35; } 50% { opacity: .8; } 56% { opacity: .3; }
-  62% { opacity: .75; } 68% { opacity: .3; } 74% { opacity: .6; } 80% { opacity: .25; }
-  88% { opacity: .35; }
+  18% { opacity: .72; } 30% { opacity: .42; } 42% { opacity: .75; } 54% { opacity: .45; }
+  66% { opacity: .7; } 78% { opacity: .4; } 88% { opacity: .5; }
   100% { opacity: 0; visibility: hidden; }
 }
 /* L'éclair de l'explosion */
@@ -349,7 +347,7 @@ html::after {
     radial-gradient(3px 3px at 36% 34%, #ffe9b0, rgba(255,150,50,.88) 55%, transparent 72%),
     radial-gradient(2.5px 2.5px at 66% 68%, #fff3c4, rgba(255,140,45,.85) 55%, transparent 72%),
     radial-gradient(2px 2px at 42% 50%, #ffd98a, rgba(255,130,40,.82) 55%, transparent 72%);
-  filter: drop-shadow(0 0 8px rgba(255,150,50,.95));
+  will-change: transform, opacity;
 }
 .pied::before { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) forwards; }
 .th-grille::before { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) .18s backwards; }
