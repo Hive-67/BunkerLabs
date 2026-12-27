@@ -10,3 +10,4 @@
 - 27/12 : fait (lot 19) : animation d'ouverture du thème Steez, le logo du Bunker bouge en plein écran puis s'efface.
 - 27/12 : fait (lot 20) : ouverture refaite en mode porte des étoiles, anneau, chevrons, horizon bleu et logo au centre.
 - 27/12 : fait (lot 21) : ouverture retravaillée, anneau qui tourne et se verrouille, faisceau, étoiles scintillantes, petite galaxie.
+- 27/12 : fait (lot 22) : ouverture ralentie à 3,2 s et recentrée au centre de l'écran.
