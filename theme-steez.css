@@ -319,7 +319,7 @@ body::before {
 /* Le dragon : il entre par la gauche, survole le centre, sort par la droite */
 html::before {
   content: ""; position: fixed; left: 50%; top: 44%; z-index: 203; pointer-events: none;
-  width: min(78vw, 430px); aspect-ratio: 320 / 282;
+  width: min(64vw, 380px); aspect-ratio: 320 / 282;
   background: url("dragon-steez.webp") center / contain no-repeat;
   filter: brightness(1.25) drop-shadow(0 14px 30px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(255,150,50,.75));
   animation: steez-dragon-vol 4.2s cubic-bezier(.45, .05, .55, .95) forwards;
@@ -328,7 +328,7 @@ html::before {
    apparaît en alternance rapide avec les ailes levées */
 .pied::after {
   content: ""; position: fixed; left: 50%; top: 44%; z-index: 204; pointer-events: none;
-  width: min(78vw, 430px); aspect-ratio: 320 / 282;
+  width: min(64vw, 380px); aspect-ratio: 320 / 282;
   background: url("dragon-steez-bas.webp") center / contain no-repeat;
   filter: brightness(1.25) drop-shadow(0 14px 30px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(255,150,50,.75));
   animation: steez-dragon-vol 4.2s cubic-bezier(.45, .05, .55, .95) forwards,
@@ -342,7 +342,7 @@ html::before {
 /* Le feu qu'il crache : des flammes qui bougent, en couches fondues */
 html::after {
   content: ""; position: fixed; left: 50%; top: 40%; z-index: 204; pointer-events: none;
-  width: min(72vw, 520px); height: min(40vw, 260px);
+  width: min(50vw, 380px); height: min(30vw, 210px);
   background:
     radial-gradient(38% 34% at 16% 50%, rgba(255,255,245,.98), rgba(255,224,150,.85) 55%, transparent 78%),
     radial-gradient(34% 30% at 34% 42%, rgba(255,190,90,.92), rgba(255,138,42,.55) 60%, transparent 80%),
@@ -360,7 +360,7 @@ html::after {
 /* Le cœur blanc du feu, plus petit, qui pulse dans les flammes */
 .pied::before {
   content: ""; position: fixed; left: 50%; top: 41%; z-index: 205; pointer-events: none;
-  width: min(44vw, 320px); height: min(20vw, 130px);
+  width: min(32vw, 240px); height: min(16vw, 110px);
   background:
     radial-gradient(42% 46% at 20% 50%, rgba(255,255,255,.98), rgba(255,236,180,.88) 52%, transparent 76%),
     radial-gradient(34% 36% at 48% 44%, rgba(255,214,130,.9), rgba(255,160,60,.45) 62%, transparent 82%),
@@ -424,18 +424,18 @@ body::after {
   100% { opacity: 0; visibility: hidden; transform: translate(calc(-50% + 94vw), -60%) rotate(-3deg) scale(.94, .96); }
 }
 @keyframes steez-dragon-feu {
-  0%, 24% { opacity: 0; transform: translate(calc(16% - 54vw), -50%) scaleX(.2) scaleY(.55) skewY(0deg); }
-  32% { opacity: .92; transform: translate(calc(16% - 26vw), -56%) scaleX(.82) scaleY(.92) skewY(-4deg); }
-  38% { opacity: 1; transform: translate(calc(16% - 12vw), -58%) scaleX(1.02) scaleY(1.06) skewY(4deg); }
-  43% { transform: translate(calc(16% - 4vw), -55%) scaleX(.9) scaleY(.9) skewY(-5deg); }
-  48% { transform: translate(calc(16% + 4vw), -59%) scaleX(1.1) scaleY(1.1) skewY(4deg); }
-  53% { opacity: 1; transform: translate(calc(16% + 12vw), -54%) scaleX(.94) scaleY(.88) skewY(-4deg); }
-  58% { transform: translate(calc(16% + 20vw), -58%) scaleX(1.08) scaleY(1.08) skewY(5deg); }
-  63% { transform: translate(calc(16% + 28vw), -55%) scaleX(.92) scaleY(.92) skewY(-4deg); }
-  68% { transform: translate(calc(16% + 36vw), -58%) scaleX(1.04) scaleY(1.04) skewY(4deg); }
-  74% { opacity: .94; transform: translate(calc(16% + 46vw), -56%) scaleX(.96) scaleY(.94) skewY(-1deg); }
-  82% { opacity: .55; transform: translate(calc(16% + 60vw), -55%) scaleX(.7) scaleY(.72) skewY(1deg); }
-  90%, 100% { opacity: 0; visibility: hidden; transform: translate(calc(16% + 78vw), -54%) scaleX(.34) scaleY(.5) skewY(0deg); }
+  0%, 24% { opacity: 0; transform: translate(calc(4% - 54vw), -50%) scaleX(.2) scaleY(.55) skewY(0deg); }
+  32% { opacity: .92; transform: translate(calc(4% - 26vw), -56%) scaleX(.82) scaleY(.92) skewY(-4deg); }
+  38% { opacity: 1; transform: translate(calc(4% - 12vw), -58%) scaleX(1.02) scaleY(1.06) skewY(4deg); }
+  43% { transform: translate(calc(4% - 4vw), -55%) scaleX(.9) scaleY(.9) skewY(-5deg); }
+  48% { transform: translate(calc(4% + 4vw), -59%) scaleX(1.1) scaleY(1.1) skewY(4deg); }
+  53% { opacity: 1; transform: translate(calc(4% + 12vw), -54%) scaleX(.94) scaleY(.88) skewY(-4deg); }
+  58% { transform: translate(calc(4% + 20vw), -58%) scaleX(1.08) scaleY(1.08) skewY(5deg); }
+  63% { transform: translate(calc(4% + 28vw), -55%) scaleX(.92) scaleY(.92) skewY(-4deg); }
+  68% { transform: translate(calc(4% + 36vw), -58%) scaleX(1.04) scaleY(1.04) skewY(4deg); }
+  74% { opacity: .94; transform: translate(calc(4% + 46vw), -56%) scaleX(.96) scaleY(.94) skewY(-1deg); }
+  82% { opacity: .55; transform: translate(calc(4% + 60vw), -55%) scaleX(.7) scaleY(.72) skewY(1deg); }
+  90%, 100% { opacity: 0; visibility: hidden; transform: translate(calc(4% + 78vw), -54%) scaleX(.34) scaleY(.5) skewY(0deg); }
 }
 @keyframes steez-dragon-lueur {
   0% { opacity: 0; transform: translate(calc(-50% - 70vw), -50%); }

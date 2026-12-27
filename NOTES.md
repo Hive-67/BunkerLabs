@@ -24,3 +24,4 @@
 - 27/12 : fait (lot 33) : vol du dragon plus ondulant, feu fondu, braises visibles.
 - 27/12 : fait (lot 34) : ailes du dragon qui battent pendant l'ouverture.
 - 27/12 : fait (lot 35) : battement d'ailes en deux images alternées.
+- 27/12 : fait (lot 36) : ouverture dragon recentrée, flammes à l'écran.
