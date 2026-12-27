@@ -30,3 +30,4 @@
 - 27/12 : fait (lot 39) : feu du brasier animé en deux formes alternées.
 - 27/12 : fait (lot 40) : ouverture brasier fluidifiée, saccades supprimées.
 - 27/12 : fait (lot 41) : brasier refait de A à Z en animation image par image, particules conservées.
+- 27/12 : fait (lot 42) : brasier HD, flammes plus réalistes, préchargement.
