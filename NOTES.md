@@ -6,3 +6,4 @@
 - 25/12 : fait (lots 9 et 10) : thème Hive et section Monde (monde.json, 12 synthèses du jour). Lot 11 : spectre, logo, article Pantin, ton sobre sur les drames. Reste : Face doit remplir monde.json chaque matin. La source Le Bunker (actus.json) est seulement sur bunker-news : la garder au moment de fusionner.
 - 27/12 : fait (lot 16) : thème Steez, esthétique Game of Thrones, sur la branche steez-bunker-news reprise de hive-resume-bungie (lot 15).
 - 27/12 : fait (lot 17) : trône d'épées et dragon générés pour le thème Steez, à la place du bouclier et du spectre.
+- 27/12 : fait (lot 18) : fond du trône retiré par découpage, animation motion design du thème Steez inspirée des skills Techno Web (07 Animate Create).

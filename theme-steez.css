@@ -97,8 +97,8 @@
   --duree-rapide: .14s;
   --duree: .2s;
   --duree-entree: .34s;
-  --courbe: ease;
-  --courbe-entree: cubic-bezier(.2, .9, .25, 1);
+  --courbe: cubic-bezier(.23, 1, .32, 1);
+  --courbe-entree: cubic-bezier(.23, 1, .32, 1);
   --survol-carte: translateY(-3px);
   --zoom-media: scale(1.04);
   --appui: translateY(2px);
@@ -224,14 +224,13 @@ html[data-theme="light"] {
 /* ---------- Le visuel Steez : trône d'épées, dragon et neige lente ---------- */
 .th-page { background-repeat: no-repeat; overflow-x: clip; }
 /* En haut des sections : le trône forgé d'épées (trone-steez.webp, image
-   générée pour ce thème). Les bords fondent dans le fond de la page. */
+   générée pour ce thème, fond découpé : juste le trône et les épées). */
 .une::before, .monde-tete::before {
   content: ""; display: block; width: min(64vw, 300px); aspect-ratio: 4 / 5; margin: 18px auto 26px; grid-column: 1 / -1;
   background: url("trone-steez.webp") center / contain no-repeat;
-  -webkit-mask-image: radial-gradient(72% 72% at 50% 46%, #000 62%, transparent 98%);
-  mask-image: radial-gradient(72% 72% at 50% 46%, #000 62%, transparent 98%);
   filter: drop-shadow(0 22px 34px rgba(0,0,0,.7));
-  animation: steez-flotte 7s ease-in-out infinite;
+  animation: steez-trone 1s cubic-bezier(.23, 1, .32, 1) backwards,
+             steez-flotte 7s ease-in-out 1s infinite;
 }
 /* Le dragon remplace le spectre sur la barre de progression, un peu plus grand */
 .progres-spectre { width: 46px; height: 41px; top: -20px; }
@@ -262,7 +261,55 @@ main::before {
 }
 @keyframes steez-brille { to { background-position: -250% 0; } }
 
+
+/* ---------- Motion design Steez ----------
+   Esprit des skills Techno Web (07 Animate Create) : transform et opacity
+   seulement, courbe ease-out forte, entrées en cascade de 45 ms, jamais
+   d'échelle à zéro, et une variante douce si l'appareil demande moins
+   de mouvement. Le trône se lève, les blocs arrivent en cascade, le
+   dragon respire en lumière dorée sur la barre de progression. */
+@keyframes steez-trone {
+  from { opacity: 0; transform: translateY(26px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes steez-entree {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes steez-descend {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes steez-filet {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes steez-dragon {
+  from { filter: brightness(1.12) drop-shadow(0 0 3px rgba(201,162,39,.55)); }
+  to { filter: brightness(1.3) drop-shadow(0 0 8px rgba(201,162,39,.95)); }
+}
+.entete { animation: steez-descend .5s cubic-bezier(.23, 1, .32, 1) backwards; }
+.une-media { animation: steez-entree .6s cubic-bezier(.23, 1, .32, 1) .12s backwards; }
+.une-texte > * { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) backwards; }
+.une-texte > *:nth-child(1) { animation-delay: .18s; }
+.une-texte > *:nth-child(2) { animation-delay: .225s; }
+.une-texte > *:nth-child(3) { animation-delay: .27s; }
+.une-texte > *:nth-child(4) { animation-delay: .315s; }
+.section-tete, .presse-bunker, .jour { animation: steez-entree .55s cubic-bezier(.23, 1, .32, 1) backwards; }
+.th-titre::after { transform-origin: left; animation: steez-filet .7s cubic-bezier(.23, 1, .32, 1) .15s backwards; }
+.th-carte { animation: steez-entree .5s cubic-bezier(.23, 1, .32, 1) backwards; }
+.th-carte:nth-child(2) { animation-delay: .045s; }
+.th-carte:nth-child(3) { animation-delay: .09s; }
+.th-carte:nth-child(4) { animation-delay: .135s; }
+.th-carte:nth-child(5) { animation-delay: .18s; }
+.th-carte:nth-child(6) { animation-delay: .225s; }
+.th-carte:nth-child(7) { animation-delay: .27s; }
+.th-carte:nth-child(8) { animation-delay: .315s; }
+.progres-spectre img { animation: steez-dragon 1.8s ease-in-out infinite alternate; }
+
 @media (prefers-reduced-motion: reduce) {
-  .th-point-direct, .une::before, .monde-tete::before, main::before, .monde-tete h1 { animation: none; }
+  .th-point-direct, .une::before, .monde-tete::before, main::before, .monde-tete h1,
+  .entete, .une-media, .une-texte > *, .section-tete, .presse-bunker, .jour,
+  .th-titre::after, .th-carte, .progres-spectre img { animation: none; }
   .th-carte, .th-carte__media img, .th-bouton { transition: none; }
 }
