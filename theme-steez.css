@@ -331,16 +331,16 @@ html::before {
     radial-gradient(2px 2px at 42% 50%, #ffd98a, rgba(255,130,40,.82) 55%, transparent 72%);
   will-change: transform, opacity;
 }
-.pied::before { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) forwards; }
-.th-grille::before { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) .18s backwards; }
-.th-grille::after { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) .36s backwards; }
-.etat-ligne::before { animation: steez-particules 3s cubic-bezier(.16, .84, .3, 1) .54s backwards; }
+.pied::before { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) forwards; }
+.th-grille::before { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .15s backwards; }
+.th-grille::after { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .3s backwards; }
+.etat-ligne::before { animation: steez-particules 2.4s cubic-bezier(.16, .84, .3, 1) .45s backwards; }
 @keyframes steez-particules {
   0%, 8% { opacity: 0; transform: translate(-50%, -50%) scale(.18) rotate(0deg); }
   22% { opacity: 1; }
   48% { opacity: .95; transform: translate(-50%, -58%) scale(1.25) rotate(14deg); }
-  74% { opacity: .6; transform: translate(-50%, -40%) scale(1.75) rotate(24deg); }
-  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -22%) scale(2.1) rotate(32deg); }
+  70% { opacity: .35; transform: translate(-50%, -40%) scale(1.75) rotate(24deg); }
+  88%, 100% { opacity: 0; visibility: hidden; transform: translate(-50%, -22%) scale(2.1) rotate(32deg); }
 }
 /* Le logo, révélé par l'explosion */
 body::after {
