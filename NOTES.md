@@ -9,3 +9,4 @@
 - 27/12 : fait (lot 18) : fond du trône retiré par découpage, animation motion design du thème Steez inspirée des skills Techno Web (07 Animate Create).
 - 27/12 : fait (lot 19) : animation d'ouverture du thème Steez, le logo du Bunker bouge en plein écran puis s'efface.
 - 27/12 : fait (lot 20) : ouverture refaite en mode porte des étoiles, anneau, chevrons, horizon bleu et logo au centre.
+- 27/12 : fait (lot 21) : ouverture retravaillée, anneau qui tourne et se verrouille, faisceau, étoiles scintillantes, petite galaxie.
