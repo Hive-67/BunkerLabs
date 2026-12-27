@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="appli.webmanifest">
 <link rel="preconnect" href="https://formation-news--bunkerwebb.netlify.app" crossorigin>
-<link rel="stylesheet" id="theme-css" href="theme-qamar.css">
+<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=30">
 <script>
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
@@ -24,9 +24,9 @@
         mode = ancien === null ? null : (ancien === "1" ? "clair" : "sombre");
       }
     } catch (e) {}
-    if (themes.indexOf(t) < 0) t = "qamar";
+    if (themes.indexOf(t) < 0) t = "steez"; /* branche de Steez : son thème par défaut */
     if (mode !== "clair" && mode !== "sombre") mode = t === "atchoum" ? "clair" : "sombre";
-    document.getElementById("theme-css").href = "theme-" + t + ".css";
+    document.getElementById("theme-css").href = "theme-" + t + ".css?v=30";
     document.documentElement.dataset.appTheme = t;
     document.documentElement.dataset.theme = mode === "clair" ? "light" : "dark";
   })();
@@ -589,7 +589,7 @@
   /* ---------- Thèmes ---------- */
   var enAttente = null; /* feuille de style en cours de chargement */
   function appliquerTheme(t) {
-    var actuel = $("theme-css"), href = "theme-" + t + ".css";
+    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=30";
     root.dataset.appTheme = t;
     /* le mode jour/nuit choisi reste le même quand on change de thème */
     if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
@@ -657,7 +657,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !$("theme-liste").hidden) { fermerThemes(); $("theme-bouton").focus(); }
   });
-  appliquerTheme(root.dataset.appTheme || "qamar");
+  appliquerTheme(root.dataset.appTheme || "steez");
 
   /* ---------- Chargement des trois sources ---------- */
   function chargerSource(s) {
@@ -1189,6 +1189,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 30,
+   "qui": "Steez",
+   "date": "27/12/2026",
+   "quoi": "Sur la branche de Steez, son thème s'ouvre par défaut : l'ouverture dragon se voit dès l'arrivée sur le lien."
+  },
+  {
    "lot": 29,
    "qui": "Steez",
    "date": "27/12/2026",
@@ -1241,12 +1247,6 @@
    "qui": "Steez",
    "date": "27/12/2026",
    "quoi": "Ouverture porte des étoiles retravaillée : l'anneau tourne sur lui-même et se verrouille par paliers, le faisceau d'ouverture jaillit, étoiles scintillantes et petite galaxie en spirale derrière la porte."
-  },
-  {
-   "lot": 20,
-   "qui": "Steez",
-   "date": "27/12/2026",
-   "quoi": "Ouverture refaite en mode porte des étoiles : l'anneau tourne, les chevrons s'allument, l'horizon bleu jaillit et le logo du Bunker émerge au centre."
   }
  ]
 }
