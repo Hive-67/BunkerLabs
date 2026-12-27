@@ -22,3 +22,4 @@
 - 27/12 : fait (lot 31) : dragon d'ouverture au premier plan, plus grand et lumineux, 4,2 s.
 - 27/12 : fait (lot 32) : ouverture dragon plus réaliste, flammes en mouvement.
 - 27/12 : fait (lot 33) : vol du dragon plus ondulant, feu fondu, braises visibles.
+- 27/12 : fait (lot 34) : ailes du dragon qui battent pendant l'ouverture.
