@@ -262,6 +262,39 @@ main::before {
 @keyframes steez-brille { to { background-position: -250% 0; } }
 
 
+
+/* ---------- Ouverture Steez : le logo du Bunker bouge ----------
+   À l'ouverture du thème, un voile sombre couvre l'écran, le logo du
+   Bunker monte en tournant légèrement, se pose, brille en doré, puis
+   s'efface et laisse la page. 1,6 seconde, sans jamais bloquer le doigt. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none;
+  background: radial-gradient(90% 70% at 50% 42%, #1a1e26 0%, #0d0f12 62%, #08090c 100%);
+  animation: steez-ouverture-fond 1.6s ease forwards;
+}
+body::after {
+  content: "BUNKER NEWS"; position: fixed; left: 50%; top: 50%; z-index: 201;
+  width: min(78vw, 280px); padding-top: 158px; pointer-events: none;
+  background: url("logo-bunker.webp") center top / 140px auto no-repeat;
+  text-align: center; font-family: "Cinzel", serif; font-weight: 700;
+  font-size: 19px; letter-spacing: .34em; text-indent: .34em; color: #c9a227;
+  animation: steez-ouverture-logo 1.6s cubic-bezier(.23, 1, .32, 1) forwards;
+}
+@keyframes steez-ouverture-fond {
+  0%, 68% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes steez-ouverture-logo {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(.84) rotate(-5deg);
+       filter: drop-shadow(0 0 0 rgba(201,162,39,0)); }
+  34% { opacity: 1; transform: translate(-50%, -53%) scale(1.05) rotate(1.6deg);
+        filter: drop-shadow(0 18px 34px rgba(0,0,0,.75)) drop-shadow(0 0 22px rgba(201,162,39,.55)); }
+  54% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        filter: drop-shadow(0 14px 26px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(201,162,39,.4)); }
+  76% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  100% { opacity: 0; visibility: hidden; transform: translate(-50%, -59%) scale(.95) rotate(0deg); }
+}
+
 /* ---------- Motion design Steez ----------
    Esprit des skills Techno Web (07 Animate Create) : transform et opacity
    seulement, courbe ease-out forte, entrées en cascade de 45 ms, jamais
@@ -311,5 +344,6 @@ main::before {
   .th-point-direct, .une::before, .monde-tete::before, main::before, .monde-tete h1,
   .entete, .une-media, .une-texte > *, .section-tete, .presse-bunker, .jour,
   .th-titre::after, .th-carte, .progres-spectre img { animation: none; }
+  body::before, body::after { display: none; }
   .th-carte, .th-carte__media img, .th-bouton { transition: none; }
 }

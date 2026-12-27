@@ -7,3 +7,4 @@
 - 27/12 : fait (lot 16) : thème Steez, esthétique Game of Thrones, sur la branche steez-bunker-news reprise de hive-resume-bungie (lot 15).
 - 27/12 : fait (lot 17) : trône d'épées et dragon générés pour le thème Steez, à la place du bouclier et du spectre.
 - 27/12 : fait (lot 18) : fond du trône retiré par découpage, animation motion design du thème Steez inspirée des skills Techno Web (07 Animate Create).
+- 27/12 : fait (lot 19) : animation d'ouverture du thème Steez, le logo du Bunker bouge en plein écran puis s'efface.
