@@ -27,3 +27,4 @@
 - 27/12 : fait (lot 36) : ouverture dragon recentrée, flammes à l'écran.
 - 27/12 : fait (lot 37) : jet de feu en image, particules qui s'envolent et retombent.
 - 27/12 : fait (lot 38) : animation dragon supprimée, ouverture brasier qui explose depuis le centre, particules.
+- 27/12 : fait (lot 39) : feu du brasier animé en deux formes alternées.
