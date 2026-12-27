@@ -12,3 +12,4 @@
 - 27/12 : fait (lot 21) : ouverture retravaillée, anneau qui tourne et se verrouille, faisceau, étoiles scintillantes, petite galaxie.
 - 27/12 : fait (lot 22) : ouverture ralentie à 3,2 s et recentrée au centre de l'écran.
 - 27/12 : fait (lot 23) : articles en cyrillique du relais Steam écartés de la partie Jeux.
+- 27/12 : fait (lot 24) : articles en cyrillique traduits en français au lieu d'être écartés.

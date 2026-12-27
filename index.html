@@ -681,18 +681,58 @@
       .then(function (r) { if (!r.ok) throw new Error("réponse " + r.status); return r.json(); })
       .then(function (d) {
         /* Le relais Steam remonte aussi la presse mondiale sans filtre de langue :
-           on écarte les articles en cyrillique, illisibles ici. */
-        return (Array.isArray(d.items) ? d.items : []).filter(function (x) {
-          return !/[\u0400-\u04FF]/.test(String(x.title || "") + " " + String(x.summary || ""));
-        }).map(function (x) {
+           les articles en cyrillique sont traduits en français, pas écartés. */
+        return Promise.all((Array.isArray(d.items) ? d.items : []).map(function (x) {
+          return traduireArticle(x);
+        })).then(function (items) { return items.map(function (x) {
           var date = new Date(x.date);
           return {
             source: s, titre: court(x.title, 160) || "Sans titre", resume: court(x.summary, 220),
             categorie: "jeux", lien: lienSur(x.url), image: lienSur(x.image), auteur: x.author ? String(x.author) : "",
             date: isNaN(date) ? null : date
           };
-        });
+        }); });
       });
+  }
+
+  /* Traduction russe vers français des articles en cyrillique.
+     Service de traduction public, avec repli : si la traduction échoue,
+     l'article reste affiché dans sa langue d'origine. */
+  var CYRILLIQUE = /[\u0400-\u04FF]/;
+  function traduireTexte(texte) {
+    var cle = "bunker-trad-" + texte;
+    try { var garde = localStorage.getItem(cle); if (garde) return Promise.resolve(garde); } catch (e) {}
+    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=fr&dt=t&q=" + encodeURIComponent(texte);
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        var t = (d[0] || []).map(function (seg) { return seg[0]; }).join("");
+        if (!t || CYRILLIQUE.test(t)) throw new Error("traduction vide");
+        try { localStorage.setItem(cle, t); } catch (e) {}
+        return t;
+      })
+      .catch(function () {
+        return fetch("https://api.mymemory.translated.net/get?langpair=ru|fr&q=" + encodeURIComponent(texte))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var t = d && d.responseData && d.responseData.translatedText;
+            if (!t || CYRILLIQUE.test(t) || /MYMEMORY WARNING/.test(t)) throw new Error("repli vide");
+            try { localStorage.setItem(cle, t); } catch (e) {}
+            return t;
+          })
+          .catch(function () { return texte; });
+      });
+  }
+  function traduireArticle(x) {
+    var titre = String(x.title || ""), resume = String(x.summary || "");
+    if (!CYRILLIQUE.test(titre + " " + resume)) return Promise.resolve(x);
+    return Promise.all([
+      CYRILLIQUE.test(titre) ? traduireTexte(titre) : Promise.resolve(titre),
+      CYRILLIQUE.test(resume) ? traduireTexte(resume) : Promise.resolve(resume)
+    ]).then(function (t) {
+      var y = {}; for (var k in x) y[k] = x[k];
+      y.title = t[0]; y.summary = t[1];
+      return y;
+    });
   }
 
   function charger() {
@@ -1149,6 +1189,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 24,
+   "qui": "Steez",
+   "date": "27/12/2026",
+   "quoi": "Partie Jeux : les articles en cyrillique ne sont plus écartés, ils sont traduits en français."
+  },
+  {
    "lot": 23,
    "qui": "Steez",
    "date": "27/12/2026",
@@ -1201,12 +1247,6 @@
    "qui": "Hive",
    "date": "25/12/2026",
    "quoi": "Neuf catégories, qu'on change aussi en glissant le doigt. En-tête deux fois moins haut sur téléphone, cartes plus compactes, et les articles de Face dans l'onglet Bunker."
-  },
-  {
-   "lot": 14,
-   "qui": "Hive",
-   "date": "25/12/2026",
-   "quoi": "En-tête refait pour tous les thèmes : repères de lecture, et le petit spectre qui avance au bord quand on descend. Boutons et cartes répondent mieux au doigt."
   }
  ]
 }
