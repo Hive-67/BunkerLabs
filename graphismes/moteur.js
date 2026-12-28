@@ -223,7 +223,24 @@
         ' float g = fract(sin(dot(gl_FragCoord.xy + fract(uTemps) * 61., vec2(12.9898, 78.233))) * 43758.5453); c += (g - .5) * .014; gl_FragColor = vec4(c, 1.); }'].join('\n'), F);
     }
     var mFin = [finale(0), finale(1), finale(2)], soleil = new T.Vector3();
+    /* Premier démarrage : la carte graphique prépare toutes les matières en même temps, derrière l'écran de chargement.
+       Sans ça, elles se compilent une par une au moment où on les voit, et le jeu se fige. */
+    var lance = false, fini; this.enAttente = true; this.pret = new Promise(function (ok) { fini = ok; });
+    function lancer() {
+      lance = true; var t0 = performance.now(), garde = [], prof = {};
+      function profondeur(m) { var s = m.shadowSide != null ? m.shadowSide : [T.BackSide, T.FrontSide, T.DoubleSide][m.side], k = s + (m.alphaTest > 0 ? m.uuid : ''); if (!prof[k]) { prof[k] = new T.MeshDepthMaterial({ side: s }); if (m.alphaTest > 0) { prof[k].alphaTest = m.alphaTest; prof[k].map = m.map; prof[k].alphaMap = m.alphaMap; } } return prof[k]; }
+      try {
+        preparer(); renderer.setRenderTarget(C.scene); renderer.compile(scene, camera);
+        scene.traverse(function (o) { if (!o.isMesh || !o.castShadow || !o.material) return; garde.push(o, o.material); o.material = o.customDepthMaterial || (Array.isArray(o.material) ? o.material.map(profondeur) : profondeur(o.material)); });
+        renderer.compile(scene, camera);
+      } catch (e) { console.warn('Préparation des matières :', e); }
+      for (var i = 0; i < garde.length; i += 2) garde[i].material = garde[i + 1];
+      try { (self.niveau === 0 ? [mAO, mFlou, mRay0, mRay] : []).concat(niveaux ? [mBas, mHaut] : [], mFin[self.niveau]).forEach(function (m) { ecran.material = m; renderer.setRenderTarget(m === mFin[self.niveau] ? null : C.scene); renderer.compile(sq, cq); }); } catch (e) { console.warn('Préparation du rendu :', e); }
+      renderer.setRenderTarget(null);
+      (function voir() { if (performance.now() - t0 < 30000 && !renderer.info.programs.every(function (p) { return !p.isReady || p.isReady(); })) { setTimeout(voir, 30); return; } self.enAttente = false; fini(); })();
+    }
     this.rendre = function () {
+      if (self.enAttente) { if (!lance) lancer(); return; }
       preparer(); var auto = renderer.autoClear; renderer.setRenderTarget(C.scene); renderer.clear(); renderer.render(scene, camera); renderer.autoClear = false;
       var n = self.niveau, t = Math.tan(camera.fov * Math.PI / 360); uCam.value.set(camera.near, camera.far, 0, 0); uTan.value.set(t * camera.aspect, t);
       if (n === 0) {

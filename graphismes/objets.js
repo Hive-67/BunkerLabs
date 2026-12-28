@@ -19,7 +19,7 @@
         o.palme ? ' off.y += sin(aTemps * 2.3 + ph * 1.7) * k * aVent * .8;' : ' vec2 pj = w0.xz - aJoueur.xz; float dj = length(pj); float ecart = smoothstep(1.9, .2, dj) * step(abs(aJoueur.y - w0.y), 2.5); off += vec3(pj.x, -.35, pj.y) / max(dj, .2) * ecart * min(bras, 1.2) * .85;',
         ' mvPosition.xyz += (viewMatrix * vec4(off, 0.)).xyz; gl_Position = projectionMatrix * mvPosition; }'].join('\n'));
       s.fragmentShader = '#ifndef USE_FOG\n uniform vec3 aSoleilDir, aSoleilCoul;\n#endif\nuniform vec3 fA, fB; varying vec2 vF; varying float vR; varying vec3 vMo;\n' + s.fragmentShader
-        .replace('#include <map_fragment>', ' diffuseColor.rgb = mix(fA, fB, clamp(vF.y, 0., 1.)) * mix(.78, 1.18, vR) * (1. - .16 * smoothstep(.10, .0, abs(vF.x - .5)));')
+        .replace('#include <map_fragment>', ' { float pr = smoothstep(1.4, 4.2, length(vMo - cameraPosition)); if (pr < fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453)) discard; }\n diffuseColor.rgb = mix(fA, fB, clamp(vF.y, 0., 1.)) * mix(.78, 1.18, vR) * (1. - .16 * smoothstep(.10, .0, abs(vF.x - .5)));')
         .replace('#include <normal_fragment_maps>', ' normal = normalize(mix(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz, ' + (o.palme ? '.25' : '.72') + '));')
         .replace('#include <emissivemap_fragment>', ' { vec3 v = normalize(vMo - cameraPosition); float tr = pow(max(dot(v, aSoleilDir), 0.), 3.) * .9 + .16; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.15, 1.1, .45) * aSoleilCoul * tr * ' + (o.trans == null ? .55 : o.trans).toFixed(2) + ' * max(aSoleilDir.y + .1, 0.); }');
     };
@@ -34,11 +34,13 @@
     pierre: P('pierre', { monde: true, sable: .75 }), pierre_noire: P('pierre', { monde: true, sable: .3, couleur: 0x6a5c50, rug: .8 }), naquada: P('pierre', { couleur: 0x57504c, metal: .55, rug: .62, relief: 1.3 }),
     enduit: P('enduit', { monde: true, sable: .6, couleur: 0xe9d3a8 }), terre: P('enduit', { couleur: 0xc4703f, relief: .5 }), terre_peinte: P('enduit', { couleur: 0x2f6f86, relief: .4, rug: .55 }),
     bois: P('bois', { couleur: 0xf0cda0 }), bois_sombre: P('bois', { couleur: 0xa67c56 }), ecorce: P('ecorce', { relief: 1.2 }),
-    or: P('metal', { couleur: 0xf2b941, metal: 1, rug: .9, emissive: 0x6b4200, emissiveIntensity: .10 }), bronze: P('metal', { couleur: 0xa9713a, metal: 1, rug: 1.2 }), fer: P('metal', { couleur: 0x77726c, metal: 1, rug: 1.5 }),
+    or: P('metal', { couleur: 0xf2b941, metal: 1, rug: .9, emissive: 0x6b4200, emissiveIntensity: .10 }), bronze: P('metal', { couleur: 0xb58a4c, metal: 1, rug: 1.2 }), fer: P('metal', { couleur: 0x77726c, metal: 1, rug: 1.5 }),
     toile: P('tissu', { rep: [3.5, 3.5], relief: .6, couleur: 0xd9c19a, side: T.DoubleSide }), toile_sombre: P('tissu', { rep: [3.5, 3.5], relief: .6, couleur: 0x9c7c57, side: T.DoubleSide }), rouge: P('tissu', { rep: [3.5, 3.5], relief: .6, couleur: 0xa8352c, side: T.DoubleSide }), bleu: P('tissu', { rep: [3.5, 3.5], relief: .6, couleur: 0x3c62c4, side: T.DoubleSide }), creme: P('tissu', { rep: [3.5, 3.5], relief: .6, couleur: 0xeee3cb, side: T.DoubleSide }), tapis: P('tissu', { rep: [3.5, 3.5], relief: .6, couleur: 0xffffff, side: T.DoubleSide }),
     cuir: P('ecailles', { couleur: 0x7a4c2c, relief: .25, rug: 1.3 }), corde: P('tissu', { rep: [2, 2], couleur: 0xb08a55, relief: 1.2 }),
     noir: S({ color: 0x0b0806, roughness: 1 }), dattes: S({ color: 0x9c4a1c, roughness: .38 }), fruit_orange: S({ color: 0xe8842a, roughness: .5 }), fruit_rouge: S({ color: 0xa8242c, roughness: .32 }), fruit_vert: S({ color: 0x8fae3c, roughness: .4 }), epice_or: S({ color: 0xe0a21e, roughness: 1 }), epice_rouge: S({ color: 0xa83416, roughness: 1 }), epice_brune: S({ color: 0x6b3d1e, roughness: 1 }), epice_verte: S({ color: 0x7c8a3a, roughness: 1 }), petales: S({ color: 0xffffff, roughness: .6, side: T.DoubleSide }), braise: S({ color: 0x2a120a, roughness: 1, emissive: 0xff3c08, emissiveIntensity: 1.3 }),
     poisson: S({ color: 0xffffff, roughness: .28, side: T.DoubleSide }),
+    toit: P('ecailles', { couleur: 0xffffff, relief: .9, rug: .42, rep: [1.6, 1.6] }), teint: P('tissu', { rep: [3.5, 3.5], relief: .6, couleur: 0xffffff, side: T.DoubleSide }), cristal: S({ color: 0x57c9f2, roughness: .06, metalness: .15, emissive: 0x0f86c4, emissiveIntensity: 1.1 }), bleu_pierre: P('pierre', { couleur: 0x2b4f8f, relief: .5, rug: .55 }), vitre: S({ color: 0x2a1c10, roughness: .22, metalness: .1, emissive: 0xffa040, emissiveIntensity: .35 }), parchemin: P('enduit', { couleur: 0xe6d3a4, relief: .3 }),
+    pain: P('roche', { couleur: 0xd99a55, relief: .35, rug: .9, rep: [3, 3] }), terreau: P('roche', { couleur: 0x5a3b24, relief: 1 }), mosaique: P('dalles', { couleur: 0x4fa6b8, rep: [2.4, 2.4], relief: .8, rug: .5 }), paille: P('tissu', { rep: [3, 3], couleur: 0xe0b75c, relief: 1.2, side: T.DoubleSide }),
     lueur_cyan: S({ color: 0x9feaff, emissive: 0x22b8ee, emissiveIntensity: 2.4, roughness: .25 }), lueur_rouge: S({ color: 0xff5544, emissive: 0xff2211, emissiveIntensity: 2.6, roughness: .25 }), lueur_or: S({ color: 0xffd98a, emissive: 0xffa030, emissiveIntensity: 2.2, roughness: .4 }),
     palme: function () { return ABY.feuillage({ bas: 0x3f6424, haut: 0x94b04a, palme: true, trans: .7 }); }, palme_seche: function () { return ABY.feuillage({ bas: 0x6b4d28, haut: 0xa98a52, palme: true, trans: .3 }); },
     herbe: function () { return ABY.feuillage({ bas: 0x4d6f2a, haut: 0xb4c95c, trans: .8 }); }, herbe_seche: function () { return ABY.feuillage({ bas: 0xa8854c, haut: 0xf0d79a, trans: .55 }); }, buisson: function () { return ABY.feuillage({ bas: 0x6c7843, haut: 0xb4bb7c, trans: .5, souple: .05 }); }, lotus: function () { return ABY.feuillage({ bas: 0x245a35, haut: 0x5f9b4a, trans: .3, souple: .001 }); }
@@ -64,6 +66,8 @@
   };
   /* encombrement d'un modèle, pour le mettre à la taille voulue */
   ABY.taille = function (nom) { var b = new T.Box3(); pieces[nom].forEach(function (p) { p.geo.computeBoundingBox(); b.union(p.geo.boundingBox); }); return b; };
+  /* écrase ce qui dépasserait sous un plancher : test(x, y, z) renvoie la hauteur minimale, ou null */
+  ABY.planchonner = function (nom, test) { if (!pieces[nom]) return; pieces[nom].forEach(function (p) { var a = p.geo.attributes.position; for (var i = 0; i < a.count; i++) { var y = test(a.getX(i), a.getY(i), a.getZ(i)); if (y != null) a.setY(i, y); } a.needsUpdate = true; }); };
   ABY.a = function (nom) { return !!(pieces && pieces[nom]); };
   /* un exemplaire : ABY.objet('caisse', { ombre: true, mat: { bois: autreMatiere } }) */
   ABY.objet = function (nom, o) {
@@ -79,10 +83,12 @@
   var petC = {}; ABY.petales = function (c) { return petC[c] || (petC[c] = new T.MeshStandardMaterial({ color: c, roughness: .55, side: T.DoubleSide, vertexColors: true, emissive: c, emissiveIntensity: .08 })); };
   /* un semis : on pose des dizaines d'objets, ils ne coûtent qu'un dessin par matière */
   ABY.semis = function () {
-    var l = {}, q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3();
+    var l = {}, teintes = {}, q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3(), ct = new T.Color();
     return {
       poser: function (nom, x, y, z, ry, sx, sy, sz, rx, rz) { sx = sx == null ? 1 : sx; (l[nom] = l[nom] || []).push(new T.Matrix4().compose(v.set(x, y, z), q.setFromEuler(e.set(rx || 0, ry || 0, rz || 0)), s.set(sx, sy == null ? sx : sy, sz == null ? sx : sz))); return this; },
-      finir: function (parent, o) { var tous = []; Object.keys(l).forEach(function (nom) { if (!ABY.a(nom)) return; ABY.semer(nom, l[nom].length, o).forEach(function (m) { l[nom].forEach(function (k, i) { m.setMatrixAt(i, k); }); m.count = l[nom].length; m.frustumCulled = true; m.computeBoundingSphere(); if (o && o.nom) m.name = o.nom; parent.add(m); tous.push(m); }); }); return tous; }
+      /* couleur du dernier objet posé : ne touche que sa matière « toit » */
+      teinte: function (nom, c) { (teintes[nom] = teintes[nom] || [])[l[nom].length - 1] = c; return this; },
+      finir: function (parent, o) { var tous = []; Object.keys(l).forEach(function (nom) { if (!ABY.a(nom)) return; ABY.semer(nom, l[nom].length, o).forEach(function (m) { l[nom].forEach(function (k, i) { m.setMatrixAt(i, k); if (teintes[nom] && /^(toit|teint)$/.test(m.material.name)) m.setColorAt(i, ct.set(teintes[nom][i] == null ? 0xffffff : teintes[nom][i])); }); m.count = l[nom].length; m.frustumCulled = true; m.computeBoundingSphere(); if (o && o.nom) m.name = o.nom; parent.add(m); tous.push(m); }); }); return tous; }
     };
   };
   /* étoffes brodées : dessinées une fois sur une toile, posées sur la matière tissu */

@@ -27,6 +27,7 @@ class Forme:
         i = s.im(mat)
         for f in faces: f.material_index = i; f.smooth = True; f[s.pose] = uvfait
     def _biseau(s, faces, b, seg, mat):
+        s._fin(faces, mat)                                                          # avant le biseau : les faces refaites gardent leur matière
         if b > 0:
             e = list({x for f in faces for x in f.edges if x.calc_face_angle(0) > .35}); r = bmesh.ops.bevel(s.bm, geom=e, offset=b, segments=seg, profile=.6, affect='EDGES', clamp_overlap=True); faces = [f for f in set(faces) | set(r['faces']) if f.is_valid]
         s._fin(faces, mat); return faces

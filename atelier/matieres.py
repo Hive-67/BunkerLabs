@@ -90,9 +90,9 @@ def pierre_sombre(g=60):
     h = norm(h); rendre('basalte', c, h, .42 + .3 * fin + .3 * (1 - corps), .016, 1.1)
 def enduit(g=80):  # presque blanc : le jeu le teinte selon la maison
     gros, moy, fin = bruit(g, 1.9, 2, 60), bruit(g + 1, 1.5, 8, 200), bruit(g + 2, .9, 40, 700); traits = bruit(g + 3, 1.3, 10, 400, ax=.35, ay=1.6); h = gros * .45 + moy * .25 + traits * .2 + fin * .12
-    chute = lisse(.865, .895, bruit(g + 4, 1.7, 3, 90) * .8 + moy * .2); d, idb, _, _ = blocs(g, 12, 6, xx + (moy - .5) * .01, yy + (gros - .5) * .01); brique = lisse(0, .008, d - .003) * .25 + .02; h = h * (1 - chute) * .6 + chute * brique * .6 + (1 - chute) * .4
+    chute = .6 * lisse(.905, .935, bruit(g + 4, 1.7, 3, 90) * .8 + moy * .2); d, idb, _, _ = blocs(g, 12, 6, xx + (moy - .5) * .01, yy + (gros - .5) * .01); brique = lisse(0, .008, d - .003) * .25 + .02; h = h * (1 - chute) * .6 + chute * brique * .6 + (1 - chute) * .4
     fiss = lisse(.035, 0, np.abs(bruit(g + 5, 1.9, 3, 200) - .5) * 2) * (bruit(g + 6, 2, 2, 8) > .5) * (1 - chute); h -= fiss * .12; paille = lisse(.82, .93, bruit(g + 7, .8, 30, 500, ax=.25, ay=1.5)) * (1 - chute)
-    c = degrade(gros * .55 + moy * .3 + fin * .15, 'c9b9a2', 'e6dac6', 'f6eedf', 'efe3cf'); c = mel(c, degrade(idb * .8 + fin * .2, 'a08058', 'c09a6c', 'd2b084') * (.7 + .3 * lisse(0, .3, brique))[..., None], chute); c = mel(c, coul('8a7355')[0], fiss * .6); c = mel(c, coul('fff3cf')[0], paille * .5)
+    c = degrade(gros * .55 + moy * .3 + fin * .15, 'c9b9a2', 'e6dac6', 'f6eedf', 'efe3cf'); c = mel(c, degrade(idb * .8 + fin * .2, 'b89a72', 'ceac80', 'dcc09a') * (.88 + .12 * lisse(0, .3, brique))[..., None], chute); c = mel(c, coul('8a7355')[0], fiss * .6); c = mel(c, coul('fff3cf')[0], paille * .5)
     h = norm(h); rendre('enduit', c, h, .86 + .12 * fin, .012, .8)
 def bois(g=100):  # clair, teinté dans le jeu
     r = np.random.default_rng(g); n = 6; k = np.floor(yy * n).astype(int); pv = yy * n - k; dec = r.random(n)[k]; ton = r.random(n)[k]; w = bruit(g, 1.8, 2, 30)

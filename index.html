@@ -732,6 +732,7 @@
 <script src="graphismes/monde.js"></script>
 <script src="graphismes/objets.js"></script>
 <script src="graphismes/persos.js"></script>
+<script src="graphismes/ville.js"></script>
 <script>
 (async function () {
   'use strict';
@@ -843,7 +844,7 @@
     try {
       await Promise.all([
         G.charger(renderer, isCoarse || softwareGL, [], function (f) { setProgress(6 + f * 8, 'Matières et modèles…'); }),
-        G.chargerModeles(['porte', 'pyramide', 'ruines', 'vegetal', 'roches', 'camp', 'persos', 'leger', 'armes']).catch(function (e) { console.warn('Modèles indisponibles :', e); })
+        G.chargerModeles(['porte', 'pyramide', 'ruines', 'vegetal', 'roches', 'camp', 'persos', 'leger', 'armes', 'bati', 'bati2', 'mobilier', 'marche', 'galerie']).catch(function (e) { console.warn('Modèles indisponibles :', e); })
       ]);
       G.preparerPersos(isCoarse || softwareGL);
     } catch (chargeErr) { console.warn('Graphismes v4 indisponibles :', chargeErr); G = null; }
@@ -2163,6 +2164,9 @@
         if (!o.isMesh || o === vortex || o === runeRing || o === runeRing2 || o === inner || o.name === 'flame') return;
         portal.remove(o); o.geometry.dispose();
       });
+      /* rien du portail ne doit descendre sous le dallage de la ville : les galeries passent dessous.
+         Repère du portail (échelle 2, posé à y = 2,2 et z = -78) : 2,175 ici = 6,55 dans le monde */
+      ['porte_anneau', 'porte_socle', 'falaise'].forEach(function (n) { G.planchonner(n, function (x, y, z) { return y < 2.175 && Math.abs(x) < 23.1 && z > -31.6 && z < 20.6 ? 2.175 : null; }); });
       ['porte_anneau', 'porte_socle', 'falaise'].forEach(function (n) { portal.add(G.objet(n, { mat: { lueur_cyan: MAT.glowCyan, lueur_rouge: MAT.glowRed } })); });
       glyphRingMesh = G.objet('porte_glyphes'); glyphRingMesh.position.y = ringY; portal.add(glyphRingMesh);
       portal.children.forEach(function (o) { if (o.name === 'flame') { G.enflammer(o, 2.6, 3.6); o.position.y = 5.3; } });
@@ -2201,7 +2205,8 @@
     });
     registerLOD({
       root: portal, detail: detail, x: 0, z: -78, rNear: 130, rMid: 200,
-      onLOD: function (lod) { lights.forEach(function (l) { l.visible = lod !== 'far'; }); }
+      // v5 : allumer ou éteindre une lampe oblige à recompiler toutes les matières (plusieurs secondes de gel) ; leur portée suffit
+      onLOD: function (lod) { if (!G) lights.forEach(function (l) { l.visible = lod !== 'far'; }); }
     });
   })();
 
@@ -2261,7 +2266,7 @@
 
   /* ================= oasis : water + palms ================= */
   var waterUni = { uTime: { value: 0 } };
-  var palmTrees = [];
+  var palmTrees = [], palmeraie; // v5 : tous dessinés ensemble (graphismes/ville.js)
   function palm(x, z, s, lean, parent, yOverride) {
     var g = new THREE.Group();
     var pts = [];
@@ -2894,6 +2899,7 @@
       M.wood = G.matiere('bois', { couleur: 0xa8794c, monde: true, sable: 0.2 }); M.woodDark = G.matiere('bois', { couleur: 0x76502f, monde: true, sable: 0.15 }); M.door = G.matiere('bois', { couleur: 0x573723, monde: true });
       M.red = G.matiere('tissu', { couleur: 0xa8352c }); M.royal = G.matiere('tissu', { couleur: 0x28408c }); M.cream = G.matiere('tissu', { couleur: 0xeadfc6 });
       M.water = G.matiereEau(0x1b8a94);
+      M.terrasse = G.matiere('enduit', { couleur: 0xc98a62, monde: true, sable: 0.75 }); M.carreaux = G.matiere('dalles', { couleur: 0xd08f66, monde: true, sable: 0.12, relief: 0.6 }); M.pelouse = G.matiere('sable', { couleur: 0xa39a55, monde: true });
     }
     var wallCols = [0xd9b57c, 0xcfa06e, 0xe3c493, 0xd8a87e, 0xcbb083, 0xe0b98a];
     var roofCols = [0x2a6e6a, 0x2a3a6e, 0x9a4a34, 0x7a2a4e, 0xb98a3e, 0x3a6e8a];
@@ -2949,6 +2955,12 @@
       });
       return meshes;
     }
+
+    /* v5 : la ville modelée dans Blender (graphismes/ville.js). Les murs solides restent ceux d'ici ;
+       dans les fonctions concernées, « rien » remplace le dessin des anciennes formes simples. */
+    function rien() { }
+    var box0 = box, cyl0 = cyl, sph0 = sph, cone0 = cone;
+    var K = G && G.ville ? G.ville({ y: CITY_Y, parent: cityGroup, eau: M.water, leger: isCoarse || softwareGL }) : null;
 
     /* ---------- terrasse, avenue, escaliers d'accès ---------- */
     var TERRACE_SKIP = STAIR_RECTS.concat([[19, 25.5, -27.5, -20.5], [-25.5, -19, -27.5, -20.5]]);
@@ -3084,8 +3096,8 @@
       box(q, 'darkStone', len, 7.5, 2.1, x, baseY - 3.4, z, 0, rotY, 0); // fondation
       box(q, 'wallStone', len, 5.4, 1.7, x, baseY + 2.7, z, 0, rotY, 0);
       box(q, 'darkStone', len, 0.55, 2.25, x, baseY + 5.65, z, 0, rotY, 0);
-      box(qd, 'gold', len, 0.22, 1.85, x, baseY + 4.55, z, 0, rotY, 0);
-      var n = Math.floor(len / 2.4);
+      if (K) K.mur(x, z, len, rotY, baseY); else box(qd, 'gold', len, 0.22, 1.85, x, baseY + 4.55, z, 0, rotY, 0);
+      var n = K ? 0 : Math.floor(len / 2.4);
       for (var i = 0; i < n; i++) {
         var off = -len / 2 + 1.25 + i * 2.4;
         var wx = x + Math.cos(rotY) * off, wz = z - Math.sin(rotY) * off;
@@ -3128,8 +3140,9 @@
       var q = quadB[quadOf(x, z)], qd = quadDetailB[quadOf(x, z)];
       var ca = Math.cos(rotY), sa = Math.sin(rotY);
       /* seuil de pierre bien visible au sol de la porte */
-      box(q, 'darkStone', 15, 0.34, 4.6, x, baseY + 0.17, z, 0, rotY, 0);
-      box(qd, 'gold', 9.2, 0.12, 0.7, x, baseY + 0.4, z, 0, rotY, 0);
+      box0(q, 'darkStone', 15, 0.34, 4.6, x, baseY + 0.17, z, 0, rotY, 0);
+      box0(qd, 'gold', 9.2, 0.12, 0.7, x, baseY + 0.4, z, 0, rotY, 0);
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.grandePorte(x, z, rotY, baseY, insideDir);
       [-6.2, 6.2].forEach(function (off) {
         var px = x + ca * off, pz = z - sa * off;
         cyl(q, 'wallStone', 1.5, 1.85, 10.5, 12, px, baseY + 5.25, pz);
@@ -3140,7 +3153,7 @@
            est large et libre au centre, mais impossible à traverser
            sur les côtés */
         var jx = x + ca * (off + Math.sign(off) * 1.7), jz = z - sa * (off + Math.sign(off) * 1.7);
-        box(q, 'wallStone', 3.6, 9.4, 2.3, jx, baseY + 4.7, jz, 0, rotY, 0);
+        box0(q, 'wallStone', 3.6, 9.4, 2.3, jx, baseY + 4.7, jz, 0, rotY, 0);
         box(qd, 'gold', 3.6, 0.3, 2.45, jx, baseY + 8.1, jz, 0, rotY, 0);
         addSolidBox(jx, jz, 1.85, 1.2, baseY + 9.4, rotY, baseY - 0.5);
         /* battant de porte grand ouvert, plaqué côté ville, solide */
@@ -3167,6 +3180,7 @@
     gateArch(-33, -36, 0, null);
     gateArch(33, -36, 0, null);
     function tower(x, z) {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.tour(x, z);
       var q = quadB[quadOf(x, z)], qd = quadDetailB[quadOf(x, z)];
       cyl(q, 'wallStone', 3.6, 4.3, 15, 14, x, CITY_Y + 7.5, z);
       cyl(q, 'darkStone', 4.35, 4.35, 0.8, 14, x, CITY_Y + 15.2, z);
@@ -3183,7 +3197,7 @@
         var sa2 = s / 9 * Math.PI * 1.55 + (x > 0 ? 2.6 : -0.6);
         var sx = x + Math.cos(sa2) * 5.15, sz = z + Math.sin(sa2) * 5.15;
         var sTop2 = CITY_Y + 1.7 * (s + 1);
-        box(q, 'darkStone', 2.3, 0.42, 1.5, sx, sTop2 - 0.21, sz, 0, -sa2, 0);
+        box0(q, K ? 'wallStone' : 'darkStone', 2.3, 0.42, 1.5, sx, sTop2 - 0.21, sz, 0, -sa2, 0);
         addSolidBox(sx, sz, 1.15, 0.75, sTop2, -sa2, sTop2 - 0.5);
       }
     }
@@ -3206,6 +3220,7 @@
         var p = L(lx, ly, lz);
         box(bucket, mat, bw, bh, bd, p[0], p[1], p[2], rx || 0, rotY, rz || 0);
       }
+      var lbox1 = K ? rien : lbox, sph = K ? rien : sph0, coupole = false, escalier = false;
       /* tous les bâtiments sont visitables, avec une entrée large
          (3,8 m) et haute (5 m) : le personnage y entre sans difficulté */
       var enterable = true;
@@ -3220,42 +3235,44 @@
         lbox(q, wallMat, t, h, d, -w / 2 + t / 2, h / 2, 0);
         lbox(q, wallMat, t, h, d, w / 2 - t / 2, h / 2, 0);
         // sol intérieur (solide : les pieds ne s'y enfoncent plus) + toit
-        lbox(q, 'darkStone', w, 0.3, d, 0, 0.15, 0);
+        lbox(q, K ? 'carreaux' : 'darkStone', w, 0.3, d, 0, 0.15, 0);
         var flp = L(0, 0, 0);
         addSolidBox(flp[0], flp[2], w / 2, d / 2, CITY_Y + 0.3, rotY, CITY_Y - 0.1);
         INDOOR_RECTS.push(facing === 'S' || facing === 'N'
           ? [x - w / 2, x + w / 2, z - d / 2, z + d / 2]
           : [x - d / 2, x + d / 2, z - w / 2, z + w / 2]);
-        lbox(q, roofMat, w + 0.7, 0.55, d + 0.7, 0, h + 0.27, 0);
+        lbox(q, K ? 'terrasse' : roofMat, w + 0.7, 0.55, d + 0.7, 0, h + 0.27, 0);
+        if (K) { lbox(q, wallMat, 0.45, 0.8, d - 0.2, -w / 2 - 0.12, h + 0.9, 0); lbox(q, 'wallStone', w + 0.95, 0.2, d + 0.95, 0, h - 0.02, 0); }
         lbox(q, wallMat, w + 0.7, 0.8, 0.45, 0, h + 0.9, d / 2 + 0.12);
         lbox(q, wallMat, w + 0.7, 0.8, 0.45, 0, h + 0.9, -d / 2 - 0.12);
         var fp = L(0, 0, 0);
         addSolidBox(fp[0], fp[2], w / 2 + 0.35, d / 2 + 0.35, CITY_Y + h + 0.55, rotY, CITY_Y + h - 0.1);
         /* variété des toits conservée : coupole ou pergola sur la terrasse */
-        if (hRand() < 0.45) {
+        coupole = hRand() < 0.45;
+        if (coupole) {
           var dp2 = L(0, h + 0.55, 0);
           sph(q, roofMat, Math.min(w, d) * 0.46, dp2[0], dp2[1] + 0.3, dp2[2], 1, 0.75, 1);
           sph(qd, 'gold', 0.32, dp2[0], dp2[1] + Math.min(w, d) * 0.46 * 0.75 + 0.6, dp2[2]);
           addSolidCylinder(x, z, Math.min(w, d) * 0.44, CITY_Y + h + 0.55 + Math.min(w, d) * 0.36, CITY_Y + h + 0.4);
         } else {
           [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
-            lbox(qd, 'wood', 0.28, 2.2, 0.28, c[0] * (w / 2 - 0.8), h + 1.65, c[1] * (d / 2 - 0.8));
+            lbox1(qd, 'wood', 0.28, 2.2, 0.28, c[0] * (w / 2 - 0.8), h + 1.65, c[1] * (d / 2 - 0.8));
           });
-          lbox(qd, 'wood', w - 0.8, 0.22, d - 0.8, 0, h + 2.85, 0);
+          lbox1(qd, 'wood', w - 0.8, 0.22, d - 0.8, 0, h + 2.85, 0);
         }
         /* encadrement de la grande entrée : piliers, linteau doré,
            seuil en pente douce et battants ouverts contre les murs */
         [-1, 1].forEach(function (sd) {
-          lbox(q, 'darkStone', 0.85, doorH + 0.7, 1.05, sd * (doorW / 2 + 0.42), (doorH + 0.7) / 2, d / 2 - 0.1);
-          lbox(qd, 'gold', 0.95, 0.3, 1.15, sd * (doorW / 2 + 0.42), doorH + 0.55, d / 2 - 0.1);
+          lbox1(q, 'darkStone', 0.85, doorH + 0.7, 1.05, sd * (doorW / 2 + 0.42), (doorH + 0.7) / 2, d / 2 - 0.1);
+          lbox1(qd, 'gold', 0.95, 0.3, 1.15, sd * (doorW / 2 + 0.42), doorH + 0.55, d / 2 - 0.1);
           var leafP = L(sd * (doorW / 2 + 0.95), doorH / 2, d / 2 - 1.55);
-          lbox(q, 'woodDark', 0.3, doorH - 0.3, 2.6, sd * (doorW / 2 + 0.95), doorH / 2, d / 2 - 1.55);
-          lbox(qd, 'bronze', 0.38, 0.3, 2.6, sd * (doorW / 2 + 0.95), doorH - 1.1, d / 2 - 1.55);
+          lbox1(q, 'woodDark', 0.3, doorH - 0.3, 2.6, sd * (doorW / 2 + 0.95), doorH / 2, d / 2 - 1.55);
+          lbox1(qd, 'bronze', 0.38, 0.3, 2.6, sd * (doorW / 2 + 0.95), doorH - 1.1, d / 2 - 1.55);
           addSolidBox(leafP[0], leafP[2], 0.22, 1.32, CITY_Y + doorH - 0.15, rotY, CITY_Y);
           var pilP = L(sd * (doorW / 2 + 0.42), 0, d / 2 - 0.1);
           addSolidBox(pilP[0], pilP[2], 0.48, 0.58, CITY_Y + doorH + 0.7, rotY, CITY_Y);
         });
-        lbox(qd, 'gold', doorW + 1.9, 0.34, 1.15, 0, doorH + 0.62, d / 2 - 0.1);
+        lbox1(qd, 'gold', doorW + 1.9, 0.34, 1.15, 0, doorH + 0.62, d / 2 - 0.1);
         lbox(q, 'wallStone', doorW + 1.6, 0.34, 2.6, 0, 0.1, d / 2 + 0.85);
         var thrP = L(0, 0, d / 2 + 0.85);
         addSolidBox(thrP[0], thrP[2], doorW / 2 + 0.8, 1.3, CITY_Y + 0.27, rotY, CITY_Y - 0.1);
@@ -3272,20 +3289,21 @@
         wallSolid(w / 2 - t / 2, 0, t / 2 + 0.1, d / 2, h);
         if (['forge', 'milice', 'auberge', 'residence'].indexOf(kind) < 0) {
           /* intérieur simple et lisible : tapis, table, lit, jarres */
-          lbox(qd, hRand() < 0.5 ? 'red' : 'royal', w * 0.46, 0.12, d * 0.42, 0, 0.37, -0.4);
-          lbox(q, 'wood', 2.3, 0.26, 1.25, -w / 2 + 2.1, 1.18, -d / 2 + 1.7);
-          lbox(q, 'woodDark', 0.32, 1.05, 0.32, -w / 2 + 1.25, 0.62, -d / 2 + 1.25);
-          lbox(q, 'woodDark', 0.32, 1.05, 0.32, -w / 2 + 2.95, 0.62, -d / 2 + 2.15);
+          lbox1(qd, hRand() < 0.5 ? 'red' : 'royal', w * 0.46, 0.12, d * 0.42, 0, 0.37, -0.4);
+          lbox1(q, 'wood', 2.3, 0.26, 1.25, -w / 2 + 2.1, 1.18, -d / 2 + 1.7);
+          lbox1(q, 'woodDark', 0.32, 1.05, 0.32, -w / 2 + 1.25, 0.62, -d / 2 + 1.25);
+          lbox1(q, 'woodDark', 0.32, 1.05, 0.32, -w / 2 + 2.95, 0.62, -d / 2 + 2.15);
           wallSolid(-w / 2 + 2.1, -d / 2 + 1.7, 1.18, 0.66, 1.32);
-          lbox(q, 'cream', 2.7, 0.72, 1.55, w / 2 - 2.15, 0.66, -d / 2 + 1.6);
-          lbox(qd, roofMat, 2.75, 0.3, 1.6, w / 2 - 2.15, 1.12, -d / 2 + 1.6);
+          lbox1(q, 'cream', 2.7, 0.72, 1.55, w / 2 - 2.15, 0.66, -d / 2 + 1.6);
+          lbox1(qd, roofMat, 2.75, 0.3, 1.6, w / 2 - 2.15, 1.12, -d / 2 + 1.6);
           wallSolid(w / 2 - 2.15, -d / 2 + 1.6, 1.4, 0.82, 1.28);
           [-1, 1].forEach(function (sd) {
             var jarP = L(sd * (w / 2 - 1.15), 0.9, d / 2 - 1.35);
             sph(qd, 'goods5', 0.55, jarP[0], jarP[1], jarP[2], 1, 1.3, 1);
             addSolidCylinder(jarP[0], jarP[2], 0.58, CITY_Y + 1.65, CITY_Y + 0.3);
           });
-          lbox(qd, 'lamp', 0.5, 0.5, 0.5, 0, h - 1.15, 0);
+          lbox1(qd, 'lamp', 0.5, 0.5, 0.5, 0, h - 1.15, 0);
+          if (K && kind !== 'palais' && kind !== 'temple') { wallSolid(0, -d / 2 + 0.9, 1.0, 0.26, 2.6); wallSolid(w / 2 - 1.15, 0.5, 0.42, 0.6, 1.2); }
         }
       } else {
         lbox(q, wallMat, w, h, d, 0, h / 2, 0);
@@ -3310,34 +3328,36 @@
         lbox(qd, 'gold', 0.22, 0.22, 0.3, 0.55, 1.55, d / 2 + 0.12);
       }
       // fenêtres chaudes + auvent + enseigne
-      var winN = Math.max(2, Math.floor(w / 3));
+      var winN = K ? 0 : Math.max(2, Math.floor(w / 3));
       for (var wi = 0; wi < winN; wi++) {
         var wx2 = -w / 2 + (wi + 0.5) * (w / winN);
         if (Math.abs(wx2) < 2.7) continue; // jamais sur la grande entrée
         lbox(qd, 'window', 0.95, 1.35, 0.22, wx2, h * 0.62, d / 2 + 0.07);
         lbox(qd, 'woodDark', 1.2, 0.18, 0.34, wx2, h * 0.62 - 0.78, d / 2 + 0.1);
       }
-      if (kind !== 'residence') lbox(qd, roofMat, Math.min(w * 0.72, 6.5), 0.2, 2.3, 0, doorH + 1.05, d / 2 + 1.05, 0.32, 0);
+      if (!K && kind !== 'residence') lbox(qd, roofMat, Math.min(w * 0.72, 6.5), 0.2, 2.3, 0, doorH + 1.05, d / 2 + 1.05, 0.32, 0);
       // caisses et jarres devant la maison (solides, on monte dessus)
       for (var ci = 0; ci < 1; ci++) {
         var clx = (hRand() - 0.5) * w * 0.8, csz = 0.85 + hRand() * 0.55;
         if (Math.abs(clx) < 3.1) clx = (clx < 0 ? -1 : 1) * (3.1 + hRand() * 0.8);
         var cp = L(clx, csz / 2, d / 2 + 1.15 + hRand() * 0.5);
-        box(qd, ci === 1 ? 'goods5' : 'wood', csz, csz, csz, cp[0], cp[1], cp[2], 0, hRand() * 0.8, 0);
+        var crot = hRand() * 0.8; if (K) K.caisse(cp[0], cp[1], cp[2], crot, csz); else box(qd, 'wood', csz, csz, csz, cp[0], cp[1], cp[2], 0, crot, 0);
         addSolidBox(cp[0], cp[2], csz / 2, csz / 2, CITY_Y + csz, 0, CITY_Y);
       }
       var jp = L(w / 2 - 0.9, 0.62, d / 2 + 1.1);
       sph(qd, 'goods5', 0.58, jp[0], jp[1], jp[2], 1, 1.3, 1);
       // escalier extérieur vers le toit pour certaines maisons
-      if (hRand() < 0.4) {
+      escalier = hRand() < 0.4;
+      if (escalier) {
         var steps = Math.ceil(h / 1.55);
         for (var st = 0; st < steps; st++) {
           var sTop3 = (st + 1) * (h / steps);
           var sp2 = L(w / 2 + 1.05, sTop3 - 0.24, -d / 2 + 1.1 + st * ((d - 2.2) / Math.max(1, steps - 1)));
-          box(q, 'darkStone', 1.7, 0.48, 1.65, sp2[0], sp2[1], sp2[2], 0, rotY, 0);
+          box(q, K ? 'wallStone' : 'darkStone', 1.7, 0.48, 1.65, sp2[0], sp2[1], sp2[2], 0, rotY, 0);
           addSolidBox(sp2[0], sp2[2], 0.85, 0.82, CITY_Y + sTop3, rotY, CITY_Y + sTop3 - 0.55);
         }
       }
+      if (K) K.maison({ L: L, rot: rotY, w: w, d: d, h: h, kind: kind || 'maison', toit: roofMat, dome: coupole, escalier: escalier });
       return { x: x, z: z, w: w, d: d, h: h, facing: facing, kind: kind || 'maison' };
     }
     var houses = [];
@@ -3365,11 +3385,13 @@
     houses.push(house(28, -104.5, 9, 8, 6.6, 'S', 'maison'));
     // minaret du temple + dôme doré du palais
     var tq = quadB[quadOf(21.5, -104.5)];
-    cyl(tq, 'wallStone', 1.35, 1.8, 17, 12, 21.5, CITY_Y + 8.5, -104.5);
-    cone(tq, 'roof0', 2.1, 4.2, 12, 21.5, CITY_Y + 19.1, -104.5);
-    sph(tq, 'crystal', 0.5, 21.5, CITY_Y + 21.6, -104.5);
+    if (K) { K.minaret(21.5, -104.5); K.domeOr(-15.5, CITY_Y + 9.05, -104.5, 4.3, 3.0, 3.5); } else {
+      cyl(tq, 'wallStone', 1.35, 1.8, 17, 12, 21.5, CITY_Y + 8.5, -104.5);
+      cone(tq, 'roof0', 2.1, 4.2, 12, 21.5, CITY_Y + 19.1, -104.5);
+      sph(tq, 'crystal', 0.5, 21.5, CITY_Y + 21.6, -104.5);
+    }
     addSolidCylinder(21.5, -104.5, 1.85, CITY_Y + 17, CITY_Y);
-    sph(quadB[quadOf(-15.5, -104.5)], 'gold', 3.4, -15.5, CITY_Y + 9.4, -104.5, 1.25, 0.72, 1);
+    if (!K) sph(quadB[quadOf(-15.5, -104.5)], 'gold', 3.4, -15.5, CITY_Y + 9.4, -104.5, 1.25, 0.72, 1);
     // enseignes des lieux importants
     [['⚒ Forge de Saphira', 25, -38.6], ['⚔ Milice du Roi', -25, -38.6],
      ['⌂ Auberge du Puits', 34.6, -72], ['♛ Palais du Conseil', -15.5, -98.6],
@@ -3380,6 +3402,8 @@
     });
     // intérieurs : forge (four, enclume), milice (table, râtelier), auberge (tables, lits)
     (function interiors() {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0;
+      if (K) { K.forge(); K.milice(); K.auberge([[39, -69.5], [42, -69.5], [39, -74.5], [42.2, -74.5]]); K.temple(); K.palais(); }
       var qf = quadB[quadOf(25, -44)], qfd = quadDetailB[quadOf(25, -44)];
       box(qf, 'darkStone', 3.4, 3.2, 2.6, 28.6, CITY_Y + 1.6, -46.6);
       box(qfd, 'flame', 1.7, 1.5, 0.4, 28.6, CITY_Y + 1.25, -45.2);
@@ -3412,7 +3436,7 @@
         sph(qad, 'goods' + (i % 6), 0.42, p[0], CITY_Y + 1.65, p[1], 1, 0.75, 1);
         addSolidCylinder(p[0], p[1], 1.1, CITY_Y + 1.4, CITY_Y);
       });
-      box(qa, 'wood', 1.6, 1.5, 6.5, 43.6, CITY_Y + 0.75, -72);
+      box0(qa, 'wood', 1.6, 1.5, 6.5, 43.6, CITY_Y + 0.75, -72);
       addSolidBox(43.6, -72, 0.8, 3.25, CITY_Y + 1.5, 0, CITY_Y);
       // temple du Puits : bassin intérieur lumineux
       var qt = quadB[quadOf(15.5, -104.5)], qtd = quadDetailB[quadOf(15.5, -104.5)];
@@ -3428,7 +3452,9 @@
     })();
 
     /* ---------- marché, fontaine, statue, lampes, palmiers ---------- */
-    function stall(x, z, rotY, baseY, canopy) {
+    function stall(x, z, rotY, baseY, canopy, metier) {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0;
+      if (K) K.etal(x, z, rotY, baseY, canopy, metier);
       var q = quadB[quadOf(x, z)], qd = quadDetailB[quadOf(x, z)];
       var ca = Math.cos(rotY), sa = Math.sin(rotY);
       function LP(lx, lz) { return [x + lx * ca + lz * sa, z - lx * sa + lz * ca]; }
@@ -3455,6 +3481,7 @@
     //  désormais organisé au Grand Marché du quartier nord, ci-dessous)
     // fontaine du marché
     (function fountain() {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.fontaine(0, AVENUE_Y, -29, 'grande');
       var q = quadB[quadOf(0, -29)], qd = quadDetailB[quadOf(0, -29)];
       cyl(q, 'wallStone', 4.1, 4.5, 1.15, 20, 0, AVENUE_Y + 0.58, -29);
       cyl(qd, 'water', 3.7, 3.7, 0.22, 20, 0, AVENUE_Y + 1.05, -29);
@@ -3466,12 +3493,13 @@
     })();
     // statue du premier Veilleur, place du Portail
     (function statue() {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.statue(0, -41);
       var q = quadB[quadOf(0, -41)], qd = quadDetailB[quadOf(0, -41)];
       box(q, 'darkStone', 4.4, 2.2, 4.4, 0, CITY_Y + 1.1, -41);
       box(q, 'wallStone', 3.2, 1.1, 3.2, 0, CITY_Y + 2.75, -41);
       cone(q, 'royal', 1.55, 5.6, 14, 0, CITY_Y + 6.1, -41);
       sph(q, 'cream', 0.78, 0, CITY_Y + 9.55, -41);
-      push(q, 'gold', xform(new THREE.TorusGeometry(0.72, 0.24, 8, 18), 0, CITY_Y + 10.05, -41, Math.PI / 2.3, 0, 0));
+      if (!K) push(q, 'gold', xform(new THREE.TorusGeometry(0.72, 0.24, 8, 18), 0, CITY_Y + 10.05, -41, Math.PI / 2.3, 0, 0));
       cyl(q, 'bronze', 0.11, 0.13, 8.6, 8, 1.75, CITY_Y + 6.6, -40.4, 0, 0, 0.1);
       cone(qd, 'crystal', 0.34, 1.5, 8, 2.2, CITY_Y + 11.4, -40.4);
       sph(qd, 'crystal', 0.42, 0, CITY_Y + 7.6, -39.85, 0.85, 1.25, 0.85);
@@ -3479,6 +3507,7 @@
       addSolidCylinder(0, -41, 1.6, CITY_Y + 8.9, CITY_Y + 3.3);
     })();
     function lamp(x, z, baseY) {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.reverbere(x, z, baseY);
       var qd = quadDetailB[quadOf(x, z)];
       cyl(qd, 'bronze', 0.11, 0.17, 5.4, 8, x, baseY + 2.7, z);
       sph(qd, 'lamp', 0.42, x, baseY + 5.65, z);
@@ -3494,18 +3523,19 @@
     [[-16.5, -15.5, AVENUE_Y], [16.5, -15.5, AVENUE_Y], [-16.5, -33, AVENUE_Y], [17.5, -29.5, AVENUE_Y],
      [-35, -40.5, CITY_Y], [35, -40.5, CITY_Y], [-31, -70, CITY_Y], [31, -86, CITY_Y],
      [-8, -100.5, CITY_Y], [8, -100.5, CITY_Y]].forEach(function (p, i) {
-      box(quadB[quadOf(p[0], p[1])], 'darkStone', 2.6, 1.0, 2.6, p[0], p[2] + 0.5, p[1]);
+      if (K) K.jardiniere(p[0], p[1], p[2]); else box(quadB[quadOf(p[0], p[1])], 'darkStone', 2.6, 1.0, 2.6, p[0], p[2] + 0.5, p[1]);
       addSolidBox(p[0], p[1], 1.3, 1.3, p[2] + 1.0, 0, p[2]);
       palm(p[0], p[1], 0.82, i % 2 ? 0.42 : -0.42, cityGroup, p[2] + 0.95);
     });
     // bannières royales aux portes et au QG
+    var mats = [];
     [[-6.5, -36], [6.5, -36], [-6.5, -110], [6.5, -110], [-31, -40.5], [31, -40.5],
      [-6.5, -142], [6.5, -142], [-6.5, -14], [6.5, -14]].forEach(function (p, i) {
       var pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 10.5, 7), M.wood));
       pole.position.set(p[0], (p[1] > -20 ? AVENUE_Y : CITY_Y) + 5.25, p[1]);
-      cityGroup.add(pole);
-      var flag = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 4.0, 1, 4),
-        new THREE.MeshStandardMaterial({ color: i % 2 ? 0x9a3a34 : 0x2a3a6e, roughness: 0.9, side: THREE.DoubleSide }));
+      mats.push(pole); if (!K) cityGroup.add(pole);
+      var flag = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 4.0, K ? 5 : 1, K ? 12 : 4),
+        K ? G.banniere(i % 2 ? '#8f2a26' : '#27407e') : new THREE.MeshStandardMaterial({ color: i % 2 ? 0x9a3a34 : 0x2a3a6e, roughness: 0.9, side: THREE.DoubleSide }));
       flag.position.set(p[0] + 1.0, (p[1] > -20 ? AVENUE_Y : CITY_Y) + 8.2, p[1]);
       flag.castShadow = true;
       flag.userData.base = flag.geometry.attributes.position.array.slice();
@@ -3592,12 +3622,14 @@
     wallRunZ(-4, -96, -86, []); wallRunZ(4, -96, -86, []);
     // piliers, torches, cristaux des corridors
     function galPillar(x, z) {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.pilier(x, z);
       cyl(galB, 'wallStone', 0.68, 0.85, 6.05, 12, x, 3.02, z);
       box(galB, 'darkStone', 1.9, 0.6, 1.9, x, 0.3, z);
       box(galB, 'gold', 1.7, 0.42, 1.7, x, 5.75, z);
       addSolidCylinder(x, z, 0.92, 6.05, 0, true);
     }
     function torch(x, z, ry) {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.torche(x, z);
       box(galDetailB, 'bronze', 0.22, 1.15, 0.22, x, 3.15, z, 0.3, ry || 0, 0);
       cone(galDetailB, 'flame', 0.42, 1.25, 9, x, 4.15, z);
       sph(galDetailB, 'lamp', 0.3, x, 3.95, z);
@@ -3611,14 +3643,16 @@
     [[-11, -73], [11, -73], [-11, -83], [11, -83]].forEach(function (p) { galPillar(p[0], p[1]); });
     torch(-13.1, -78, 0); torch(13.1, -78, 0); torch(0, -69.1, 0); torch(0, -86.9, 0);
     // grande salle du Puits : bassin lumineux sous le portail
+    if (K) { K.puits(); K.arcs(); } else {
     cyl(galB, 'wallStone', 5.2, 5.8, 1.25, 22, 0, 0.62, -78);
     cyl(galDetailB, 'water', 4.6, 4.6, 0.25, 22, 0, 1.18, -78);
     cyl(galB, 'darkStone', 0.8, 1.15, 3.6, 12, 0, 2.6, -78);
     push(galDetailB, 'crystal', xform(new THREE.OctahedronGeometry(1.15), 0, 5.1, -78, 0, 0.6, 0, 0.82, 1.45, 0.82));
+    }
     addSolidCylinder(0, -78, 5.55, 1.25, 0, true);
     addSolidCylinder(0, -78, 1.25, 4.4, 1.2, true);
     // citerne : canal, pont de planches, jarres
-    box(galDetailB, 'water', 13, 0.3, 4.6, -22, 0.28, -58);
+    if (K) K.sousSol.eau(-22, 0.42, -58, 13, 4.6); else box(galDetailB, 'water', 13, 0.3, 4.6, -22, 0.28, -58);
     box(galB, 'darkStone', 13.6, 0.75, 0.7, -22, 0.38, -55.4);
     box(galB, 'darkStone', 13.6, 0.75, 0.7, -22, 0.38, -60.6);
     addSolidBox(-22, -55.4, 6.8, 0.35, 0.75, 0, 0, true);
@@ -3628,31 +3662,33 @@
     }
     addSolidBox(-22, -58, 1.15, 2.9, 1.17, 0, 0.7, true);
     // armurerie : râteliers, boucliers, armures
-    for (var ai = 0; ai < 6; ai++) {
+    if (K) { K.sousSol.poser('ratelier', -27, 0, -91.1, 0, 1); K.sousSol.poser('ratelier', -22.6, 0, -91.1, 0, 1); K.sousSol.poser('coffre', -16, 0, -90.6, 0, 1.2); K.sousSol.poser('table', -22, 0, -86, 0, 2.8, 1.46, 1.7); for (var bo = 0; bo < 5; bo++) K.sousSol.poser('bouclier', -28 + bo * 2.1, 2.7, -80.75, Math.PI, 1.5); }
+    for (var ai = 0; !K && ai < 6; ai++) {
       cyl(galDetailB, 'bronze', 0.06, 0.06, 3.6, 6, -28.5 + ai * 1.15, 2.1, -90.9, 0.16, 0, 0);
       cone(galDetailB, ai === 2 ? 'crystal' : 'gold', 0.16, 0.75, 7, -28.5 + ai * 1.15, 4.15, -91.4);
       cyl(galDetailB, ai % 2 ? 'royal' : 'red', 0.78, 0.78, 0.18, 16, -28.5 + ai * 1.15, 1.5, -81.1, Math.PI / 2, 0, 0);
     }
-    box(galB, 'wood', 6.5, 0.35, 2.2, -22, 1.3, -86);
+    if (!K) box(galB, 'wood', 6.5, 0.35, 2.2, -22, 1.3, -86);
     addSolidBox(-22, -86, 3.25, 1.1, 1.48, 0, 0, true);
     // repaire : caisses de contrebande, tonneaux, tapis
     box(galDetailB, 'red', 8.5, 0.12, 5.5, 22, 0.1, -86);
     [[17, -83, 1.5], [19.2, -82.6, 1.15], [27, -89, 1.6], [24.8, -89.4, 1.1], [17.5, -89, 1.25]].forEach(function (c) {
-      box(galB, 'wood', c[2], c[2], c[2], c[0], c[2] / 2, c[1], 0, hRand() * 0.7, 0);
+      var cr7 = hRand() * 0.7; if (K) K.sousSol.poser(c[0] % 2 ? 'caisse_0' : 'caisse_1', c[0], c[2] / 2, c[1], cr7, c[2]); else box(galB, 'wood', c[2], c[2], c[2], c[0], c[2] / 2, c[1], 0, cr7, 0);
       addSolidBox(c[0], c[1], c[2] / 2, c[2] / 2, c[2], 0, 0, true);
     });
     [[28.4, -82.4], [15.8, -86.5]].forEach(function (p) {
-      cyl(galB, 'woodDark', 0.85, 0.95, 1.9, 12, p[0], 0.95, p[1]);
+      if (K) K.sousSol.poser('tonneau', p[0], 0, p[1], p[0], 1); else cyl(galB, 'woodDark', 0.85, 0.95, 1.9, 12, p[0], 0.95, p[1]);
       addSolidCylinder(p[0], p[1], 0.95, 1.9, 0, true);
     });
     // crypte : sarcophages, trésor (lame d'argent lunaire)
     [[18, -55.5], [26, -55.5], [18, -61], [26, -61]].forEach(function (p, i) {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.sousSol.poser('sarcophage', p[0], 0, p[1], i % 2 ? Math.PI : 0);
       box(galB, 'darkStone', 3.4, 1.5, 1.9, p[0], 0.75, p[1]);
       box(galDetailB, i % 2 ? 'gold' : 'royal', 3.0, 0.55, 1.55, p[0], 1.78, p[1]);
       sph(galDetailB, 'cream', 0.52, p[0] - 1.05, 2.15, p[1], 1, 0.8, 1);
       addSolidBox(p[0], p[1], 1.7, 0.95, 2.05, 0, 0, true);
     });
-    box(galB, 'darkStone', 4.2, 1.1, 3.0, 22, 0.55, -58);
+    if (K) K.sousSol.poser('autel', 22, 0, -58); else box(galB, 'darkStone', 4.2, 1.1, 3.0, 22, 0.55, -58);
     addSolidBox(22, -58, 2.1, 1.5, 1.1, 0, 0, true);
     galleryTreasure = new THREE.Group();
     var chest = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.15, 1.5), M.woodDark));
@@ -3660,6 +3696,7 @@
     var lid = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 2.2, 12, 1, false, 0, Math.PI), M.wood));
     lid.rotation.z = Math.PI / 2; lid.rotation.y = Math.PI / 2; lid.position.y = 1.16;
     galleryTreasure.add(lid);
+    if (K) { galleryTreasure.remove(chest); galleryTreasure.remove(lid); var tresor = G.objet('coffre_ouvert'); tresor.scale.setScalar(1.75); galleryTreasure.add(tresor); }
     var bladeGlow = new THREE.Mesh(new THREE.OctahedronGeometry(0.62), MAT.glowCyan);
     bladeGlow.scale.set(0.55, 1.7, 0.55); bladeGlow.position.y = 2.35;
     galleryTreasure.add(bladeGlow);
@@ -3669,16 +3706,18 @@
     galleryGroup.add(galleryTreasure);
     // cristaux des galeries (décor lumineux)
     [[-36, -42], [36, -50], [-36, -98], [36, -98], [-10, -72], [10, -84], [16, -53.5], [-28, -81.5]].forEach(function (p) {
+      if (K) { K.cristal(p[0], p[1]); return; }
       push(galDetailB, 'crystal', xform(new THREE.OctahedronGeometry(0.72), p[0], 1.05, p[1], 0.2, hRand() * 3, 0.12, 0.75, 1.7, 0.75));
       push(galDetailB, 'crystal', xform(new THREE.OctahedronGeometry(0.42), p[0] + 0.75, 0.62, p[1] + 0.4, -0.25, 1, 0.3, 0.75, 1.6, 0.75));
     });
     // cellules de la milice le long du corridor nord
     for (var cell = 0; cell < 4; cell++) {
       var cx2 = -26 + cell * 6.5;
-      for (var bar = 0; bar < 5; bar++) {
+      if (K) K.sousSol.poser('grille', cx2, 0, -97.2, 0, 1.12, 1.03, 1);
+      for (var bar = 0; !K && bar < 5; bar++) {
         cyl(galDetailB, 'bronze', 0.07, 0.07, 4.4, 6, cx2 - 2 + bar, 2.2, -97.2);
       }
-      box(galB, 'darkStone', 5.6, 0.5, 0.6, cx2, 4.65, -97.2);
+      if (!K) box(galB, 'darkStone', 5.6, 0.5, 0.6, cx2, 4.65, -97.2);
       addSolidBox(cx2, -97.2, 2.8, 0.32, 4.9, 0, 0, true);
     }
     // torches émissives + ambiance renforcée sous terre : aucun shader en plus
@@ -3710,8 +3749,8 @@
           topY + 1.0, 0, -0.6, true);
         var px2 = x0 + (dirZ !== 0 ? side * (width / 2 + 0.55) : 0);
         var pz2 = z0 + (dirX !== 0 ? side * (width / 2 + 0.55) : 0);
-        cyl(q, 'wallStone', 0.66, 0.84, 7.0, 11, px2, topY + 3.5, pz2);
-        sph(qd, 'lamp', 0.42, px2, topY + 7.35, pz2);
+        if (K) K.colonneEntree(px2, topY, pz2, 7.0); else { cyl(q, 'wallStone', 0.66, 0.84, 7.0, 11, px2, topY + 3.5, pz2);
+        sph(qd, 'lamp', 0.42, px2, topY + 7.35, pz2); }
         addSolidCylinder(px2, pz2, 0.88, topY + 7.0, topY, false);
       });
       box(q, 'wallStone', dirX !== 0 ? 1.5 : width + 2.6, 1.15, dirZ !== 0 ? 1.5 : width + 2.6,
@@ -3734,6 +3773,7 @@
     // résidence du Roi (intérieur visitable : salle du trône)
     houses.push(house(35, -24, 15, 13, 9.2, 'W', 'residence'));
     (function royalResidence() {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.residence();
       var q = quadB[quadOf(35, -24)], qd = quadDetailB[quadOf(35, -24)];
       sph(q, 'gold', 4.6, 35, CITY_Y + 10.1, -24, 1.15, 0.72, 1.3);
       sph(qd, 'crystal', 0.55, 35, CITY_Y + 13.9, -24, 0.8, 1.35, 0.8);
@@ -3757,7 +3797,7 @@
       cyl(qd, 'water', 2.0, 2.0, 0.2, 16, 26.5, CITY_Y + 0.95, -17);
       addSolidCylinder(26.5, -17, 2.5, CITY_Y + 1.0, CITY_Y);
       // salle du trône : estrade, deux trônes, tapis, piliers
-      box(q, 'darkStone', 3.6, 0.85, 8.5, 39.2, CITY_Y + 0.43, -24);
+      box0(q, 'darkStone', 3.6, 0.85, 8.5, 39.2, CITY_Y + 0.43, -24);
       addSolidBox(39.2, -24, 1.8, 4.25, CITY_Y + 0.85, 0, CITY_Y);
       [[-26.2], [-21.8]].forEach(function (zz) {
         box(q, 'royal', 1.7, 2.1, 1.7, 39.6, CITY_Y + 1.9, zz[0]);
@@ -3782,6 +3822,8 @@
     houses.push(house(-38, -29, 8, 7, 7.0, 'E', 'maison'));
     houses.push(house(-42.5, -24, 7, 6.5, 6.0, 'E', 'maison'));
     (function gardenQuarter() {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0;
+      if (K) { K.fontaine(-30, CITY_Y, -24, 'petite'); box0(quadDetailB[quadOf(-30, -24)], 'pelouse', 9, 0.14, 5.5, -30, CITY_Y + 0.11, -17.5); box0(quadDetailB[quadOf(-30, -24)], 'pelouse', 9, 0.14, 5.5, -30, CITY_Y + 0.11, -30.5); K.jardin(-34.3, -25.7, -20.1, -15, isCoarse ? 90 : 230, 0.3); K.jardin(-34.3, -25.7, -33.1, -28, isCoarse ? 90 : 230, 0.3); K.rues(); }
       var q = quadB[quadOf(-30, -24)], qd = quadDetailB[quadOf(-30, -24)];
       cyl(q, 'wallStone', 2.6, 3.0, 1.05, 16, -30, CITY_Y + 0.53, -24);
       cyl(qd, 'water', 2.3, 2.3, 0.2, 16, -30, CITY_Y + 1.0, -24);
@@ -3795,7 +3837,7 @@
     lamp(26.5, -31, CITY_Y); lamp(42, -15.5, CITY_Y);
     lamp(-26.5, -17, CITY_Y); lamp(-42, -32.5, CITY_Y);
     [[24, -15.5], [44, -32.5], [-24, -32.5], [-44, -15.5]].forEach(function (p, i) {
-      box(quadB[quadOf(p[0], p[1])], 'darkStone', 2.6, 1.0, 2.6, p[0], CITY_Y + 0.5, p[1]);
+      if (K) K.jardiniere(p[0], p[1], CITY_Y); else box(quadB[quadOf(p[0], p[1])], 'darkStone', 2.6, 1.0, 2.6, p[0], CITY_Y + 0.5, p[1]);
       addSolidBox(p[0], p[1], 1.3, 1.3, CITY_Y + 1.0, 0, CITY_Y);
       palm(p[0], p[1], 0.82, i % 2 ? 0.42 : -0.42, cityGroup, CITY_Y + 0.95);
     });
@@ -3813,6 +3855,7 @@
       for (var z = -134; z <= -20; z += 11.5) { pts.push([-45.8, z]); pts.push([45.8, z]); }
       pts.forEach(function (p) {
         if (Math.abs(p[0]) < 8 && (p[1] === -140.8 || p[1] === -13)) return; // portes gardées
+        if (K) { K.borne(p[0], p[1]); return; }
         var qd = quadDetailB[quadOf(p[0], p[1])];
         cyl(qd, 'darkStone', 0.3, 0.42, 2.3, 8, p[0], CITY_Y + 1.15, p[1]);
         sph(qd, 'crystal', 0.3, p[0], CITY_Y + 2.65, p[1], 0.8, 1.3, 0.8);
@@ -3837,21 +3880,22 @@
     // cave royale : tonneaux de vin, coffres, tapis
     box(galDetailB, 'red', 10, 0.12, 6, 30, 0.1, -16);
     [[24, -13], [27, -12.6], [36, -13], [38.5, -18]].forEach(function (p) {
-      cyl(galB, 'woodDark', 0.9, 1.0, 2.0, 11, p[0], 1.0, p[1]);
+      if (K) K.sousSol.poser('tonneau', p[0], 0, p[1], p[0], 1.05); else cyl(galB, 'woodDark', 0.9, 1.0, 2.0, 11, p[0], 1.0, p[1]);
       addSolidCylinder(p[0], p[1], 1.0, 2.0, 0, true);
     });
     [[33, -18.5, 1.7], [35.2, -18.2, 1.25]].forEach(function (c) {
+      var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.sousSol.poser('coffre', c[0], 0, c[1], 0.3, c[2] / 1.2);
       box(galB, 'wood', c[2], c[2] * 0.72, c[2] * 0.8, c[0], c[2] * 0.36, c[1], 0, 0.3, 0);
       box(galDetailB, 'gold', c[2] * 0.9, 0.22, c[2] * 0.7, c[0], c[2] * 0.82, c[1], 0, 0.3, 0);
       addSolidBox(c[0], c[1], c[2] / 2, c[2] * 0.4, c[2] * 0.95, 0.3, 0, true);
     });
     // réserve des Jardins : jarres et caisses
     [[-36, -13, 1.5], [-33.5, -12.8, 1.15], [-24, -18, 1.4]].forEach(function (c) {
-      box(galB, 'wood', c[2], c[2], c[2], c[0], c[2] / 2, c[1], 0, hRand() * 0.6, 0);
+      var cr6 = hRand() * 0.6; if (K) K.sousSol.poser('caisse_1', c[0], c[2] / 2, c[1], cr6, c[2]); else box(galB, 'wood', c[2], c[2], c[2], c[0], c[2] / 2, c[1], 0, cr6, 0);
       addSolidBox(c[0], c[1], c[2] / 2, c[2] / 2, c[2], 0, 0, true);
     });
     [[-28, -13.5], [-25.8, -13.2], [-37, -18.5]].forEach(function (p) {
-      sph(galDetailB, 'goods5', 0.68, p[0], 0.85, p[1], 1, 1.3, 1);
+      if (K) K.sousSol.poser('jarre_0', p[0], 0, p[1], p[0], 1.25); else sph(galDetailB, 'goods5', 0.68, p[0], 0.85, p[1], 1, 1.3, 1);
       addSolidCylinder(p[0], p[1], 0.72, 1.7, 0, true);
     });
     /* frontières des souterrains : bornes runiques + grilles scellées sur les murs extérieurs */
@@ -3860,12 +3904,14 @@
       for (var x = -36; x <= 36; x += 12) { pts.push([x, -39.2]); pts.push([x, -102.8]); pts.push([x, -11.2]); }
       for (var z = -96; z <= -16; z += 13.3) { pts.push([-38.8, z]); pts.push([38.8, z]); }
       pts.forEach(function (p) {
+        if (K) { K.sousSol.poser('borne', p[0], 0, p[1], 0, 0.9); return; }
         cyl(galDetailB, 'darkStone', 0.26, 0.36, 2.1, 8, p[0], 1.05, p[1]);
         sph(galDetailB, 'crystal', 0.27, p[0], 2.45, p[1], 0.8, 1.3, 0.8);
       });
       // grilles scellées : aucune sortie cachée hors des escaliers
       [[-20, -38.6, 0], [24, -38.6, 0], [-16, -103.4, 0], [28, -103.4, 0],
        [39.4, -64, 1], [-39.4, -64, 1], [16, -10.6, 0], [-16, -10.6, 0]].forEach(function (p) {
+        if (K) { K.sousSol.poser('grille', p[0], 0, p[1], p[2] ? Math.PI / 2 : 0, 1, 1.02, 1); return; }
         for (var bar = -2; bar <= 2; bar++) {
           if (p[2]) cyl(galDetailB, 'bronze', 0.07, 0.07, 4.3, 6, p[0], 2.15, p[1] + bar * 0.85);
           else cyl(galDetailB, 'bronze', 0.07, 0.07, 4.3, 6, p[0] + bar * 0.85, 2.15, p[1]);
@@ -3889,10 +3935,12 @@
       houses.push(house(-18, -138, 8, 7, 6.2, 'S', 'maison')); // maison du gardien des enclos
       // --- Grand Marché : étals en deux rangées, allée centrale de 8 m ---
       MARKET_STALLS.forEach(function (st) {
-        stall(st.x, st.z, st.rotY, CITY_Y, st.canopy);
+        stall(st.x, st.z, st.rotY, CITY_Y, st.canopy, st.trade);
       });
       // caisses et tonneaux rangés derrière les étals (pas dans l'allée)
+      if (K) { K.caissesMarche([17, 24, 31, 38]); K.arcMarche(); }
       [17, 24, 31, 38].forEach(function (cx3, i) {
+        var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0;
         box(quadB[1], 'wood', 1.25, 1.25, 1.25, cx3, CITY_Y + 0.62, -116.2, 0, i * 0.4, 0);
         addSolidBox(cx3, -116.2, 0.66, 0.66, CITY_Y + 1.25, 0, CITY_Y);
         cyl(quadB[1], 'woodDark', 0.72, 0.82, 1.6, 11, cx3, CITY_Y + 0.8, -131.9);
@@ -3900,16 +3948,18 @@
       });
       // arche d'entrée du marché, depuis l'avenue
       [ -121.5, -126.5 ].forEach(function (pz) {
+        var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0;
         cyl(quadB[1], 'wallStone', 0.55, 0.7, 6.2, 10, 9.2, CITY_Y + 3.1, pz);
         sph(quadDetailB[1], 'lamp', 0.4, 9.2, CITY_Y + 6.55, pz);
         addSolidCylinder(9.2, pz, 0.75, CITY_Y + 6.2, CITY_Y);
       });
-      box(quadB[1], 'woodDark', 0.5, 0.7, 6.4, 9.2, CITY_Y + 6.1, -124);
+      if (!K) box(quadB[1], 'woodDark', 0.5, 0.7, 6.4, 9.2, CITY_Y + 6.1, -124);
       var marketSign = makeLabel('⚖ Grand Marché', 'rgba(255,217,138,.95)', 1.05);
       marketSign.position.set(27, CITY_Y + 8.6, -124);
       cityGroup.add(marketSign);
       // --- Enclos des animaux : clôtures fermées et solides ---
       function fenceRun(x0, z0, x1, z1, gateAt) {
+        var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.cloture(x0, z0, x1, z1, gateAt);
         var q = quadB[quadOf((x0 + x1) / 2, (z0 + z1) / 2)];
         var qd = quadDetailB[quadOf((x0 + x1) / 2, (z0 + z1) / 2)];
         var len = Math.hypot(x1 - x0, z1 - z0);
@@ -3945,7 +3995,8 @@
         var qd = quadDetailB[quadOf((enc.x0 + enc.x1) / 2, (enc.z0 + enc.z1) / 2)];
         var cxm = (enc.x0 + enc.x1) / 2, czm = (enc.z0 + enc.z1) / 2;
         // sol de paille / herbe, abreuvoir, foin, ombrière
-        box(qd, 'goods2', enc.x1 - enc.x0 - 1, 0.14, enc.z1 - enc.z0 - 1,
+        var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.enclos(enc);
+        box0(qd, K ? 'pelouse' : 'goods2', enc.x1 - enc.x0 - 1, 0.14, enc.z1 - enc.z0 - 1,
           cxm, CITY_Y + 0.09, czm);
         box(q, 'darkStone', 3.4, 0.85, 1.3, enc.x0 + 2.6, CITY_Y + 0.43, enc.z0 + 1.6);
         box(qd, 'water', 3.0, 0.2, 0.95, enc.x0 + 2.6, CITY_Y + 0.88, enc.z0 + 1.6);
@@ -3969,12 +4020,15 @@
       });
       // bancs de la place sud du quartier nord (espace libre, pas surchargé)
       [[-20, -111.8], [20, -111.8], [-34, -111.8], [34, -111.8]].forEach(function (p) {
+        var box = K ? rien : box0, cyl = K ? rien : cyl0, sph = K ? rien : sph0, cone = K ? rien : cone0; if (K) K.banc(p[0], p[1]);
         box(quadB[quadOf(p[0], p[1])], 'wood', 3.2, 0.32, 1.0, p[0], CITY_Y + 0.72, p[1]);
         box(quadB[quadOf(p[0], p[1])], 'woodDark', 3.2, 0.7, 0.24, p[0], CITY_Y + 1.25, p[1] - 0.45);
         addSolidBox(p[0], p[1], 1.65, 0.55, CITY_Y + 0.9, 0, CITY_Y);
       });
     })();
 
+    if (K && mats.length) { var mat1 = shadowed(new THREE.Mesh(G.souder(mats.map(function (o) { o.updateMatrix(); return { g: o.geometry, m: o.matrix }; })), M.wood)); mat1.name = 'mats'; cityGroup.add(mat1); }
+    if (K) K.finir(cityGroup, galleryGroup);
     /* assemblage final + LOD par quartier */
     finish(baseB, cityGroup, false);
     var quadCenters = [[-24, -104], [24, -104], [-24, -54], [24, -54]];
@@ -4612,6 +4666,7 @@
   var interiorLight = new THREE.PointLight(0xffd9a0, 0, 38, 1.55);
   interiorLight.position.set(0, 6, 40);
   scene.add(interiorLight);
+  if (G && G.preparerLumieres) G.preparerLumieres(scene, softwareGL ? 0 : isCoarse ? 2 : 6);
 
   /* ---- collisions : plateformes solides + êtres vivants + décor ---- */
   function resolveCollisions(p, radius, feetY, isPlayer) {
@@ -10081,13 +10136,14 @@
     /* palmiers dans le vent */
     palmTrees.forEach(function (palm) {
       var dPalm = Math.hypot(px - palm.group.position.x, pz - palm.group.position.z);
-      if (palm.loin) { var pl = dPalm > (isCoarse ? 26 : 95); if (palm.loin.visible !== pl) { palm.loin.visible = pl; palm.fronds.children[0].visible = palm.fronds.children[2].visible = !pl; } }
+      if (palm.loin && !palmeraie) { var pl = dPalm > (isCoarse ? 26 : 95); if (palm.loin.visible !== pl) { palm.loin.visible = pl; palm.fronds.children[0].visible = palm.fronds.children[2].visible = !pl; } }
       if (dPalm > 135) return;
       var sway = windState.strength * (palm.loin ? 0.5 : 1);
       palm.fronds.rotation.x = Math.sin(t * 1.5 + palm.phase) * 0.045 * (0.5 + sway);
       palm.fronds.rotation.z = Math.cos(t * 1.22 + palm.phase) * 0.055 * (0.5 + sway);
       palm.group.rotation.z = Math.sin(t * 0.9 + palm.phase) * 0.012 * (0.4 + sway);
     });
+    if (palmeraie) palmeraie(camera, px, pz);
 
     /* bannières : la toile ondule vraiment */
     banners.forEach(function (flag) {
@@ -10338,7 +10394,7 @@
   var clock = new THREE.Clock();
   var elapsed = 0;
   var slowFrames = 0;
-  var fpsEMA = 60, streamTimer = 0, statsTimer = 0, govTimer = 0, govGood = 0, frameCount = 0, lastFrameAt = 0;
+  var coutImage = 6, fpsEMA = 60, streamTimer = 0, statsTimer = 0, govTimer = 0, govGood = 0, frameCount = 0, lastFrameAt = 0;
   updateStreaming(true);          // load the tiles around the starting viewpoint
   applyQuality(qualityTier);
   updateStats(60);
@@ -10346,6 +10402,7 @@
 
   function animate() {
     requestAnimationFrame(animate);
+    var debutImage = performance.now();
     try {
       var dt = Math.min(clock.getDelta(), 0.05);
       elapsed += dt;
@@ -10388,8 +10445,9 @@
         scene.fog.color.lerp(modeTarget.fog, k);
         var fogNearT = game.underground ? 26 : game.indoor ? 55 : stormOn ? 26 : modeTarget.fogNear;
         var fogFarT = game.underground ? 150 : game.indoor ? 260 : stormOn ? 130 : modeTarget.fogFar;
-        scene.fog.near = lerpNum(scene.fog.near, fogNearT, k);
-        scene.fog.far = lerpNum(scene.fog.far, fogFarT, k);
+        var hautK = Math.max(1, camera.position.y / 34); // vue du ciel : la brume s'ouvre
+        scene.fog.near = lerpNum(scene.fog.near, fogNearT * hautK, k);
+        scene.fog.far = lerpNum(scene.fog.far, fogFarT * hautK, k);
         stars.material.opacity = lerpNum(stars.material.opacity, modeTarget.stars, k);
         renderer.toneMappingExposure = lerpNum(renderer.toneMappingExposure,
           modeTarget.exposure + (game.underground ? 0.08 : game.indoor ? 0.05 : 0), k);
@@ -10402,15 +10460,16 @@
       vortexUni.uTime.value = t;
       waterUni.uTime.value = t;
       if (G) {
+        if (G.trierLots) { G.trierLots(camera); G.animerLumieres(dt, t, game.freeCam || game.inMenu ? camera.position : player.pos, stars.material.opacity, !!game.underground); G.nuitJets(stars.material.opacity); }
         G.u.aTemps.value = t; G.u.aVent.value = windState.strength; if (G.u.aJoueur) G.u.aJoueur.value.copy(player.pos); skyUni.aEtoiles.value = stars.material.opacity;
         scene.environmentIntensity = lerpNum(scene.environmentIntensity, game.underground ? 0.16 : game.indoor ? 0.45 : 1, 1 - Math.pow(0.02, dt));
-        var br = G.u.aBrume.value; br.x = lerpNum(br.x, game.underground || game.indoor ? 0 : stormOn ? 0.012 : modeTarget.brume, 1 - Math.pow(0.05, dt)); br.w = lerpNum(br.w, game.underground || game.indoor ? 0 : 1, 1 - Math.pow(0.05, dt));
+        var br = G.u.aBrume.value; br.x = lerpNum(br.x, game.underground || game.indoor ? 0 : (stormOn ? 0.012 : modeTarget.brume) / Math.pow(Math.max(1, camera.position.y / 34), 1.5), 1 - Math.pow(0.05, dt)); br.w = lerpNum(br.w, game.underground || game.indoor ? 0 : 1, 1 - Math.pow(0.05, dt));
         rendu.rayons = lerpNum(rendu.rayons, game.underground || game.indoor ? 0 : modeTarget.rayons, 1 - Math.pow(0.05, dt));
         rendu.final.uNuit.value = stars.material.opacity;
         if (majEnv && (envT === 0 || (modeTarget.envReste > 0 && t > envT))) { majEnv(hemi.groundColor); envT = t + (isCoarse ? 0.6 : 0.25); modeTarget.envReste--; }
         traces.maj(dt, controls.target.x, controls.target.z, windState.strength);
         if (Math.random() < dt * 1.4) bassin.goutte(8 + (Math.random() - 0.5) * 9, 22 + (Math.random() - 0.5) * 9, 0.4, -0.16);
-        bassin.maj(dt, sun.intensity);
+        if (!rendu.enAttente) bassin.maj(dt, sun.intensity);
       }
       pollGamepad(dt);
       updateLife(dt, t);
@@ -10470,7 +10529,7 @@
 
       if (game.freeCam) controls.update();
       frameCount++;
-      if (frameCount % (qualityTier >= 2 ? 4 : qualityTier === 0 && G ? 1 : 2) === 0) renderer.shadowMap.needsUpdate = true;
+      if (frameCount % (qualityTier >= 2 || game.underground ? 4 : qualityTier === 0 && G && coutImage < 9 ? 1 : 2) === 0) renderer.shadowMap.needsUpdate = true;
       if (playerParts.os) G.animerPersos(gdt, t, camera.position, windState.strength + windState.gust * 0.5);
       applyShake(realFrameDt, t);
       if (rendu) rendu.rendre();
@@ -10484,6 +10543,7 @@
       var realDt = lastFrameAt ? (nowMs - lastFrameAt) / 1000 : dt;
       lastFrameAt = nowMs;
       // v4 : il faut plusieurs images lentes de suite ; un seul à-coup ne change plus la qualité
+      coutImage += (nowMs - debutImage - coutImage) * 0.04; // temps processeur : au-delà de 9 ms, ombres une image sur deux
       slowFrames = realDt > 0.1 && realDt < 1 ? slowFrames + 1 : Math.max(0, slowFrames - 0.1);
       if (slowFrames >= 4 && qualityMode === 'auto' && qualityTier < 2 && frameCount > 30) {
         applyQuality(qualityTier + 1); govGood = 0; slowFrames = 0;
@@ -10776,7 +10836,11 @@
     }
   }
 
+  palmeraie = G && G.palmeraie ? G.palmeraie(scene, palmTrees, isCoarse ? 26 : 95) : null;
+  setProgress(96, 'Lumières et matières…');
+  await nextFrame();
   animate();
+  if (rendu && rendu.pret) await rendu.pret;
   setProgress(100, 'Abydara prête — bon voyage !');
   setTimeout(function () {
     var loadingEl = document.getElementById('loading');
@@ -10793,7 +10857,7 @@
   });
 })();
 </script>
-<script type="application/json" id="bl-lots">{"branche": "hive-porte-des-etoiles-v3", "lots": [{"lot": 4, "qui": "Hive", "date": "2026-12-28", "quoi": "Graphismes refaits avec Blender : lumière, ciel, eau, sable, portail, pyramides, oasis et camp, et tous les personnages ont maintenant un vrai corps qui marche, court et se bat naturellement."}, {"lot": 3, "qui": "Hive", "date": "2026-12-28", "quoi": "Version améliorée : escaliers et personnages invisibles corrigés, combat en 3 coups, esquive, escalade, écran titre, pause et options."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Porte des Étoiles arrive dans le labo : prototype Abydara 3D."}]}</script>
+<script type="application/json" id="bl-lots">{"branche": "hive-porte-des-etoiles-v3", "lots": [{"lot": 5, "qui": "Hive", "date": "2026-12-28", "quoi": "La Ville du Portail refaite avec Blender : maisons, marché, fontaines, palais, intérieurs, galeries et lumières de nuit ; chargement presque quatre fois plus rapide et plus de gel en quittant la ville."}, {"lot": 4, "qui": "Hive", "date": "2026-12-28", "quoi": "Graphismes refaits avec Blender : lumière, ciel, eau, sable, portail, pyramides, oasis et camp, et tous les personnages ont maintenant un vrai corps qui marche, court et se bat naturellement."}, {"lot": 3, "qui": "Hive", "date": "2026-12-28", "quoi": "Version améliorée : escaliers et personnages invisibles corrigés, combat en 3 coups, esquive, escalade, écran titre, pause et options."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Porte des Étoiles arrive dans le labo : prototype Abydara 3D."}]}</script>
 <!-- Bandeau BunkerLabs : discret, en haut et en bas. Ne pas retirer. Un toucher sur « Dépôt » affiche le dépôt, la branche et l'adresse ; la branche se lit toute seule dans l'adresse.
        En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
