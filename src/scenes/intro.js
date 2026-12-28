@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import intro from '../donnees/intro.json';
 import contenu from 'virtual:contenu';
 import { el, attendre, alea, ecrireTexte } from '../noyau/outils.js';
+import { adresse } from '../noyau/adresses.js';
 import { Sauvegarde } from '../noyau/sauvegarde.js';
 import { bouton } from '../ui/kit.js';
 import { glyphesHasard, dessinerGlyphe } from '../ui/glyphes.js';
@@ -12,14 +13,14 @@ import { glyphesHasard, dessinerGlyphe } from '../ui/glyphes.js';
 /** Essaie de charger une image de l'intro. Résout l'URL, ou null si elle n'est pas encore là. */
 function chercherImage(nom) {
   if (!contenu.images.includes(`${nom}.webp`)) return Promise.resolve(null); // pas encore déposée
-  return new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 8 ? i.src : null); i.onerror = () => res(null); i.src = `images/intro/${nom}.webp`; });
+  return new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 8 ? i.src : null); i.onerror = () => res(null); i.src = adresse(`images/intro/${nom}.webp`); });
 }
 
 /** Prépare la vidéo d'une carte. Résout l'élément prêt à jouer, ou null (absente, illisible, ou trop lente à venir). */
 function preparerVideo(nom) {
   if (!contenu.videos.includes(`${nom}.mp4`)) return Promise.resolve(null);
   return new Promise((res) => {
-    const v = el('video', { muted: '', playsinline: '', preload: 'auto', src: `videos/intro/${nom}.mp4` }); v.muted = true; v.playsInline = true;
+    const v = el('video', { muted: '', playsinline: '', preload: 'auto', src: adresse(`videos/intro/${nom}.mp4`) }); v.muted = true; v.playsInline = true;
     const fin = (r) => { clearTimeout(garde); res(r); }, garde = setTimeout(() => fin(null), 6000);
     v.addEventListener('canplaythrough', () => fin(v), { once: true }); v.addEventListener('error', () => fin(null), { once: true }); v.load();
   });

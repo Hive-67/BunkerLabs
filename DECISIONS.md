@@ -61,3 +61,4 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 40. **Une boussole en haut de l'écran**, avec la porte marquée sur la planète : à hauteur d'yeux, on se perd plus vite dans les dunes.
 41. **Le balancement des pas peut se couper** dans les réglages, pour ceux à qui il donne mal au cœur.
 42. **Le menu est la porte elle-même.** Chaque choix fait tourner l'anneau ; commencer une partie ouvre la porte et on la traverse.
+43. **L'adresse de chaque modèle, texture, image, vidéo et son porte l'empreinte de son contenu** (`?v=…`). Le navigateur les garde une journée : au lot 9, un téléphone qui avait ouvert le lot 8 mélangeait le nouveau code et les anciens modèles, et le jeu ne démarrait plus.

@@ -73,6 +73,7 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 - **Une seule lumière avec ombres** par scène.
 - Toute nouvelle matière du vaisseau passe par `brancher()` (`src/monde/materiaux.js`), sinon elle ne reçoit ni la carte de lumière ni la coupe des murs.
 - Modèles : GLB compressé Meshopt, par `scripts/kit.mjs`. Un objet du kit = un seul appel de dessin : métal, rugosité et lueur sont rangés dans les sommets. Textures : KTX2, 2048 pixels au maximum.
+- **Tout fichier de `public/` se demande avec son empreinte** (`src/noyau/adresses.js`) : `gestionnaire` pour un chargeur de Three.js, `adresse()` pour le reste. Sinon un téléphone garde l'ancien fichier une journée et le jeu ne démarre plus après une mise à jour.
 - Pas de nouvelle dépendance lourde sans raison. Le premier écran doit se charger en moins de 10 secondes en 4G.
 
 ### Licences

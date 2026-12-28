@@ -4,6 +4,7 @@
 // La musique se dépose dans public/audio/musique/ ; tant qu'un fichier manque, une ambiance générée le remplace.
 import contenu from 'virtual:contenu';
 import { alea, borner, Emetteur } from './outils.js';
+import { adresse } from './adresses.js';
 
 const TAUX = 44100;
 
@@ -199,10 +200,10 @@ export class Audio extends Emetteur {
   }
   async _fichierEffet(nom) {
     if (!this._manifeste) {
-      this._manifeste = fetch('audio/effets/manifeste.json').then((r) => (r.ok && (r.headers.get('content-type') || '').includes('json') ? r.json() : {})).catch(() => ({}));
+      this._manifeste = fetch(adresse('audio/effets/manifeste.json')).then((r) => (r.ok && (r.headers.get('content-type') || '').includes('json') ? r.json() : {})).catch(() => ({}));
     }
     const m = await this._manifeste; if (!m[nom]) return null;
-    try { const r = await fetch('audio/effets/' + m[nom]); if (!r.ok) return null; return await this.ctx.decodeAudioData(await r.arrayBuffer()); } catch { return null; }
+    try { const r = await fetch(adresse('audio/effets/' + m[nom])); if (!r.ok) return null; return await this.ctx.decodeAudioData(await r.arrayBuffer()); } catch { return null; }
   }
   /** Prépare une liste de sons à l'avance (pendant un chargement). */
   async preparer(noms) { if (!this.ctx) return; await Promise.all(noms.map((n) => this.tampon(n))); }
@@ -259,7 +260,7 @@ export class Audio extends Emetteur {
     const fichier = HUMEURS[piste] && piste !== 'merveille' ? await this._musiqueDisponible(piste) : false;
     if (this._musique !== jeton) return;
     if (fichier) {
-      const a = new window.Audio(`audio/musique/${piste}.mp3`); a.loop = true; a.crossOrigin = 'anonymous';
+      const a = new window.Audio(adresse(`audio/musique/${piste}.mp3`)); a.loop = true; a.crossOrigin = 'anonymous';
       const src = this.ctx.createMediaElementSource(a), g = this.ctx.createGain(); g.gain.value = 0;
       src.connect(g).connect(this.bus.musique); g.gain.setTargetAtTime(0.9, this.ctx.currentTime, fondu / 3);
       a.play().catch(() => {});

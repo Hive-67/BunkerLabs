@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
+import { gestionnaire } from './adresses.js';
 import { preparerKit } from '../monde/kit.js';
 
 let instance = null;
@@ -12,8 +13,8 @@ export class Ressources {
   static pour(rendu) { return instance || (instance = new Ressources(rendu)); }
   constructor(rendu) {
     this.rendu = rendu; this.cache = new Map();
-    this.ktx2 = new KTX2Loader().setTranscoderPath('basis/').detectSupport(rendu);
-    this.gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(this.ktx2);
+    this.ktx2 = new KTX2Loader(gestionnaire).setTranscoderPath('basis/').detectSupport(rendu);
+    this.gltfLoader = new GLTFLoader(gestionnaire).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(this.ktx2);
   }
   _une(cle, f) { if (!this.cache.has(cle)) this.cache.set(cle, f()); return this.cache.get(cle); }
   /** Charge un fichier GLB. */

@@ -2,6 +2,7 @@
 //  - la coupe des murs façon Sims : devant le personnage, les murs sont tranchés à mi-hauteur ;
 //  - l'éclairage précalculé : une carte de lumière dessinée une fois, lue par le sol, les murs et les objets.
 import * as THREE from 'three';
+import { gestionnaire } from '../noyau/adresses.js';
 
 /** Uniformes partagés par toutes les matières du vaisseau. */
 export const U = {
@@ -113,7 +114,7 @@ export function reglerLueur(mat, intensite, couleur = null) {
 export class CarteLumiere {
   constructor(limites) { const [x0, z0, x1, z1] = limites; this.textures = new Map(); U.uCarteRect.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0)); }
   async charger(modes) {
-    const ch = new THREE.TextureLoader();
+    const ch = new THREE.TextureLoader(gestionnaire);
     await Promise.all(modes.map(async (m) => { const t = await ch.loadAsync(`textures/lumiere-${m}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; this.textures.set(m, t); }));
   }
   choisir(mode) { U.uCarteLum.value = this.textures.get(mode); }
