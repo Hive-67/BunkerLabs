@@ -6,7 +6,7 @@ const CLE = 'destine.reglages.v1';
 export const DEFAUTS = {
   graphismes: { qualite: 'auto', echelle: 1, ombres: true, post: true, fps: false },
   audio: { general: 0.8, musique: 0.7, effets: 0.85, ambiance: 0.7 },
-  jeu: { vitesseTexte: 1, tailleSousTitres: 1, vibrations: true, compteARebours: 'normal' },
+  jeu: { vitesseTexte: 1, tailleSousTitres: 1, vibrations: true, compteARebours: 'normal', balancement: true },
   controles: { sensibilite: 1 },
 };
 

@@ -257,26 +257,11 @@ rocher('roche_a', 1, (1.1, .9, .95), 9); rocher('roche_b', 2, (.8, 1.0, 1.3), 11
 
 # ---------- La porte des étoiles : anneau dans le plan xz, face à -y, centre à l'origine ----------
 RP = 2.5
-f = F('porte_anneau')
-f.tour([(RP + .3, -.24), (RP + .34, -.3), (RP + .6, -.3), (RP + .7, -.2), (RP + .74, -.08), (RP + .74, .08), (RP + .7, .2), (RP + .6, .3), (RP + .34, .3), (RP + .3, .24)], 'metal', 108, axe='y', ferme=True)
-for s in (-1, 1): f.tore(0, s * .3, 0, RP + .37, .022, 'laiton', 108, 6, axe='y'); f.tore(0, s * .29, 0, RP + .6, .028, 'laiton', 108, 6, axe='y')
-for k in range(72):
-    a = k * pi / 36
-    if min((k * 5) % 40, 40 - (k * 5) % 40) < 6: continue
-    for s in (-1, 1): M = Matrix.Rotation(-a, 4, 'Y') @ Matrix.Translation((RP + .485, s * .3, 0)); av = set(f.bm.faces); bmesh.ops.create_cube(f.bm, size=1); f._finir(av, 'fonce' if k % 2 else 'clair', .012, 1, M @ Matrix.Diagonal((.16, .05, .16, 1)))
-for k in range(36): a = k * pi / 18 + pi / 36; M = Matrix.Rotation(-a, 4, 'Y') @ Matrix.Translation((RP + .73, 0, 0)); av = set(f.bm.faces); bmesh.ops.create_cube(f.bm, size=1); f._finir(av, 'clair', .015, 1, M @ Matrix.Diagonal((.07, .22, .26, 1)))
-fin(f, sol=False, ao=.3)
-f = F('chevron')  # posé en haut de l'anneau, le bas vers le centre (origine = centre de la porte)
-def coin(h0, h1, l0, l1, p, mat, ch, y=0): f.prisme([(-l0, h0), (l0, h0), (l1, h1), (-l1, h1)], p, mat, ch, Matrix.Translation((0, y + p / 2, 0)) @ Matrix.Rotation(pi / 2, 4, 'X'))
-coin(RP + .32, RP + .9, .16, .34, .74, 'laiton', .03); coin(RP + .26, RP + .82, .07, .2, .82, 'fonce', .02); coin(RP + .36, RP + .74, .055, .13, .86, 'feu', .015); coin(RP + .1, RP + .32, .03, .11, .7, 'metal', .02); coin(RP + .86, RP + 1.0, .24, .3, .5, 'metal', .03)
-for s in (-1, 1): f.boite(s * .27, 0, RP + .42, .07, .8, .42, 'metal', .02, rot=0); f.cyl(s * .25, -.39, RP + .82, .025, .03, 'clair', 8, axe='y')
-fin(f, sol=False, ao=.25)
-f = F('berceau')  # un côté, à droite ; le jeu fait l'autre en miroir. Origine : au sol, sous la porte
-f.prisme([(1.5, 0), (4.1, 0), (3.95, .5), (3.5, 1.1), (3.45, 2.1), (3.1, 2.35), (3.0, 1.75), (2.55, 1.0), (1.9, .45)], 1.1, 'metal', .05, Matrix.Translation((0, .55, 0)) @ Matrix.Rotation(pi / 2, 4, 'X'))
-for s in (-1, 1): f.prisme([(1.9, .1), (3.8, .1), (3.7, .45), (3.32, 1.05), (3.28, 1.95), (3.16, 2.05), (3.1, 1.65), (2.65, .85)], .06, 'fonce', .02, Matrix.Translation((0, s * .55 + .03, 0)) @ Matrix.Rotation(pi / 2, 4, 'X')); f.boite(3.55, s * .58, .16, .5, .05, .12, 'ambre', .006); [f.cyl(x, s * .59, z, .04, .05, 'laiton', 10, axe='y') for x, z in ((2.3, .22), (3.0, .3), (3.12, .95), (3.22, 1.75))]
-f.boite(3.0, 0, 0, 2.3, 1.36, .08, 'laiton', .02)
-for s in (-1, 1): f.tube([(3.7, s * .3, .2), (4.0, s * .3, .7), (3.75, s * .3, 1.3), (3.5, s * .3, 1.9)], .06, 'cable', 8, 5)
-fin(f, ao=.6)
+import porte; porte.modeles(F, fin, vis, RP)
+import ruines; ruines.modeles(F, fin)
+
+# ---------- Relief des murs et des plafonds ----------
+import relief; relief.modeles(F, fin, vis, grille)
 
 tri = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in OBJ}; print('KIT', len(OBJ), 'objets', sum(tri.values()), 'triangles'); print(' '.join(f'{k}:{v}' for k, v in sorted(tri.items(), key=lambda t: -t[1])))
 bpy.ops.export_scene.gltf(filepath=ARGS[0], export_format='GLB', export_apply=True, export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_materials='EXPORT', export_animations=False, export_normals=True, export_texcoords=True)

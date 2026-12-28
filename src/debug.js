@@ -19,7 +19,7 @@ export async function activerDebug(app) {
     interagir: (objet, action, instance) => app.partie.interagir(objet, action, instance),
     evenement: (nom) => app.partie.evenement(nom),
     /** Pose Eli à un endroit. */
-    tp(x, z) { const s = app.scene; s.joueur.placer(x, z); s._tContours = 0; s.calerCamera?.(); },
+    tp(x, z) { const s = app.scene; s.joueur.placer(x, z, s.joueur.cap * 180 / Math.PI); s._tContours = 0; s.calerCamera?.(); },
     jauges(v = 1) { app.partie.etat.faim = v; app.partie.etat.air = v; },
     temps(s) { if (app.partie.etat.compte !== null) app.partie.etat.compte = s; },
     mesures: () => app.moteur.mesures(),

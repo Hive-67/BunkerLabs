@@ -44,3 +44,17 @@ test('une tablette déjà prise ne bloque pas l\'étape de la porte morte', asyn
   await page.waitForFunction(() => window.__debug.etape().numero === 5, null, { timeout: 120000 });
   expect(await page.evaluate(() => window.__debug.etape().objectif)).toBe('Utiliser la console au bout des quartiers.');
 });
+
+test('marcher dans la porte ouverte la traverse, mais seulement au bon moment', async ({ page }) => {
+  await page.goto('/?debug&net&etape=12');
+  await page.waitForFunction(() => window.__destine?.scene?.libre && !window.__destine._enTransition, null, { timeout: 120000 });
+  const devant = () => page.evaluate(() => { const s = window.__destine.scene, [x, z] = s._defPorte.pos; window.__debug.tp(x, z + 2.5); s.cam.lacet = s.cam.lacetVoulu = 0; return z; });
+  // Le kino n'est pas encore parti : l'horizon retient Eli.
+  const zPorte = await devant(); await page.keyboard.down('w'); await page.waitForTimeout(4000); await page.keyboard.up('w');
+  expect(await page.evaluate(() => window.__destine.scene.nom)).toBe('vaisseau');
+  expect(await page.evaluate(() => window.__destine.scene.joueur.z)).toBeGreaterThan(zPorte);
+  // Le kino est passé : on marche, et on arrive sur la planète.
+  await page.waitForFunction(() => window.__destine.scene.libre && !window.__destine.scene._enAction, null, { timeout: 30000 });
+  await page.evaluate(() => { window.__destine.partie.etat.drapeaux.kino_envoye = true; }); await devant();
+  await page.keyboard.down('w'); await page.waitForFunction(() => window.__destine.scene?.nom === 'planete', null, { timeout: 60000 }); await page.keyboard.up('w');
+});

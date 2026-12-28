@@ -62,7 +62,7 @@ export function creerVapeur(jets, { parJet = 26 } = {}) {
         float souffle = smoothstep(0.15, 0.6, sin(uTemps * 0.7 + aPar.z * 3.0) * 0.5 + 0.5);
         vec3 p = position + aDir * age * 1.7 * aPar.y + vec3(0.0, age * age * 0.9, 0.0);
         vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
-        vA = (1.0 - age) * smoothstep(0.0, 0.1, age) * souffle * 0.34;
+        vA = (1.0 - age) * smoothstep(0.0, 0.1, age) * souffle * 0.34 * smoothstep(0.7, 2.4, -mv.z); // s'efface tout près des yeux
         gl_PointSize = (0.16 + age * 0.95) * uEchelle / max(-mv.z, 0.5);
       }`,
     fragmentShader: /* glsl */`uniform sampler2D uCarte; uniform vec3 uCouleur; varying float vA; void main(){ float a = texture2D(uCarte, gl_PointCoord).a * vA; gl_FragColor = vec4(uCouleur, a); }`,

@@ -58,6 +58,13 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 - Ajouter une salle : une pièce, une porte, des objets. Les murs, les lampes et la navigation se font tout seuls.
 - Un `k:nom` dans le plan pose l'objet `nom` du kit Blender. **Après avoir déplacé une pièce, une lampe ou un meuble, refais la carte de lumière** (voir « Blender »).
 
+### La vue : à la première personne
+
+- On voit par les yeux du personnage dirigé (`src/monde/regard.js`). **Son corps ne se voit jamais**, même en cinématique : `_majCamera()` le cache.
+- Une cinématique se filme à hauteur d'yeux, avec `_yeux(x, z, cap)` et `_tourner(vers)` dans `src/scenes/vaisseau.js`. Pas de caméra au-dessus des murs : il y a des plafonds.
+- Tout se voit de près. Les murs et les plafonds sont des panneaux modelés (`scripts/blender/relief.py`), posés par `architecture.js`. Sur un mur, le relief reste sous 2 cm entre 1,15 m et 2,55 m : c'est là que se posent lampes et écrans.
+- Les reflets viennent d'une photo de la salle, prise en entrant (`src/monde/reflets.js`).
+
 ### Performance : le téléphone d'abord
 
 - Objectif : 60 images par seconde sur un téléphone récent, 30 au minimum sur un milieu de gamme.
@@ -99,7 +106,7 @@ Tout le décor est modelé par des scripts, avec Blender 5.3 : pas de fichier `.
 
 | Pour refaire | Script | Puis |
 | --- | --- | --- |
-| Les objets et le décor | `kit.py` | `node scripts/kit.mjs <kit.glb>` |
+| Les objets et le décor (avec `relief.py`, `porte.py`, `ruines.py`) | `kit.py` | `node scripts/kit.mjs <kit.glb>` |
 | Eli, Chloé | `personnages.py` (part du fichier de `npm run modeles`) | `node scripts/kit.mjs <x.glb> eli.glb` |
 | Le Destinée vu de l'extérieur | `destinee.py` | `node scripts/kit.mjs <x.glb> destinee.glb` |
 | Les matières du sol et des murs | `surfaces.py` | `node scripts/surfaces.mjs <dossier>` |

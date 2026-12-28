@@ -166,8 +166,26 @@
 .hud-pensee [class*="qui-"] { display: inline-block; }
 .hud-pensee .locuteur { display: block; font-weight: 500; font-size: .68em; letter-spacing: .2em; text-transform: uppercase; color: var(--ambre); margin-bottom: .15em; }
 .hud-pensee .qui-chloe .locuteur { color: var(--sarcelle); } .hud-pensee .qui-vaisseau .locuteur { color: var(--gris); }
+.hud-reticule { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: rgba(255, 246, 228, .85); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .35); opacity: 0; transition: opacity .2s; pointer-events: none; } .hud-reticule.visible { opacity: 1; }
 #ui .hud-perso { position: absolute; right: max(1.6cqw, env(safe-area-inset-right)); bottom: calc(max(2cqh, env(safe-area-inset-bottom)) + 226px); min-width: 7em; min-height: 52px; padding: .4em .9em; text-align: left; font: inherit; color: #fff6e4; background: rgba(7, 12, 17, .78); border: 0; border-left: 3px solid var(--sarcelle); cursor: pointer; }
 #ui .hud-perso[hidden] { display: none; } .hud-perso b { display: block; font-weight: 500; } .hud-perso small { display: block; font-size: .62em; color: var(--gris); }
 #ui .hud-perso:hover, #ui .hud-perso:focus-visible { background: rgba(20, 40, 46, .9); } #ui .hud.cinema .hud-perso { opacity: 0; pointer-events: none; }
 .hud-signes { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; animation: signes 1.8s ease both; } .hud-signes svg { position: absolute; color: #7dffe9; filter: drop-shadow(0 0 12px #35d6c0); }
 @keyframes signes { 0% { opacity: 0; transform: scale(1.25); } 18% { opacity: .95; } 30% { opacity: .3; } 45% { opacity: .85; } 100% { opacity: 0; transform: scale(.96); } }
+
+/* Les paupières : --p va de 0 (yeux ouverts) à 1 (fermés). */
+.hud-paupieres { position: absolute; inset: 0; pointer-events: none !important; z-index: 1; }
+.hud-paupieres i { position: absolute; left: -10%; right: -10%; height: 56%; background: #020304; transition: transform var(--d, 600ms) cubic-bezier(.4, 0, .3, 1); box-shadow: 0 0 60px 40px #020304; }
+.hud-paupieres i:first-child { top: 0; border-radius: 0 0 50% 50% / 0 0 26% 26%; transform: translateY(calc((var(--p) - 1) * 130%)); }
+.hud-paupieres i:last-child { bottom: 0; border-radius: 50% 50% 0 0 / 26% 26% 0 0; transform: translateY(calc((1 - var(--p)) * 130%)); }
+
+/* La boussole, en haut au milieu : 120 degrés visibles. */
+.hud-boussole { position: absolute; top: max(1.4cqh, env(safe-area-inset-top)); left: 50%; width: min(26em, 30cqw); height: 24px; transform: translateX(-50%); opacity: 0; transition: opacity .5s; pointer-events: none !important; -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.hud-boussole.visible { opacity: .9; } .hud-boussole::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 7px; margin-left: -1px; background: var(--ambre); box-shadow: 0 0 6px var(--ambre); }
+.hud-boussole .ruban { position: absolute; left: 50%; top: 0; width: 900%; height: 100%; will-change: transform; }
+.hud-boussole i, .hud-boussole b { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-size: .6em; line-height: 15px; color: rgba(243, 230, 207, .72); text-shadow: 0 1px 3px #000; } .hud-boussole b { font-size: .8em; color: #fff; }
+.hud-boussole i::after, .hud-boussole b::after { content: ''; position: absolute; left: 50%; top: 17px; width: 1px; height: 6px; background: currentColor; box-shadow: 0 0 2px #000; }
+.hud-boussole span { position: absolute; top: 0; height: 100%; transform: translateX(-50%); } .hud-boussole span u { position: absolute; left: -4px; bottom: 1px; width: 8px; height: 8px; background: var(--sarcelle); transform: rotate(45deg); box-shadow: 0 0 8px var(--sarcelle); } .hud-boussole span em { display: none; }
+.hud-pensee { z-index: 3; }
+.hud.cinema .hud-pensee { bottom: max(10.4cqh, env(safe-area-inset-bottom)); transition: bottom .5s; }
+.hud.cinema .hud-boussole { opacity: 0; }

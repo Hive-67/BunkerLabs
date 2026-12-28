@@ -23,7 +23,7 @@ export class Hud extends Emetteur {
       bouton('', { classe: 'rond', icone: 'plein', titre: 'Plein écran', action: () => basculerPleinEcran(app) }),
       bouton('', { classe: 'rond', icone: 'pause', titre: 'Pause', action: () => this.emettre('pause') }),
       bouton('', { classe: 'rond', icone: 'journal', titre: 'Journal', action: () => this.emettre('journal') }),
-      bouton('', { classe: 'rond', icone: 'centrer', titre: 'Recentrer la vue', action: () => this.emettre('centrer') }),
+      bouton('', { classe: 'rond', icone: 'saut', titre: 'Sauter', action: () => this.emettre('saut') }),
     ]);
     this.ePerso = el('button.hud-perso', { type: 'button', title: 'Changer de personnage', hidden: true, onclick: () => this.emettre('perso') }, [el('small'), el('b')]);
     this.racine = el('div.hud.bandes-cinema', null, [
@@ -116,6 +116,25 @@ export class Hud extends Emetteur {
   fermerRadial() { if (this._radial) { this._radial.finir(null); return true; } return false; }
   get radialOuvert() { return !!this._radial; }
 
+  /** Le petit point au milieu de l'écran, qui montre où on regarde. */
+  /** Les paupières du personnage : 0 = yeux ouverts, 1 = fermés. */
+  paupieres(k, duree = 600) {
+    if (!this.ePaup) { this.ePaup = el('div.hud-paupieres', null, [el('i'), el('i')]); this.ePaup.style.setProperty('--p', 0); this.racine.prepend(this.ePaup); this.ePaup.offsetWidth; }
+    this.ePaup.style.setProperty('--d', duree + 'ms'); this.ePaup.style.setProperty('--p', k);
+  }
+  /** La boussole : un ruban qui défile, avec les lieux utiles. lacet en radians, null pour la cacher. */
+  boussole(lacet, reperes = []) {
+    if (!this.eBouss) {
+      this.eRuban = el('div.ruban'); this.eBouss = el('div.hud-boussole', { 'aria-hidden': 'true' }, [this.eRuban]);
+      for (let a = -360; a < 720; a += 15) { const q = ((a % 360) + 360) % 360, n = { 0: 'N', 90: 'E', 180: 'S', 270: 'O' }[q]; this.eRuban.append(el(n ? 'b' : 'i', { texte: n || (q % 45 ? '' : q), style: { left: `${((a + 360) / 1080) * 100}%` } })); }
+      this.racine.append(this.eBouss); this._reperes = [];
+    }
+    const vu = lacet !== null; if (vu !== this._boussVue) { this._boussVue = vu; this.eBouss.classList.toggle('visible', vu); } if (!vu) return;
+    const deg = ((-lacet * 180 / Math.PI) % 360 + 360) % 360; if (Math.abs(deg - (this._boussCap ?? -9)) > 0.15) { this._boussCap = deg; this.eRuban.style.transform = `translateX(${-((deg + 360) / 1080) * 100}%)`; }
+    reperes?.forEach((p, i) => { let e = this._reperes[i]; if (!e) { e = this._reperes[i] = el('span', null, [el('u'), el('em')]); this.eBouss.append(e); }
+      let da = ((lacet - p.angle) * 180 / Math.PI) % 360; if (da > 180) da -= 360; if (da < -180) da += 360; const g = Math.max(-50, Math.min(50, da / 1.2)); e.style.left = 50 + g * 0.96 + '%'; e.classList.toggle('bord', Math.abs(g) >= 50); const m = Math.round(p.d); if (m !== e._m) { e._m = m; e.lastChild.textContent = `${p.nom} · ${m} m`; } });
+  }
+  reticule(v) { if (!this.eRet) { this.eRet = el('div.hud-reticule'); this.racine.append(this.eRet); } if (v !== this._ret) { this._ret = v; this.eRet.classList.toggle('visible', v); } }
   /** L'invite d'action au-dessus de l'objet proche : « E · Examiner ». Un bouton au doigt. */
   invite(i) {
     if (!this.eInvite) { this.eInvite = el('button.hud-invite', { type: 'button' }, [el('kbd', { texte: 'E' }), el('span', null, [el('b'), el('small')])]); this.eInvite.addEventListener('click', () => this._agir?.()); this.racine.append(this.eInvite); }

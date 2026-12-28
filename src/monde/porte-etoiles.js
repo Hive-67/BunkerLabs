@@ -6,20 +6,23 @@ import { attendre } from '../noyau/outils.js';
 import { brancher, lueur, reglerLueur } from './materiaux.js';
 import { dessinerGlyphe } from '../ui/glyphes.js';
 
+// L'horizon : une eau debout. On calcule la hauteur des vagues, sa pente donne les reflets.
 const HORIZON_FRAG = /* glsl */`
-  precision highp float; varying vec2 vUv; uniform float uTemps, uForce, uOuverture;
+  precision highp float; varying vec2 vUv; varying vec3 vVue; uniform float uTemps, uForce, uOuverture;
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-  float f3(vec2 p){ float s = 0.0, a = 0.55; for (int i = 0; i < 3; i++) { s += a * n(p); p = p * 2.07 + vec2(3.1, 1.7); a *= 0.5; } return s; }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+  float eau(vec2 q){ float r = length(q), t = uTemps; vec2 w = vec2(n(q * 2.2 + t * 0.22), n(q * 2.2 + vec2(5.2, -t * 0.19)));
+    return n(q * 3.0 + w * 2.4 - t * 0.12) * 0.62 + n(q * 7.5 + w * 3.0 + t * 0.2) * 0.26 + sin(r * 17.0 - t * 2.6 + w.x * 5.0) * 0.07 * smoothstep(0.0, 0.3, r); }
   void main(){
     vec2 q = vUv * 2.0 - 1.0; float r = length(q); if (r > uOuverture) discard;
-    // Des volutes claires dans une eau profonde : un bruit replié sur lui-même, qui ondule depuis le centre.
-    float onde = sin(r * 15.0 - uTemps * 2.4) * 0.03; q += normalize(q + 1e-4) * onde;
-    vec2 w = vec2(f3(q * 2.6 + vec2(uTemps * 0.16, 0.0)), f3(q * 2.6 + vec2(5.2, -uTemps * 0.14)));
-    float v = f3(q * 3.2 + w * 2.8 + uTemps * 0.05), filet = pow(1.0 - abs(2.0 * f3(q * 4.6 + w * 3.4 - uTemps * 0.08) - 1.0), 6.0);
-    vec3 c = mix(vec3(0.015, 0.08, 0.34), vec3(0.15, 0.45, 0.95), smoothstep(0.3, 0.75, v));
-    c += vec3(0.55, 0.8, 1.0) * filet * smoothstep(0.35, 0.8, v) * 0.95;
-    c += vec3(0.4, 0.7, 1.0) * smoothstep(uOuverture - 0.22, uOuverture, r) * 0.9;
+    float e = 0.012, a = eau(q), ax = eau(q + vec2(e, 0.0)), ay = eau(q + vec2(0.0, e));
+    vec3 no = normalize(vec3((a - ax) / e * 0.55, (a - ay) / e * 0.55, 1.0)), v = normalize(vVue); v.z = abs(v.z);
+    float fr = pow(1.0 - max(dot(no, v), 0.0), 3.0), sp = pow(max(dot(reflect(-normalize(vec3(-0.35, 0.75, 0.6)), no), v), 0.0), 26.0), sp2 = pow(max(dot(reflect(-normalize(vec3(0.6, -0.2, 0.7)), no), v), 0.0), 14.0);
+    float caus = pow(1.0 - abs(2.0 * a - 0.98), 7.0);
+    vec3 c = mix(vec3(0.004, 0.035, 0.16), vec3(0.03, 0.2, 0.52), smoothstep(0.3, 0.85, a));
+    c += vec3(0.25, 0.62, 1.0) * caus * 0.36 + vec3(0.12, 0.42, 0.85) * fr * 0.9 + vec3(0.8, 0.95, 1.0) * sp * 1.1 + vec3(0.25, 0.55, 0.9) * sp2 * 0.35;
+    c *= 0.75 + 0.45 * smoothstep(1.0, 0.0, r);
+    float b = smoothstep(uOuverture - 0.16, uOuverture, r); c += vec3(0.35, 0.72, 1.0) * b * b * (1.1 + 0.5 * sin(uTemps * 3.0 + a * 12.0));
     gl_FragColor = vec4(c * uForce, 1.0);
   }`;
 
@@ -35,33 +38,48 @@ const VORTEX_FRAG = /* glsl */`
   precision highp float; uniform float uOpacite; varying float vB; varying vec3 vN, vV;
   void main(){ float bord = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.6); vec3 c = mix(vec3(0.12, 0.4, 0.95), vec3(0.85, 0.96, 1.0), smoothstep(0.35, 0.75, vB) * 0.8 + bord * 0.5); gl_FragColor = vec4(c * 1.7, uOpacite * (0.55 + 0.45 * bord)); }`;
 
+/** Les 36 glyphes : une image de couleur, et une image de relief qui sert aussi à les allumer. */
+function texturesGlyphes() {
+  const L = 4096, H = 128, pas = L / 36, creer = (fond, trait, ep) => {
+    const cv = document.createElement('canvas'); cv.width = L; cv.height = H; const c = cv.getContext('2d'); c.fillStyle = fond; c.fillRect(0, 0, L, H); c.strokeStyle = c.fillStyle = trait;
+    for (let i = 0; i < 36; i++) dessinerGlyphe(c, (i * 7 + 3) % 40, (i + 0.5) * pas - 27, 26, 76, ep);
+    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  };
+  const image = creer('#4a4036', '#d9b377', 2.3); image.colorSpace = THREE.SRGBColorSpace; return { image, relief: creer('#000', '#fff', 2.0) };
+}
+/** Deux bandes coniques, devant et derrière, où sont gravés les glyphes. */
+function couronneGlyphes(rayon) {
+  const N = 144, pos = [], uv = [], ix = [];
+  for (const s of [1, -1]) {
+    const b = pos.length / 3;
+    for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2; for (const [r, z, v] of [[rayon + 0.015, 0.214, 0], [rayon + 0.315, 0.285, 1]]) { pos.push(Math.sin(a) * r, Math.cos(a) * r, s * z); uv.push((s * i) / N, v); } }
+    for (let i = 0; i < N; i++) { const q = b + i * 2; if (s > 0) ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); else ix.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+
 export class PorteEtoiles {
   /** @param kit objets modélisés ; @param mat matière du kit (matiereKit) */
   constructor(kit, mat, { rayon = 2.5, pied = 0.3, coupe = true } = {}) {
     this.rayon = rayon; this.groupe = new THREE.Group(); this.groupe.name = 'porte_etoiles';
     this.centreY = rayon + pied; const g = this.groupe;
     const pivot = this.pivot = new THREE.Group(); pivot.position.y = this.centreY; g.add(pivot);
-    const tour = (pts) => { const geo = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 72); geo.rotateX(Math.PI / 2); return geo; };
     // Anneau extérieur, chevrons et berceau : une seule géométrie, un seul appel de dessin.
     const place = (nom, mx) => kit.get(nom).geo.clone().applyMatrix4(mx), tz = (a) => new THREE.Matrix4().makeRotationZ(a), miroir = place('berceau', new THREE.Matrix4().makeRotationY(Math.PI));
     const morceaux = [kit.get('porte_anneau').geo.clone()]; for (let i = 0; i < 9; i++) morceaux.push(place('chevron', tz(-(i / 9) * Math.PI * 2)));
     const ext = this.corps = new THREE.Mesh(mergeGeometries(morceaux), mat); ext.castShadow = ext.receiveShadow = true; pivot.add(ext);
     const berceau = new THREE.Mesh(mergeGeometries([kit.get('berceau').geo.clone(), miroir]), mat); berceau.castShadow = berceau.receiveShadow = true; berceau.position.y = this.centreY - 3.0; g.add(berceau);
     // Anneau intérieur gravé de glyphes : c'est lui qui tourne.
-    const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 64; const c = cv.getContext('2d');
-    c.fillStyle = '#2b2620'; c.fillRect(0, 0, 2048, 64); c.strokeStyle = c.fillStyle = '#c9a56a'; for (let i = 0; i < 36; i++) { dessinerGlyphe(c, (i * 7 + 3) % 40, 12 + i * (2048 / 36), 9, 46, 1.8); c.globalAlpha = 0.4; c.fillRect(i * (2048 / 36), 0, 2, 64); c.globalAlpha = 1; }
-    const tGl = new THREE.CanvasTexture(cv); tGl.colorSpace = THREE.SRGBColorSpace; tGl.wrapS = THREE.RepeatWrapping; tGl.anisotropy = 8;
-    const matGl = brancher(new THREE.MeshStandardMaterial({ map: tGl, metalness: 0.85, roughness: 0.4, emissive: 0xffb060, emissiveMap: tGl, emissiveIntensity: 0.0 }), { coupe, bouchon: false });
+    const { image, relief } = texturesGlyphes();
+    const matGl = brancher(new THREE.MeshStandardMaterial({ map: image, bumpMap: relief, bumpScale: 5, metalness: 0.8, roughness: 0.42, emissive: 0xffa040, emissiveMap: relief, emissiveIntensity: 0.0 }), { coupe, bouchon: false });
     this.matGlyphes = matGl;
-    const gInt = tour([[rayon - 0.02, -0.2], [rayon + 0.34, -0.3], [rayon + 0.34, 0.3], [rayon - 0.02, 0.2], [rayon - 0.02, -0.2]]);
-    // Le tour de l'anneau porte la texture dans u ; on plaque les glyphes sur la face avant.
-    const uv = gInt.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), uv.getY(i) * 2.0 - 0.5);
-    this.anneau = new THREE.Mesh(gInt, matGl); this.anneau.castShadow = true; pivot.add(this.anneau);
+    this.anneau = new THREE.Mesh(couronneGlyphes(rayon), matGl); this.anneau.receiveShadow = true; pivot.add(this.anneau);
+    const rotor = new THREE.Mesh(kit.get('porte_rotor').geo, mat); rotor.castShadow = rotor.receiveShadow = true; this.anneau.add(rotor);
     // Les feux des neuf chevrons.
     this.chevrons = [];
     for (let i = 0; i < 9; i++) { const m = lueur('#ff8a3a', 0.05, { coupe }), feu = new THREE.Mesh(kit.get('chevron').parts.feu, m); feu.rotation.z = -(i / 9) * Math.PI * 2; pivot.add(feu); this.chevrons.push({ mat: m, allume: false }); }
     // Horizon : la surface bleue qui ondule.
-    this.matHorizon = new THREE.ShaderMaterial({ uniforms: { uTemps: { value: 0 }, uForce: { value: 1.05 }, uOuverture: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: HORIZON_FRAG, side: THREE.DoubleSide });
+    this.matHorizon = new THREE.ShaderMaterial({ uniforms: { uTemps: { value: 0 }, uForce: { value: 1.05 }, uOuverture: { value: 0 } }, vertexShader: 'varying vec2 vUv; varying vec3 vVue; void main(){ vUv = uv; vVue = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz - position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: HORIZON_FRAG, side: THREE.DoubleSide });
     this.horizon = new THREE.Mesh(new THREE.CircleGeometry(rayon + 0.01, 64), this.matHorizon); this.horizon.visible = false; pivot.add(this.horizon);
     // Le jaillissement à l'ouverture : une langue de lumière qui sort puis se retire.
     this.vortex = new THREE.Mesh(new THREE.SphereGeometry(rayon * 0.8, 72, 48), new THREE.ShaderMaterial({ uniforms: { uTemps: { value: 0 }, uOpacite: { value: 0.9 } }, vertexShader: VORTEX_VERT, fragmentShader: VORTEX_FRAG, transparent: true, depthWrite: false })); this.vortex.visible = false; pivot.add(this.vortex);

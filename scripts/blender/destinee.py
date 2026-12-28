@@ -29,7 +29,7 @@ def construire(detail=1.0, graine=1947):
             x = R.uniform(0, L); l, p = R.uniform(.02, .16), R.uniform(.03, .32)
             if x + l / 2 > L: continue
             m = 'sombre' if R.random() < .28 else 'coque'; hh = h * R.uniform(.3, 1.3)
-            for s in (-1, 1): f.boite(s * x, y, z - .01, l, p, hh + .01, m, .004)
+            for s in (-1, 1): f.boite(s * x, y, z - .01, l, p, hh + .01, m, .004 if l * p > .02 and detail < 1 else 0)
             if R.random() < .5: [f.boite(s * (x + l / 2), y, z + hh * .4, .006, p * .7, .008, 'hublot', 0) for s in (-1, 1)]
     # Hublots le long des tranches.
     for pts, z, n in ((BAS, -.065, 210), (BAS, .065, 170), (MIL, .145, 170), (MIL, .262, 120), (HAU, .36, 120)):

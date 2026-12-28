@@ -52,3 +52,12 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 34. **Deux personnages jouables.** Eli répare, Chloé lit les signes et ouvre les serrures. Un bouton (ou C) passe de l'un à l'autre, l'autre suit.
 35. **Joystick au pouce, ZQSD au clavier, touche E pour agir.** Toucher le sol marche toujours.
 36. **L'histoire a une fin** : la balise, l'étoile, le réveil de l'équipage.
+
+## La vue à la première personne (27 décembre 2026)
+
+37. **On voit par les yeux du personnage, et jamais son corps.** Demande de Hive : diriger comme dans PUBG. La souris (ou le pouce droit) regarde, le clavier (ou le pouce gauche) marche. La vue de dessus et la coupe des murs ne servent plus.
+38. **La décision 35 change** : toucher le sol ne fait plus marcher. C'était une commande de vue de dessus.
+39. **Marcher dans la porte ouverte la traverse**, sans bouton.
+40. **Une boussole en haut de l'écran**, avec la porte marquée sur la planète : à hauteur d'yeux, on se perd plus vite dans les dunes.
+41. **Le balancement des pas peut se couper** dans les réglages, pour ceux à qui il donne mal au cœur.
+42. **Le menu est la porte elle-même.** Chaque choix fait tourner l'anneau ; commencer une partie ouvre la porte et on la traverse.

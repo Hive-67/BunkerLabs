@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import plan from '../donnees/vaisseau.json';
 import { Exploration } from './exploration.js';
+import { Reflets } from '../monde/reflets.js';
+import { VUE } from '../monde/regard.js';
 import { Ressources } from '../noyau/ressources.js';
 import { attendre, alea, amortir, borner, formatDuree, vibrer } from '../noyau/outils.js';
 import { creerMatieres, CarteLumiere, U, brancher, lueur, reglerLueur } from '../monde/materiaux.js';
@@ -15,7 +17,7 @@ import { fabriquerCiel } from '../monde/espace.js';
 
 const RAD = Math.PI / 180;
 const MODES = { // éclairage selon l'histoire : secours (au réveil), normal (courant revenu), stable (air réparé)
-  secours: { ambiance: 1.55, exposition: 1.22, carte: 7 }, normal: { ambiance: 1.5, exposition: 1.2, carte: 11 }, stable: { ambiance: 2.0, exposition: 1.25, carte: 12 }, plein: { ambiance: 2.3, exposition: 1.28, carte: 13 },
+  secours: { ambiance: 1.5, exposition: 1.2, carte: 6 }, normal: { ambiance: 1.4, exposition: 1.15, carte: 7.5 }, stable: { ambiance: 1.8, exposition: 1.2, carte: 9 }, plein: { ambiance: 2.1, exposition: 1.22, carte: 10 },
 };
 
 export async function creer(app, options = {}) {
@@ -96,7 +98,7 @@ class Vaisseau extends Exploration {
     }
 
     this.appliquerEtat(true);
-    this._zoneInitiale(); this.appliquerVue();
+    this._zoneInitiale();
     this.calerCamera();
     moteur.rendu.compile(this.scene3d, this.camera);
     app.chargement(1, 'Prêt');
@@ -197,7 +199,7 @@ class Vaisseau extends Exploration {
     const b = (c, i, x, y, z, l, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
     b(0xffb060, 5, 6, 3, 0, 5, 1.2); b(0xffb060, 4, -6, 2, 2, 4, 1); b(0x9fb8c0, 1.6, 0, 5, -7, 6, 1.4); b(0xa89880, 0.7, 0, 8, 0, 9, 9); b(0x201810, 1, 0, -6, 0, 12, 12);
     const pm = new THREE.PMREMGenerator(this.moteur.rendu); this.env = pm.fromScene(s, 0.05).texture; pm.dispose();
-    this.scene3d.environment = this.env; this.scene3d.environmentIntensity = 1.0;
+    this.scene3d.environment = this.env; this.scene3d.environmentIntensity = 0.85; this.reflets = new Reflets(this.moteur.rendu, this.scene3d, this.env, this.moteur.mobile ? 64 : 128);
     s.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
   }
 
@@ -227,7 +229,7 @@ class Vaisseau extends Exploration {
   }
   _inscrirePorteEtoiles() {
     const def = this._defPorte, X = def.pos[0], Z = def.pos[1];
-    this.ajouterInteractif({ id: 'porte_etoiles', objetId: 'porte_etoiles', objet3D: this.porte.groupe, contour: [this.porte.anneau], position: new THREE.Vector3(X, 2.8, Z), approche: { x: X, z: Z + 1.5 }, zone: 'embarquement',
+    this.ajouterInteractif({ id: 'porte_etoiles', objetId: 'porte_etoiles', objet3D: this.porte.groupe, contour: [this.porte.corps], position: new THREE.Vector3(X, 2.8, Z), approche: { x: X, z: Z + 1.5 }, zone: 'embarquement',
       boite: new THREE.Box3(new THREE.Vector3(X - 3.2, 0.3, Z - 0.6), new THREE.Vector3(X + 3.2, 6, Z + 0.6)) });
   }
 
@@ -245,6 +247,8 @@ class Vaisseau extends Exploration {
     const c = new THREE.Color();
     a.lampes.forEach((l) => { c.set(l.couleur).multiplyScalar(l.force * 3.4); a.imAppliques.setColorAt(l.indice, c); }); a.imAppliques.instanceColor.needsUpdate = true;
     for (const [zid, m] of a.matBandes) reglerLueur(m, mode === 'secours' ? 0.55 : mode === 'normal' ? 1.2 : 1.5, a.zones.get(zid).lampe);
+    for (const [zid, m] of a.matPlafonniers) reglerLueur(m, mode === 'secours' ? 0.06 : mode === 'normal' ? 0.9 : mode === 'stable' ? 1.5 : 2.4, a.zones.get(zid).lampe);
+    for (const [zid, m] of a.matFaisceaux) { m.uniforms.uC.value.set(a.zones.get(zid).lampe); m.uniforms.uF.value = mode === 'secours' ? 0 : mode === 'normal' ? 0.07 : 0.11; }
     const M = MODES[mode]; this.hemi.intensity = 1.1 * M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = M.carte;
     for (const r of this.animes) if (r.ecran) r.ecran.userData.force = mode === 'secours' ? 0.75 : 1;
   }
@@ -253,15 +257,21 @@ class Vaisseau extends Exploration {
   _zoneInitiale() { const p = this.pieceEn(this.joueur.x, this.joueur.z); if (p) { this._pieceId = p.id; this._zoneId = p.zone; this._visibilite(p.zone); } }
   pieceEn(x, z) { return this.archi.pieceEn(x, z); }
   zoneVisible(id) { return this._visibles ? this._visibles.has(id) : true; }
-  _visibilite(zoneId) {
-    const z = this.archi.zones.get(zoneId), vis = new Set([zoneId, ...z.voisines]); this._visibles = vis;
+  /** On ne dessine que la salle où l'on est et celles qu'on peut voir par une porte entrouverte. */
+  _zonesVisibles(zoneId) {
+    const vis = new Set([zoneId]); let front = [zoneId];
+    for (let n = 0; n < 3 && front.length; n++) { const suite = []; for (const p of this.archi.portes.values()) { if (p.facade || p.ouverture < 0.01 && p.cible < 0.01) continue; for (const [a, b] of [p.zones, [...p.zones].reverse()]) if (b && front.includes(a) && !vis.has(b)) { vis.add(b); suite.push(b); } } front = suite; }
+    return vis;
+  }
+  _visibilite(zoneId, vis = this._zonesVisibles(zoneId)) {
+    this._visibles = vis; this._zoneVue = zoneId;
     for (const zz of this.archi.zones.values()) zz.groupe.visible = vis.has(zz.id);
     for (const g of this.archi.groupesMurs) g.groupe.visible = g.zones.some((id) => vis.has(id));
     for (const p of this.archi.portes.values()) p.groupe.visible = p.zones.some((id) => vis.has(id));
     this.moteur.rendu.shadowMap.needsUpdate = true;
   }
   surZone(zoneId) {
-    this._visibilite(zoneId); const z = this.archi.zones.get(zoneId); this.appliquerVue();
+    this._visibilite(zoneId); const z = this.archi.zones.get(zoneId);
     if (this._zonesVues?.has(zoneId) !== true) { (this._zonesVues = this._zonesVues || new Set()).add(zoneId); this.hud.notif(z.nom, 'Zone'); }
     if (zoneId === 'quartiers' && this.indice.visible) { this.indice.visible = false; }
   }
@@ -291,11 +301,6 @@ class Vaisseau extends Exploration {
     }
     return this.nav.glisser(p, q);
   }
-  /** Chaque salle a son cadrage : large devant la porte des étoiles, serré dans les chambres. */
-  appliquerVue() {
-    if (this._vueMain) return; const v = plan.zones[this._zoneId]?.vue || [10.5, 0.72], piece = this.archi.pieces.get(this._pieceId);
-    this.cam.distVoulue = piece?.gabarit === 'chambre' ? 7.5 : v[0]; this.cam.tangageVoulu = v[1];
-  }
   surPorteBloquee(porte) { this.joueur.regarder(porte.x, porte.z); if (porte.interaction) this.partie.interagir(porte.interaction, 'ouvrir', porte.id); }
 
   // ---------- Mini-jeux ----------
@@ -313,33 +318,39 @@ class Vaisseau extends Exploration {
   // ---------- Cinématiques ----------
   /** La pose actuelle de la caméra de cinématique (ou la pose de jeu s'il n'y en a pas). */
   _poseCine(fov) { const c = this.camCine; return c ? { pos: c.pos.clone(), cible: c.cible.clone(), fov } : this.poseJeu(); }
+  /** Une pose de caméra à la place des yeux : cap en degrés comme les personnages, bas > 0 regarde le sol. */
+  _yeux(x, z, cap, { h = 1.62, bas = 0, roulis = 0, fov = VUE.fov } = {}) { const a = cap * RAD, c = Math.cos(bas); return { pos: new THREE.Vector3(x, h, z), cible: new THREE.Vector3(x + Math.sin(a) * c * 4, h - Math.sin(bas) * 4, z + Math.cos(a) * c * 4), fov, roulis }; }
+  /** Tourne la tête vers un point, sans bouger les pieds. */
+  _tourner(vers, fov, duree) { const p = this._poseCine(this.camera.fov); return this.travelling(p, { pos: p.pos.clone(), cible: vers, fov }, duree); }
   async cinematique(nom) { const f = this['_cine_' + nom]; if (!f) { console.warn('Cinématique inconnue :', nom); return; } return f.call(this); }
   async _cine_reveil_ouverture() {
     const c = this.caissons.ouvert, j = this.joueur, V = THREE.Vector3;
     this.verrouiller(true); this.hud.cinema(true); this._effetForce = true;
-    j.objet.visible = false; this.caissons.ouvrir(c.indice, 0);
-    this.camCine = { pos: new V(c.x + 1.1, 1.75, c.z - 2.7), cible: new V(c.x, 1.45, c.z), fov: 30 };
-    this.moteur.effet('trouble', 0.5);
-    await attendre(1700);
-    this.audio.jouer('caisson', { volume: 0.9 });
-    const fin = this.travelling({ pos: new V(c.x + 1.1, 1.75, c.z - 2.7), cible: new V(c.x, 1.45, c.z), fov: 30 }, { pos: new V(c.x + 1.9, 1.25, c.z - 3.4), cible: new V(c.x, 0.9, c.z - 1.3), fov: 34 }, 4.2);
+    j.placer(c.x, c.z - 1.35, 180); this.caissons.ouvrir(c.indice, 0);
+    // Dans le caisson : les paupières s'ouvrent, se referment, et la vitre monte.
+    const dedans = this._yeux(c.x, c.z + 0.05, 180, { h: 1.58, bas: 0.18, roulis: 0.08 }), leve = this._yeux(c.x, c.z - 0.02, 178, { h: 1.6, bas: 0.02 });
+    this.camCine = dedans; this.hud.paupieres(1, 0); this.moteur.effet('trouble', 0.9);
+    await attendre(700); this.hud.paupieres(0.72, 900); await attendre(1000); this.hud.paupieres(1, 350); await attendre(600); this.hud.paupieres(0.35, 900);
+    const fin = this.travelling(dedans, leve, 3.4); await attendre(700); this.audio.jouer('caisson', { volume: 0.9 }); this.moteur.effet('trouble', 0.45);
     for (let t = 0; t < 1; t += 0.02) { this.caissons.ouvrir(c.indice, t * t * (3 - 2 * t)); await attendre(36); }
-    j.placer(c.x, c.z - 1.35, 180); j.objet.visible = true;
-    const a = j.forcer('chute', { une_fois: true, fondu: 0.05 }); a.timeScale = 1.0;
-    await attendre(640); a.paused = true; this.audio.jouer('pas_metal', { volume: 0.6, hauteur: 0.7 }); this.secousse = 0.25;
-    await attendre(300); this.audio.jouer('toux', { volume: 0.8 });
-    await fin;
+    await fin; this.hud.paupieres(0, 700);
+    // Les jambes lâchent : on tombe en avant, la joue sur le métal.
+    const bord = this._yeux(c.x + 0.05, c.z - 0.75, 184, { h: 1.45, bas: 0.5, roulis: 0.12 }), sol = this._yeux(c.x + 0.15, c.z - 1.75, 200, { h: 0.24, bas: 0.02, roulis: 1.05 });
+    await this.travelling(leve, bord, 0.9); await this.travelling(bord, sol, 0.55, { lisse: false });
+    this.audio.jouer('pas_metal', { volume: 0.9, hauteur: 0.6 }); this.secousse = 0.6; this.hud.paupieres(0.8, 120);
+    await attendre(500); this.hud.paupieres(0.3, 900); this.audio.jouer('toux', { volume: 0.8 });
     this.moteur.effet('trouble', 0.85); this.moteur.effet('pouls', 1);
     this._coeur = this.audio.boucle('coeur', { volume: 0.55, bus: 'effets' }); this._souffle = this.audio.boucle('respiration', { volume: 0.4, bus: 'effets' });
     await attendre(500);
   }
   async _cine_reveil_lever() {
-    const j = this.joueur, a = j.actions.chute;
+    const c = this.caissons.ouvert;
     this.moteur.effet('trouble', 0.15); this.moteur.effet('pouls', 0.3);
     this._coeur?.arreter(2.5); this._souffle?.arreter(1.5);
-    a.paused = false; a.timeScale = -0.7; await attendre(950);
-    j.forcer(null); j.jouer('repos', { fondu: 0.5 });
-    await this.travelling(this._poseCine(34), this.poseJeu(), 2.6);
+    this.hud.paupieres(0, 800);
+    const genoux = this._yeux(c.x + 0.1, c.z - 1.5, 186, { h: 0.85, bas: 0.55, roulis: 0.1 });
+    await this.travelling(this._poseCine(VUE.fov), genoux, 1.5); await attendre(350);
+    await this.travelling(genoux, this.poseJeu(), 1.7);
     this.camCine = null; this.moteur.effet('trouble', 0); this.moteur.effet('pouls', 0); this._effetForce = false;
     this.hud.cinema(false); this.verrouiller(false);
   }
@@ -385,16 +396,17 @@ class Vaisseau extends Exploration {
     this.joueur.regarder(X, Z);
     const duree = { detente: 1500, normal: 900, tendu: 600 }[this.app.reglages.lire('jeu.compteARebours')] || 900;
     // Le compteur mural s'allume avant la porte.
-    const pc = cpt.def.pos; await this.travelling(this.poseJeu(), { pos: new V(pc[0] - 1.5, 2.3, pc[1] + 6.5), cible: new V(pc[0], 2.2, pc[1]), fov: 36 }, 1.8);
+    const pc = cpt.def.pos; const j = this.joueur; await this._tourner(new V(pc[0], 2.2, pc[1]), 34, 1.4);
+    // Trop près de l'anneau, on recule : le jaillissement avance de plusieurs mètres.
+    if (j.z < Z + 7.6 || Math.abs(j.x - X) > 4) { const p = this.nav.pointProche(X + 1.2, Z + 8, 1.5) || { x: j.x, z: j.z }; j.placer(p.x, p.z, 180); }
     cpt.dessiner(formatDuree(duree), true); this.audio.jouer('alerte_temps', { volume: 0.7 });
     await attendre(1500);
-    const vue = { pos: new V(X - 4.6, 2.0, Z + 10.5), cible: new V(X, 2.9, Z), fov: 40 };
-    await this.travelling(this._poseCine(36), vue, 1.6);
+    j.regarder(X, Z); await this.travelling(this._poseCine(34), { pos: this.vue.pose(this.cam, j).pos, cible: new V(X, 2.7, Z), fov: 64 }, 2.2);
     const seq = this.porte.sequenceActivation(this.audio, { pas: 880 });
-    this.travelling(vue, { pos: new V(X - 1.6, 1.7, Z + 8.2), cible: new V(X, 2.8, Z), fov: 38 }, 9.5, { lisse: false });
+    this._tourner(new V(X, 2.9, Z), 56, 9);
     await seq; this.secousse = 0.8; vibrer([300], this.app.reglages);
     await attendre(600);
-    await this.travelling(this._poseCine(38), this.poseJeu(), 1.8);
+    await this.travelling(this._poseCine(56), this.poseJeu(), 1.2);
     this.camCine = null; this._sequencePorte = false; this._boucleHorizon = this.porte._boucle;
     this.hud.cinema(false); this.verrouiller(false);
   }
@@ -433,17 +445,17 @@ class Vaisseau extends Exploration {
   async _cine_air_revient() {
     this.verrouiller(true); this.hud.cinema(true);
     this.audio.jouer('ventilation_repart', { volume: 0.9 });
-    await this.travelling(this.poseJeu(), { pos: new THREE.Vector3(12.4, 4.6, 26.6), cible: new THREE.Vector3(17.5, 1.4, 22.5), fov: 38 }, 2.6);
+    const m = this.objets.get('module_filtres').objet.position; await this._tourner(new THREE.Vector3(m.x, 3.4, m.z), 62, 2.2);
     this.definirMode('stable'); this.appliquerEtat(); this.moteur.rendu.toneMappingExposure = 1.7;
     await attendre(2200);
-    await this.travelling(this._poseCine(38), this.poseJeu(), 2.0);
+    await this.travelling(this._poseCine(62), this.poseJeu(), 1.6);
     this.camCine = null; this.hud.cinema(false); this.verrouiller(false);
   }
   // ---------- Chapitre 2 ----------
   /** Le personnage dirigé, d'après la partie. La lampe et la caméra passent de l'un à l'autre. */
   _quiJoue(premier = false) {
     const e = this.partie.etat, duo = !!e.drapeaux.duo, qui = duo ? e.perso || 'eli' : 'eli', j = this.persos?.[qui]; if (!j) return;
-    if (this.joueur !== j) { const avant = this.joueur; avant.arreter(); avant.donnerLumieres(j); this.joueur = j; j.objet.visible = true; this._suivi = 0; if (!premier) { this.recentrer(); this._tContours = 0; } }
+    if (this.joueur !== j) { const avant = this.joueur; avant.arreter(); avant.donnerLumieres(j); this.joueur = j; j.objet.visible = true; this._suivi = 0; if (!premier) { this.calerCamera(); this._tContours = 0; } }
     const nom = (q) => this.partie.donnees.personnages[q].nom; this.hud.perso(duo ? { actif: nom(qui), autre: nom(qui === 'eli' ? 'chloe' : 'eli') } : null);
   }
   changerPerso() {
@@ -486,18 +498,18 @@ class Vaisseau extends Exploration {
   async _cine_chloe_sort() {
     const V = THREE.Vector3, k = this.caissons.liste[3], c = this.persos.chloe, e = this.persos.eli;
     this.verrouiller(true); this.hud.cinema(true); this._cineCaisson = true;
-    e.placer(k.x + 1.9, k.z - 4.4, 330); this._visibilite('stases'); this._zoneId = 'stases';
-    const a = { pos: new V(k.x - 2.6, 1.5, k.z - 4.2), cible: new V(k.x, 1.35, k.z), fov: 36 }, b = { pos: new V(k.x - 1.5, 1.55, k.z - 3.2), cible: new V(k.x, 1.4, k.z - 0.4), fov: 32 };
-    const mouv = this.travelling(a, b, 5.5); this.audio.jouer('alerte_temps', { volume: 0.4 }); await attendre(1400);
+    e.placer(k.x + 0.35, k.z - 3.3, 354); this._visibilite('stases'); this._zoneId = 'stases';
+    const a = this._yeux(k.x + 0.75, k.z - 4.0, 350), b = this._yeux(k.x + 0.35, k.z - 3.3, 354, { fov: 56 });
+    const mouv = this.travelling(a, b, 4.5); this.audio.jouer('alerte_temps', { volume: 0.4 }); await attendre(1400);
     this.moteur.effet('pouls', 0.6); this.caissons.vider(3); c.placer(k.x, k.z - 0.15, 180); c.objet.visible = true;
     await this._ouvrirCaisson(3, 2.6); this.audio.jouer('vapeur', { volume: 0.7 }); await attendre(500);
     c.sortie = true; await this._marcher(c, k.x, k.z - 1.6); this.audio.jouer('toux', { volume: 0.6, hauteur: 1.35 });
     c.forcer('chute', { une_fois: true, vitesse: 0.9 }); await attendre(560); c.actions.chute.paused = true; this.secousse = 0.15; await mouv;
-    const d = { pos: new V(k.x - 3.1, 1.25, k.z - 3.4), cible: new V(k.x + 0.7, 1.05, k.z - 2.4), fov: 34 };
-    const m2 = this.travelling(b, d, 3); await this._marcher(e, k.x + 1.0, k.z - 2.7); e.regarder(c.x, c.z); await m2;
-    c.actions.chute.paused = false; c.actions.chute.timeScale = -0.8; await attendre(750); c.forcer(null); c.regarder(e.x, e.z); await attendre(500);
+    // Eli s'accroupit près d'elle, puis ils se relèvent ensemble.
+    e.placer(k.x + 0.35, k.z - 3.5, 350); const d = this._yeux(k.x + 0.3, k.z - 3.1, 350, { h: 1.0, bas: 0.08, fov: 58 }); await this.travelling(b, d, 1.8);
+    c.actions.chute.paused = false; c.actions.chute.timeScale = -0.8; await attendre(330); c.forcer('repos', { fondu: 0.45 }); await attendre(420); c.forcer(null); c.regarder(e.x, e.z); await this.travelling(d, this._yeux(e.x, e.z, 350, { fov: 60 }), 1.0); await attendre(500);
     this.moteur.effet('pouls', 0); this._cineCaisson = false;
-    await this.travelling(this._poseCine(34), this.poseJeu(), 2); this.camCine = null; this.hud.cinema(false); this.verrouiller(false);
+    await this.travelling(this._poseCine(60), this.poseJeu(), 1); this.camCine = null; this.hud.cinema(false); this.verrouiller(false);
   }
   /** Un spasme : la vue bat, des signes passent, Chloé plie. */
   async _cine_spasme() {
@@ -505,36 +517,37 @@ class Vaisseau extends Exploration {
     const { signesSvg } = await import('../ui/signes.js'); this.hud.signes(signesSvg());
     this.audio.jouer('souvenir', { volume: 0.9, hauteur: 0.6 }); const b = this.audio.boucle('coeur', { volume: 0.6, bus: 'effets' });
     vibrer([60, 40, 120, 40, 60], this.app.reglages); this.moteur.effet('trouble', 0.6); this.moteur.effet('pouls', 1); this.secousse = 0.4;
-    c.forcer('chute', { une_fois: true, vitesse: 1.3 }); await attendre(420); c.actions.chute.paused = true; await attendre(1000);
+    const debout = this.vue.pose(this.cam, c), plie = { pos: debout.pos.clone().setY(debout.pos.y - 0.75), cible: debout.cible.clone().setY(debout.pos.y - 2.6), fov: 74, roulis: 0.32 };
+    await this.travelling(debout, plie, 0.5); await attendre(1000);
     this.moteur.effet('trouble', 0); this.moteur.effet('pouls', 0); b.arreter(1.2);
-    c.actions.chute.paused = false; c.actions.chute.timeScale = -0.9; await attendre(600); c.forcer(null); this._effetForce = false; this.verrouiller(false);
+    await this.travelling(plie, debout, 0.9); this.camCine = null; this._effetForce = false; this.verrouiller(false);
   }
   async _cine_traversee_etoile() {
     const V = THREE.Vector3, u = this.verreBaie.material.uniforms; this.verrouiller(true); this.hud.cinema(true); this._visibilite('controle');
-    this.persos.chloe.placer(0.6, -27.2, 180); this.persos.eli.placer(-0.9, -26.6, 180);
+    this.joueur.placer(0.7, -26.8, 180); this.compagnon?.placer(-1.0, -28.6, 172);
     this.audio.musique('merveille', { fondu: 1 }); this.audio.jouer('grondement', { volume: 0.7 });
     u.uEtoile.value = 1; this.moteur.rendu.toneMappingExposure = 2.4;
-    const fin = this.travelling({ pos: new V(3.4, 2.2, -21.6), cible: new V(-0.4, 2.0, -30), fov: 44 }, { pos: new V(1.6, 1.8, -24.2), cible: new V(-0.4, 2.6, -32), fov: 40 }, 7.5, { lisse: false });
+    const fin = this.travelling(this._yeux(0.7, -26.8, 188, { bas: -0.05 }), this._yeux(0.55, -27.6, 176, { bas: -0.22, fov: 60 }), 7.5, { lisse: false });
     await this.app.fondu(false, { blanc: true, duree: 900 }); await attendre(2600);
     this.audio.jouer('courant_revient', { volume: 0.9 }); this.definirMode('plein');
     const t0 = performance.now(); for (;;) { const k = Math.min(1, (performance.now() - t0) / 3200); u.uEtoile.value = 1 - k; if (k >= 1 || !this.vivante) break; await attendre(16); }
-    await fin; await this.travelling(this._poseCine(40), this.poseJeu(), 2); this.camCine = null; this._visibilite(this._zoneId); this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 4 });
+    await fin; await this.travelling(this._poseCine(60), this.poseJeu(), 1.5); this.camCine = null; this._visibilite(this._zoneId); this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 4 });
   }
   async _cine_equipage_sort() {
     const V = THREE.Vector3, c = this.caissons, e = this.persos.eli, ch = this.persos.chloe; this.verrouiller(true); this.hud.cinema(true); this._cineEquipage = true; this._visibilite('stases');
-    e.placer(1.2, 22.6, 0); ch.placer(-0.2, 22.3, 0); this.audio.musique('merveille', { fondu: 1 });
+    this.joueur.placer(1.2, 23.4, 10); (this.joueur === e ? ch : e).placer(-2.2, 23.9, 20); this.audio.musique('merveille', { fondu: 1 });
     this._creerEquipage(false); for (const j of this.equipage) { const k = c.liste[j.caisson]; j.fin = { x: j.x, z: j.z }; j.placer(k.x, k.z - 0.15, 180); }
-    const mouv = this.travelling({ pos: new V(-4.2, 1.7, 23.2), cible: new V(3, 1.4, 29), fov: 42 }, { pos: new V(-1.6, 1.9, 21.8), cible: new V(3.8, 1.2, 28), fov: 40 }, 9.5, { lisse: false });
-    const lever = async (i, delai) => { await attendre(delai); const j = this.equipage.find((x) => x.caisson === i); c.vider(i); if (j) j.objet.visible = true; await this._ouvrirCaisson(i, 1.8); if (j) { await this._marcher(j, j.fin.x, j.fin.z); j.regarder(e.x, e.z); } };
+    const mouv = this.travelling(this._yeux(-0.3, 22.2, 328), this._yeux(1.2, 23.4, 28), 9.5, { lisse: false });
+    const lever = async (i, delai) => { await attendre(delai); const j = this.equipage.find((x) => x.caisson === i); c.vider(i); if (j) j.objet.visible = true; await this._ouvrirCaisson(i, 1.8); if (j) { await this._marcher(j, j.fin.x, j.fin.z); j.regarder(this.joueur.x, this.joueur.z); } };
     await Promise.all(c.liste.map((k, i) => (k.k >= 1 ? null : lever(i, 900 + ((i * 5) % 14) * 380)))); await mouv;
-    await this.travelling(this._poseCine(40), this.poseJeu(), 2.4); this.camCine = null; this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 5 });
+    await this.travelling(this._poseCine(VUE.fov), this.poseJeu(), 1.6); this.camCine = null; this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 5 });
   }
 
   surEchec() { this.verrouiller(true); this.porte.fermer(this.audio); this.secousse = 1; }
 
   // ---------- Boucle ----------
   entrer() {
-    U.uCoupeActif.value = 1;
+    U.uCoupeActif.value = 0; // vue à la première personne : les murs restent entiers
     this.audio.ambiance('vaisseau', { airRepare: this.partie.drapeau('air_repare') }); this.audio.musique('vaisseau', { fondu: 4 });
     this.audio.preparer(['pas_metal', 'porte_ouvre', 'porte_ferme', 'texte', 'ui_ouvrir', 'grincement', 'alarme']);
     this._alarmeSon = this.audio.boucle('alarme', { volume: 0, bus: 'ambiance' });
@@ -545,8 +558,11 @@ class Vaisseau extends Exploration {
     this.majBase(dt, t); this._majCompagnon(dt, t); for (const p of this.equipage) p.maj(dt, t);
     if (!this.compagnon && this.persos.chloe.objet.visible) this.persos.chloe.maj(dt, t);
     for (const p of a.portes.values()) if (p.groupe.visible) p.maj(dt, j, this.audio);
+    if (this._zoneVue) { const v = this._zonesVisibles(this._zoneVue); if (v.size !== this._visibles.size || [...v].some((z) => !this._visibles.has(z))) this._visibilite(this._zoneVue, v); }
     for (const r of this.animes) if (r.maj) r.maj(dt, t);
     this.porte.maj(dt, t);
+    // Marcher dans l'horizon, c'est traverser.
+    if (this.porte.active && this.libre) { const [X, Z] = this._defPorte.pos; if (Math.abs(j.x - X) < 2.2 && Math.abs(j.z - Z) < 0.95) this._passerPorte('porte_etoiles', X, Z); }
     // Exposition : revient doucement à sa valeur après un éclair.
     const r = this.moteur.rendu; if (Math.abs(r.toneMappingExposure - this.exposition) > 0.005 && !this.verrous) r.toneMappingExposure = amortir(r.toneMappingExposure, this.exposition, 2.5, dt);
     else if (this.verrous && r.toneMappingExposure > this.exposition) r.toneMappingExposure = amortir(r.toneMappingExposure, this.exposition, 1.6, dt);
@@ -558,6 +574,8 @@ class Vaisseau extends Exploration {
     const z = a.zones.get(this._zoneId); j.forceLampe = z && (secours ? z.sombre > 0.3 : z.sombre > 0.7) && this.moteur.rendu.shadowMap.enabled ? 30 : z && (secours ? z.sombre > 0.3 : z.sombre > 0.7) ? 22 : 0;
     j.lampe.castShadow = this.moteur.rendu.shadowMap.enabled;
     this._lumieres(dt, t);
+    if (this._pieceId) { const p = this.archi.pieces.get(this._pieceId), [x0, z0, x1, z1] = p.rect, long = z1 - z0 > 14 ? Math.floor((j.z - z0) / 12) : 0; // un long couloir se photographie par tronçons
+      this.reflets.maj(`${p.id}/${this.mode}/${long}`, (x0 + x1) / 2, 1.7, z1 - z0 > 14 ? Math.min(z1 - 2, z0 + 6 + long * 12) : (z0 + z1) / 2); }
     this.poussiere.userData.maj(t, this.cam.cible, this.moteur.hauteur * this.moteur.densite);
     this.vapeur.userData.maj(t, this.moteur.hauteur * this.moteur.densite);
     if (this.indice.visible || (this.partie.drapeau('indice_quartiers') && !this.partie.drapeau('courant') && this._zoneId !== 'quartiers' && !this.partie.etat.competences.includes('piratage'))) {
@@ -584,13 +602,13 @@ class Vaisseau extends Exploration {
       const l = p.lampe; p.fondu = amortir(p.fondu ?? 0, l ? 1 : 0, 4, dt);
       let k = l ? l.force : 0;
       if (l?.gresille) { const n = Math.sin(t * 23 + l.phase) * Math.sin(t * 7.3 + l.phase * 2); k *= n > 0.55 ? 0.15 : n < -0.8 ? 0 : 1; c.set(l.couleur).multiplyScalar(k * 3.4); this.archi.imAppliques.setColorAt(l.indice, c); touche = true; }
-      p.l.intensity = k * 12 * p.fondu;
+      p.l.intensity = k * 17 * p.fondu;
     }
     if (touche) this.archi.imAppliques.instanceColor.needsUpdate = true;
   }
   sortir() { super.sortir(); this._alarmeSon?.arreter(0.3); this._boucleHorizon?.arreter(0.3); this._coeur?.arreter(0.2); this._souffle?.arreter(0.2); this._alerte?.arreter(0.2); this.porte?.liberer(); }
   liberer() {
-    this.libererBase(); this.nav?.liberer(); this.carte?.liberer(); this.ciel?.dispose(); this.env?.dispose();
+    this.libererBase(); this.nav?.liberer(); this.carte?.liberer(); this.ciel?.dispose(); this.reflets?.liberer(); this.env?.dispose();
     U.uCarteLum.value = null;
   }
 }

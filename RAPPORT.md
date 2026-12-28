@@ -1,5 +1,16 @@
 # Rapport
 
+## Par les yeux (lot 9, 27 décembre 2026)
+
+- **Vue à la première personne**, commandes de jeu de tir : souris ou pouce droit pour regarder, clavier ou pouce gauche pour marcher, courir, sauter, viser. On ne voit jamais son propre corps.
+- **Salles** : murs et plafonds modelés en relief, vrais plafonds, salles hautes, reflets, faisceaux de lumière.
+- **Porte des étoiles** remodelée : anneau, glyphes en relief, chevrons, horizon d'eau. On la traverse en marchant dedans.
+- **Le Destinée**, la **planète** (ruines, géante à anneaux, rochers) et le **menu de démarrage** sont refaits.
+- Toutes les cinématiques du vaisseau sont refilmées à hauteur d'yeux.
+- Corrigé : les cheveux et les habits de Chloé n'étaient pas accrochés aux bons os.
+
+Pas vérifié : un vrai téléphone, Safari, Firefox. La taille et les gestes d'un téléphone sont simulés sur un ordinateur.
+
 ## La saison 3 (lot 8, 27 décembre 2026)
 
 L'histoire a maintenant un début, une suite et une fin : vingt-huit étapes, deux personnages.
@@ -7,7 +18,7 @@ L'histoire a maintenant un début, une suite et une fin : vingt-huit étapes, de
 - **Intro** : un film de dix-sept plans rendus dans Blender, des origines de la porte jusqu'à la mise en stase, avec les saisons 1 et 2.
 - **Décor** : tout est remodelé dans Blender (murs, sols, mobilier, caissons, porte des étoiles, vaisseau), avec lumières et ombres calculées à l'avance.
 - **Chapitre 2, « Celle qui entend »** : le caisson 04 s'ouvre, Chloé sort. Elle lit les signes, a des spasmes, sent la balise. Infirmerie, observatoire, serres, plongée dans l'étoile, réveil de l'équipage.
-- **Jouabilité** : joystick au pouce, ZQSD et E au clavier, C pour changer de personnage, caméra qui tourne.
+- **Jouabilité** : joystick au pouce, ZQSD et E au clavier, C pour changer de personnage, vue à la première personne (lot 9).
 
 ### Vérifié
 

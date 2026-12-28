@@ -137,9 +137,9 @@ export class Fabrique {
       pos.set([Math.cos(a) * r, e, Math.sin(a) * r], i * 3); c.set(r < 0.45 ? '#ffd9a0' : R() < 0.5 ? '#7fa8ff' : '#b8e8ff').multiplyScalar(0.7 + R()); col.set([c.r, c.g, c.b], i * 3);
     }
     const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gp.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const nuage = new THREE.Points(gp, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); nuage.position.y = 1.75; nuage.rotation.x = 0.28;
+    const nuage = new THREE.Points(gp, new THREE.PointsMaterial({ size: 0.026, opacity: 0.6, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); nuage.position.y = 1.75; nuage.rotation.x = 0.28;
     g.add(table, nuage);
-    return { objet: g, cible: socle, obstacle: [1.3, 1.3, 0.8], maj: (dt, t) => { nuage.rotation.y = t * 0.12; nuage.material.opacity = 0.8 + 0.2 * Math.sin(t * 1.7); } };
+    return { objet: g, cible: socle, obstacle: [1.3, 1.3, 0.8], maj: (dt, t) => { nuage.rotation.y = t * 0.12; nuage.material.opacity = 0.5 + 0.12 * Math.sin(t * 1.7); } };
   }
   /** La balise : une chose organique, noire, parcourue de veines qui battent. */
   balise() {

@@ -205,11 +205,26 @@ export function creerDestinee() {
   return groupe;
 }
 
+/** Des plaques de coque sur trois échelles : teinte, joints creusés, rugosité. Rien à charger. */
+function plaques(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ, vNq;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ = position; vNq = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vQ, vNq; float hq(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      vec2 plaque(vec2 p, float e, float l){ p *= e; float r = floor(p.y); p.x = p.x / l + hq(vec2(r, e)) * 7.0; vec2 c = floor(p), f = fract(p), w = fwidth(p) * 1.2; vec2 b = smoothstep(vec2(0.0), w + 0.035, f) * smoothstep(vec2(0.0), w + 0.035, 1.0 - f); return vec2(hq(c + e), mix(1.0, b.x * b.y, clamp(1.4 - max(w.x, w.y) * 2.0, 0.0, 1.0))); }
+      vec3 qCoque;`).replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 a = abs(vNq); vec2 q = a.y > max(a.x, a.z) ? vQ.xz : a.x > a.z ? vQ.zy : vQ.xy; vec2 g = plaque(q, 2.6, 2.4), n = plaque(q + 3.1, 8.0, 1.7), k = plaque(q.yx + 1.7, 21.0, 2.6);
+        float t = 0.62 + 0.34 * g.x + 0.3 * (n.x - 0.5) + 0.16 * (k.x - 0.5); float trace = 0.82 + 0.18 * sin(q.x * 31.0 + hq(floor(q * 9.0)) * 6.0); qCoque = vec3(t, g.y * mix(0.6, 1.0, n.y) * mix(0.8, 1.0, k.y), n.x);
+        diffuseColor.rgb *= t * trace * mix(0.32, 1.0, g.y) * mix(0.5, 1.0, n.y) * mix(0.74, 1.0, k.y); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 0.98, 0.78), step(0.72, n.x) * 0.6); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (qCoque.z - 0.5) * 0.36 + (1.0 - qCoque.y) * 0.3, 0.12, 1.0);');
+  };
+  m.customProgramCacheKey = () => 'coque-plaques'; return m;
+}
+
 /** Remplace la silhouette simple par le modèle détaillé (public/modeles/destinee.glb) dès qu'il est arrivé. S'il ne vient pas, la silhouette reste. */
 export async function detaillerDestinee(groupe, ressources) {
   let g; try { g = await ressources.gltf('modeles/destinee.glb'); } catch { return; }
   const { lueur } = groupe.userData.materiaux, uni = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness });
-  const mats = { coque: uni(0x5d6066, 0.72, 0.46), sombre: uni(0x211f1d, 0.7, 0.6), laiton: uni(0x9a7038, 0.85, 0.35), hublot: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.68, 0.36).multiplyScalar(1.7) }), lueur, moteur: lueur };
+  const mats = { coque: plaques(uni(0x767a80, 0.78, 0.42)), sombre: plaques(uni(0x2b2a29, 0.7, 0.55)), laiton: uni(0x9a7038, 0.85, 0.35), hublot: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.68, 0.36).multiplyScalar(1.7) }), lueur, moteur: lueur };
   const modele = g.scene.clone(true); modele.rotation.y = Math.PI;
   modele.traverse((o) => { if (o.isMesh) o.material = mats[o.material.name] || mats.coque; });
   groupe.traverse((o) => o.geometry?.dispose()); groupe.clear(); groupe.add(modele);

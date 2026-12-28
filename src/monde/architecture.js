@@ -34,6 +34,13 @@ function etiquetteSol(texte, couleur = '#ffb454') {
   return m;
 }
 
+/** Le faisceau d'un plafonnier dans la poussière : un cône qui s'efface vers le bas et sur ses bords. */
+function matiereFaisceau() {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, uniforms: { uC: { value: new THREE.Color(1, 1, 1) }, uF: { value: 0 } },
+    vertexShader: 'varying float vH, vB; void main(){ vH = -position.y; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vec3 n = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * vec3(normal.x, 0.0, normal.z)), v = normalize(cameraPosition - w.xyz); vB = abs(dot(n, normalize(vec3(v.x, 0.0, v.z)))); vB *= smoothstep(0.4, 1.8, distance(cameraPosition, w.xyz)); gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'uniform vec3 uC; uniform float uF; varying float vH, vB; void main(){ float k = pow(clamp(1.0 - vH, 0.0, 1.0), 1.7) * pow(clamp(vB, 0.0, 1.0), 1.6) * uF; gl_FragColor = vec4(uC * k, k); }' });
+}
+
 /** Une porte coulissante à deux battants (ou une simple arche, ou une façade condamnée). */
 export class Porte {
   constructor(def, plan, mat, pieces, kit) {
@@ -51,6 +58,8 @@ export class Porte {
     this.matVoyant = lueur('#6fe3e1', 2, { coupe: true });
     const poser = (nom, x, rot, ex) => { const p = kit.get(nom), ez = this.facade ? 0.42 : 1; for (const [geo, m] of [[p.geo, mat.kitCoupe], [p.parts.sarcelle, this.matVoyant]]) { const o = new THREE.Mesh(geo, m); o.position.x = x; o.rotation.y = rot; o.scale.set(ex, 1, ez); o.castShadow = m === mat.kitCoupe; o.receiveShadow = true; cadre.add(o); } };
     poser('montant', -(L / 2 + 0.13), 0, 1); poser('montant', L / 2 + 0.13, Math.PI, 1); poser('linteau', 0, 0, L + 0.56);
+    // Au-dessus du linteau, jusqu'en haut du mur.
+    if (!this.facade) { const hb = H - 2.78, b = new THREE.Mesh(new THREE.BoxGeometry(L + 0.5, hb, EP), mat.metal); b.position.y = 2.78 + hb / 2; g.add(b); }
     // Seuil au sol.
     const seuil = new THREE.Mesh(new THREE.BoxGeometry(L, 0.03, EP + 0.3), mat.laiton); seuil.position.y = 0.015; if (!this.facade) g.add(seuil);
     this.battants = [];
@@ -133,6 +142,9 @@ export function construireArchitecture(plan, mat, kit) {
     }
   }
   // Modules par groupe de zones (un mur mitoyen appartient à deux zones).
+  // Rien ne doit couper ce qui est accroché ou écrit sur un mur : pas de pilastre devant.
+  const muraux = plan.objets.filter((o) => o.mur).map((o) => [o.mur[0], o.mur[2]]);
+  for (const p of plan.pieces) { const e = plan.chambres[p.occupant]?.extras || [], [x0, z0, x1, z1] = p.rect; if (e.includes('calculs')) muraux.push([x0, (z0 + z1) / 2]); if (e.includes('dessins')) muraux.push([(x0 + x1) / 2 - 0.6, z0]); }
   const lots = new Map(), murs = [], modules = [];
   for (const t of troncons) {
     const zs = [...new Set(t.pieces.map((p) => p.zone))].sort(), cle = zs.join('|');
@@ -142,14 +154,15 @@ export function construireArchitecture(plan, mat, kit) {
     for (let i = 0; i < n; i++) {
       const c = t.a + pas * (i + 0.5), mod = { type: t.type, x: t.type === 'h' ? c : t.coord, z: t.type === 'h' ? t.coord : c, long: pas, pieces: t.pieces, baie: t.baie };
       (t.baie ? lot.baies : lot.murs).push(mod); modules.push(mod);
-      if (i > 0 && !t.baie) lot.pilastres.push({ type: t.type, x: t.type === 'h' ? t.a + pas * i : t.coord, z: t.type === 'h' ? t.coord : t.a + pas * i });
+      const xp = t.type === 'h' ? t.a + pas * i : t.coord, zp = t.type === 'h' ? t.coord : t.a + pas * i, devant = muraux.some(([x, z]) => Math.hypot(x - xp, z - zp) < 1.3);
+      if (i > 0 && !t.baie && !devant) lot.pilastres.push({ type: t.type, x: t.type === 'h' ? t.a + pas * i : t.coord, z: t.type === 'h' ? t.coord : t.a + pas * i });
     }
   }
   const gMur0 = boiteMur(H), gPil = kit.get('pilastre').geo;
   const gAllege = new THREE.BoxGeometry(MODULE, 0.85, EP + 0.1); gAllege.translate(0, 0.425, 0);
   const gMeneau = new THREE.BoxGeometry(0.01, 0.01, 0.01); // les montants de la baie sont posés par la scène
   const tmp = new THREE.Object3D();
-  const instancier = (geo, matiere, liste, placer) => { if (!liste.length) return null; const im = new THREE.InstancedMesh(geo, matiere, liste.length); liste.forEach((e, i) => { placer(e); tmp.updateMatrix(); im.setMatrixAt(i, tmp.matrix); }); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; return im; };
+  const instancier = (geo, matiere, liste, placer) => { if (!liste.length) return null; const im = new THREE.InstancedMesh(geo, matiere, liste.length); liste.forEach((e, i) => { placer(e); tmp.updateMatrix(); im.setMatrixAt(i, tmp.matrix); }); im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); return im; };
   const groupesMurs = [];
   for (const lot of lots.values()) {
     const g = new THREE.Group(); g.name = 'murs:' + lot.zones.join('|');
@@ -160,6 +173,47 @@ export function construireArchitecture(plan, mat, kit) {
     const d = instancier(gMeneau, mat.metalCoupe, lot.baies, (m) => { tmp.position.set(m.x - m.long / 2, 0, m.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1, 1, 1); });
     for (const o of [a, b, c, d]) if (o) g.add(o);
     racine.add(g); groupesMurs.push({ groupe: g, zones: lot.zones });
+  }
+
+  // ----- Relief : un panneau modélisé devant chaque face de mur, du côté de la salle -----
+  const faceDe = (type, coord, p) => (type === 'h' ? (p.rect[1] === coord ? 1 : -1) : (p.rect[0] === coord ? 1 : -1));
+  const poserFace = (type, x, z, s, y = 0, ex = 1, ey = 1) => { tmp.position.set(x + (type === 'v' ? s * EP / 2 : 0), y, z + (type === 'h' ? s * EP / 2 : 0)); tmp.rotation.set(0, type === 'h' ? (s > 0 ? 0 : Math.PI) : s * Math.PI / 2, 0); tmp.scale.set(ex, ey, 1); };
+  const encombre = plan.objets.filter((o) => o.mur && o.type === 'compteur'), matPlafonniers = new Map(), matFaisceaux = new Map(), VARIANTES = ['relief_a', 'relief_b', 'relief_c', 'relief_d', 'relief_e', 'relief_f'], SUITE = [0, 4, 1, 4, 2, 5, 4, 3, 4, 5];
+  for (const zone of zones.values()) {
+    const faces = new Map(VARIANTES.map((v) => [v, []])), hauts = [], dalles = { dalle_a: [], dalle_b: [], dalle_lampe: [] }, nervures = [], goussets = [], gaines = [], colliers = [];
+    for (const m of modules) for (const p of m.pieces) {
+      if (p.zone !== zone.id || m.baie) continue; const s = faceDe(m.type, m.type === 'h' ? m.z : m.x, p);
+      if (encombre.some((o) => Math.hypot(o.mur[0] - m.x, o.mur[2] - m.z) < 2.6)) continue;
+      const k = Math.abs(Math.round((m.x + m.z) / 2) * 3 + (m.type === 'h' ? 4 : 0) + (s > 0 ? 2 : 0) + Math.round(m.z)); faces.get(p.gabarit === 'chambre' ? ['relief_e', 'relief_c'][k % 2] : VARIANTES[SUITE[k % 10]]).push({ ...m, s });
+    }
+    for (const p of zone.pieces) {
+      const [x0, z0, x1, z1] = p.rect, h = p.hauteur || H, l = x1 - x0, d = z1 - z0, nx = Math.max(1, Math.round(l / 2)), nz = Math.max(1, Math.round(d / 2)), px = l / nx, pz = d / nz;
+      for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+        const lampe = l < 6 || d < 6 ? (l < d ? i === nx >> 1 && k % 3 === 1 : k === nz >> 1 && i % 3 === 1) : i % 3 === 1 && k % 3 === 1;
+        dalles[lampe ? 'dalle_lampe' : (i * 7 + k * 5) % 4 === 0 ? 'dalle_b' : 'dalle_a'].push({ x: x0 + px * (i + 0.5), z: z0 + pz * (k + 0.5), y: h, ex: px / 2, ez: pz / 2 });
+      }
+      // Murs au-dessus de 3,2 m dans les grandes salles.
+      if (h > H) for (const [type, coord, a, b, s] of [['h', z0, x0, x1, 1], ['h', z1, x0, x1, -1], ['v', x0, z0, z1, 1], ['v', x1, z0, z1, -1]]) {
+        if (p.baie === 'nord' && type === 'h' && s > 0) continue; const n = Math.round((b - a) / MODULE), pas = (b - a) / n;
+        for (let i = 0; i < n; i++) { const c = a + pas * (i + 0.5); hauts.push({ type, x: type === 'h' ? c : coord, z: type === 'h' ? coord : c, s, ex: pas / MODULE, h: h - H }); }
+      }
+      // Nervures en travers de la salle, tous les quatre mètres, avec un gousset à chaque bout.
+      const travers = l <= d, portee = travers ? l : d, longueur = travers ? d : l, n = Math.floor((longueur - 0.5) / 4);
+      if (p.gabarit !== 'chambre') for (let i = 1; i <= Math.max(1, n); i++) {
+        const c = (travers ? z0 : x0) + (longueur * i) / (Math.max(1, n) + 1); nervures.push({ x: travers ? p.cx : c, z: travers ? c : p.cz, y: h - 0.14, rot: travers ? 0 : Math.PI / 2, ex: portee });
+        for (const s of [1, -1]) goussets.push(travers ? { x: s > 0 ? x0 + EP / 2 : x1 - EP / 2, z: c, y: h, rot: s > 0 ? 0 : Math.PI } : { x: c, z: s > 0 ? z0 + EP / 2 : z1 - EP / 2, y: h, rot: s > 0 ? -Math.PI / 2 : Math.PI / 2 });
+      }
+      const gx = travers ? x0 + EP / 2 + 0.75 : p.cx, gz = travers ? p.cz : z0 + EP / 2 + 0.75;
+      if (p.gabarit !== 'chambre' && p.baie !== 'nord') { gaines.push({ x: gx, z: gz, y: h, rot: travers ? 0 : Math.PI / 2, ez: longueur }); for (let c = 1; c < longueur; c += 2.5) colliers.push(travers ? { x: gx, z: z0 + c, y: h, rot: 0 } : { x: x0 + c, z: gz, y: h, rot: Math.PI / 2 }); }
+    }
+    const ajoute = (nom, liste, placer, ombre = false) => { const im = instancier(kit.get(nom).geo, mat.kit, liste, placer); if (im) { im.castShadow = ombre; im.name = 'relief:' + nom; zone.groupe.add(im); } };
+    for (const [v, liste] of faces) ajoute(v, liste, (m) => poserFace(m.type, m.x, m.z, m.s, 0, m.long / MODULE));
+    ajoute('relief_haut', hauts, (m) => poserFace(m.type, m.x, m.z, m.s, H, m.ex, m.h));
+    const poserPlat = (e) => { tmp.position.set(e.x, e.y, e.z); tmp.rotation.set(0, e.rot || 0, 0); tmp.scale.set(e.ex || 1, 1, e.ez || 1); };
+    for (const [v, liste] of Object.entries(dalles)) ajoute(v, liste, poserPlat);
+    ajoute('nervure', nervures, poserPlat); ajoute('gousset', goussets, poserPlat); ajoute('gaine', gaines, poserPlat); ajoute('collier', colliers, poserPlat);
+    const mp = lueur(zone.lampe, 1); matPlafonniers.set(zone.id, mp); const imp = instancier(kit.get('dalle_lampe').parts.niveau, mp, dalles.dalle_lampe, poserPlat); if (imp) { imp.castShadow = imp.receiveShadow = false; zone.groupe.add(imp); }
+    const mf = matiereFaisceau(); matFaisceaux.set(zone.id, mf); const gf = new THREE.CylinderGeometry(0.42, 1.0, 1, 20, 1, true); gf.translate(0, -0.5, 0); const imf = instancier(gf, mf, dalles.dalle_lampe, (e) => { tmp.position.set(e.x, e.y + 0.04, e.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1.35, Math.min(e.y, 3.6), 0.8); }); if (imf) { imf.castShadow = imf.receiveShadow = false; imf.renderOrder = 3; zone.groupe.add(imf); }
   }
 
   // ----- Portes -----
@@ -242,5 +296,5 @@ export function construireArchitecture(plan, mat, kit) {
   const limites = [Infinity, Infinity, -Infinity, -Infinity];
   for (const p of pieces.values()) { limites[0] = Math.min(limites[0], p.rect[0]); limites[1] = Math.min(limites[1], p.rect[1]); limites[2] = Math.max(limites[2], p.rect[2]); limites[3] = Math.max(limites[3], p.rect[3]); }
 
-  return { racine, pieces, zones, portes, lampes, murs, modules, groupesMurs, imAppliques, matBandes, pieceEn, geometrieNav, limites: [limites[0] - 2, limites[1] - 2, limites[2] + 2, limites[3] + 2], H, EP };
+  return { racine, pieces, zones, portes, lampes, murs, modules, groupesMurs, imAppliques, matBandes, matPlafonniers, matFaisceaux, pieceEn, geometrieNav, limites: [limites[0] - 2, limites[1] - 2, limites[2] + 2, limites[3] + 2], H, EP };
 }

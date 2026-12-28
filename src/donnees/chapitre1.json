@@ -32,7 +32,7 @@
         ],
         [
           "tuto",
-          "Touche le sol pour marcher. Deux touchers pour courir."
+          "Pouce gauche ou ZQSD : marcher. Doigt droit ou souris : regarder. Majuscule : courir. E : agir."
         ]
       ],
       "objectif": "Comprendre où tu es.",

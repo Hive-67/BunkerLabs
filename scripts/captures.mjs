@@ -7,15 +7,15 @@ import { chromium } from 'playwright';
 const URL_JEU = process.env.URL || 'http://localhost:4173';
 const TAILLES = { telephone: [844, 390], pc: [1920, 1080] };
 const seul = process.argv[2] || null;
-const tp = (x, z, dist = null, lacet = null) => `(() => { const s = __destine.scene; __debug.tp(${x}, ${z}); s._zoneId = null; s._pieceId = null; ${dist ? `s.cam.distVoulue = s.cam.distance = ${dist};` : ''} ${lacet !== null ? `s.cam.lacetVoulu = s.cam.lacet = ${lacet};` : ''} })()`;
+const tp = (x, z, lacet = null) => `(() => { const s = __destine.scene; __debug.tp(${x}, ${z}); s._zoneId = null; s._pieceId = null; ${lacet !== null ? `s.cam.lacetVoulu = s.cam.lacet = ${lacet};` : ''} })()`;
 // Chaque groupe ouvre le jeu à une étape, puis prend plusieurs vues.
 const GROUPES = [
-  { etape: 2, vues: [['01-salle-des-stases', tp(-2, 25.5, 12)], ['02-stases-console', tp(0.6, 24, 8)], ['08-salle-des-filtres-avant', tp(14.5, 23.5, 12)]] },
-  { etape: 5, vues: [['03-couloir-principal-porte-morte', tp(0, -15, 13)], ['04-quartiers-chambre-eli', tp(-17.5, 21.5, 9)], ['04-quartiers-couloir', tp(-12, 8, 14, 0.9)]] },
-  { etape: 8, vues: [['05-salle-de-controle', tp(0, -24.5, 15)], ['07-salle-d-embarquement', tp(21, 0, 17)], ['03-couloir-principal', tp(0, 4, 14)]] },
-  { etape: 10, vues: [['06-refectoire', tp(8, 6, 12)], ['09-journal', `(() => { __destine.scene.ouvrirJournal('equipage'); })()`]] },
-  { etape: 12, attente: 4000, vues: [['07-salle-d-embarquement-porte-ouverte', tp(22, -1.5, 15)], ['06-armurerie', tp(7.5, -7, 11)]] },
-  { etape: 13, attente: 6000, vues: [['10-planete-arrivee', tp(0, 5, 16)], ['11-planete-tache-blanche', tp(36, 57, 20)], ['12-planete-dunes', tp(-60, 90, 30, 2.2)]] },
+  { etape: 2, vues: [['01-salle-des-stases', tp(-2, 25.5)], ['02-stases-console', tp(0.6, 24)], ['08-salle-des-filtres-avant', tp(14.5, 23.5)]] },
+  { etape: 5, vues: [['03-couloir-principal-porte-morte', tp(0, -12.5, 0)], ['04-quartiers-chambre-eli', tp(-16.4, 21.6, 1.57)], ['04-quartiers-couloir', tp(-12, 8, 0.9)]] },
+  { etape: 8, vues: [['05-salle-de-controle', tp(0, -21.6, 0)], ['07-salle-d-embarquement', tp(23.5, 2.5, 0.15)], ['03-couloir-principal', tp(0, 6, 0)]] },
+  { etape: 10, vues: [['06-refectoire', tp(8, 6)], ['09-journal', `(() => { __destine.scene.ouvrirJournal('equipage'); })()`]] },
+  { etape: 12, attente: 4000, vues: [['07-salle-d-embarquement-porte-ouverte', tp(22, 1.2, 0)], ['06-armurerie', tp(7.5, -7)]] },
+  { etape: 13, attente: 6000, vues: [['10-planete-arrivee', tp(3, 13, 0.2)], ['11-planete-tache-blanche', tp(36, 57)], ['12-planete-dunes', tp(-60, 90, 2.2)]] },
   { etape: 16, attente: 9000, vues: [['08-salle-des-filtres-air-repare', `(() => { document.querySelector('.fin-chapitre .bouton')?.click(); })()`]] },
   { etape: 6, attente: 5000, vues: [['13-mini-jeu-piratage', '(() => {})()']] },
   { etape: 19, attente: 4000, vues: [['15-chloe-et-les-signes', '(() => {})()']] },

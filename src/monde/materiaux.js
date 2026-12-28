@@ -44,6 +44,7 @@ export function brancher(mat, { coupe = false, carte = true, bouchon = false, ki
       { vec2 pL = vPosM.xz + (gl_FrontFacing ? vNorM.xz : -vNorM.xz) * 0.45; // un mur prend la lumière de la pièce qu'il regarde
         vec2 uL = clamp((pL - uCarteRect.xy) * uCarteRect.zw, 0.002, 0.998) * vec2(1.0, 0.5); if (vNorM.y < 0.9 || vPosM.y > 0.04) uL.y += 0.5;
         vec3 cL = texture2D(uCarteLum, uL).rgb;
+        cL = mix(vec3(dot(cL, vec3(0.3, 0.59, 0.11))), cL, 0.42); cL *= mix(vec3(0.82, 0.95, 1.2), vec3(1.0), smoothstep(0.0, 0.12, cL.g)); // ombres froides, lumières chaudes
         float hL = 1.0 - 0.5 * smoothstep(0.3, 3.4, vPosM.y);
         reflectedLight.indirectDiffuse += cL * uCarteForce * hL * (material.diffuseColor + material.specularColor * 0.6); }`);
     if (bouchon) f = f.replace('#include <opaque_fragment>', `#include <opaque_fragment>
@@ -67,8 +68,8 @@ export function creerMatieres({ sol, mur, usure }) {
     mur: brancher(std(mur, { normalScale: new THREE.Vector2(1.2, 1.2) }), { coupe: true, bouchon: true, mur: true }),
     kit: matiereKit(usure), kitCoupe: matiereKit(usure, { coupe: true }),
     // Métal uni du vaisseau, pour tout ce qui est fabriqué par le jeu (cadres, pilastres, socles).
-    metal: brancher(new THREE.MeshStandardMaterial({ color: 0x6a5c4c, metalness: 0.72, roughness: 0.5, envMapIntensity: 0.9 })),
-    metalCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x6a5c4c, metalness: 0.72, roughness: 0.5, envMapIntensity: 0.9 }), { coupe: true, bouchon: true }),
+    metal: brancher(new THREE.MeshStandardMaterial({ color: 0x625c54, metalness: 0.72, roughness: 0.5, envMapIntensity: 0.9 })),
+    metalCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x625c54, metalness: 0.72, roughness: 0.5, envMapIntensity: 0.9 }), { coupe: true, bouchon: true }),
     sombre: brancher(new THREE.MeshStandardMaterial({ color: 0x151412, metalness: 0.7, roughness: 0.6 })),
     sombreCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x151412, metalness: 0.7, roughness: 0.6 }), { coupe: true, bouchon: true }),
     laiton: brancher(new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 0.9, roughness: 0.36, envMapIntensity: 1.1 })),

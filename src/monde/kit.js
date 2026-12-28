@@ -6,8 +6,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // couleur, métal, rugosité, lumière propre
 const TABLE = {
-  metal: ['#8a7762', 0.85, 0.46, 0], clair: ['#b39a7a', 0.85, 0.4, 0], fonce: ['#38332d', 0.75, 0.55, 0], laiton: ['#c08c45', 0.95, 0.32, 0], cuivre: ['#b06a45', 0.95, 0.36, 0], cable: ['#1c1c1d', 0, 0.75, 0],
-  ambre: ['#ffb060', 0, 0.5, 2.2], sarcelle: ['#6fe3e1', 0, 0.5, 1.6], rouge: ['#c03524', 0.3, 0.5, 0.15], tissu: ['#7d705f', 0, 0.95, 0], tissu2: ['#4c5c64', 0, 0.95, 0], cuir: ['#6b4530', 0, 0.7, 0], papier: ['#cfc2a6', 0, 0.9, 0],
+  metal: ['#7c766d', 0.85, 0.46, 0], clair: ['#a59c8d', 0.85, 0.4, 0], fonce: ['#302f2e', 0.75, 0.55, 0], laiton: ['#b8854a', 0.95, 0.3, 0], cuivre: ['#b06a45', 0.95, 0.36, 0], cable: ['#1c1c1d', 0, 0.75, 0],
+  ambre: ['#ffb060', 0, 0.5, 1.35], sarcelle: ['#6fe3e1', 0, 0.5, 1.6], rouge: ['#c03524', 0.3, 0.5, 0.15], tissu: ['#7d705f', 0, 0.95, 0], tissu2: ['#4c5c64', 0, 0.95, 0], cuir: ['#6b4530', 0, 0.7, 0], papier: ['#cfc2a6', 0, 0.9, 0],
   terre: ['#2a1d12', 0, 1, 0], roche: ['#ffffff', 0, 0.95, 0], stase: ['#5fb8ff', 0, 0.5, 1.6], corps: ['#0a1820', 0, 1, 0],
 };
 const A_PART = new Set(['ecran', 'verre', 'niveau', 'four', 'feu', 'corps']);

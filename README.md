@@ -12,18 +12,18 @@ Jeu de fan gratuit, sans lien officiel. Voir CREDITS.md.
 
 ## Jouer
 
-Le jeu se joue en paysage.
+Le jeu se joue en paysage, à la première personne : on voit par les yeux d'Eli ou de Chloé.
 
 | | Au doigt | Clavier et souris |
 | --- | --- | --- |
-| Marcher | Glisser le pouce à gauche (joystick), ou toucher le sol | ZQSD ou flèches, ou clic |
-| Courir | Pousser le joystick à fond, ou double toucher | Maj, ou double clic |
-| Agir sur un objet | Toucher l'invite, ou l'objet puis choisir dans le cercle | E, ou clic sur l'objet |
+| Regarder | Glisser le doigt à droite | Souris (clique dans le jeu pour la prendre) |
+| Marcher | Pouce à gauche (joystick) | ZQSD ou flèches |
+| Courir | Pousser le joystick à fond | Maj |
+| Sauter | Bouton flèche | Espace |
+| Agir | Toucher l'invite ou l'objet | E, ou clic |
+| Voir de près | | Clic droit |
+| Traverser la porte | Marcher dedans | Marcher dedans |
 | Changer de personnage | Bouton à droite | C |
-| Zoomer | Pincer | Molette |
-| Tourner la vue | Tourner à deux doigts | Clic droit glissé |
-| Déplacer la vue | Glisser un doigt | ZQSD ou flèches |
-| Recentrer | Bouton en bas à droite | Espace |
 | Journal, pause | Boutons en bas à droite | J, Échap |
 | Plein écran | Bouton en haut à droite du menu, puis en bas à droite en jeu | Idem |
 

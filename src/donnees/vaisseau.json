@@ -63,11 +63,11 @@
   }
  },
  "pieces": [
-  { "id": "stases", "zone": "stases", "rect": [ -10, 16, 10, 30 ] },
-  { "id": "filtres", "zone": "filtres", "rect": [ 10, 18, 20, 28 ] },
+  { "id": "stases", "hauteur": 4.4, "zone": "stases", "rect": [ -10, 16, 10, 30 ] },
+  { "id": "filtres", "hauteur": 4.2, "zone": "filtres", "rect": [ 10, 18, 20, 28 ] },
   { "id": "couloir", "zone": "couloir", "rect": [ -2.5, -20, 2.5, 16 ], "bandes": true },
   { "id": "couloir_est", "zone": "couloir", "rect": [ 2.5, -3, 13, 1 ], "bandes": true },
-  { "id": "controle", "zone": "controle", "rect": [ -9, -32, 9, -20 ], "baie": "nord" },
+  { "id": "controle", "hauteur": 5.5, "zone": "controle", "rect": [ -9, -32, 9, -20 ], "baie": "nord" },
   { "id": "quartiers", "zone": "quartiers", "rect": [ -14, -8, -10, 24 ], "bandes": true },
   { "id": "liaison", "zone": "quartiers", "rect": [ -10, -8, -2.5, -4 ], "bandes": true },
   { "id": "ch_eli", "zone": "quartiers", "rect": [ -21, 19, -14, 24 ], "gabarit": "chambre", "occupant": "eli" },
@@ -78,10 +78,10 @@
   { "id": "ch_greer", "zone": "quartiers", "rect": [ -21, -6, -14, -1 ], "gabarit": "chambre", "occupant": "greer" },
   { "id": "refectoire", "zone": "refectoire", "rect": [ 2.5, 1, 13, 11 ] },
   { "id": "armurerie", "zone": "armurerie", "rect": [ 2.5, -11, 13, -3 ] },
-  { "id": "embarquement", "zone": "embarquement", "rect": [ 13, -10, 31, 8 ] },
+  { "id": "embarquement", "hauteur": 7.4, "zone": "embarquement", "rect": [ 13, -10, 31, 8 ] },
   { "id": "infirmerie", "zone": "infirmerie", "rect": [ -10, 5, -2.5, 13 ] },
-  { "id": "observatoire", "zone": "observatoire", "rect": [ 2.5, -20, 13, -11 ] },
-  { "id": "serres", "zone": "serres", "rect": [ -10, -20, -2.5, -10 ] }
+  { "id": "observatoire", "hauteur": 5.2, "zone": "observatoire", "rect": [ 2.5, -20, 13, -11 ] },
+  { "id": "serres", "hauteur": 4.4, "zone": "serres", "rect": [ -10, -20, -2.5, -10 ] }
  ],
  "portes": [
   { "id": "p_stases_couloir", "pieces": [ "stases", "couloir" ], "pos": [ 0, 16 ], "sens": "x", "largeur": 2.4, "etat": "auto" },

@@ -63,12 +63,17 @@ for f in bm.faces:
     if f.material_index == YE and c(f).z < 1: f.material_index = noms.index('Cuir')
 
 def poids(v, d):
-    for n, w in d.items(): v[D][G[n]] = w
+    # La couche des poids se redemande à chaque fois : ajouter un volume périme l'ancienne.
+    couche = v[bm.verts.layers.deform.verify()]
+    for n, w in d.items():
+        if w > 0: couche[G[n]] = w
 def ajouter(forme, m, os):
     """Ajoute des volumes de la boîte à outils, accrochés à un os (ou à des os selon la hauteur)."""
-    t = bpy.data.meshes.new('t'); bmesh.ops.recalc_face_normals(forme.bm, faces=forme.bm.faces); forme.bm.to_mesh(t); forme.bm.free(); nv, nf = len(bm.verts), len(bm.faces); bm.from_mesh(t); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
-    for v in bm.verts[nv:]: poids(v, os(v.co) if callable(os) else os)
-    for f in bm.faces[nf:]: f.material_index = m; f.smooth = True
+    # Recopie point par point : bm.from_mesh() perd les poids quand le maillage ajouté n'en a pas.
+    bmesh.ops.recalc_face_normals(forme.bm, faces=forme.bm.faces); neufs = {v: bm.verts.new(v.co) for v in forme.bm.verts}
+    for v in neufs.values(): poids(v, os(v.co) if callable(os) else os)
+    for f in forme.bm.faces: g = bm.faces.new([neufs[v] for v in f.verts]); g.material_index = m; g.smooth = True
+    forme.bm.free()
 # Ceinture : une boucle et deux pochettes.
 f = Forme('c'); k = .92 if FEMME else 1.06
 for x, y, l, p, h in ((-.4 * k, -.02, .1, .26, .24), (.4 * k, .05, .09, .2, .2)): f.boite(x, y, 2.2, l, p, h, 'x', .025, 2)
@@ -102,6 +107,7 @@ if FEMME:
         for d in range(3): e = d * .022; f.tube([(.05 + s * .02, -.2 + e, H(4.83)), (s * .2 + .02, -.27 + e, H(4.72)), (s * (.3 + e * .4), -.17 + e * 2, H(4.52)), (s * (.31 + e * .3), -.11 + e * 2, H(4.3)), (s * .29, -.14 + e * 2, 4.12), (s * .25, -.2 + e * 2, 3.86 - d * .05)], lambda t: .045 * (1 - .7 * t ** 3) * (.55 + min(1, t * 5) * .45), 'x', 7, 6)
     ajouter(f, HA, tete)
 for f in bm.faces: f.smooth = True
+L = bm.verts.layers.deform.verify(); perdus = [v for v in bm.verts if sum(v[L].values()) < .01]; assert not perdus, f'{len(perdus)} points sans os'
 bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index in (noms.index('Cuir'),)]); bm.to_mesh(me); bm.free(); me.update()
 # Au plus quatre os par sommet.
 bpy.context.view_layer.objects.active = corps; corps.select_set(True); bpy.ops.object.vertex_group_limit_total(limit=4); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
