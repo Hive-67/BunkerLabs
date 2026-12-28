@@ -121,6 +121,8 @@
   /* ---------- la ville ---------- */
   var COUL = [0x2f8f8a, 0x3557ad, 0xc05a3c, 0x9a3a66, 0xd8a548, 0x3f86ad], METIER = { 'dattes de l\'oasis': 'm_dattes', 'épices du sud': 'm_epices', 'étoffes indigo': 'm_etoffes', 'poteries du Puits': 'm_poteries', 'bijoux de cristal': 'm_bijoux', 'pain au miel': 'm_pains', 'herbes médicinales': 'm_herbes', 'cuirs tannés': 'm_cuirs', 'fruits du désert': 'm_fruits', 'thé à la menthe': 'm_the' };
   ABY.ville = function (o) {
+    /* un objet que la physique peut prendre ; sinon il reste fixe, dans le décor */
+    function libre(nom, x, y, z, ry, s) { if (!ABY.meuble(nom, x, y, z, ry, s)) corps.poser(nom, x, y, z, ry, s); }
     if (!['porte', 'reverbere', 'm_dattes', 'pilier_galerie', 'comptoir', 'caisse_0'].every(ABY.a)) return null;
     var Y = o.y, corps = ABY.lot(), gal = ABY.lot(), g0 = 4242, tapis = [[], [], []], feux = [], feuxG = [], eaux = [], jets = [], ban = [], flore = ABY.semis(), fanions = [];
     function r() { g0 = (g0 * 16807) % 2147483647; return (g0 - 1) / 2147483646; }
@@ -154,13 +156,13 @@
         // seuil : lanternes, auvent
         petit(90); [-1, 1].forEach(function (s) { p('lanterne_murale', s * 2.34, 3.75, d / 2 + .54, 0, .85); }); var l = L(0, 3.4, d / 2 + 1.7); ABY.lumiere(l[0], l[1], l[2], { force: 24, rayon: 14 });
         if (!luxe && H > 6.9 && r() < .8) { moyen(120); p('auvent_mur', 0, 6.2, d / 2 + .02, 0, 5.8, 1, 1); }
-        petit(70); var j = L(w / 2 - .9, 0, d / 2 + 1.1); corps.poser(['jarre_0', 'jarre_1', 'jarre_2'][Math.floor(r() * 3)], j[0], j[1], j[2], r() * 6, 1.05); if (r() < .6) corps.poser(r() < .5 ? 'sac' : 'panier', j[0] + (r() - .5) * .6, j[1], j[2] + (r() < .5 ? -1 : 1) * .95, r() * 6, .75);
+        petit(70); var j = L(w / 2 - .9, 0, d / 2 + 1.1); libre(['jarre_0', 'jarre_1', 'jarre_2'][Math.floor(r() * 3)], j[0], j[1], j[2], r() * 6, 1.05); if (r() < .6) libre(r() < .5 ? 'sac' : 'panier', j[0] + (r() - .5) * .6, j[1], j[2] + (r() < .5 ? -1 : 1) * .95, r() * 6, .75);
         // poutres du plafond, lustre
         corps.portee(38).ombre(false); n = Math.max(3, Math.round(d / 1.5)); for (i = 0; i < n; i++) p('solive', 0, H - .13, -d / 2 + (i + .5) * d / n, 0, w - 1.2, 1, 1);
         if (['forge', 'milice', 'auberge', 'residence'].indexOf(h.kind) < 0) {
           p('lustre', 0, H - .05, 0, r()); l = L(0, H - 2.3, 0); ABY.lumiere(l[0], l[1], l[2], { force: 30, rayon: 13, abri: true });
           corps.portee(32); p('table', -w / 2 + 2.1, .3, -d / 2 + 1.7); p('tabouret', -w / 2 + 1.6, .3, -d / 2 + 2.75, r()); p('tabouret', -w / 2 + 2.7, .3, -d / 2 + 2.8, r()); p('lit', w / 2 - 2.15, .3, -d / 2 + 1.6);
-          if (!luxe) p('etagere', 0, .3, -d / 2 + .9); p('coffre', w / 2 - 1.15, .3, .5, -PI / 2, .95); [-1, 1].forEach(function (s) { p(s > 0 ? 'jarre_1' : 'jarre_0', s * (w / 2 - 1.15), .3, d / 2 - 1.35, r() * 6, 1.15); }); p('sac', -w / 2 + 1.2, .3, .3, r() * 6, .8);
+          if (!luxe) p('etagere', 0, .3, -d / 2 + .9); p('coffre', w / 2 - 1.15, .3, .5, -PI / 2, .95); [-1, 1].forEach(function (s) { var q = L(s * (w / 2 - 1.15), .3, d / 2 - 1.35); libre(s > 0 ? 'jarre_1' : 'jarre_0', q[0], q[1], q[2], r() * 6, 1.15); }); var qs = L(-w / 2 + 1.2, .3, .3); libre('sac', qs[0], qs[1], qs[2], r() * 6, .8);
           l = L(0, .33, -.4); tapis[Math.floor(r() * 3)].push([l[0], l[1], l[2], w * .5, d * .46, h.rot]);
         }
         gros();
@@ -189,10 +191,10 @@
       etal: function (x, z, rot, y, toile, metier) {
         var c = Math.cos(rot), s = Math.sin(rot); function p(nom, a, h, b, ry, sx, sy, sz) { P(nom, x + c * a + s * b, y + h, z - s * a + c * b, rot + (ry || 0), sx, sy, sz); }
         corps.teinte(K.couleur(toile)); moyen(140); p('comptoir', 0, 0, 0); p('ombrelle', 0, 3.82, 0); petit(70); var m = METIER[metier] || 'm_fruits';
-        [-1.55, -.15, 1.3].forEach(function (a, i) { p(m, a, 1.53, i === 1 ? .1 : -.05, (r() - .5) * .5 + (i === 2 ? PI : 0), 1.1); }); p('panier', 2.9, 0, .6, r(), .95); p(['jarre_0', 'jarre_2', 'sac'][Math.floor(r() * 3)], -2.9, 0, .3, r() * 6, 1); p('sac', 2.75, 0, -.55, r() * 6, .8);
-        p('lanterne', 1.6, 3.5, -.2, r(), .8); ABY.lumiere(x + s * .8, y + 3.0, z + c * .8, { force: 22, rayon: 11 }); gros();
+        [-1.55, -.15, 1.3].forEach(function (a, i) { p(m, a, 1.53, i === 1 ? .1 : -.05, (r() - .5) * .5 + (i === 2 ? PI : 0), 1.1); }); function l(nom, a, b, ry, k) { libre(nom, x + c * a + s * b, y, z - s * a + c * b, rot + ry, k); } l('panier', 2.9, .6, r(), .95); l(['jarre_0', 'jarre_2', 'sac'][Math.floor(r() * 3)], -2.9, .3, r() * 6, 1); l('sac', 2.75, -.55, r() * 6, .8);
+        var ql = r(); if (!ABY.pendant(x + c * 1.6 - s * .2, y + 3.5, z - s * 1.6 - c * .2, rot + ql, .8)) p('lanterne', 1.6, 3.5, -.2, ql, .8); ABY.lumiere(x + s * .8, y + 3.0, z + c * .8, { force: 22, rayon: 11 }); gros();
       },
-      caissesMarche: function (l) { moyen(100); l.forEach(function (x, i) { P('caisse_' + (i % 2), x, Y + .62, -116.2, i * .4, 1.25); P('tonneau', x, Y, -131.9, i, .84); P('sac', x + 1.3, Y, -116.4, i, .85); P('panier', x - 1.3, Y, -131.7, i, .9); }); gros(); },
+      caissesMarche: function (l) { moyen(100); l.forEach(function (x, i) { P('caisse_' + (i % 2), x, Y + .62, -116.2, i * .4, 1.25); P('tonneau', x, Y, -131.9, i, .84); libre('sac', x + 1.3, Y, -116.4, i, .85); libre('panier', x - 1.3, Y, -131.7, i, .9); }); gros(); },
       arcMarche: function () { gros(); [-121.5, -126.5].forEach(function (z) { P('colonne', 9.2, Y, z, 0, 1, .97, 1); P('brasero', 9.2, Y + 6.15, z, 0, .8); feux.push([9.2, Y + 7.0, z, .9, 1.3]); ABY.lumiere(9.2, Y + 7.6, z, { force: 34, rayon: 17, feu: true }); }); P('solive', 9.2, Y + 5.6, -124, PI / 2, 5, 2.2, 2.2); [13.5, 20.5, 27.5, 34.5].forEach(function (x) { fanions.push([x, Y + 5.6, -120.6, x + 7, Y + 5.6, -127.4], [x, Y + 5.6, -127.4, x + 7, Y + 5.6, -120.6]); }); moyen(120); [-120.6, -127.4].forEach(function (z) { [13.5, 20.5, 27.5, 34.5, 41.5].forEach(function (x) { P('poteau', x + 0, Y + 3.7, z, 0, .7, 2, .7); }); }); gros(); },
       fontaine: function (x, y, z, type) {
         gros(); if (type === 'grande') { P('fontaine', x, y, z); eau(x, y + .93, z, 3.5); jets.push([x, y + 4.46, z, 1.62, 2.35, 3.45, 14], [x, y + 5.2, z, .12, .95, .85, 7]); ABY.lumiere(x, y + 4.4, z, { force: 26, rayon: 15, couleur: 0x58c8ff }); }

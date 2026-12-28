@@ -101,10 +101,10 @@
         ' float hx = texture2D(tH, vS + vec2(P, 0.)).r - texture2D(tH, vS - vec2(P, 0.)).r, hy = texture2D(tH, vS + vec2(0., P)).r - texture2D(tH, vS - vec2(0., P)).r;',
         ' vec3 n = normalize(vec3(-(n1.x + n2.y) * .10 - hx * 2.6, 1., -(n1.y + n2.x) * .10 - hy * 2.6)); if (V.y < 0.) n = -n;',
         ' float nv = max(dot(n, V), .02), F = .02 + .98 * pow(1. - nv, 5.); vec3 Rf = reflect(-V, n); Rf.y = abs(Rf.y);',
-        ' vec3 ciel = mix(horizonColor, topColor, 1. - pow(1. - Rf.y, 2.6)); vec2 um = vM.xy / vM.w + n.xz * .10; vec4 mi = texture2D(tM, clamp(um, .002, .998)); vec3 refl = mix(ciel, mi.rgb, uMi);',
+        ' vec3 ciel = mix(horizonColor, topColor, 1. - pow(1. - Rf.y, 2.6)); vec2 um = vM.xy / vM.w + n.xz * .10; vec4 mi = texture2D(tM, clamp(um, .002, .998)); vec3 refl = mix(ciel, mi.rgb / (1. + max(0., dot(mi.rgb, vec3(.333)) - 1.) * .6), uMi);',
         ' float bord = smoothstep(1.03, .90, r + (texture2D(aBruits, vP.xz * .11).r - .5) * .05); float prof = uProf * (1. - smoothstep(.15, 1., r));',
         ' float ab = 1. - exp(-prof * 1.15 / max(V.y, .25)); vec3 lum = aSoleilCoul * uSI * .20 * max(aSoleilDir.y, 0.) + horizonColor * .35 + topColor * .30; vec3 eau = mix(vec3(.10, .56, .54), vec3(.012, .20, .27), smoothstep(.1, 1.1, prof)) * lum;',
-        ' vec3 H = normalize(V + aSoleilDir); float sp = pow(max(dot(n, H), 0.), 900.) * 26. + pow(max(dot(n, H), 0.), 120.) * .5; vec3 ecl = aSoleilCoul * uSI * sp * .45;',
+        ' vec3 H = normalize(V + aSoleilDir); float sp = pow(max(dot(n, H), 0.), 1100.) * 24. + pow(max(dot(n, H), 0.), 160.) * .16; vec3 ecl = aSoleilCoul * uSI * sp * .45;',
         ' float cr = clamp(abs(hx) + abs(hy), 0., 1.); float mousse = smoothstep(.93, 1., r + sin(aTemps * .9 + r * 30.) * .008) * smoothstep(.35, .75, texture2D(aBruits, vP.xz * .35 + aTemps * .01).g) + smoothstep(.10, .34, cr) * .55;',
         ' float al = F + (1. - F) * ab * .92; vec3 c = refl * F + eau * (1. - F) * ab + ecl; c = mix(c, lum * 1.5, mousse * .55); al = clamp(mix(al, 1., mousse * .5), 0., 1.) * bord; c *= bord;',
         ' gl_FragColor = vec4(c, al);',
@@ -125,6 +125,7 @@
       renderer.setRenderTarget(miroir); renderer.clear(); renderer.render(scene, mCam); renderer.setRenderTarget(av); self.mesh.visible = true; renderer.shadowMap.needsUpdate = om; masques.forEach(function (x, i) { x.visible = vus[i]; });
     }
     var taille = new T.Vector2(), pA = new T.Vector3(), pB = new T.Vector3(), pC = new T.Vector3(), plan = new T.Plane(), haut = new T.Vector3(0, 1, 0), cl = new T.Vector4(), qq = new T.Vector4();
+    var tour = 0, vue = new T.Frustum(), mat4b = new T.Matrix4(), boule = new T.Sphere(new T.Vector3(o.x, o.y, o.z), o.r + 1.5);
     this.maj = function (dt, soleil) {
       uni.uSI.value = soleil; var dist = Math.hypot(camera.position.x - o.x, camera.position.z - o.z); if (dist > 90) { gouttes.length = 0; return; }
       acc = Math.min(acc + dt, .05); var av = renderer.getRenderTarget(), auto = renderer.autoClear; renderer.autoClear = false;
@@ -133,7 +134,8 @@
         us.tA.value = a.texture; renderer.setRenderTarget(b); renderer.render(sq, cq); var t = a; a = b; b = t;
       }
       renderer.autoClear = auto; renderer.setRenderTarget(av); uni.tH.value = a.texture;
-      var m = self.miroir && dist < 48 && camera.position.y > o.y && !!(o.soleil && o.soleil.shadow.map); // les ombres d'abord uni.uMi.value = m ? 1 : 0; if (m) { uni.tM.value = miroir.texture; reflet(); }
+      tour++; vue.setFromProjectionMatrix(mat4b.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); var m = self.miroir && dist < 48 && camera.position.y > o.y && !!(o.soleil && o.soleil.shadow.map), vu = vue.intersectsSphere(boule); // les ombres d'abord
+      uni.uMi.value = m ? 1 : 0; if (m && vu && (dist < 20 || tour & 1)) { uni.tM.value = miroir.texture; reflet(); } // hors champ : rien ; au loin : une image sur deux
     };
   };
 

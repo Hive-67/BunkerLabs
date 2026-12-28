@@ -126,4 +126,5 @@ def camp():
     corde(f, (1.85, 0, 9.24), (0, 0, 9.75), .03, .018)
     for i in range(6): a_ = i * TAU / 6; f.boule(1, T(math.cos(a_) * .34, math.sin(a_) * .34, .05, a_, a_ * 2, a_, (.24, .20, .17)), 'roche', 2)
     f.objet(ao=1, sol=0)
-for g in GROUPES: vider(); globals()[g](); exporter(g)
+if __name__ == '__main__':
+    for g in GROUPES: vider(); globals()[g](); exporter(g)
