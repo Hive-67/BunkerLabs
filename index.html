@@ -392,6 +392,143 @@
     font-size: 13.5px; color: #efe3cb; }
   #load-pct { font-weight: 800; color: #ffd98a; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { #load-fill, #loading { transition: none; } }
+  /* ---------- v2 : vignette, chiffres de dégâts, esquive, santé basse ---------- */
+  #grade { position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse 125% 100% at 50% 44%, rgba(0,0,0,0) 60%, rgba(30,10,38,.34) 100%); }
+  body.low-hp #hurt { animation: lowhp 1.15s ease-in-out infinite; }
+  @keyframes lowhp { 0%, 100% { opacity: .16; } 50% { opacity: .5; } }
+  #fx-layer { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+  .dmg { position: absolute; transform: translate(-50%, -50%); font-weight: 850; font-size: 21px;
+    color: #ffe08a; text-shadow: 0 2px 0 #5a2a10, 0 0 12px rgba(255,140,50,.55); white-space: nowrap;
+    font-variant-numeric: tabular-nums; animation: dmgpop .85s cubic-bezier(.2,.9,.3,1) forwards; }
+  .dmg.big { font-size: 30px; color: #ffb347; }
+  .dmg.weak { font-size: 15px; color: #cfd8e6; text-shadow: 0 2px 0 #2a2438; }
+  .dmg.hurt { font-size: 19px; color: #ff7466; text-shadow: 0 2px 0 #3a0c0c; }
+  .dmg.dodge { font-size: 15px; color: #a9f0ff; text-shadow: 0 2px 0 #0e2a3a; letter-spacing: .1em; }
+  @keyframes dmgpop {
+    0% { opacity: 1; transform: translate(-50%, -30%) scale(.6); }
+    14% { opacity: 1; transform: translate(-50%, -75%) scale(1.28); }
+    30% { transform: translate(-50%, -95%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -240%) scale(.9); }
+  }
+  #actions { grid-template-columns: auto auto auto; grid-template-areas: ". drink action" "dodge jump attack"; }
+  #btn-drink { grid-area: drink; } #btn-action { grid-area: action; } #btn-jump { grid-area: jump; }
+  #btn-attack { grid-area: attack; }
+  #btn-dodge { grid-area: dodge; width: 58px; height: 58px;
+    background: linear-gradient(160deg, rgba(70,58,120,.92), rgba(40,32,76,.92));
+    border-color: rgba(196,176,255,.65); color: #f3efff; }
+  #actions button:active { transform: scale(.9); }
+  #btn-attack.combo { box-shadow: 0 0 0 2px rgba(255,196,120,.75), 0 0 22px rgba(255,120,50,.6); }
+  /* ---------- v3 : écran titre, pause, commandes, options, carte de quête ---------- */
+  #planet, #objective, #topright, #joystick, #actions { transition: opacity .7s ease, visibility 0s; }
+  body.in-menu #planet, body.in-menu #objective, body.in-menu #topright, body.in-menu #joystick,
+  body.in-menu #actions, body.in-menu #prompt, body.in-menu #target-chip, body.in-menu #event-chip,
+  body.in-menu #toast, body.in-menu #panel, body.in-menu #journal, body.in-menu #fx-layer,
+  body.in-menu #dialogue, body.in-menu #intro-card {
+    opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  #btn-pause { min-width: 44px; padding: 8px 12px; font-size: 12px; letter-spacing: -.08em; }
+  .screen { position: fixed; inset: 0; z-index: 24; display: flex; align-items: center; justify-content: center;
+    padding: max(20px, env(safe-area-inset-top, 0px)) 18px max(20px, env(safe-area-inset-bottom, 0px)); }
+  .screen[hidden] { display: none !important; }
+  #title { z-index: 22;
+    background: radial-gradient(ellipse 72% 58% at 50% 42%, rgba(16,10,26,0) 0%, rgba(16,10,26,.22) 58%, rgba(10,6,18,.8) 100%),
+      linear-gradient(180deg, rgba(10,6,18,.55) 0%, rgba(10,6,18,0) 28%, rgba(10,6,18,0) 58%, rgba(10,6,18,.82) 100%); }
+  #title.leaving { animation: screenOut .65s ease forwards; pointer-events: none; }
+  @keyframes screenOut { to { opacity: 0; transform: scale(1.05); } }
+  .t-inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; max-width: 94vw; }
+  .t-kicker { font-size: 11px; letter-spacing: .44em; text-transform: uppercase; color: #b9ecf8;
+    text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.8); animation: fadeUp 1s .2s both; }
+  .t-logo { margin: 0; font-size: clamp(54px, 16vw, 124px); font-weight: 900; line-height: .95;
+    letter-spacing: .12em; padding-left: .12em;
+    background: linear-gradient(180deg, #fff6d8 0%, #ffd98a 42%, #e0892e 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 26px rgba(255,140,50,.55)); animation: logoIn 1.7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes logoIn { from { opacity: 0; letter-spacing: .5em; transform: translateY(12px) scale(.96); }
+    to { opacity: 1; letter-spacing: .12em; transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .t-tag { margin: 4px 0 22px; font-size: 15px; line-height: 1.5; color: #fff4e0;
+    text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.85), 0 0 28px rgba(0,0,0,.6);
+    animation: fadeUp 1s .45s both; }
+  .t-menu { display: flex; flex-direction: column; gap: 10px; width: min(330px, 84vw); }
+  #title .t-menu .t-btn { animation: fadeUp .7s both; }
+  #title .t-menu .t-btn:nth-child(1) { animation-delay: .65s; }
+  #title .t-menu .t-btn:nth-child(2) { animation-delay: .73s; }
+  #title .t-menu .t-btn:nth-child(3) { animation-delay: .81s; }
+  #title .t-menu .t-btn:nth-child(4) { animation-delay: .89s; }
+  .t-btn { width: 100%; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 750; letter-spacing: .05em;
+    background: rgba(22,15,38,.76); border: 1px solid rgba(240,196,110,.42); color: #f6ead2; }
+  .t-btn.primary { min-height: 60px; font-size: 19px; color: #fff8ea; border-color: #ffd98a;
+    background: linear-gradient(160deg, #d08224, #8a4a12);
+    box-shadow: 0 10px 30px rgba(255,140,40,.35), inset 0 1px 0 rgba(255,240,200,.4); }
+  .t-btn:hover, .t-btn:focus-visible { outline: none; border-color: #ffe7b0; transform: translateY(-1px);
+    box-shadow: 0 0 0 3px rgba(255,217,138,.45), 0 10px 26px rgba(0,0,0,.35); }
+  .t-btn.primary:hover, .t-btn.primary:focus-visible { box-shadow: 0 0 0 3px rgba(255,217,138,.65), 0 12px 34px rgba(255,140,40,.5); }
+  .t-hint { margin-top: 16px; font-size: 12px; letter-spacing: .1em; color: rgba(246,234,210,.62);
+    text-shadow: 0 2px 8px #000; animation: fadeUp 1s 1.1s both; }
+  #pause, #sheet { background: rgba(10,6,18,.58); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #pause { z-index: 25; } #sheet { z-index: 26; }
+  .t-card { background: linear-gradient(170deg, rgba(26,18,44,.97), rgba(16,11,28,.95));
+    border: 1px solid rgba(240,196,110,.5); border-radius: 20px; padding: 22px 20px 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.6); animation: popIn .28s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes popIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+  .t-h { margin: 0 0 14px; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #ffd98a; text-align: center; }
+  #sheet .t-card { width: min(780px, 94vw); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+  #sheet .t-card > .t-btn { margin-top: 16px; }
+  .ctl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .ctl-col { background: rgba(255,255,255,.05); border: 1px solid rgba(246,234,210,.12); border-radius: 14px; padding: 12px 14px; }
+  .ctl-col h3 { margin: 0 0 8px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #9fd8e8; }
+  .ctl-col ul { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.45; color: #efe3cb; }
+  .ctl-col li { padding: 5px 0; border-bottom: 1px solid rgba(246,234,210,.08); }
+  .ctl-col li:last-child { border-bottom: none; }
+  .ctl-col b { color: #ffd98a; font-weight: 750; }
+  kbd { font-family: inherit; color: #ffd98a; font-weight: 750; padding: 1px 6px; border-radius: 6px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,217,138,.35); font-size: 12.5px; }
+  .ctl-tip { margin: 6px 0 0; font-size: 13px; color: #cfe9f2; line-height: 1.5; }
+  .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0;
+    border-bottom: 1px solid rgba(246,234,210,.1); font-size: 15px; color: #efe3cb; }
+  .opt-row .t-btn { width: auto; min-width: 140px; min-height: 44px; font-size: 14px; }
+  #intro-card { position: fixed; z-index: 9; left: 50%; top: 23%; transform: translate(-50%, 12px); opacity: 0;
+    text-align: center; pointer-events: none; padding: 14px 28px 15px; border-radius: 16px; max-width: 88vw;
+    background: linear-gradient(170deg, rgba(22,15,38,.9), rgba(16,11,28,.82)); border: 1px solid rgba(240,196,110,.55);
+    box-shadow: 0 18px 44px rgba(0,0,0,.5); transition: opacity .6s ease, transform .6s ease; }
+  #intro-card.show { opacity: 1; transform: translate(-50%, 0); }
+  #intro-card .ic-k { font-size: 10px; letter-spacing: .34em; text-transform: uppercase; color: #9fd8e8; }
+  #intro-card .ic-t { font-size: clamp(20px, 5.4vw, 28px); font-weight: 800; color: #ffd98a; margin-top: 3px; }
+  #intro-card .ic-x { font-size: 13.5px; color: #efe3cb; margin-top: 5px; line-height: 1.45; }
+  @media (max-height: 560px) {
+    .t-logo { font-size: clamp(40px, 12vh, 84px); } .t-tag { margin-bottom: 10px; }
+    .t-btn { min-height: 42px; } .t-btn.primary { min-height: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .t-logo, .t-kicker, .t-tag, #title .t-menu .t-btn, .t-hint, .t-card { animation: none !important; }
+    #title.leaving { animation-duration: .01s; }
+    #intro-card { transition: none; }
+  }
+  /* ---------- BunkerLabs : les bandeaux du labo sur ce jeu plein écran ----------
+     Les deux bandeaux restent (règle du labo) : fins, posés en haut et en bas
+     de l'écran, au-dessus du jeu ; l'interface du jeu se décale d'autant. */
+  :root { --bl-h: 26px; --bottom-padding: calc(env(safe-area-inset-bottom, 0px) + var(--bl-h) + 4px); }
+  body > .bl-bandeau { position: fixed !important; left: 0; right: 0; min-height: var(--bl-h);
+    padding: 2px 10px !important; background: rgba(17,22,28,.9) !important; }
+  body > .bl-bandeau:first-child { top: env(safe-area-inset-top, 0px); }
+  body > .bl-bandeau ~ .bl-bandeau { bottom: env(safe-area-inset-bottom, 0px); }
+  .bl-bandeau .bl-bt { min-height: 0 !important; min-width: 0 !important; padding: 1px 10px !important;
+    font-size: 12px !important; line-height: 1.4 !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  #planet, #topright, #panel, #objective, #journal, #target-chip, #event-chip { margin-top: var(--bl-h); }
+  @media (max-width: 479px) { #btn-pause { margin-top: var(--bl-h); } }
+  @media (max-width: 479px) {
+    #planet { display: none; } /* le titre est sur l'écran d'accueil : la place va au bouton pause */
+    #btn-pause { position: fixed; left: 10px; top: max(12px, env(safe-area-inset-top, 0px)); }
+  }
+  @media (max-width: 620px) {
+    #btn-dodge { width: 52px; height: 52px; }
+    #prompt { bottom: calc(156px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dmg { animation-duration: .01s; }
+    body.low-hp #hurt { animation: none; opacity: .3; }
+  }
 </style>
 </head>
 <body>
@@ -403,6 +540,8 @@
 </div>
 <div id="scene" aria-label="Scène 3D interactive de la planète Abydara"></div>
 <div id="storm-veil"></div>
+<div id="grade"></div>
+<div id="fx-layer" aria-hidden="true"></div>
 
 <header class="hud" id="planet">
   <div class="kicker">Porte des Étoiles · Monde 01</div>
@@ -418,6 +557,7 @@
 
 <div id="topright">
 <div id="topbtns">
+<button type="button" id="btn-pause" aria-label="Pause">❚❚</button>
 <button type="button" id="btn-journal" aria-expanded="false" aria-controls="journal">✦ Journal</button>
 <button type="button" id="btn-panel" aria-expanded="false" aria-controls="panel">☰ Réglages</button>
 </div>
@@ -471,8 +611,9 @@
   </div>
   <h3>Comment jouer</h3>
   <p class="help">
-    <b>Téléphone</b> — joystick pour marcher (pousse à fond pour courir), glisse sur l'écran pour regarder autour, boutons pour attaquer, sauter et agir.<br>
-    <b>Ordinateur</b> — ZQSD ou flèches pour marcher, Maj pour courir, Espace pour sauter, F pour attaquer, E pour parler / agir, R pour boire, glisser pour la caméra, molette pour zoomer.<br>
+    <b>Téléphone</b> — joystick pour marcher (pousse à fond pour courir), glisse sur l'écran pour regarder autour. Attaque : tape en rythme pour enchaîner 3 coups (estoc, fauche, fracas). Esquive : roulade, invulnérable pendant le roulé. Saut : garde le doigt appuyé pour sauter plus haut.<br>
+    <b>Ordinateur</b> — ZQSD ou flèches pour marcher, Maj pour courir, Espace pour sauter (maintenir = plus haut), F pour attaquer (3 coups enchaînés), C pour esquiver en roulade, E pour parler / agir, R pour boire, glisser pour la caméra, molette pour zoomer.<br>
+    <b>Combat</b> — un ennemi lève son arme et lance un éclat rouge juste avant de frapper : recule ou roule pour l'éviter.<br>
     <b>Plateformes</b> — tout est solide : dalles du portail, toits et tours de la ville, escaliers des galeries souterraines.<br>
     <b>Ville</b> — grande ville murée et protégée par la milice du Roi : grandes portes gardées au sud et au nord (on entre par les escaliers et les portes ouvertes, les murs sont solides), tous les bâtiments sont visitables par leur grande entrée, et trois larges escaliers mènent aux galeries souterraines. La caméra glisse sans traverser les murs et la vision reste claire en intérieur et sous terre. Grand Marché organisé au nord-est (étals en rangées, marchands et acheteurs), enclos des animaux au nord-ouest (chèvres, moutons, chameaux) et chiens en laisse avec leur maître. Parle à n'importe quel habitant ou milicien, aide la ville lors des rares événements aléatoires, et équipe-toi à la forge avant d'affronter les créatures mythiques : sans l'équipement adéquat, elles sont presque impossibles à battre.
   </p>
@@ -515,6 +656,40 @@
   </div>
 </aside>
 
+<div id="title" class="screen" role="dialog" aria-modal="true" aria-labelledby="t-logo" hidden>
+  <div class="t-inner">
+    <div class="t-kicker">Porte des Étoiles · Monde 01</div>
+    <h1 class="t-logo" id="t-logo">ABYDARA</h1>
+    <p class="t-tag">Le désert garde ses secrets.<br>Les Veilleurs attendent un Voyageur.</p>
+    <nav class="t-menu" aria-label="Menu principal">
+      <button type="button" class="t-btn primary" data-act="play">▶ Jouer</button>
+      <button type="button" class="t-btn" data-act="new" hidden>↺ Nouvelle partie</button>
+      <button type="button" class="t-btn" data-act="controls">✦ Commandes</button>
+      <button type="button" class="t-btn" data-act="options">⚙ Options</button>
+    </nav>
+    <div class="t-hint" id="t-hint"></div>
+  </div>
+</div>
+<div id="pause" class="screen" role="dialog" aria-modal="true" aria-label="Pause" hidden>
+  <div class="t-card">
+    <h2 class="t-h">Pause</h2>
+    <nav class="t-menu" aria-label="Menu pause">
+      <button type="button" class="t-btn primary" data-act="resume">▶ Reprendre</button>
+      <button type="button" class="t-btn" data-act="controls">✦ Commandes</button>
+      <button type="button" class="t-btn" data-act="options">⚙ Options</button>
+      <button type="button" class="t-btn" data-act="restart">↺ Recommencer</button>
+      <button type="button" class="t-btn" data-act="quit">⌂ Menu principal</button>
+    </nav>
+  </div>
+</div>
+<div id="sheet" class="screen" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="t-card">
+    <h2 class="t-h" id="sheet-title">Commandes</h2>
+    <div id="sheet-body"></div>
+    <button type="button" class="t-btn primary" data-act="back">← Retour</button>
+  </div>
+</div>
+<div id="intro-card" aria-hidden="true"><div class="ic-k">Nouvelle quête</div><div class="ic-t" id="ic-t"></div><div class="ic-x" id="ic-x"></div></div>
 <div id="toast" role="status"></div>
 <div id="err"></div>
 
@@ -528,7 +703,8 @@
   <button type="button" id="btn-drink" aria-label="Boire une gourde"><span class="ic">≋</span><span class="tx">Boire</span></button>
   <button type="button" id="btn-action" aria-label="Agir ou parler"><span class="ic">✦</span><span class="tx">Action</span></button>
   <button type="button" id="btn-jump" aria-label="Sauter"><span class="ic">↑</span><span class="tx">Saut</span></button>
-  <button type="button" id="btn-attack" aria-label="Attaquer"><span class="ic">⚔</span><span class="tx">Attaque</span></button>
+  <button type="button" id="btn-attack" aria-label="Attaquer (tape en rythme pour enchaîner 3 coups)"><span class="ic">⚔</span><span class="tx">Attaque</span></button>
+  <button type="button" id="btn-dodge" aria-label="Esquiver en roulade"><span class="ic">↻</span><span class="tx">Esquive</span></button>
 </div>
 
 <div id="dialogue" role="dialog" aria-label="Dialogue">
@@ -1495,7 +1671,7 @@
   }
 
   /* ---- performance budget : FPS governor + quality tiers ---- */
-  var qualityMode = 'auto', qualityTier = (isCoarse || softwareGL) ? 2 : 0;
+  var qualityMode = 'auto', qualityTier = softwareGL ? 2 : isCoarse ? 1 : 0;
   var lastAppliedTier = -1;
   var TIER_NAMES = ['Haute', 'Moyenne', 'Basse'];
   function applyQuality(tier) {
@@ -1555,7 +1731,7 @@
     qualityMode = order[(order.indexOf(qualityMode) + 1) % order.length];
     qualityBtn.textContent = 'Qualité : ' + labels[qualityMode];
     qualityBtn.classList.toggle('active', qualityMode !== 'auto');
-    applyQuality(qualityMode === 'auto' ? (isCoarse ? 2 : 0)
+    applyQuality(qualityMode === 'auto' ? (softwareGL ? 2 : isCoarse ? 1 : 0)
       : qualityMode === 'console4k' ? 0 : qualityMode === 'consoleperf' ? 1
       : order.indexOf(qualityMode) - 1);
     say('Qualité ' + labels[qualityMode] +
@@ -1574,7 +1750,7 @@
   });
   window.addEventListener('gamepadconnected', function (e) {
     say('Manette connectée : ' + (e.gamepad.id || 'console').slice(0, 42) +
-        ' — stick gauche bouger, droit caméra, ✕ parler, □/R2 attaque, ○ boire, △ journal', 0);
+        ' — stick gauche bouger, droit caméra, ✕ sauter / parler, □/R2 attaque (3 coups), ○ esquive (immobile : boire), △ journal', 0);
   });
 
   setProgress(16, 'Ciel, soleil et ombres…');
@@ -2673,15 +2849,15 @@
     addSolidBox(47.4, -24, 0.85, 12.25, CITY_Y, 0, -1.2);
     addSolidBox(-47.4, -24, 0.85, 12.25, CITY_Y, 0, -1.2);
     // grand escalier sud : de la vallée à l'avenue, puis à la ville
-    for (var si = 0; si < 5; si++) {
+    for (var si = 0; si < 7; si++) { // v3 : 7 marches (le sol de la vallée est plus bas)
       var sTop = AVENUE_Y - 0.72 * (si + 1);
       var sZ = -13.1 + si * 1.7;
-      box(baseB, 'wallStone', 13, sTop + 1, 1.85, 0, (sTop - 1) / 2, sZ);
+      box(baseB, 'wallStone', 13, sTop + 2.6, 1.85, 0, (sTop - 2.6) / 2, sZ);
       addSolidBox(0, sZ, 6.5, 0.92, sTop);
       /* parapets solides : l'escalier mène droit à la porte du Sud,
          on ne glisse plus à travers les murs de l'entrée */
       [-7.1, 7.1].forEach(function (px3) {
-        box(baseB, 'darkStone', 1.2, sTop + 2.2, 1.9, px3, (sTop + 0.2) / 2, sZ);
+        box(baseB, 'darkStone', 1.2, sTop + 3.6, 1.9, px3, (sTop - 1.2) / 2, sZ);
         box(baseB, 'gold', 1.35, 0.22, 1.95, px3, sTop + 1.32, sZ);
         addSolidBox(px3, sZ, 0.62, 0.95, sTop + 1.42, 0, -1.2);
       });
@@ -3832,6 +4008,7 @@
   /* ---- petit synthé audio, créé au premier geste ---- */
   var audioCtx = null;
   function blip(freq, dur, type, gain) {
+    if (soundOff()) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -4197,11 +4374,17 @@
     parts: playerParts, group: playerParts.group,
     pos: new THREE.Vector3(0, 0, 40), vy: 0, grounded: true,
     yaw: Math.PI, phase: 0, moving: 0, running: false,
-    coyote: 0, jumpBuffer: 0, landT: 0, stepT: 0, stepSide: 1, wasGrounded: true
+    coyote: 0, jumpBuffer: 0, landT: 0, stepT: 0, stepSide: 1, wasGrounded: true,
+    vx: 0, vz: 0, dodgeT: 0, dodgeCd: 0, iframeT: 0, dodgeDX: 0, dodgeDZ: 1,
+    inDX: 0, inDZ: 1, hasInput: false, lean: 0, bank: 0, twist: 0, atkPitch: 0,
+    stretchT: 0, groundY: null, prevYaw: null
   };
   player.pos.y = walkGround(player.pos.x, player.pos.z, duneHeight(player.pos.x, player.pos.z) + 2, 2);
   player.group.traverse(function (obj) { obj.frustumCulled = false; });
   scene.add(player.group);
+  // tangage / roulis dans le repère du personnage (et non du monde)
+  player.group.rotation.order = 'YXZ';
+  playerParts.armR.rotation.order = 'YXZ'; playerParts.armL.rotation.order = 'YXZ';
   var camYaw = 0, camPitch = 0.34, camDist = camera.aspect < 0.85 ? 19 : 16;
   var camYawT = 0, camPitchT = 0.34, camDistT = camDist; // cibles lissées
   var camTarget = new THREE.Vector3(), camDesired = new THREE.Vector3();
@@ -4336,6 +4519,244 @@
         bursts.splice(i, 1);
       }
     }
+  }
+
+
+  /* ================= v2 · RESSENTI DE JEU =================
+     Arrêt sur image à l'impact, secousse de caméra « trauma » (amplitude =
+     trauma², décroissance linéaire), chiffres de dégâts, éclats, ondes de
+     choc, traînée d'arme, ombres de contact sous chaque être vivant, sons
+     d'impact. Tout est léger : calcul CPU ou une seule draw call. */
+  var juice = { hitStop: 0, trauma: 0, shakeOff: new THREE.Vector3() };
+  function hitStop(sec) { juice.hitStop = Math.max(juice.hitStop, sec); }
+  function addTrauma(a) { if (!reduced && !(typeof opts !== 'undefined' && opts && opts.shake === false)) juice.trauma = Math.min(1, juice.trauma + a); }
+  function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+  function easeInOut(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function angleDiff(a, b) { var d = a - b; return Math.atan2(Math.sin(d), Math.cos(d)); }
+
+  /* chiffres flottants (DOM, projetés une fois, animés en CSS) */
+  var fxLayer = document.getElementById('fx-layer');
+  var _popV = new THREE.Vector3();
+  function popText(x, y, z, text, cls) {
+    if (!fxLayer || fxLayer.childElementCount > 14) return;
+    _popV.set(x, y, z).project(camera);
+    if (_popV.z > 1 || Math.abs(_popV.x) > 1.05 || Math.abs(_popV.y) > 1.05) return;
+    var el = document.createElement('div');
+    el.className = 'dmg' + (cls ? ' ' + cls : '');
+    el.textContent = text;
+    el.style.left = ((_popV.x + 1) / 2 * window.innerWidth + (Math.random() - 0.5) * 28) + 'px';
+    el.style.top = ((1 - _popV.y) / 2 * window.innerHeight) + 'px';
+    fxLayer.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 900);
+  }
+
+  /* éclat d'impact : sprite additif qui gonfle et s'éteint en ~0,15 s */
+  var impactPool = [], impactIdx = 0;
+  for (var ipi = 0; ipi < 6; ipi++) {
+    var ipSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex, color: 0xfff0c8,
+      transparent: true, opacity: 0, depthWrite: false, depthTest: false,
+      blending: THREE.AdditiveBlending, fog: false }));
+    ipSprite.visible = false; ipSprite.renderOrder = 12; scene.add(ipSprite);
+    impactPool.push({ sp: ipSprite, life: 0, size: 2 });
+  }
+  function impactFlash(x, y, z, size, color) {
+    var it = impactPool[impactIdx++ % impactPool.length];
+    it.sp.position.set(x, y, z);
+    it.sp.material.color.setHex(color || 0xfff0c8);
+    it.size = size || 2.2; it.life = 1; it.sp.visible = true;
+  }
+
+  /* onde de choc au sol (fracas, grosses réceptions) */
+  var ringPool = [], ringIdx = 0;
+  var ringGeo = new THREE.RingGeometry(0.8, 1, 40); ringGeo.rotateX(-Math.PI / 2);
+  for (var rpi = 0; rpi < 4; rpi++) {
+    var ringMesh = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffe2a8,
+      transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending }));
+    ringMesh.visible = false; ringMesh.renderOrder = 9; scene.add(ringMesh);
+    ringPool.push({ mesh: ringMesh, life: 0, radius: 3 });
+  }
+  function shockRing(x, y, z, radius, color) {
+    var r = ringPool[ringIdx++ % ringPool.length];
+    r.mesh.position.set(x, y + 0.12, z);
+    r.mesh.material.color.setHex(color || 0xffe2a8);
+    r.radius = radius || 3; r.life = 1; r.mesh.visible = true;
+  }
+  function updateJuiceFx(dt) {
+    for (var i = 0; i < impactPool.length; i++) {
+      var it = impactPool[i];
+      if (it.life <= 0) continue;
+      it.life -= dt * 6.5;
+      var k = Math.max(0, it.life);
+      it.sp.scale.setScalar(it.size * (1.3 - k * 0.7));
+      it.sp.material.opacity = k * 0.95;
+      if (it.life <= 0) it.sp.visible = false;
+    }
+    for (var j = 0; j < ringPool.length; j++) {
+      var r = ringPool[j];
+      if (r.life <= 0) continue;
+      r.life -= dt * 2.8;
+      var q = 1 - Math.max(0, r.life);
+      r.mesh.scale.setScalar(0.3 + r.radius * easeOutCubic(q));
+      r.mesh.material.opacity = Math.max(0, r.life) * 0.75;
+      if (r.life <= 0) r.mesh.visible = false;
+    }
+  }
+
+  /* traînée d'arme : ruban construit à partir des positions réelles de la
+     pointe de la lance, image par image (suit n'importe quelle animation) */
+  var TRAIL_N = 16, TRAIL_LIFE = 0.17, trailClock = 0, trailLastT = -1;
+  var trailPos = new Float32Array(TRAIL_N * 2 * 3), trailUv = new Float32Array(TRAIL_N * 2 * 2);
+  var trailIndex = [];
+  for (var tri = 0; tri < TRAIL_N - 1; tri++) {
+    var ta = tri * 2; trailIndex.push(ta, ta + 1, ta + 2, ta + 1, ta + 3, ta + 2);
+  }
+  var trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+  trailGeo.setAttribute('uv', new THREE.BufferAttribute(trailUv, 2));
+  trailGeo.setIndex(trailIndex);
+  var trailTex = canvasTexture(function (g, w, h) {
+    var gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, 'rgba(150,226,255,0)');
+    gr.addColorStop(0.55, 'rgba(186,238,255,.5)');
+    gr.addColorStop(1, 'rgba(255,255,255,.95)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    var gv = g.createLinearGradient(0, 0, 0, h);
+    gv.addColorStop(0, 'rgba(0,0,0,1)'); gv.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = gv; g.fillRect(0, 0, w, h);
+  }, 128, 32);
+  trailTex.wrapS = trailTex.wrapT = THREE.ClampToEdgeWrapping;
+  // mélange normal (et non additif) : reste lisible sur le sable très clair
+  var trailMesh = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ map: trailTex,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  trailMesh.frustumCulled = false; trailMesh.renderOrder = 11; trailMesh.visible = false;
+  scene.add(trailMesh);
+  var trailSamples = [];
+  var _trTip = new THREE.Vector3(), _trBase = new THREE.Vector3();
+  function updateTrail(active, tipObj, baseObj, dt) {
+    // échantillons datés en temps de jeu : même longueur de traînée quel que
+    // soit le nombre d'images par seconde (et lisible au ralenti)
+    trailClock += dt;
+    while (trailSamples.length && trailClock - trailSamples[0].t > TRAIL_LIFE) trailSamples.shift();
+    if (active && tipObj && baseObj && trailClock - trailLastT >= 1 / 90) {
+      trailLastT = trailClock;
+      tipObj.getWorldPosition(_trTip); baseObj.getWorldPosition(_trBase);
+      var smp = trailSamples.length >= TRAIL_N ? trailSamples.shift()
+        : { tip: new THREE.Vector3(), base: new THREE.Vector3(), t: 0 };
+      smp.tip.copy(_trTip);
+      smp.base.lerpVectors(_trBase, _trTip, 0.3);
+      smp.t = trailClock;
+      trailSamples.push(smp);
+    }
+    var n = trailSamples.length;
+    if (n < 2) { trailMesh.visible = false; return; }
+    for (var i = 0; i < TRAIL_N; i++) {
+      var sm = trailSamples[Math.min(i, n - 1)];
+      var u = Math.min(i, n - 1) / (n - 1);
+      trailPos[i * 6] = sm.base.x; trailPos[i * 6 + 1] = sm.base.y; trailPos[i * 6 + 2] = sm.base.z;
+      trailPos[i * 6 + 3] = sm.tip.x; trailPos[i * 6 + 4] = sm.tip.y; trailPos[i * 6 + 5] = sm.tip.z;
+      trailUv[i * 4] = u; trailUv[i * 4 + 1] = 0; trailUv[i * 4 + 2] = u; trailUv[i * 4 + 3] = 1;
+    }
+    trailGeo.attributes.position.needsUpdate = true;
+    trailGeo.attributes.uv.needsUpdate = true;
+    trailGeo.setDrawRange(0, (n - 1) * 6);
+    trailMesh.visible = true;
+  }
+
+  /* ombres de contact : une tache douce sous chaque être vivant proche
+     (une seule draw call) — ancre les personnages au sol, même quand les
+     ombres projetées sont basse résolution (téléphone) */
+  var BLOB_MAX = 240;
+  var blobTex = canvasTexture(function (g, w, h) {
+    var gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(0.5, 'rgba(0,0,0,.36)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }, 64, 64);
+  blobTex.wrapS = blobTex.wrapT = THREE.ClampToEdgeWrapping;
+  var blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
+  var blobs = new THREE.InstancedMesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex,
+    color: 0x2e1a0c, transparent: true, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), BLOB_MAX);
+  blobs.frustumCulled = false; blobs.renderOrder = 1; blobs.count = 0;
+  blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(blobs);
+  var _bM = new THREE.Matrix4(), _bQ = new THREE.Quaternion(), _bP = new THREE.Vector3(), _bS = new THREE.Vector3();
+  var blobN = 0;
+  function blobAt(x, y, z, r) {
+    if (blobN >= BLOB_MAX) return;
+    _bP.set(x, y + 0.08, z); _bS.set(r, 1, r);
+    _bM.compose(_bP, _bQ, _bS);
+    blobs.setMatrixAt(blobN++, _bM);
+  }
+  function blobList(list, radiusOf, px, pz) {
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (!o || !o.group || !o.group.visible || o.dead || o.y == null) continue;
+      if (Math.abs(o.x - px) > 72 || Math.abs(o.z - pz) > 72) continue;
+      blobAt(o.x, o.y, o.z, radiusOf(o));
+    }
+  }
+  function updateBlobs() {
+    blobN = 0;
+    var px = player.pos.x, pz = player.pos.z;
+    var gy = player.groundY == null ? player.pos.y : player.groundY;
+    var hAbove = Math.max(0, player.pos.y - gy);
+    blobAt(px, gy, pz, 2.4 * Math.max(0.4, 1 - hAbove * 0.1));
+    blobList(npcs, function (o) { return 2.1 * (o.group.scale.x || 1); }, px, pz);
+    blobList(enemies, function (o) {
+      return o.kind === 'creature' ? Math.max(4.5, o.radius * 2.4) : 2.2 * (o.group.scale.x || 1);
+    }, px, pz);
+    if (typeof cityAnimals !== 'undefined') {
+      blobList(cityAnimals, function (o) { return o.kind === 'camel' ? 3 : o.kind === 'dog' || o.kind === 'cat' ? 1.3 : 1.8; }, px, pz);
+    }
+    blobs.count = blobN;
+    blobs.instanceMatrix.needsUpdate = true;
+  }
+
+  /* secousse : appliquée juste avant le rendu, retirée juste après */
+  function applyShake(dt, t) {
+    juice.shakeOff.set(0, 0, 0);
+    if (juice.trauma <= 0) return;
+    var sh = juice.trauma * juice.trauma;
+    juice.shakeOff.set(
+      (Math.sin(t * 47.3) + Math.sin(t * 31.7 + 1.3)) * 0.5 * sh * 0.6,
+      (Math.sin(t * 53.1 + 2.1) + Math.sin(t * 29.3)) * 0.5 * sh * 0.5,
+      Math.sin(t * 41.9 + 4.2) * sh * 0.4);
+    camera.position.add(juice.shakeOff);
+    camera.rotation.z += Math.sin(t * 37.7 + 0.7) * sh * 0.04;
+    juice.trauma = Math.max(0, juice.trauma - dt * 1.7);
+  }
+
+  /* sons d'impact : bruit filtré (souffle, choc) en plus des « blips » */
+  var noiseBuf = null;
+  function sfxNoise(dur, freq, freqEnd, q, gain) {
+    if (soundOff()) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!noiseBuf) {
+        noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.5), audioCtx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      var src = audioCtx.createBufferSource(); src.buffer = noiseBuf;
+      var f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q || 1;
+      var t0 = audioCtx.currentTime;
+      f.frequency.setValueAtTime(freq, t0);
+      if (freqEnd) f.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+      var g = audioCtx.createGain();
+      g.gain.setValueAtTime(gain, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    } catch (e) { /* audio optionnel */ }
+  }
+  function sfxWhoosh(big) { sfxNoise(big ? 0.26 : 0.17, big ? 500 : 700, big ? 1600 : 2400, 0.9, big ? 0.09 : 0.06); }
+  function sfxHit(big) {
+    sfxNoise(big ? 0.24 : 0.12, big ? 420 : 760, big ? 140 : 300, 1.1, big ? 0.2 : 0.13);
+    blip(big ? 86 : 132, big ? 0.2 : 0.11, 'triangle', 0.08);
   }
 
   /* ---- quêtes, inventaire, niveau ---- */
@@ -5428,6 +5849,8 @@
     e.hp = e.maxHp; e.dead = false; e.deathT = 0; e.atkCd = 0; e.atkAnim = 0; e.specialCd = 4 + Math.random() * 4; e.chargeT = 0;
     e.phase = Math.random() * 6.28; e.tx = e.x; e.tz = e.z; e.wait = Math.random() * 2;
     e.yaw = e.yaw || 0;
+    e.kvx = 0; e.kvz = 0; e.hitT = 0; e.windT = 0; e.windDur = 0.4;
+    e.group.rotation.order = 'YXZ';
     e.label = makeLabel(e.name, e.kind === 'creature' ? 'rgba(255,110,90,.9)' : 'rgba(255,179,71,.9)',
       e.kind === 'creature' ? 1.05 : 0.85);
     scene.add(e.label);
@@ -5680,7 +6103,7 @@
   function respawnPlayer() {
     player.pos.set(26.5, CITY_Y, -24);
     player.pos.y = CITY_Y;
-    player.vy = 0; camYaw = camYawT = Math.PI / 2;
+    player.vy = 0; player.vx = 0; player.vz = 0; player.dodgeT = 0; camYaw = camYawT = Math.PI / 2;
     stats.health = Math.round(stats.maxHealth * 0.75);
     stats.water = Math.max(stats.water, 60);
     stats.energy = 100;
@@ -5690,9 +6113,20 @@
   }
   function damagePlayer(amount, source) {
     if (game.won || game.hurtCd > 0) return;
+    if (player.iframeT > 0) { // v2 : la roulade rend invulnérable
+      if (!game.dodgeTxtT || game.dodgeTxtT < performance.now()) {
+        game.dodgeTxtT = performance.now() + 500;
+        popText(player.pos.x, player.pos.y + 4.3, player.pos.z, 'ESQUIVÉ', 'dodge');
+        blip(980, 0.08, 'sine', 0.035);
+      }
+      return;
+    }
     game.hurtCd = 0.55;
     stats.health -= amount;
     renderStats();
+    addTrauma(Math.min(0.55, 0.16 + amount * 0.012));
+    hitStop(0.035);
+    popText(player.pos.x, player.pos.y + 4.4, player.pos.z, '-' + Math.round(amount), 'hurt');
     var hurt = document.getElementById('hurt');
     hurt.style.opacity = '1';
     setTimeout(function () { hurt.style.opacity = '0'; }, 140);
@@ -5725,28 +6159,85 @@
     }
     renderJournal();
   }
+  /* v2 · combat : enchaînement de 3 coups (estoc, fauche, fracas), aide à
+     la visée, le coup touche au moment visuel de l'impact (et non à l'appui),
+     arrêt sur image, secousse, chiffres de dégâts, recul physique. */
+  var ATK = [
+    { dur: 0.30, cd: 0.29, dmg: 0.92, kb: 12, range: 4.8, energy: 7 },
+    { dur: 0.32, cd: 0.31, dmg: 0.96, kb: 13, range: 5.0, energy: 7 },
+    { dur: 0.46, cd: 0.56, dmg: 1.5, kb: 24, range: 5.6, energy: 10 }
+  ];
+  // poses [repos, armé, frappé] : bras armé (x, y), arme, autre bras, torsion, tangage
+  var ATK_POSE = [
+    { armX: [0, -0.75, -1.62], armY: [0, 0.4, -0.08], wX: [0.35, 2.45, 2.95], offX: [0, -0.5, 0.5], tw: [0, 0.42, -0.28], pitch: [0, -0.04, 0.12] },
+    { armX: [0, -1.3, -1.38], armY: [0, 1.25, -1.15], wX: [0.35, 2.7, 2.85], offX: [0, 0.35, -0.35], tw: [0, 0.6, -0.62], pitch: [0, 0, 0.06] },
+    { armX: [0, -3.0, -0.85], armY: [0, 0.12, 0], wX: [0.35, 2.9, 2.7], offX: [0, -2.6, -0.7], tw: [0, 0.22, 0], pitch: [0, -0.14, 0.3] }
+  ];
   function playerAttack() {
-    if (game.dialogueOpen || game.won || game.freeCam || game.attackCd > 0) return;
-    if (stats.energy < 7) { say('Énergie trop basse pour attaquer'); return; }
-    game.attackCd = 0.48; game.attackAnim = 0.34;
-    stats.energy = Math.max(0, stats.energy - 7);
+    if (game.dialogueOpen || game.won || game.freeCam || game.inMenu || player.mantleT > 0) return;
+    if (game.attackCd > 0 || player.dodgeT > 0) { game.attackQueued = 0.32; return; } // appui mémorisé
+    var step = game.comboT > 0 && game.comboStep < 2 ? game.comboStep + 1 : 0;
+    var st = ATK[step];
+    if (stats.energy < st.energy) { say('Énergie trop basse pour attaquer'); return; }
+    game.comboStep = step;
+    game.comboT = st.dur + 0.38;
+    game.attackCd = st.cd; game.attackAnim = st.dur; game.attackPhase = 0;
+    game.attackHitPending = true;
+    stats.energy = Math.max(0, stats.energy - st.energy);
     renderStats();
-    blip(320, 0.1, 'triangle', 0.045);
+    sfxWhoosh(step === 2);
+    // aide à la visée : on se tourne vers l'ennemi le plus pertinent devant soi
+    var aimX = player.hasInput ? player.inDX : Math.sin(player.yaw);
+    var aimZ = player.hasInput ? player.inDZ : Math.cos(player.yaw);
+    var best = null, bestScore = 1e9;
+    enemies.forEach(function (e) {
+      if (e.dead || !e.group.visible || e.state === 'hiddenAway') return;
+      if (e.city && e.state === 'lurk' && !e.provoked) return;
+      var dx = e.x - player.pos.x, dz = e.z - player.pos.z, d = Math.hypot(dx, dz);
+      if (d > 7.5 + e.radius || Math.abs(e.y - player.pos.y) > 4) return;
+      var dot = d > 0.01 ? (dx * aimX + dz * aimZ) / d : 1;
+      if (dot < 0.15) return;
+      var score = d - dot * 3.5;
+      if (score < bestScore) { bestScore = score; best = e; }
+    });
+    var lungeV = 5.5;
+    if (best) {
+      var bdx = best.x - player.pos.x, bdz = best.z - player.pos.z;
+      player.yaw = Math.atan2(bdx, bdz);
+      lungeV = THREE.MathUtils.clamp((Math.hypot(bdx, bdz) - best.radius - 2.0) * 4.5, 0, 10);
+    } else if (player.hasInput) {
+      player.yaw = Math.atan2(aimX, aimZ);
+    }
+    if (step === 2) lungeV += 2;
+    player.vx = player.vx * 0.35 + Math.sin(player.yaw) * lungeV;
+    player.vz = player.vz * 0.35 + Math.cos(player.yaw) * lungeV;
+  }
+  function doAttackHits() {
+    game.attackHitPending = false;
+    var st = ATK[game.comboStep], finisher = game.comboStep === 2;
     var fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
-    var hitAny = false;
+    var hitAny = false, killed = false;
+    if (finisher) {
+      var sx = player.pos.x + fx * 2.6, sz = player.pos.z + fz * 2.6;
+      shockRing(sx, player.groundY == null ? player.pos.y : player.groundY, sz, 4.4, 0xffd98a);
+      dustPuff(sx, player.pos.y, sz, 12);
+      addTrauma(0.16);
+    }
     enemies.forEach(function (e) {
       if (e.dead) return;
       var dx = e.x - player.pos.x, dz = e.z - player.pos.z;
       var dist = Math.hypot(dx, dz);
-      if (dist > 4.8 + e.radius) return;
+      if (dist > st.range + e.radius || Math.abs(e.y - player.pos.y) > 5) return;
       var dot = dist > 0.01 ? (dx * fx + dz * fz) / dist : 1;
-      if (dot < 0.25 && dist > 2.4) return;
+      if (dot < (finisher ? 0.05 : 0.25) && dist > 2.4) return;
       hitAny = true;
-      var dmg = 16 + game.level * 4 + Math.random() * 7;
+      var dmg = (16 + game.level * 4 + Math.random() * 7) * st.dmg;
+      var weak = false;
       if (e.kind === 'vagabond' && e.level >= 4) {
         var gc = gearCount();
         if (gc === 0) {
           dmg *= e.level === 4 ? 0.32 : e.level === 5 ? 0.22 : 0.13;
+          weak = true;
           if (game.gearHintT <= 0) {
             game.gearHintT = 7;
             say('⚠ Niveau ' + e.level + ' : sans équipement adéquat (pointe de cristal, lame d\'argent, armure renforcée), tu ne le battras pas ! La milice non plus.');
@@ -5764,6 +6255,7 @@
           if (game.relic) dmg *= 1.2;
         } else {
           dmg *= 0.10; // sans équipement adéquat : presque impossible à battre
+          weak = true;
           if (game.gearHintT <= 0) {
             game.gearHintT = 7;
             say('⚠ Ta lance rebondit ! Il te faut : ' + recommendedGearText(e) +
@@ -5772,16 +6264,140 @@
           }
         }
       }
-      blip(180, 0.14, 'square', 0.04);
-      var kb = e.kind === 'creature' ? 0.35 : 1.5;
-      if (dist > 0.01) { e.x += dx / dist * kb; e.z += dz / dist * kb; }
-      damageEnemy(e, dmg, 'player');
-      if (!e.dead) say(e.name.replace('☠ ', '') + ' · santé ' + Math.max(0, Math.ceil(e.hp)) + '/' + e.maxHp, 0);
+      var kb = (e.kind === 'creature' ? 0.23 : 1) * st.kb * (weak ? 0.5 : 1);
+      if (dist > 0.01) { e.kvx = dx / dist * kb; e.kvz = dz / dist * kb; }
+      var res = damageEnemy(e, dmg, 'player');
+      var hy = e.y + Math.min(e.barY * 0.55, 4);
+      if (res === 'dodge') { popText(e.x, hy + 1.2, e.z, 'ESQUIVE', 'weak'); return; }
+      var nx = dist > 0.01 ? dx / dist : 0, nz = dist > 0.01 ? dz / dist : 0;
+      e.hitT = 0.22;
+      impactFlash(e.x - nx * e.radius * 0.6, hy, e.z - nz * e.radius * 0.6,
+        finisher ? 3.6 : weak ? 1.4 : 2.5, weak ? 0xcfd8e8 : 0xfff0c8);
+      popText(e.x, hy + 1.5, e.z, Math.round(dmg) + (weak ? ' · faible' : ''),
+        weak ? 'weak' : finisher ? 'big' : '');
+      if (e.dead) killed = true;
+      else say(e.name.replace('☠ ', '') + ' · santé ' + Math.max(0, Math.ceil(e.hp)) + '/' + e.maxHp, 0);
     });
-    if (!hitAny) { /* coup dans le vide */ }
+    if (hitAny) {
+      sfxHit(finisher || killed);
+      hitStop(killed ? 0.12 : finisher ? 0.09 : 0.055);
+      addTrauma(killed ? 0.4 : finisher ? 0.3 : 0.14);
+    }
+  }
+  function poseAttack(dt) {
+    var pr = playerParts, w = pr.weapon;
+    if (!(game.attackAnim > 0)) {
+      var rk = 1 - Math.exp(-16 * dt);
+      pr.armR.rotation.y += (0 - pr.armR.rotation.y) * rk;
+      if (w) w.rotation.x += (0.35 - w.rotation.x) * rk;
+      player.twist += (0 - player.twist) * rk;
+      player.atkPitch += (0 - player.atkPitch) * rk;
+      return;
+    }
+    game.attackAnim -= dt;
+    var step = game.comboStep, st = ATK[step], ps = ATK_POSE[step];
+    var p = 1 - Math.max(0, game.attackAnim) / st.dur;
+    game.attackPhase = p;
+    // anticipation → frappe rapide → accompagnement → retour au repos
+    var a = p < 0.24 ? easeInOut(p / 0.24) : 1;
+    var sk = p < 0.24 ? 0 : p < 0.48 ? easeOutCubic((p - 0.24) / 0.24) : 1;
+    var r = p < 0.66 ? 0 : easeInOut((p - 0.66) / 0.34);
+    var m = function (v) { return v[0] + (v[1] - v[0]) * a + (v[2] - v[1]) * sk + (v[0] - v[2]) * r; };
+    pr.armR.rotation.x = m(ps.armX);
+    pr.armR.rotation.y = m(ps.armY);
+    if (w) w.rotation.x = m(ps.wX);
+    pr.armL.rotation.x = m(ps.offX);
+    player.twist = m(ps.tw);
+    player.atkPitch = m(ps.pitch);
+    if (game.attackHitPending && p >= 0.36) doAttackHits();
+    if (game.attackAnim < 0) game.attackAnim = 0;
+  }
+  /* v2 · esquive : roulade rapide, invulnérable pendant l'essentiel du roulé,
+     annule l'attaque en cours (on peut toujours se sortir d'un mauvais pas) */
+  /* v3 · escalade : pousser contre un rebord trop haut pour une marche
+     (jusqu'à 2,7 m) → le personnage s'y hisse, s'il y a la place dessus.
+     Jamais sous terre (le plafond des galeries reste la règle). */
+  var MANTLE_TIME = 0.38;
+  function tryMantle(dx, dz) {
+    if (game.underground || !player.grounded || player.mantleT > 0 || game.inMenu) return false;
+    var y = player.pos.y;
+    for (var reach = 1.0; reach <= 1.95; reach += 0.3) {
+      var px = player.pos.x + dx * reach, pz = player.pos.z + dz * reach;
+      var top = walkGround(px, pz, y, 2.7);
+      if (!(top > y + 1.2 && top <= y + 2.7)) continue;
+      var lx = px + dx * 0.7, lz = pz + dz * 0.7;
+      if (Math.abs(walkGround(lx, lz, top, 0.4) - top) > 0.4) continue;
+      var land = { x: lx, z: lz };
+      resolveCollisions(land, 0.85, top, true);
+      if (Math.hypot(land.x - lx, land.z - lz) > 0.5) continue;
+      if (Math.abs(walkGround(land.x, land.z, top, 0.4) - top) > 0.4) continue;
+      player.mantle = { fx: player.pos.x, fy: y, fz: player.pos.z, tx: land.x, ty: top, tz: land.z };
+      player.mantleT = MANTLE_TIME;
+      player.vx = 0; player.vz = 0; player.vy = 0;
+      player.yaw = Math.atan2(dx, dz);
+      game.attackAnim = 0; game.attackHitPending = false;
+      sfxNoise(0.2, 240, 520, 0.8, 0.05);
+      return true;
+    }
+    return false;
+  }
+  function poseMantle() {
+    var mp = 1 - Math.max(0, player.mantleT) / MANTLE_TIME, pr = playerParts;
+    // bras tendus vers le rebord, puis poussée ; jambes ramenées ; buste penché
+    var arms = mp < 0.45 ? -2.75 + mp * 1.4 : -2.12 + (mp - 0.45) / 0.55 * 1.95;
+    pr.armL.rotation.x = arms; pr.armR.rotation.x = arms;
+    pr.armL.rotation.z = 0.32; pr.armR.rotation.z = -0.32;
+    var tuck = Math.sin(mp * Math.PI);
+    pr.legL.rotation.x = -1.35 * tuck; pr.legR.rotation.x = -0.55 * tuck;
+    player.group.rotation.x = 0.38 * tuck;
+    pr.head.rotation.x = -0.25 * (1 - mp);
+  }
+  var DODGE_TIME = 0.42;
+  function tryDodge() {
+    if (game.dialogueOpen || game.won || game.freeCam) return;
+    if (player.dodgeT > 0 || player.dodgeCd > 0 || !player.grounded || player.mantleT > 0 || game.inMenu) return;
+    if (stats.energy < 10) { say('Énergie trop basse pour esquiver'); return; }
+    stats.energy = Math.max(0, stats.energy - 10);
+    renderStats();
+    var dx = Math.sin(player.yaw), dz = Math.cos(player.yaw);
+    if (player.hasInput) { dx = player.inDX; dz = player.inDZ; }
+    else {
+      // sans direction : on roule à l'opposé de l'ennemi le plus proche qui menace
+      var threat = null, td = 9;
+      enemies.forEach(function (e) {
+        if (e.dead || !e.alerted) return;
+        var d = Math.hypot(e.x - player.pos.x, e.z - player.pos.z);
+        if (d < td && d > 0.01) { td = d; threat = e; }
+      });
+      if (threat) { dx = (player.pos.x - threat.x) / td; dz = (player.pos.z - threat.z) / td; }
+    }
+    player.dodgeDX = dx; player.dodgeDZ = dz;
+    player.dodgeT = DODGE_TIME; player.dodgeCd = 0.62; player.iframeT = 0.34;
+    player.yaw = Math.atan2(dx, dz);
+    game.attackAnim = 0; game.attackHitPending = false; game.attackQueued = 0;
+    dustPuff(player.pos.x, player.pos.y, player.pos.z, 9);
+    sfxNoise(0.22, 380, 1100, 0.8, 0.07);
+  }
+  function poseDodge() {
+    var p = 1 - Math.max(0, player.dodgeT) / DODGE_TIME;
+    var ang = easeInOut(Math.min(1, p / 0.86)) * Math.PI * 2;
+    var tuck = Math.sin(Math.min(1, p / 0.92) * Math.PI);
+    // roulé autour du centre du corps : le centre descend, le corps se ramasse
+    var hc = 1.9, hTuck = 1.9 - tuck * 0.95;
+    var fwx = Math.sin(player.yaw), fwz = Math.cos(player.yaw);
+    player.group.rotation.x = ang;
+    player.group.rotation.z = 0;
+    player.group.position.x += fwx * (-hc * Math.sin(ang));
+    player.group.position.z += fwz * (-hc * Math.sin(ang));
+    player.group.position.y += hTuck - hc * Math.cos(ang);
+    var pr = playerParts;
+    pr.legL.rotation.x = -1.7 * tuck; pr.legR.rotation.x = -1.5 * tuck;
+    pr.armL.rotation.x = -1.3 * tuck; pr.armR.rotation.x = -1.1 * tuck;
+    pr.armL.rotation.z = 0.13 + 0.4 * tuck; pr.armR.rotation.z = -0.13 - 0.4 * tuck;
+    pr.head.rotation.x = 0.55 * tuck;
   }
   function drinkFlask() {
-    if (game.drinkCd > 0) return;
+    if (game.drinkCd > 0 || game.inMenu) return;
     game.drinkCd = 0.6;
     if (game.flasks <= 0) { say('Aucune gourde — la Reine troque de l\'eau contre des cristaux'); return; }
     if (stats.water > 92 && stats.health > stats.maxHealth - 8) { say('Tu es déjà hydraté et en pleine forme'); return; }
@@ -5881,13 +6497,14 @@
       if (isWalkablePoint(dodgeX, dodgeZ, e.y, 0.66, true)) { e.x = dodgeX; e.z = dodgeZ; }
       say('☠ ' + e.name.replace('☠ ', '') + ' esquive ton coup !', 0);
       blip(520, 0.12, 'sine', 0.04);
-      return;
+      return 'dodge';
     }
     e.hp -= dmg;
     e.provoked = true;
     setHealthBar(e.bar, e.hp / e.maxHp);
     burst(e.x, e.y + Math.min(e.barY * 0.55, 4), e.z, 0xff6b35, 13);
     if (e.hp <= 0) killEnemy(e, source);
+    return dmg;
   }
   function scareVillager(n, fromX, fromZ) {
     n.scaredT = 9;
@@ -7240,6 +7857,8 @@
      pilier, fontaine, autre habitant…), on contourne en douceur au
      lieu de pousser contre l'obstacle. */
   function steerMove(e, dx, dz, speed, dt, radius) {
+    // direction connue même sans déplacement (1re image : dt = 0), sinon atan2(undefined) = NaN
+    if (e.steerDx === undefined) { e.steerDx = dx; e.steerDz = dz; }
     if (speed <= 0 || dt <= 0) return;
     radius = radius == null ? 0.7 : radius;
     var look = 1.5 + speed * 0.32;
@@ -7510,8 +8129,8 @@
     else if (joy.fromPad) { joy.x = 0; joy.y = 0; joy.active = false; }
     joy.fromPad = !!(lx || ly);
     var rx = dead(pad.axes[2] || 0), ry = dead(pad.axes[3] || 0);
-    if (rx) camYawT -= rx * dt * 2.4;
-    if (ry) camPitchT = Math.max(-0.1, Math.min(1.08, camPitchT + ry * dt * 1.7));
+    if (rx) camYawT -= rx * dt * 2.4 * camSens();
+    if (ry) camPitchT = Math.max(-0.1, Math.min(1.08, camPitchT + ry * dt * 1.7 * camSens()));
     padAim = !!(pad.buttons[6] && pad.buttons[6].value > 0.35); // L2 visée
     if (padAim) camDistT = Math.max(6, camDistT - dt * 14);
     var pressed = function (idx) {
@@ -7520,15 +8139,17 @@
       padPrev[idx] = now;
       return now && !was;
     };
-    if (pressed(0)) tryAction();                    // ✕ / A : parler, agir
-    if (pressed(1)) drinkFlask();                   // ○ / B : boire, esquive
+    if (game.inMenu || menu.sheet) { menuPad(pressed); return; } // v3 : navigation dans les menus
+    padJumpHeld = !!((pad.buttons[0] && pad.buttons[0].pressed) || (pad.buttons[12] && pad.buttons[12].pressed));
+    if (pressed(0)) { if (currentInteract) tryAction(); else tryJump(); } // ✕ / A : parler, sinon sauter
+    if (pressed(1)) { if (Math.hypot(joy.x, joy.y) > 0.3) tryDodge(); else drinkFlask(); } // ○ / B : esquive (immobile : boire)
     if (pressed(2)) playerAttack();                 // □ / X : attaque
     if (pressed(3)) document.getElementById('btn-journal').click(); // △ / Y
     if (pressed(7)) playerAttack();                 // R2 / RT : attaque
     if (pressed(4)) camDistT = Math.min(26, camDistT + 2.5);  // L1
     if (pressed(5)) camDistT = Math.max(6, camDistT - 2.5); // R1
     if (pressed(8)) panelBtn.click();               // Share / Back : réglages
-    if (pressed(9)) document.getElementById('btn-journal').click(); // Options / Start
+    if (pressed(9)) setPause(true);                 // Options / Start : pause
     if (pressed(12)) tryJump();                     // croix haut : saut
     if (pad.buttons[0] && pad.buttons[0].pressed && !game.dialogueOpen) {
       // ✕ maintenu hors dialogue : saut aussi, comme sur console
@@ -7538,15 +8159,18 @@
   /* ---- entrées : clavier, joystick, boutons, caméra ---- */
   var keys = {};
   var joy = { x: 0, y: 0, active: false };
+  var jumpBtnHeld = false, padJumpHeld = false;
+  function jumpHeld() { return !!(keys.Space || jumpBtnHeld || padJumpHeld); }
   function tryJump() {
-    if (game.dialogueOpen || game.won || game.freeCam) return;
+    if (game.dialogueOpen || game.won || game.freeCam || game.inMenu) return;
     player.jumpBuffer = 0.16; // mémorisé : le saut part dès que les pieds touchent
   }
   function tryAction() {
-    if (game.dialogueOpen) return;
+    if (game.dialogueOpen || game.inMenu) return;
     if (currentInteract) { blip(660, 0.08, 'sine', 0.04); currentInteract.fn(); }
   }
   window.addEventListener('keydown', function (e) {
+    if (menuKeydown(e)) return; // v3 : écran titre, pause, Échap / P
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].indexOf(e.code) >= 0) e.preventDefault();
     keys[e.code] = true;
     if (e.repeat) return;
@@ -7554,6 +8178,7 @@
     else if (e.code === 'KeyF' || e.code === 'KeyJ') playerAttack();
     else if (e.code === 'KeyE' || e.code === 'Enter') tryAction();
     else if (e.code === 'KeyR') drinkFlask();
+    else if (e.code === 'KeyC') tryDodge();
     else if (e.code === 'KeyI' || e.code === 'Tab') toggleJournal();
     else if (e.code === 'Escape') { closeDialogue(); toggleJournal(false); }
   });
@@ -7586,7 +8211,18 @@
     base.addEventListener('pointercancel', reset);
   })();
   document.getElementById('btn-attack').addEventListener('pointerdown', function (e) { e.preventDefault(); playerAttack(); });
-  document.getElementById('btn-jump').addEventListener('pointerdown', function (e) { e.preventDefault(); tryJump(); });
+  (function () {
+    var jb = document.getElementById('btn-jump');
+    jb.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); jumpBtnHeld = true;
+      try { jb.setPointerCapture(e.pointerId); } catch (err) {}
+      tryJump();
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+      jb.addEventListener(ev, function () { jumpBtnHeld = false; });
+    });
+  })();
+  document.getElementById('btn-dodge').addEventListener('pointerdown', function (e) { e.preventDefault(); tryDodge(); });
   document.getElementById('btn-action').addEventListener('pointerdown', function (e) { e.preventDefault(); tryAction(); });
   document.getElementById('btn-drink').addEventListener('pointerdown', function (e) { e.preventDefault(); drinkFlask(); });
   document.getElementById('btn-drink2').addEventListener('click', drinkFlask);
@@ -7604,7 +8240,7 @@
       if (!p) return;
       var dx = e.clientX - p.x, dy = e.clientY - p.y;
       p.x = e.clientX; p.y = e.clientY;
-      if (game.freeCam) return;
+      if (game.freeCam || game.inMenu) return;
       var ids = Object.keys(pointers);
       if (ids.length === 2) {
         var a = pointers[ids[0]], b = pointers[ids[1]];
@@ -7612,8 +8248,8 @@
         if (lastPinch > 0) camDistT = Math.max(6, Math.min(30, camDistT * lastPinch / Math.max(20, d)));
         lastPinch = d;
       } else {
-        camYawT -= dx * 0.0052;
-        camPitchT = Math.max(-0.1, Math.min(1.15, camPitchT + dy * 0.004));
+        camYawT -= dx * 0.0052 * camSens();
+        camPitchT = Math.max(-0.1, Math.min(1.15, camPitchT + dy * 0.004 * camSens()));
       }
     });
     function up(e) { delete pointers[e.pointerId]; lastPinch = 0; }
@@ -7651,6 +8287,8 @@
       e.alerted = false; e.provoked = false; e.state = 'lurk'; e.moveTarget = null;
       e.crimeT = 180 + Math.random() * 180;
       e.group.visible = true; e.group.rotation.x = 0; e.group.rotation.z = 0;
+      e.windT = 0; e.kvx = 0; e.kvz = 0; e.hitT = 0; e.popOn = false;
+      if (e.baseScale) e.group.scale.copy(e.baseScale);
       e.label.visible = true; e.bar.visible = true;
       setHealthBar(e.bar, 1);
     });
@@ -7660,6 +8298,8 @@
     player.pos.set(0, 0, 40);
     player.pos.y = walkGround(0, 40, duneHeight(0, 40) + 2, 2);
     player.yaw = Math.PI; camYaw = camYawT = 0; camPitch = camPitchT = 0.34;
+    player.vx = 0; player.vz = 0; player.dodgeT = 0; player.iframeT = 0;
+    game.attackAnim = 0; game.attackQueued = 0; game.comboT = 0; game.attackHitPending = false;
     game.freeCam = false; controls.enabled = false;
     document.getElementById('victory').classList.remove('open');
     closeDialogue();
@@ -7671,6 +8311,8 @@
 
   /* ---- mise à jour du jeu, chaque image ---- */
   function angleLerp(a, b, t) {
+    if (!isFinite(b)) return a; // cible invalide : on garde l'orientation actuelle
+    if (!isFinite(a)) return b;
     var d = (b - a) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2;
     if (d < -Math.PI) d += Math.PI * 2;
@@ -7682,13 +8324,27 @@
     game.attackCd = Math.max(0, game.attackCd - dt);
     game.hurtCd = Math.max(0, game.hurtCd - dt);
     game.drinkCd = Math.max(0, game.drinkCd - dt);
+    game.comboT = Math.max(0, (game.comboT || 0) - dt);
+    if (game.attackQueued > 0) {
+      game.attackQueued -= dt;
+      if (game.attackCd <= 0 && !(player.dodgeT > 0)) { game.attackQueued = 0; playerAttack(); }
+    }
+    var comboGlow = game.comboT > 0 && game.comboStep < 2 && game.attackAnim < 0.12;
+    if (comboGlow !== game.comboGlow) {
+      game.comboGlow = comboGlow;
+      var atkBtn = document.getElementById('btn-attack');
+      if (atkBtn) atkBtn.classList.toggle('combo', comboGlow);
+    }
     updateBursts(dt);
     game.hudT = (game.hudT || 0) + dt;
-    if (game.hudT > 0.25) { game.hudT = 0; renderStats(); }
+    if (game.hudT > 0.25) {
+      game.hudT = 0; renderStats();
+      document.body.classList.toggle('low-hp', stats.health < stats.maxHealth * 0.3 && !game.won);
+    }
 
     /* joueur */
     var inputX = 0, inputY = 0;
-    if (!game.dialogueOpen && !game.won && !game.freeCam) {
+    if (!game.dialogueOpen && !game.won && !game.freeCam && !game.inMenu) {
       if (keys.KeyW || keys.ArrowUp) inputY += 1;
       if (keys.KeyS || keys.ArrowDown) inputY -= 1;
       if (keys.KeyD || keys.ArrowRight) inputX += 1;
@@ -7707,25 +8363,65 @@
     player.moving = mag;
     player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
     player.coyote = player.grounded ? 0.13 : Math.max(0, player.coyote - dt);
-    if (player.jumpBuffer > 0 && (player.grounded || player.coyote > 0) &&
+    player.dodgeCd = Math.max(0, player.dodgeCd - dt);
+    player.iframeT = Math.max(0, player.iframeT - dt);
+    if (player.jumpBuffer > 0 && (player.grounded || player.coyote > 0) && !(player.dodgeT > 0) && !(player.mantleT > 0) &&
         !game.dialogueOpen && !game.won && !game.freeCam) {
       player.jumpBuffer = 0; player.coyote = 0;
-      player.vy = 11.8; player.grounded = false;
+      player.vy = 12.2; player.grounded = false; player.stretchT = 0.16;
       dustPuff(player.pos.x, player.pos.y, player.pos.z, 6);
       blip(440, 0.09, 'sine', 0.03);
     }
+    /* v3 · escalade : le personnage se hisse sur le rebord (montée puis avancée) */
+    var mantling = player.mantleT > 0, moved = 0, hs = 0;
+    if (mantling) {
+      player.mantleT -= dt;
+      var mp = 1 - Math.max(0, player.mantleT) / MANTLE_TIME, mm = player.mantle;
+      var mUp = easeOutCubic(Math.min(1, mp / 0.55));
+      var mFw = easeInOut(Math.max(0, Math.min(1, (mp - 0.28) / 0.72)));
+      player.pos.set(mm.fx + (mm.tx - mm.fx) * mFw, mm.fy + (mm.ty - mm.fy) * mUp, mm.fz + (mm.tz - mm.fz) * mFw);
+      player.vx = 0; player.vz = 0; player.vy = 0; player.grounded = true;
+      if (player.mantleT <= 0) {
+        player.mantleT = 0; player.pos.set(mm.tx, mm.ty, mm.tz); player.landT = 0.16;
+        dustPuff(mm.tx, mm.ty, mm.tz, 7); blip(150, 0.08, 'triangle', 0.03);
+      }
+    }
+    if (!mantling) {
+    /* v2 · inertie : on accélère et on freine en douceur, le demi-tour reste
+       nerveux, le contrôle est réduit en l'air ; pendant une attaque on avance
+       peu (engagement du coup) et la roulade impose sa propre vitesse */
+    var tvx = 0, tvz = 0, mvDX = 0, mvDZ = 0;
     if (mag > 0.08) {
-      var fx = -Math.sin(camYaw), fz = -Math.cos(camYaw);
-      var rx = -fz, rz = fx;
-      var mx = fx * inputY + rx * inputX;
-      var mz = fz * inputY + rz * inputX;
-      var ml = Math.hypot(mx, mz) || 1;
-      mx /= ml; mz /= ml;
+      var cfx = -Math.sin(camYaw), cfz = -Math.cos(camYaw);
+      mvDX = cfx * inputY - cfz * inputX;
+      mvDZ = cfz * inputY + cfx * inputX;
+      var ml = Math.hypot(mvDX, mvDZ) || 1;
+      mvDX /= ml; mvDZ /= ml;
+      tvx = mvDX * speed * mag; tvz = mvDZ * speed * mag;
+      player.inDX = mvDX; player.inDZ = mvDZ;
+    }
+    player.hasInput = mag > 0.25;
+    if (game.attackAnim > 0) { tvx *= 0.3; tvz *= 0.3; }
+    if (player.dodgeT > 0) {
+      player.dodgeT -= dt;
+      var dodgeP = 1 - Math.max(0, player.dodgeT) / DODGE_TIME;
+      var dodgeV = 21 * (1 - dodgeP) + 6.5 * dodgeP; // départ explosif, fin amortie
+      player.vx = player.dodgeDX * dodgeV; player.vz = player.dodgeDZ * dodgeV;
+    } else {
+      var accel = player.grounded ? (mag > 0.08 ? 12 : 15) : 4.2;
+      if (mag > 0.08 && player.vx * tvx + player.vz * tvz < 0) accel *= 1.9; // demi-tour
+      var ka = 1 - Math.exp(-accel * dt);
+      player.vx += (tvx - player.vx) * ka;
+      player.vz += (tvz - player.vz) * ka;
+    }
+    hs = Math.hypot(player.vx, player.vz);
+    if (hs > 0.05) {
+      var sx0 = player.pos.x, sz0 = player.pos.z;
       // sous-pas : à pleine course on ne traverse jamais un mur ni une dalle
-      var steps = Math.max(1, Math.ceil(speed * mag * dt / 0.38));
+      var steps = Math.max(1, Math.ceil(hs * dt / 0.38));
       for (var stp = 0; stp < steps; stp++) {
-        player.pos.x += mx * speed * mag * dt / steps;
-        player.pos.z += mz * speed * mag * dt / steps;
+        player.pos.x += player.vx * dt / steps;
+        player.pos.z += player.vz * dt / steps;
         resolveCollisions(player.pos, 0.85, player.pos.y, true);
         // les êtres vivants sont solides : on glisse autour d'eux
         for (var ni = 0; ni < npcs.length; ni++) {
@@ -7748,11 +8444,21 @@
           }
         }
       }
-      player.yaw = angleLerp(player.yaw, Math.atan2(mx, mz), Math.min(1, dt * 11));
-      player.phase += dt * speed * mag * 0.62;
+      moved = Math.hypot(player.pos.x - sx0, player.pos.z - sz0);
+      // bloqué par un mur ou un PNJ : la vitesse suit le déplacement réel
+      if (dt > 0.0005) {
+        var realV = Math.hypot(player.pos.x - sx0, player.pos.z - sz0) / dt;
+        if (realV < hs * 0.5) { var kr = realV / hs; player.vx *= kr; player.vz *= kr; hs = realV; }
+      }
+      var faceYaw = player.dodgeT > 0 ? Math.atan2(player.dodgeDX, player.dodgeDZ)
+        : mag > 0.08 ? Math.atan2(mvDX, mvDZ) : null;
+      if (faceYaw !== null && !(game.attackAnim > 0)) {
+        player.yaw = angleLerp(player.yaw, faceYaw, Math.min(1, dt * 11));
+      }
+      player.phase += dt * hs * 0.62;
       // traces de pas dans le sable + poussière en course
-      if (player.grounded) {
-        player.stepT -= dt * speed * mag;
+      if (player.grounded && !(player.dodgeT > 0)) {
+        player.stepT -= dt * hs;
         if (player.stepT <= 0) {
           player.stepT = player.running ? 2.6 : 1.9;
           player.stepSide *= -1;
@@ -7763,9 +8469,17 @@
           if (inPool) burst(player.pos.x, player.pos.y + 0.5, player.pos.z, 0x9feaff, 5);
         }
       }
-    }
+    } else { player.vx = 0; player.vz = 0; hs = 0; }
+    // on pousse contre un rebord un peu trop haut pour une marche : on s'y hisse
+    var intended = speed * mag * dt;
+    if (mag > 0.5 && player.grounded && !(player.dodgeT > 0) && !(game.attackAnim > 0) &&
+        intended > 0.0005 && moved < intended * 0.3) player.pushT = (player.pushT || 0) + dt;
+    else player.pushT = 0;
+    if (player.pushT > 0.1 && tryMantle(mvDX, mvDZ)) player.pushT = 0;
+    } // fin : pas d'escalade en cours
     /* sol solide : marche automatique, chute des plateformes, atterrissage */
     var prevY = player.pos.y;
+    if (!mantling) {
     var groundY = walkGround(player.pos.x, player.pos.z, player.pos.y, STEP_UP);
     if (player.grounded) {
       if (groundY >= player.pos.y - 2.3) {
@@ -7776,7 +8490,11 @@
       }
     }
     if (!player.grounded) {
-      player.vy -= 27 * dt;
+      var grav = 27;
+      if (player.vy > 0 && !jumpHeld()) grav = 27 * 2.3;      // relâché tôt : petit saut
+      else if (Math.abs(player.vy) < 2.4) grav = 27 * 0.55;   // flottement au sommet
+      else if (player.vy < 0) grav = 27 * 1.28;               // chute plus franche
+      player.vy = Math.max(-40, player.vy - grav * dt);
       player.pos.y += player.vy * dt;
       if (game.underground && inRects(UNDER_RECTS, player.pos.x, player.pos.z, 0) &&
           player.pos.y > 2.25) { // plafond des galeries
@@ -7785,8 +8503,12 @@
       }
       var landY = walkGround(player.pos.x, player.pos.z, Math.max(prevY, player.pos.y), 0.55);
       if (player.vy <= 0 && player.pos.y <= landY) {
-        var fallSpeed = -player.vy;
+        var fallSpeed = -player.vy / 1.13; // équivalent v1 (la chute v2 est plus franche)
         player.pos.y = landY; player.vy = 0; player.grounded = true;
+        if (fallSpeed > 13) {
+          addTrauma(Math.min(0.4, 0.12 + (fallSpeed - 13) * 0.04));
+          shockRing(player.pos.x, player.pos.y, player.pos.z, 3.4, 0xe3c184);
+        }
         player.landT = Math.min(0.32, 0.12 + fallSpeed * 0.012);
         dustPuff(player.pos.x, player.pos.y, player.pos.z, fallSpeed > 12 ? 16 : 8);
         if (fallSpeed > 19) damagePlayer(Math.round((fallSpeed - 19) * 1.1), 'La chute');
@@ -7795,27 +8517,44 @@
         player.pos.y = groundY; player.vy = 0; player.grounded = true; // filet de sécurité
       }
     }
+    } // fin : sol / chute (hors escalade)
     groundY = walkGround(player.pos.x, player.pos.z, player.pos.y, STEP_UP);
+    player.groundY = groundY;
     player.landT = Math.max(0, player.landT - dt);
+    player.stretchT = Math.max(0, player.stretchT - dt);
     var squash = player.landT > 0 ? Math.sin(player.landT / 0.32 * Math.PI) * 0.13 : 0;
-    player.group.scale.set(1 + squash * 0.6, 1 - squash, 1 + squash * 0.6);
+    var stretch = player.stretchT > 0 ? Math.sin(player.stretchT / 0.16 * Math.PI) * 0.1 : 0;
+    var sqs = squash - stretch;
+    player.group.scale.set(1 + sqs * 0.6, 1 - sqs, 1 + sqs * 0.6);
     player.group.position.copy(player.pos);
-    player.group.rotation.y = player.yaw;
-    player.group.rotation.x = player.grounded ? 0 :
-      THREE.MathUtils.clamp(-player.vy * 0.008, -0.16, 0.2);
+    /* v2 · animation : inclinaison vers l'avant selon la vitesse, roulis
+       dans les virages, poses d'attaque par coup, roulade, poses de saut */
+    var yawRate = dt > 0.0005 && player.prevYaw !== null ? angleDiff(player.yaw, player.prevYaw) / dt : 0;
+    player.prevYaw = player.yaw;
+    var leanT = player.grounded ? Math.min(hs / 15.5, 1) * 0.13
+      : THREE.MathUtils.clamp(-player.vy * 0.008, -0.16, 0.2);
+    var bankT = player.grounded ? THREE.MathUtils.clamp(-yawRate * hs * 0.0042, -0.2, 0.2) : 0;
+    var lk = 1 - Math.exp(-10 * dt);
+    player.lean += (leanT - player.lean) * lk;
+    player.bank += (bankT - player.bank) * lk;
+    var walkAmp = hs < 0.35 ? 0 : hs <= 9.5 ? 0.72 * hs / 9.5 : Math.min(1, 0.72 + 0.28 * (hs - 9.5) / 6);
     playerParts.attacking = game.attackAnim > 0;
-    if (game.attackAnim > 0) {
-      game.attackAnim -= dt;
-      var ap = 1 - Math.max(0, game.attackAnim) / 0.34;
-      playerParts.armR.rotation.x = -2.5 * Math.sin(ap * Math.PI);
-      playerParts.armL.rotation.x = 0.7 * Math.sin(ap * Math.PI);
+    animateHumanoid(playerParts, player.phase, walkAmp, t);
+    poseAttack(dt);
+    player.group.rotation.y = player.yaw + player.twist;
+    player.group.rotation.x = player.lean + player.atkPitch;
+    player.group.rotation.z = player.bank;
+    if (player.dodgeT > 0) poseDodge();
+    else if (player.mantleT > 0) poseMantle();
+    else if (!player.grounded && !playerParts.attacking) {
+      // saut : bras levés à la montée, écartés à la descente, jambes prêtes à l'atterrissage
+      var rising = player.vy > 1.5;
+      playerParts.armL.rotation.z = rising ? 0.55 : 0.95; playerParts.armR.rotation.z = rising ? -0.55 : -0.95;
+      playerParts.armL.rotation.x = rising ? -0.9 : -0.25; playerParts.armR.rotation.x = rising ? -0.9 : -0.25;
+      playerParts.legL.rotation.x = rising ? 0.75 : 0.25; playerParts.legR.rotation.x = rising ? -0.2 : -0.45;
     }
-    animateHumanoid(playerParts, player.phase, mag > 0.08 ? (player.running ? 1 : 0.72) : 0, t);
-    if (!player.grounded && !playerParts.attacking) {
-      // pose de saut / chute : bras écartés, jambes pliées
-      playerParts.armL.rotation.z = 0.85; playerParts.armR.rotation.z = -0.85;
-      playerParts.legL.rotation.x = 0.55; playerParts.legR.rotation.x = -0.35;
-    }
+    updateTrail(playerParts.attacking && game.attackPhase > 0.2 && game.attackPhase < 0.72,
+      playerParts.weaponTip, playerParts.weapon, dt);
     updateFootprints(dt);
     if (stats.health <= 0 && !game.won) respawnPlayer();
 
@@ -7890,6 +8629,11 @@
         camera.position.y = Math.max(player.pos.y + 1.2, Math.min(camera.position.y, 5.45));
       }
       camera.lookAt(camSmoothTarget.x, camSmoothTarget.y + 0.25, camSmoothTarget.z);
+      var fovT = cameraFov() + (hs > 11 ? Math.min(5, (hs - 11) * 1.1) : 0) + (player.dodgeT > 0 ? 3 : 0);
+      if (Math.abs(camera.fov - fovT) > 0.02) {
+        camera.fov += (fovT - camera.fov) * (1 - Math.exp(-6 * dt));
+        camera.updateProjectionMatrix();
+      }
       /* personnage toujours visible : la caméra rapprochée en lieu
          clos garde une vision claire sans le faire disparaître */
       player.group.visible = true; // personnage toujours visible, même caméra rapprochée
@@ -8100,6 +8844,11 @@
     enemies.forEach(function (e) {
       if (e.dead) {
         e.deathT += dt;
+        if (e.kvx || e.kvz) {
+          e.x += e.kvx * dt; e.z += e.kvz * dt;
+          var kdd = Math.exp(-7 * dt); e.kvx *= kdd; e.kvz *= kdd;
+          if (Math.abs(e.kvx) + Math.abs(e.kvz) < 0.08) { e.kvx = 0; e.kvz = 0; }
+        }
         e.group.rotation.x = Math.max(-Math.PI / 2, e.group.rotation.x - dt * 3.2);
         e.group.position.set(e.x, e.y + (e.deathT > 2.6 ? -(e.deathT - 2.6) * 1.4 : 0), e.z);
         if (e.deathT > 4.2) e.group.visible = false;
@@ -8107,7 +8856,7 @@
       }
       var dx = player.pos.x - e.x, dz = player.pos.z - e.z;
       var dist = Math.hypot(dx, dz);
-      var hostile = !game.dialogueOpen && !game.won && !game.freeCam && dist < e.aggro &&
+      var hostile = !game.dialogueOpen && !game.won && !game.freeCam && !game.inMenu && dist < e.aggro &&
         Math.abs(player.pos.y - e.y) < 9 && e.state !== 'hiddenAway' &&
         (!e.city || e.provoked) && (!e.hidden || dist < 13.5 || e.alerted);
       if (hostile && !e.alerted) {
@@ -8121,12 +8870,31 @@
       var mvx = 0, mvz = 0, spd = 0;
       e.atkCd = Math.max(0, e.atkCd - dt);
       e.atkAnim = Math.max(0, e.atkAnim - dt);
+      if (e.windT > 0) {
+        // v2 : le coup part à la fin de la préparation ; si le joueur a reculé
+        // ou roulé hors de portée, il frappe dans le vide
+        e.windT -= dt;
+        if (!hostile) e.windT = 0;
+        else if (e.windT <= 0) {
+          e.windT = 0; e.atkAnim = 0.4;
+          if (dist < e.atkRange * 1.2 + 0.6 && Math.abs(player.pos.y - e.y) < 3.6) {
+            var bossFurie = e.kind === 'vagabond' && e.level === 6 && e.hp < e.maxHp * 0.33 ? 1.3 : 1;
+            damagePlayer(e.dmg * bossFurie *
+              (e.kind === 'creature' && e.hp < e.maxHp * 0.3 ? 1.22 : 1) *
+              (e.kind === 'creature' ? (game.equip.armor ? 0.52 : 1.28)
+                : e.level >= 4 ? (game.equip.armor ? 0.62 : 1.12) : 1),
+              e.name.replace('☠ ', ''));
+          } else {
+            sfxNoise(0.14, 600, 1500, 0.9, 0.04);
+          }
+        }
+      }
       if (hostile) {
         e.yaw = angleLerp(e.yaw, Math.atan2(dx, dz), Math.min(1, dt * 5));
         var enraged = e.kind === 'creature' && e.hp < e.maxHp * 0.3;
         e.specialCd = Math.max(0, (e.specialCd || 0) - dt);
         e.chargeT = Math.max(0, (e.chargeT || 0) - dt);
-        if (e.kind === 'creature' && e.specialCd <= 0 && Math.abs(player.pos.y - e.y) < 5) {
+        if (e.kind === 'creature' && e.specialCd <= 0 && !(e.windT > 0) && Math.abs(player.pos.y - e.y) < 5) {
           var cname = creatureKey(e);
           var armorMul = game.equip.armor ? 0.52 : 1.28;
           if (cname === 'Scorpion colossal' && dist < 14) {
@@ -8155,7 +8923,7 @@
             blip(130, 0.3, 'sawtooth', 0.05);
           }
         }
-        if (e.kind === 'vagabond' && e.level >= 3 && e.specialCd <= 0 &&
+        if (e.kind === 'vagabond' && e.level >= 3 && e.specialCd <= 0 && !(e.windT > 0) &&
             Math.abs(player.pos.y - e.y) < 4.5) {
           var armorMulV = game.equip.armor ? 0.62 : 1.12;
           if (e.level === 6 && e.hp < e.maxHp * 0.66 && !e.phase2) {
@@ -8206,7 +8974,9 @@
             say('☠ Combo double frappe de niveau ' + e.level + ' !');
           }
         }
-        if (dist > e.atkRange * 0.82) {
+        if (e.windT > 0) {
+          spd = 0; // il arme son coup : immobile
+        } else if (dist > e.atkRange * 0.82) {
           spd = e.speed * (enraged ? 1.28 : 1) *
             (e.kind === 'vagabond' && e.level === 6 && e.hp < e.maxHp * 0.33 ? 1.27 : 1) *
             (e.chargeT > 0 ? 2.15 : e.name.indexOf('Scarabée') >= 0 && Math.sin(t * 0.9 + e.phase) > 0.55 ? 1.35 : 1);
@@ -8226,13 +8996,11 @@
           e.atkCd = e.kind === 'vagabond'
             ? Math.max(0.52, 1.5 - e.level * 0.15) + Math.random() * 0.35
             : 1.25 + Math.random() * 0.5;
-          e.atkAnim = 0.4;
-          var bossFurie = e.kind === 'vagabond' && e.level === 6 && e.hp < e.maxHp * 0.33 ? 1.3 : 1;
-          damagePlayer(e.dmg * bossFurie *
-            (e.kind === 'creature' && e.hp < e.maxHp * 0.3 ? 1.22 : 1) *
-            (e.kind === 'creature' ? (game.equip.armor ? 0.52 : 1.28)
-              : e.level >= 4 ? (game.equip.armor ? 0.62 : 1.12) : 1),
-            e.name.replace('☠ ', ''));
+          // v2 : coup télégraphié — arme levée + éclat rouge, puis la frappe
+          e.windDur = e.kind === 'vagabond' ? Math.max(0.24, 0.46 - e.level * 0.035) : 0.5;
+          e.windT = e.windDur;
+          burst(e.x, e.y + Math.min(e.barY * 0.8, 6), e.z, 0xff3b30, 8);
+          blip(300 + (e.level || 3) * 25, 0.1, 'sawtooth', 0.022);
         }
       } else if (e.moveTarget) {
         setNavDestination(e, e.moveTarget.x, e.moveTarget.z,
@@ -8296,6 +9064,13 @@
         e.x = e.home.x; e.z = e.home.z; e.tx = e.home.x; e.tz = e.home.z;
         e.alerted = false; clearNav(e);
       }
+      if (e.kvx || e.kvz) {
+        var kbp = { x: e.x + e.kvx * dt, z: e.z + e.kvz * dt };
+        resolveCollisions(kbp, e.radius * 0.72, e.y);
+        e.x = kbp.x; e.z = kbp.z;
+        var kbd = Math.exp(-9 * dt); e.kvx *= kbd; e.kvz *= kbd;
+        if (Math.abs(e.kvx) + Math.abs(e.kvz) < 0.08) { e.kvx = 0; e.kvz = 0; }
+      }
       var egy = walkGround(e.x, e.z, e.y, e.kind === 'creature' ? 1.2 : 0.85);
       if (egy < e.y - 2.6 && e.y > 3.4 && insideCity(e.x, e.z)) egy = CITY_Y;
       e.y += (egy - e.y) * Math.min(1, dt * 12);
@@ -8307,13 +9082,31 @@
         e.y + bobY,
         e.z + Math.cos(e.yaw) * lunge);
       e.group.rotation.y = e.yaw + (e.yawOffset || 0);
+      // v2 : sursaut quand il est touché, recul du buste quand il arme
+      var flinch = e.hitT > 0 ? Math.sin(e.hitT / 0.22 * Math.PI) : 0;
+      var windLean = e.windT > 0 ? 1 - e.windT / (e.windDur || 0.4) : 0;
+      if (!e.yawOffset) e.group.rotation.x = -flinch * 0.2 - windLean * 0.1;
+      if (e.hitT > 0 || e.popOn) {
+        if (!e.baseScale) e.baseScale = e.group.scale.clone();
+        var popS = flinch * 0.1;
+        e.group.scale.set(e.baseScale.x * (1 + popS), e.baseScale.y * (1 - popS * 0.8), e.baseScale.z * (1 + popS));
+        e.popOn = e.hitT > 0;
+      }
+      e.hitT = Math.max(0, e.hitT - dt);
       if (e.parts && dist < 82) {
         e.parts.attacking = e.atkAnim > 0;
         e.parts.lookTarget = hostile;
         e.parts.gesturing = false;
-        if (e.atkAnim > 0) {
+        if (e.windT > 0) {
+          // préparation : il lève son arme, l'autre bras recule
+          var wp = 1 - e.windT / (e.windDur || 0.4);
+          e.parts.attacking = true;
+          e.parts.armR.rotation.x = -2.9 * easeOutCubic(Math.min(1, wp * 1.7));
+          e.parts.armL.rotation.x = 0.5 * wp;
+        } else if (e.atkAnim > 0) {
           var ep2 = 1 - e.atkAnim / 0.4;
-          e.parts.armR.rotation.x = -2.3 * Math.sin(ep2 * Math.PI);
+          e.parts.armR.rotation.x = ep2 < 0.4 ? -2.9 + 2.65 * easeOutCubic(ep2 / 0.4)
+            : -0.25 * (1 - (ep2 - 0.4) / 0.6);
         }
         animateHumanoid(e.parts, e.phase, spd > 0 ? 0.85 : 0, t + e.phase);
         if (spd === 0 && !hostile && dist < 60) {
@@ -8488,7 +9281,7 @@
     }
 
     /* invite d'action */
-    currentInteract = (game.dialogueOpen || game.won || game.freeCam) ? null : findInteract();
+    currentInteract = (game.dialogueOpen || game.won || game.freeCam || game.inMenu) ? null : findInteract();
     var prompt = document.getElementById('prompt');
     if (currentInteract) {
       prompt.textContent = '✦ ' + currentInteract.label;
@@ -8921,7 +9714,7 @@
   /* ---- ambiance sonore : vent, eau, oiseaux (au premier geste) ---- */
   var ambience = null, chirpTimer = 4;
   function startAmbience() {
-    if (ambience) return;
+    if (ambience || soundOff()) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -9290,6 +10083,16 @@
       var dt = Math.min(clock.getDelta(), 0.05);
       elapsed += dt;
       var t = elapsed;
+      var realFrameDt = dt;
+      var gdt = dt; // v2 : arrêt sur image à l'impact (le jeu ralentit ~0,05-0,12 s)
+      if (juice.hitStop > 0) { juice.hitStop -= dt; gdt = dt * 0.07; }
+      if (menu.state === 'pause') { // v3 : jeu figé, on garde l'image et la manette
+        pollGamepad(dt);
+        lastFrameAt = performance.now();
+        if (composer && !softwareGL && (qualityTier === 0 || qualityMode === 'console4k')) composer.render();
+        else renderer.render(scene, camera);
+        return;
+      }
 
       // ambience transition
       if (modeTarget) {
@@ -9362,13 +10165,16 @@
       }
 
       // jeu : joueur, camp, ennemis, ressources, pièges, interactions
-      updateGame(dt, t);
+      updateGame(gdt, t);
+      updateJuiceFx(realFrameDt);
+      updateBlobs();
+      updateMenuCamera(realFrameDt);
 
       // survival gauges tick (l'énergie est l'endurance, gérée par le jeu)
       statTimer += dt;
       if (statTimer > 2.2) {
         statTimer = 0;
-        if (!game.won) stats.water -= stormOn ? 2.4 : 0.55;
+        if (!game.won && !game.inMenu) stats.water -= stormOn ? 2.4 : 0.55;
         if (stats.water < 25) stats.health -= 1.2;
         else if (stats.water > 60 && stats.health < stats.maxHealth) stats.health += 0.4;
         if (stats.water <= 2) { stats.water = 2; say('⚠ Hydratation critique — file à l\'oasis ou bois une gourde !', 2); }
@@ -9382,15 +10188,17 @@
       if (game.freeCam) controls.update();
       frameCount++;
       if (frameCount % (qualityTier >= 2 ? 4 : 2) === 0) renderer.shadowMap.needsUpdate = true;
+      applyShake(realFrameDt, t);
       if (composer && !softwareGL && (qualityTier === 0 || qualityMode === 'console4k')) composer.render();
       else renderer.render(scene, camera);
+      camera.position.sub(juice.shakeOff);
 
       // performance budget : FPS readout + automatic quality governor
       // temps réel (non plafonné) : une image très lente baisse la qualité tout de suite
       var nowMs = performance.now();
       var realDt = lastFrameAt ? (nowMs - lastFrameAt) / 1000 : dt;
       lastFrameAt = nowMs;
-      if (realDt > 0.12 && qualityMode === 'auto' && qualityTier < 2 && frameCount > 2) {
+      if (realDt > 0.12 && realDt < 1 && qualityMode === 'auto' && qualityTier < 2 && frameCount > 2) {
         applyQuality(qualityTier + 1); govGood = 0;
       }
       if (realDt > 0) fpsEMA += (1 / Math.max(realDt, 0.001) - fpsEMA) * 0.05;
@@ -9410,13 +10218,284 @@
       showErr(err && err.message ? err.message : String(err));
     }
   }
+  /* ================= v3 · MENUS : écran titre, pause, commandes, options =================
+     Comme un vrai jeu : écran titre animé (caméra cinématique sur Abydara),
+     transition caméra jusqu'au personnage, carte de quête, pause (Échap, P,
+     Start, bouton ❚❚, ou quand l'appli passe en arrière-plan), commandes et
+     options mémorisées. Clavier, tactile et manette partout. */
+  var opts = { sound: true, shake: true, sens: 1, tv: false };
+  try {
+    var savedOpts = JSON.parse(localStorage.getItem('abydara.options') || 'null');
+    if (savedOpts) for (var sok in savedOpts) opts[sok] = savedOpts[sok];
+  } catch (optErr) { /* stockage indisponible : réglages par défaut */ }
+  function saveOpts() { try { localStorage.setItem('abydara.options', JSON.stringify(opts)); } catch (e) {} }
+  function soundOff() { return typeof opts !== 'undefined' && !!opts && opts.sound === false; }
+  function camSens() { return (typeof opts !== 'undefined' && opts && opts.sens) || 1; }
+  var menu = { state: 'title', sheet: null, started: false, orbitT: 0, introT: 0,
+    fromPos: new THREE.Vector3(), fromLook: new THREE.Vector3() };
+  var INTRO_TIME = 2.4;
+  var titleEl = document.getElementById('title'), pauseEl = document.getElementById('pause');
+  var sheetEl = document.getElementById('sheet'), sheetBody = document.getElementById('sheet-body');
+  var sheetTitle = document.getElementById('sheet-title'), introCard = document.getElementById('intro-card');
+  var _mLook = new THREE.Vector3(0, 12, -48), _mLook2 = new THREE.Vector3();
+  game.inMenu = true;
+  document.body.classList.add('in-menu');
+  if (opts.tv && !document.body.classList.contains('tv-mode')) document.getElementById('btn-tv').click();
+
+  /* caméra de l'écran titre : lent travelling en balancier devant la ville */
+  function menuCam(t) {
+    var a = Math.sin(t * 0.07) * 0.6;
+    camera.position.set(Math.sin(a) * 60, 18 + Math.sin(t * 0.19) * 2.5, 44 + Math.cos(a) * 22);
+    _mLook.set(Math.sin(a) * 10, 12, -48);
+    camera.lookAt(_mLook);
+  }
+  function updateMenuCamera(dt) {
+    if (menu.state === 'title') {
+      menu.orbitT += dt;
+      menuCam(menu.orbitT);
+    } else if (menu.state === 'intro') {
+      menu.introT += dt;
+      var k = Math.min(1, menu.introT / INTRO_TIME), e = easeInOut(k);
+      camera.position.copy(menu.fromPos).lerp(camDesired, e);
+      _mLook2.set(camSmoothTarget.x, camSmoothTarget.y + 0.25, camSmoothTarget.z);
+      camera.lookAt(_mLook.copy(menu.fromLook).lerp(_mLook2, e));
+      if (k >= 1) finishIntro();
+    }
+  }
+  function showTitle() {
+    var playBtn = titleEl.querySelector('[data-act="play"]');
+    playBtn.textContent = menu.started ? '▶ Continuer' : '▶ Jouer';
+    titleEl.querySelector('[data-act="new"]').hidden = !menu.started;
+    document.getElementById('t-hint').textContent = isCoarse
+      ? 'Touche « Jouer » pour commencer' : 'Entrée pour jouer · manette : ✕';
+    titleEl.classList.remove('leaving');
+    titleEl.hidden = false;
+    setTimeout(function () { try { playBtn.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function startGame(fresh) {
+    if (menu.state !== 'title') return;
+    if (fresh) { resetGame(); menu.started = false; }
+    menu.state = 'intro'; menu.introT = 0;
+    menu.fromPos.copy(camera.position); menu.fromLook.copy(_mLook);
+    titleEl.classList.add('leaving');
+    setTimeout(function () { titleEl.hidden = true; titleEl.classList.remove('leaving'); }, 650);
+    startAmbience();
+    blip(392, 0.25, 'sine', 0.05);
+    setTimeout(function () { blip(587, 0.3, 'sine', 0.05); }, 140);
+    setTimeout(function () { blip(784, 0.5, 'sine', 0.045); }, 280);
+    sfxNoise(1.4, 260, 1500, 0.6, 0.05);
+  }
+  function finishIntro() {
+    menu.state = 'play'; game.inMenu = false;
+    document.body.classList.remove('in-menu');
+    if (!menu.started) {
+      menu.started = true;
+      showIntroCard();
+      setTimeout(function () {
+        if (menu.state === 'play') say('Astuce : enchaîne 3 coups · roule pour esquiver · pousse contre un rebord pour grimper', 2);
+      }, 4300);
+    }
+  }
+  function showIntroCard() {
+    document.getElementById('ic-t').textContent = document.getElementById('q-title').textContent;
+    document.getElementById('ic-x').textContent = document.getElementById('q-text').textContent;
+    introCard.classList.add('show');
+    blip(660, 0.18, 'sine', 0.04); setTimeout(function () { blip(990, 0.3, 'sine', 0.035); }, 120);
+    setTimeout(function () { introCard.classList.remove('show'); }, 3900);
+  }
+  function setPause(on) {
+    if (on) {
+      if (menu.state !== 'play' || game.won) return;
+      menu.state = 'pause'; game.inMenu = true;
+      for (var kk in keys) keys[kk] = false; // aucune touche « collée » à la reprise
+      pauseEl.hidden = false;
+      var rb = pauseEl.querySelector('[data-act="restart"]');
+      if (rb) { delete rb.dataset.armed; rb.textContent = '↺ Recommencer'; }
+      blip(330, 0.12, 'sine', 0.04);
+      setTimeout(focusPrimary, 30);
+    } else {
+      if (menu.state !== 'pause') return;
+      closeSheet(true);
+      menu.state = 'play'; game.inMenu = false; pauseEl.hidden = true;
+      blip(520, 0.1, 'sine', 0.04);
+    }
+  }
+  function backToTitle() {
+    closeSheet(true);
+    pauseEl.hidden = true;
+    if (game.dialogueOpen) closeDialogue();
+    toggleJournal(false);
+    menu.state = 'title'; game.inMenu = true; menu.orbitT = 0;
+    document.body.classList.add('in-menu');
+    showTitle();
+  }
+  var CONTROLS_HTML =
+    '<div class="ctl-grid">' +
+    '<div class="ctl-col"><h3>Téléphone</h3><ul>' +
+    '<li><b>Joystick</b> marcher · à fond : courir</li>' +
+    '<li><b>Glisser</b> regarder autour · pincer : zoom</li>' +
+    '<li><b>Attaque</b> tape en rythme : 3 coups</li>' +
+    '<li><b>Esquive</b> roulade, invulnérable</li>' +
+    '<li><b>Saut</b> maintenu : plus haut</li>' +
+    '<li><b>Action</b> parler, ramasser, ouvrir</li>' +
+    '<li><b>Boire</b> une gourde · <b>❚❚</b> pause</li></ul></div>' +
+    '<div class="ctl-col"><h3>Clavier</h3><ul>' +
+    '<li><kbd>Z Q S D</kbd> ou flèches : marcher</li>' +
+    '<li><kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter</li>' +
+    '<li><kbd>F</kbd> attaquer (3 coups)</li>' +
+    '<li><kbd>C</kbd> esquiver en roulade</li>' +
+    '<li><kbd>E</kbd> parler / agir · <kbd>R</kbd> boire</li>' +
+    '<li><kbd>I</kbd> journal · <kbd>Échap</kbd> pause</li>' +
+    '<li>Souris : glisser la caméra, molette zoom</li></ul></div>' +
+    '<div class="ctl-col"><h3>Manette</h3><ul>' +
+    '<li><b>Stick gauche</b> marcher · <b>droit</b> caméra</li>' +
+    '<li><b>✕ / A</b> sauter, parler</li>' +
+    '<li><b>□ / X</b> ou <b>R2</b> attaquer</li>' +
+    '<li><b>○ / B</b> esquiver (immobile : boire)</li>' +
+    '<li><b>△ / Y</b> journal · <b>Start</b> pause</li>' +
+    '<li><b>L1 / R1</b> zoom</li></ul></div>' +
+    '</div>' +
+    '<p class="ctl-tip">✦ Pousse contre un rebord pour t\'y hisser. ✦ Un ennemi lève son arme et lance un éclat rouge juste avant de frapper : recule ou roule.</p>';
+  function optRow(label, key, val) {
+    return '<div class="opt-row"><span>' + label + '</span><button type="button" class="t-btn" data-opt="' +
+      key + '">' + val + '</button></div>';
+  }
+  function renderOptions() {
+    var qb = document.getElementById('btn-quality');
+    var sensLabel = opts.sens <= 0.7 ? 'Lente' : opts.sens >= 1.4 ? 'Rapide' : 'Normale';
+    sheetBody.innerHTML =
+      optRow('Son', 'sound', opts.sound ? 'Activé' : 'Coupé') +
+      optRow('Secousses de caméra', 'shake', opts.shake ? 'Oui' : 'Non') +
+      optRow('Sensibilité de la caméra', 'sens', sensLabel) +
+      optRow('Qualité graphique', 'quality', qb ? qb.textContent.replace('Qualité : ', '') : 'Auto') +
+      optRow('Interface TV / grand écran', 'tv', document.body.classList.contains('tv-mode') ? 'Oui' : 'Non');
+  }
+  sheetBody.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-opt]');
+    if (!b) return;
+    var k = b.getAttribute('data-opt');
+    if (k === 'sound') {
+      opts.sound = !opts.sound;
+      if (audioCtx) { if (opts.sound) audioCtx.resume(); else audioCtx.suspend(); }
+      if (opts.sound) { startAmbience(); blip(660, 0.1, 'sine', 0.05); }
+    } else if (k === 'shake') { opts.shake = !opts.shake; if (!opts.shake) juice.trauma = 0; else addTrauma(0.35); }
+    else if (k === 'sens') { opts.sens = opts.sens <= 0.7 ? 1 : opts.sens >= 1.4 ? 0.6 : 1.5; }
+    else if (k === 'quality') { document.getElementById('btn-quality').click(); }
+    else if (k === 'tv') { document.getElementById('btn-tv').click(); opts.tv = document.body.classList.contains('tv-mode'); }
+    saveOpts(); renderOptions();
+    var nb = sheetBody.querySelector('[data-opt="' + k + '"]');
+    if (nb) nb.focus();
+  });
+  function openSheet(kind) {
+    menu.sheet = kind;
+    sheetTitle.textContent = kind === 'controls' ? 'Commandes' : 'Options';
+    if (kind === 'controls') sheetBody.innerHTML = CONTROLS_HTML; else renderOptions();
+    sheetEl.hidden = false;
+    sheetEl.querySelector('.t-card').scrollTop = 0;
+    setTimeout(focusPrimary, 30);
+  }
+  function closeSheet(silent) {
+    if (!menu.sheet) return;
+    menu.sheet = null; sheetEl.hidden = true;
+    if (!silent) setTimeout(focusPrimary, 30);
+  }
+  function activeScreen() {
+    return menu.sheet ? sheetEl : menu.state === 'pause' ? pauseEl : menu.state === 'title' ? titleEl : null;
+  }
+  function screenButtons(el) {
+    return Array.prototype.filter.call(el.querySelectorAll('button'), function (b) {
+      return !b.hidden && b.offsetParent !== null;
+    });
+  }
+  function focusPrimary() {
+    var el = activeScreen(); if (!el) return;
+    var bs = screenButtons(el);
+    if (bs.length) { try { bs[0].focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function moveFocus(d) {
+    var el = activeScreen(); if (!el) return;
+    var bs = screenButtons(el); if (!bs.length) return;
+    var i = bs.indexOf(document.activeElement);
+    bs[i < 0 ? 0 : (i + d + bs.length) % bs.length].focus();
+  }
+  function menuBack() {
+    if (menu.sheet) closeSheet();
+    else if (menu.state === 'pause') setPause(false);
+  }
+  function journalOpen() {
+    var j = document.getElementById('journal');
+    return !!(j && j.classList.contains('open'));
+  }
+  function menuAct(act, b) {
+    blip(520, 0.05, 'sine', 0.03);
+    if (act === 'play') startGame(false);
+    else if (act === 'new') startGame(true);
+    else if (act === 'controls' || act === 'options') openSheet(act);
+    else if (act === 'back') closeSheet();
+    else if (act === 'resume') setPause(false);
+    else if (act === 'quit') backToTitle();
+    else if (act === 'restart') {
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = '↺ Confirmer : tout recommencer ?'; return; }
+      delete b.dataset.armed; b.textContent = '↺ Recommencer';
+      setPause(false); resetGame(); showIntroCard();
+    }
+  }
+  [titleEl, pauseEl, sheetEl].forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]');
+      if (b && el.contains(b)) menuAct(b.getAttribute('data-act'), b);
+    });
+  });
+  document.getElementById('btn-pause').addEventListener('click', function () { setPause(true); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && menu.state === 'play') setPause(true); // appli en arrière-plan : pause
+  });
+  function menuKeydown(e) {
+    var inMenus = !!menu.sheet || menu.state !== 'play';
+    if (!inMenus) {
+      if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+        if (e.code === 'Escape' && (game.dialogueOpen || journalOpen())) return false; // Échap ferme d'abord dialogue / journal
+        e.preventDefault(); setPause(true); return true;
+      }
+      return false;
+    }
+    if (menu.state === 'intro') { // l'intro se passe d'une touche
+      if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); menu.introT = INTRO_TIME; }
+      return true;
+    }
+    if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { e.preventDefault(); moveFocus(e.code === 'ArrowDown' ? 1 : -1); }
+    else if (e.code === 'Escape' || e.code === 'Backspace') { e.preventDefault(); menuBack(); }
+    else if (e.code === 'KeyP' && menu.state === 'pause' && !menu.sheet) setPause(false);
+    else if ((e.code === 'Enter' || e.code === 'NumpadEnter') &&
+             !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.screen'))) {
+      e.preventDefault();
+      var el = activeScreen(), bs = el ? screenButtons(el) : [];
+      if (bs[0]) bs[0].click();
+    }
+    return true;
+  }
+  function menuPad(pressed) {
+    if (menu.state === 'intro') { if (pressed(0) || pressed(9)) menu.introT = INTRO_TIME; return; }
+    if (pressed(12)) moveFocus(-1);
+    if (pressed(13)) moveFocus(1);
+    if (pressed(0)) {
+      var a = document.activeElement, el = activeScreen();
+      if (a && el && el.contains(a) && a.tagName === 'BUTTON') a.click(); else focusPrimary();
+    }
+    if (pressed(1)) menuBack();
+    if (pressed(9)) {
+      if (menu.state === 'pause' && !menu.sheet) setPause(false);
+      else if (menu.state === 'title' && !menu.sheet) startGame(false);
+    }
+  }
+
   animate();
   setProgress(100, 'Abydara prête — bon voyage !');
   setTimeout(function () {
     var loadingEl = document.getElementById('loading');
     if (loadingEl) loadingEl.classList.add('done');
   }, 500);
-  setTimeout(function () { say('Bienvenue sur Abydara — le Roi t\'attend dans sa résidence, Ville du Portail au nord', 2); }, 700);
+  showTitle(); // v3 : écran titre (le jeu démarre avec « Jouer »)
 
   window.addEventListener('resize', function () {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -9427,7 +10506,7 @@
   });
 })();
 </script>
-<script type="application/json" id="bl-lots">{"branche": "kiddy-porte-des-etoiles", "lots": [{"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Porte des Étoiles arrive dans le labo : prototype Abydara 3D."}]}</script>
+<script type="application/json" id="bl-lots">{"branche": "hive-porte-des-etoiles-v3", "lots": [{"lot": 3, "qui": "Hive", "date": "2026-12-28", "quoi": "Version améliorée : escaliers et personnages invisibles corrigés, combat en 3 coups, esquive, escalade, écran titre, pause et options."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Porte des Étoiles arrive dans le labo : prototype Abydara 3D."}]}</script>
 <!-- Bandeau BunkerLabs : discret, en haut et en bas. Ne pas retirer. Un toucher sur « Dépôt » affiche le dépôt, la branche et l'adresse ; la branche se lit toute seule dans l'adresse.
        En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
