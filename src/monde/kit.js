@@ -6,13 +6,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // couleur, métal, rugosité, lumière propre
 const TABLE = {
-  metal: ['#7c766d', 0.85, 0.46, 0], clair: ['#a59c8d', 0.85, 0.4, 0], fonce: ['#302f2e', 0.75, 0.55, 0], laiton: ['#b8854a', 0.95, 0.3, 0], cuivre: ['#b06a45', 0.95, 0.36, 0], cable: ['#1c1c1d', 0, 0.75, 0],
+  metal: ['#6c6a66', 0.85, 0.46, 0], clair: ['#908b82', 0.85, 0.4, 0], fonce: ['#2a2b2d', 0.75, 0.55, 0], laiton: ['#9a7343', 0.95, 0.32, 0], cuivre: ['#8c5a40', 0.95, 0.38, 0], cable: ['#1c1c1d', 0, 0.75, 0],
   ambre: ['#ffb060', 0, 0.5, 1.35], sarcelle: ['#6fe3e1', 0, 0.5, 1.6], rouge: ['#c03524', 0.3, 0.5, 0.15], tissu: ['#7d705f', 0, 0.95, 0], tissu2: ['#4c5c64', 0, 0.95, 0], cuir: ['#6b4530', 0, 0.7, 0], papier: ['#cfc2a6', 0, 0.9, 0],
   terre: ['#2a1d12', 0, 1, 0], roche: ['#ffffff', 0, 0.95, 0], stase: ['#5fb8ff', 0, 0.5, 1.6], corps: ['#0a1820', 0, 1, 0],
+  acier: ['#4a5058', 0.9, 0.42, 0], acier_clair: ['#7f8993', 0.92, 0.34, 0], glace: ['#bfe0ff', 0, 0.5, 1.7], // la porte et les grandes structures : un acier froid
 };
 const A_PART = new Set(['ecran', 'verre', 'niveau', 'four', 'feu', 'corps']);
-const A_PART_ICI = { montant: ['sarcelle'], linteau: ['sarcelle'], caisson: ['stase'], kino: ['sarcelle'] };
-const LUMINEUX = new Set(['ambre', 'sarcelle', 'stase', 'rouge']);
+const A_PART_ICI = { montant: ['sarcelle'], linteau: ['sarcelle'], caisson: ['stase'], kino: ['sarcelle'], colonne: ['ambre'], galerie: ['ambre'], voute: ['ambre'], pylone: ['glace'], verriere: ['glace'] };
+const LUMINEUX = new Set(['ambre', 'sarcelle', 'stase', 'rouge', 'glace']);
 
 /** Lit un maillage compressé et le remet en nombres simples, avec sa matière dans les sommets. */
 function lire(mesh, nom, simple) {

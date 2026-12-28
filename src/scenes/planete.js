@@ -234,7 +234,7 @@ class Planete extends Exploration {
   maj(dt, t) {
     this.majBase(dt, t);
     const j = this.joueur;
-    this.porte.maj(dt, t);
+    this.porte.maj(dt, t, this.moteur.hauteur * this.moteur.densite);
     if (this.libre && Math.abs(j.x) < 2.2 && Math.abs(j.z) < 0.95) this._passerPorte('porte', 0, 0); // marcher dans l'horizon, c'est traverser
     // L'ombre du soleil suit Eli.
     this.soleil.target.position.set(j.x, hauteur(j.x, j.z), j.z); this.soleil.position.copy(this.soleil.target.position).addScaledVector(this.dirSoleil, 130);

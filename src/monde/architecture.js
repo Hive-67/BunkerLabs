@@ -92,14 +92,17 @@ export class Porte {
   get segment() { const d = this.largeur / 2 + 0.2; return this.sens === 'x' ? [this.x - d, this.z, this.x + d, this.z] : [this.x, this.z - d, this.x, this.z + d]; }
   maj(dt, joueur, audio) {
     if (this.etat === 'auto' && joueur) {
-      const d = Math.hypot(joueur.x - this.x, joueur.z - this.z), veut = d < 2.7 ? 1 : d > 3.6 ? 0 : this.cible;
+      const d = Math.hypot(joueur.x - this.x, joueur.z - this.z), veut = d < 3.1 ? 1 : d > 4 ? 0 : this.cible;
       if (veut !== this.cible) { this.cible = veut; audio?.jouer(veut ? 'porte_ouvre' : 'porte_ferme', { volume: 0.5, hasard: 0.06 }); }
     }
     if (this.ouverture !== this.cible) {
-      const v = this.etat === 'ouverte' && this.lente ? 0.36 : 1.5;
+      if (this.cible === 1 && !this._parti) { this._parti = true; this.surDepart?.(this); } if (this.cible === 0) this._parti = false;
+      const v = this.etat === 'ouverte' && this.lente ? 0.3 : 1.35;
       this.ouverture = this.cible > this.ouverture ? Math.min(this.cible, this.ouverture + dt * v) : Math.max(this.cible, this.ouverture - dt * v);
-      const e = this.ouverture * this.ouverture * (3 - 2 * this.ouverture);
-      for (const b of this.battants) b.position.x = b.userData.cote * (this.largeur / 4 + e * (this.largeur / 2 - 0.04));
+      // D'abord les verrous lâchent : les battants s'écartent d'un doigt et tremblent. Puis ils glissent, vite, et se calent.
+      const o = this.ouverture, u = Math.min(1, o / 0.22), w = Math.max(0, (o - 0.22) / 0.78), g = w < 0.5 ? 4 * w * w * w : 1 - (-2 * w + 2) ** 3 / 2, e = 0.03 * u * u * (3 - 2 * u) + 0.97 * g, tremble = o > 0.02 && w < 0.04 ? Math.sin(o * 260) * 0.003 : 0;
+      for (const b of this.battants) b.position.x = b.userData.cote * (this.largeur / 4 + e * (this.largeur / 2 - 0.04)) + tremble;
+      this.matVoyant.color.copy(this.matVoyant.userData.couleur).multiplyScalar(this.matVoyant.userData.intensite * (o > 0 && o < 1 ? 1.9 : 1));
     }
   }
 }
@@ -175,47 +178,6 @@ export function construireArchitecture(plan, mat, kit) {
     racine.add(g); groupesMurs.push({ groupe: g, zones: lot.zones });
   }
 
-  // ----- Relief : un panneau modélisé devant chaque face de mur, du côté de la salle -----
-  const faceDe = (type, coord, p) => (type === 'h' ? (p.rect[1] === coord ? 1 : -1) : (p.rect[0] === coord ? 1 : -1));
-  const poserFace = (type, x, z, s, y = 0, ex = 1, ey = 1) => { tmp.position.set(x + (type === 'v' ? s * EP / 2 : 0), y, z + (type === 'h' ? s * EP / 2 : 0)); tmp.rotation.set(0, type === 'h' ? (s > 0 ? 0 : Math.PI) : s * Math.PI / 2, 0); tmp.scale.set(ex, ey, 1); };
-  const encombre = plan.objets.filter((o) => o.mur && o.type === 'compteur'), matPlafonniers = new Map(), matFaisceaux = new Map(), VARIANTES = ['relief_a', 'relief_b', 'relief_c', 'relief_d', 'relief_e', 'relief_f'], SUITE = [0, 4, 1, 4, 2, 5, 4, 3, 4, 5];
-  for (const zone of zones.values()) {
-    const faces = new Map(VARIANTES.map((v) => [v, []])), hauts = [], dalles = { dalle_a: [], dalle_b: [], dalle_lampe: [] }, nervures = [], goussets = [], gaines = [], colliers = [];
-    for (const m of modules) for (const p of m.pieces) {
-      if (p.zone !== zone.id || m.baie) continue; const s = faceDe(m.type, m.type === 'h' ? m.z : m.x, p);
-      if (encombre.some((o) => Math.hypot(o.mur[0] - m.x, o.mur[2] - m.z) < 2.6)) continue;
-      const k = Math.abs(Math.round((m.x + m.z) / 2) * 3 + (m.type === 'h' ? 4 : 0) + (s > 0 ? 2 : 0) + Math.round(m.z)); faces.get(p.gabarit === 'chambre' ? ['relief_e', 'relief_c'][k % 2] : VARIANTES[SUITE[k % 10]]).push({ ...m, s });
-    }
-    for (const p of zone.pieces) {
-      const [x0, z0, x1, z1] = p.rect, h = p.hauteur || H, l = x1 - x0, d = z1 - z0, nx = Math.max(1, Math.round(l / 2)), nz = Math.max(1, Math.round(d / 2)), px = l / nx, pz = d / nz;
-      for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
-        const lampe = l < 6 || d < 6 ? (l < d ? i === nx >> 1 && k % 3 === 1 : k === nz >> 1 && i % 3 === 1) : i % 3 === 1 && k % 3 === 1;
-        dalles[lampe ? 'dalle_lampe' : (i * 7 + k * 5) % 4 === 0 ? 'dalle_b' : 'dalle_a'].push({ x: x0 + px * (i + 0.5), z: z0 + pz * (k + 0.5), y: h, ex: px / 2, ez: pz / 2 });
-      }
-      // Murs au-dessus de 3,2 m dans les grandes salles.
-      if (h > H) for (const [type, coord, a, b, s] of [['h', z0, x0, x1, 1], ['h', z1, x0, x1, -1], ['v', x0, z0, z1, 1], ['v', x1, z0, z1, -1]]) {
-        if (p.baie === 'nord' && type === 'h' && s > 0) continue; const n = Math.round((b - a) / MODULE), pas = (b - a) / n;
-        for (let i = 0; i < n; i++) { const c = a + pas * (i + 0.5); hauts.push({ type, x: type === 'h' ? c : coord, z: type === 'h' ? coord : c, s, ex: pas / MODULE, h: h - H }); }
-      }
-      // Nervures en travers de la salle, tous les quatre mètres, avec un gousset à chaque bout.
-      const travers = l <= d, portee = travers ? l : d, longueur = travers ? d : l, n = Math.floor((longueur - 0.5) / 4);
-      if (p.gabarit !== 'chambre') for (let i = 1; i <= Math.max(1, n); i++) {
-        const c = (travers ? z0 : x0) + (longueur * i) / (Math.max(1, n) + 1); nervures.push({ x: travers ? p.cx : c, z: travers ? c : p.cz, y: h - 0.14, rot: travers ? 0 : Math.PI / 2, ex: portee });
-        for (const s of [1, -1]) goussets.push(travers ? { x: s > 0 ? x0 + EP / 2 : x1 - EP / 2, z: c, y: h, rot: s > 0 ? 0 : Math.PI } : { x: c, z: s > 0 ? z0 + EP / 2 : z1 - EP / 2, y: h, rot: s > 0 ? -Math.PI / 2 : Math.PI / 2 });
-      }
-      const gx = travers ? x0 + EP / 2 + 0.75 : p.cx, gz = travers ? p.cz : z0 + EP / 2 + 0.75;
-      if (p.gabarit !== 'chambre' && p.baie !== 'nord') { gaines.push({ x: gx, z: gz, y: h, rot: travers ? 0 : Math.PI / 2, ez: longueur }); for (let c = 1; c < longueur; c += 2.5) colliers.push(travers ? { x: gx, z: z0 + c, y: h, rot: 0 } : { x: x0 + c, z: gz, y: h, rot: Math.PI / 2 }); }
-    }
-    const ajoute = (nom, liste, placer, ombre = false) => { const im = instancier(kit.get(nom).geo, mat.kit, liste, placer); if (im) { im.castShadow = ombre; im.name = 'relief:' + nom; zone.groupe.add(im); } };
-    for (const [v, liste] of faces) ajoute(v, liste, (m) => poserFace(m.type, m.x, m.z, m.s, 0, m.long / MODULE));
-    ajoute('relief_haut', hauts, (m) => poserFace(m.type, m.x, m.z, m.s, H, m.ex, m.h));
-    const poserPlat = (e) => { tmp.position.set(e.x, e.y, e.z); tmp.rotation.set(0, e.rot || 0, 0); tmp.scale.set(e.ex || 1, 1, e.ez || 1); };
-    for (const [v, liste] of Object.entries(dalles)) ajoute(v, liste, poserPlat);
-    ajoute('nervure', nervures, poserPlat); ajoute('gousset', goussets, poserPlat); ajoute('gaine', gaines, poserPlat); ajoute('collier', colliers, poserPlat);
-    const mp = lueur(zone.lampe, 1); matPlafonniers.set(zone.id, mp); const imp = instancier(kit.get('dalle_lampe').parts.niveau, mp, dalles.dalle_lampe, poserPlat); if (imp) { imp.castShadow = imp.receiveShadow = false; zone.groupe.add(imp); }
-    const mf = matiereFaisceau(); matFaisceaux.set(zone.id, mf); const gf = new THREE.CylinderGeometry(0.42, 1.0, 1, 20, 1, true); gf.translate(0, -0.5, 0); const imf = instancier(gf, mf, dalles.dalle_lampe, (e) => { tmp.position.set(e.x, e.y + 0.04, e.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1.35, Math.min(e.y, 3.6), 0.8); }); if (imf) { imf.castShadow = imf.receiveShadow = false; imf.renderOrder = 3; zone.groupe.add(imf); }
-  }
-
   // ----- Portes -----
   const portes = new Map(), groupePortes = new THREE.Group(); groupePortes.name = 'portes'; racine.add(groupePortes);
   for (const d of plan.portes) {
@@ -276,6 +238,97 @@ export function construireArchitecture(plan, mat, kit) {
     im.castShadow = false; zones.get(zid).groupe.add(im);
   }
 
+  // ----- Relief : un panneau modélisé devant chaque face de mur, du côté de la salle -----
+  const faceDe = (type, coord, p) => (type === 'h' ? (p.rect[1] === coord ? 1 : -1) : (p.rect[0] === coord ? 1 : -1));
+  const poserFace = (type, x, z, s, y = 0, ex = 1, ey = 1) => { tmp.position.set(x + (type === 'v' ? s * EP / 2 : 0), y, z + (type === 'h' ? s * EP / 2 : 0)); tmp.rotation.set(0, type === 'h' ? (s > 0 ? 0 : Math.PI) : s * Math.PI / 2, 0); tmp.scale.set(ex, ey, 1); };
+  const plafonniers = [], encombre = plan.objets.filter((o) => o.mur && o.type === 'compteur'), matFaisceaux = new Map(), VARIANTES = ['relief_a', 'relief_b', 'relief_c', 'relief_d', 'relief_e', 'relief_f', 'relief_g'];
+  const SUITE = [6, 6, 0, 6, 4, 6, 6, 2, 6, 5, 6, 1, 6, 6, 3, 4]; // surtout des grandes plaques calmes : le détail se remarque parce qu'il est rare
+  // Les lignes de lumière moulées dans les grandes formes. Elles éclairent vraiment (scripts/lumiere.mjs). force : secours, normal, stable, plein.
+  const lueurs = [], matLueurs = new Map([['veilleuse', ['#ffb060', [0.5, 1.5, 1.7, 2]]], ['ligne', ['#ffcfa0', [0.12, 1.5, 1.9, 2.3]]], ['froide', ['#bfe0ff', [0.35, 2.2, 2.5, 2.9]]]].map(([n, [couleur, force]]) => [n, { couleur, force, mat: lueur(couleur, 1) }]));
+  // Où poser les arceaux d'un couloir : tous les quatre mètres, en évitant les portes, les lampes et ce qui est accroché au mur.
+  const arcs = (p, travers) => {
+    const [x0, z0, x1, z1] = p.rect, long = travers ? z1 - z0 : x1 - x0, o = travers ? z0 : x0, n = Math.max(1, Math.round(long / 4)), res = [];
+    const libre = (c) => (travers ? [x0, x1] : [z0, z1]).every((coord) => !plan.portes.some((d) => Math.abs((travers ? d.pos[0] : d.pos[1]) - coord) < 0.01 && Math.abs((travers ? d.pos[1] : d.pos[0]) - c) < d.largeur / 2 + 0.52)
+      && !lampes.some((l) => l.piece === p && Math.abs((travers ? l.mx : l.mz) - coord) < 0.4 && Math.abs((travers ? l.mz : l.mx) - c) < 0.62) && !muraux.some(([x, z]) => Math.abs((travers ? x : z) - coord) < 0.5 && Math.abs((travers ? z : x) - c) < 0.9));
+    for (let i = 0; i <= n; i++) { const c0 = o + 0.42 + ((long - 0.84) * i) / n; for (let e = 0; e < 1.5; e += 0.1) { const c = [c0 + e, c0 - e].find((v) => v > o + 0.4 && v < o + long - 0.4 && libre(v) && !res.some((r) => Math.abs(r - v) < 2)); if (c !== undefined) { res.push(c); break; } } }
+    return res;
+  };
+  for (const zone of zones.values()) {
+    const faces = new Map(VARIANTES.map((v) => [v, []])), hauts = [], dalles = { dalle_a: [], dalle_b: [], dalle_lampe: [] }, nervures = [], goussets = [], gaines = [], colliers = [], voutes = [], arceaux = [];
+    for (const m of modules) for (const p of m.pieces) {
+      if (p.zone !== zone.id || m.baie) continue; const s = faceDe(m.type, m.type === 'h' ? m.z : m.x, p);
+      if (encombre.some((o) => Math.hypot(o.mur[0] - m.x, o.mur[2] - m.z) < 2.6)) continue;
+      const k = Math.abs(Math.round((m.type === 'h' ? m.x : m.z) / 2) + (m.type === 'h' ? 4 : 0) + (s > 0 ? 7 : 0) + Math.round((m.type === 'h' ? m.z : m.x) * 1.3)); faces.get(p.gabarit === 'chambre' ? ['relief_e', 'relief_g', 'relief_c'][k % 3] : VARIANTES[SUITE[k % 16]]).push({ ...m, s });
+    }
+    for (const p of zone.pieces) {
+      const [x0, z0, x1, z1] = p.rect, h = p.hauteur || H, l = x1 - x0, d = z1 - z0, nx = Math.max(1, Math.round(l / 2)), nz = Math.max(1, Math.round(d / 2)), px = l / nx, pz = d / nz;
+      const travers = l <= d, portee = travers ? l : d, longueur = travers ? d : l, V = p.verriere;
+      if (p.voute) { // un couloir : la voûte couvre les deux côtés, le plafond plat ne garde que le milieu
+        const w = portee - 2 * (EP / 2 + 0.98) + 0.06, n = Math.round(longueur / 2), pas = longueur / n, centre = travers ? p.cx : p.cz, o = travers ? z0 : x0;
+        for (let i = 0; i < n; i++) {
+          const c = o + pas * (i + 0.5); dalles[i % 3 === 1 ? 'dalle_lampe' : i % 4 === 0 ? 'dalle_b' : 'dalle_a'].push({ x: travers ? centre : c, z: travers ? c : centre, y: h, ex: (travers ? w : pas) / 2, ez: (travers ? pas : w) / 2 });
+          for (const s of [1, -1]) { const v = { type: travers ? 'v' : 'h', x: travers ? (s > 0 ? x0 : x1) : c, z: travers ? c : (s > 0 ? z0 : z1), s, ex: pas / 2 }; voutes.push(v); lueurs.push({ x: travers ? v.x + s * (EP / 2 + 0.93) : c, y: h - 0.1, z: travers ? c : v.z + s * (EP / 2 + 0.93), dx: travers ? s * 0.5 : 0, dy: -1, dz: travers ? 0 : s * 0.5, l: 1.7 * pas / 2, h: 0.04, axe: travers ? 'z' : 'x', nom: 'ligne', puissance: 9 }); }
+        }
+        for (const c of arcs(p, travers)) { nervures.push({ x: travers ? p.cx : c, z: travers ? c : p.cz, y: h - 0.02, rot: travers ? 0 : Math.PI / 2, ex: w + 0.1 }); for (const s of [1, -1]) arceaux.push({ type: travers ? 'v' : 'h', x: travers ? (s > 0 ? x0 : x1) : c, z: travers ? c : (s > 0 ? z0 : z1), s }); }
+        for (const [type, coord, a, b, s] of travers ? [['h', z0, x0, x1, 1], ['h', z1, x0, x1, -1]] : [['v', x0, z0, z1, 1], ['v', x1, z0, z1, -1]]) { const m = Math.round((b - a) / MODULE), pm = (b - a) / m; for (let i = 0; i < m; i++) { const c = a + pm * (i + 0.5); hauts.push({ type, x: type === 'h' ? c : coord, z: type === 'h' ? coord : c, s, ex: pm / MODULE, h: h - H }); } }
+        continue;
+      }
+      for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+        const X = x0 + px * (i + 0.5), Z = z0 + pz * (k + 0.5); if (V && X > V[0] && X < V[2] && Z > V[1] && Z < V[3]) continue;
+        const lampe = l < 6 || d < 6 ? (l < d ? i === nx >> 1 && k % 3 === 1 : k === nz >> 1 && i % 3 === 1) : i % 3 === 1 && k % 3 === 1;
+        dalles[lampe ? 'dalle_lampe' : (i * 7 + k * 5) % 4 === 0 ? 'dalle_b' : 'dalle_a'].push({ x: X, z: Z, y: h, ex: px / 2, ez: pz / 2 });
+      }
+      // Murs au-dessus de 3,2 m dans les grandes salles.
+      if (h > H) for (const [type, coord, a, b, s] of [['h', z0, x0, x1, 1], ['h', z1, x0, x1, -1], ['v', x0, z0, z1, 1], ['v', x1, z0, z1, -1]]) {
+        if (p.baie === 'nord' && type === 'h' && s > 0) continue; const n = Math.round((b - a) / MODULE), pas = (b - a) / n;
+        for (let i = 0; i < n; i++) { const c = a + pas * (i + 0.5); hauts.push({ type, x: type === 'h' ? c : coord, z: type === 'h' ? coord : c, s, ex: pas / MODULE, h: h - H }); }
+      }
+      // Nervures en travers de la salle, tous les quatre mètres, avec un gousset à chaque bout.
+      const n = Math.floor((longueur - 0.5) / 4);
+      if (p.gabarit !== 'chambre' && !p.colonnes) for (let i = 1; i <= Math.max(1, n); i++) {
+        const c = (travers ? z0 : x0) + (longueur * i) / (Math.max(1, n) + 1); nervures.push({ x: travers ? p.cx : c, z: travers ? c : p.cz, y: h - 0.14, rot: travers ? 0 : Math.PI / 2, ex: portee });
+        for (const s of [1, -1]) goussets.push(travers ? { x: s > 0 ? x0 + EP / 2 : x1 - EP / 2, z: c, y: h, rot: s > 0 ? 0 : Math.PI } : { x: c, z: s > 0 ? z0 + EP / 2 : z1 - EP / 2, y: h, rot: s > 0 ? -Math.PI / 2 : Math.PI / 2 });
+      }
+      const gx = travers ? x0 + EP / 2 + 0.75 : p.cx, gz = travers ? p.cz : z0 + EP / 2 + 0.75;
+      if (p.gabarit !== 'chambre' && p.baie !== 'nord' && !p.colonnes) { gaines.push({ x: gx, z: gz, y: h, rot: travers ? 0 : Math.PI / 2, ez: longueur }); for (let c = 1; c < longueur; c += 2.5) colliers.push(travers ? { x: gx, z: z0 + c, y: h, rot: 0 } : { x: x0 + c, z: gz, y: h, rot: Math.PI / 2 }); }
+    }
+    const ajoute = (nom, liste, placer, ombre = false) => { const im = instancier(kit.get(nom).geo, mat.kit, liste, placer); if (im) { im.castShadow = ombre; im.name = 'relief:' + nom; zone.groupe.add(im); } };
+    for (const [v, liste] of faces) ajoute(v, liste, (m) => poserFace(m.type, m.x, m.z, m.s, 0, m.long / MODULE));
+    ajoute('relief_haut', hauts, (m) => poserFace(m.type, m.x, m.z, m.s, H, m.ex, m.h));
+    const poserPlat = (e) => { tmp.position.set(e.x, e.y, e.z); tmp.rotation.set(0, e.rot || 0, 0); tmp.scale.set(e.ex || 1, 1, e.ez || 1); };
+    for (const [v, liste] of Object.entries(dalles)) ajoute(v, liste, poserPlat);
+    ajoute('voute', voutes, (m) => poserFace(m.type, m.x, m.z, m.s, 0, m.ex)); ajoute('arceau', arceaux, (m) => poserFace(m.type, m.x, m.z, m.s, 0));
+    { const im = instancier(kit.get('voute').parts.ambre, matLueurs.get('ligne').mat, voutes, (m) => poserFace(m.type, m.x, m.z, m.s, 0, m.ex)); if (im) { im.castShadow = im.receiveShadow = false; zone.groupe.add(im); } }
+    ajoute('nervure', nervures, poserPlat); ajoute('gousset', goussets, poserPlat); ajoute('gaine', gaines, poserPlat); ajoute('collier', colliers, poserPlat);
+    // Chaque plafonnier a son état : le vaisseau est vieux, certains ne marchent plus. Leur lumière est calculée dans Blender (scripts/lumiere.mjs).
+    const imp = instancier(kit.get('dalle_lampe').parts.niveau, new THREE.MeshBasicMaterial({ color: 0xffffff }), dalles.dalle_lampe, poserPlat);
+    if (imp) { imp.castShadow = imp.receiveShadow = false; imp.name = 'plafonniers'; zone.groupe.add(imp); dalles.dalle_lampe.forEach((e, i) => { const h = Math.abs(Math.sin(e.x * 12.9898 + e.z * 78.233) * 43758.5453) % 1; plafonniers.push({ x: e.x, y: e.y, z: e.z, zone: zone.id, etat: dalles.dalle_lampe.length > 2 && h < 0.18 ? 'mort' : h < 0.42 ? 'faible' : 'bon', im: imp, i, faisceau: null }); imp.setColorAt(i, new THREE.Color(0, 0, 0)); }); }
+    const mf = matiereFaisceau(); matFaisceaux.set(zone.id, mf); const gf = new THREE.CylinderGeometry(0.42, 1.0, 1, 20, 1, true); gf.translate(0, -0.5, 0); const imf = instancier(gf, mf, dalles.dalle_lampe, (e) => { tmp.position.set(e.x, e.y + 0.04, e.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1.35, Math.min(e.y, 3.6), 0.8); }); if (imf) { imf.castShadow = imf.receiveShadow = false; imf.renderOrder = 3; zone.groupe.add(imf); }
+  }
+
+  // ----- Les grandes formes : colonnes, galerie, piliers de lumière, verrière (salles.py) -----
+  for (const p of pieces.values()) {
+    if (!p.colonnes && !p.galerie && !p.pylones && !p.verriere) continue;
+    const g = zones.get(p.zone).groupe, [x0, z0, x1, z1] = p.rect, h = p.hauteur || H;
+    const grand = (nom, liste, part, lum, y = 0) => { const placer = (e) => { tmp.position.set(e.x, y, e.z); tmp.rotation.set(0, e.rot, 0); tmp.scale.set(1, 1, 1); }; const a = instancier(kit.get(nom).geo, mat.kit, liste, placer), b = instancier(kit.get(nom).parts[part], matLueurs.get(lum).mat, liste, placer); a.name = 'forme:' + nom; b.castShadow = b.receiveShadow = false; g.add(a, b); };
+    if (p.colonnes) {
+      const l = p.colonnes.flatMap((z) => [{ x: x0 + EP / 2 + 0.4, z, rot: Math.PI / 2, s: 1 }, { x: x1 - EP / 2 - 0.4, z, rot: -Math.PI / 2, s: -1 }]); grand('colonne', l, 'ambre', 'veilleuse');
+      for (const c of l) { murs.push({ x0: c.x - 0.42, z0: c.z - 0.5, x1: c.x + 0.42, z1: c.z + 0.5 }); lueurs.push({ x: c.x + c.s * 0.3, y: 2.05, z: c.z, dx: c.s, dy: 0, dz: 0, l: 0.06, h: 2, axe: 'z', nom: 'veilleuse', puissance: 14 }); }
+    }
+    if (p.pylones) {
+      const z = z0 + EP / 2 + 0.46; grand('pylone', p.pylones.map((x) => ({ x, z, rot: 0 })), 'glace', 'froide', 0.3); // debout sur l'estrade
+      for (const x of p.pylones) { murs.push({ x0: x - 0.6, z0, x1: x + 0.6, z1: z + 0.6 }); lueurs.push({ x, y: 3.8, z: z + 0.42, dx: 0, dy: 0, dz: 1, l: 0.5, h: 5, axe: 'x', nom: 'froide', puissance: 60 }); }
+    }
+    if (p.galerie === 'sud') { const z = z1 - EP / 2; grand('galerie', [{ x: p.cx, z, rot: Math.PI }], 'ambre', 'veilleuse'); lueurs.push({ x: p.cx, y: 2.9, z: z - 2.36, dx: 0, dy: -1, dz: 0.35, l: 17, h: 0.06, axe: 'x', nom: 'veilleuse', puissance: 110 }); }
+    if (p.verriere) {
+      const [a, b, c, d] = p.verriere; grand('verriere', [{ x: (a + c) / 2, z: (b + d) / 2, rot: 0 }], 'glace', 'froide', h);
+      // Les poutres du plafond suivent les colonnes, et s'arrêtent au bord de la verrière.
+      const poutres = (p.colonnes || []).flatMap((z) => (z > b - 0.3 && z < d + 0.3 ? [[x0, a - 0.2], [c + 0.2, x1]] : [[x0, x1]]).map(([u, v]) => ({ x: (u + v) / 2, z, ex: v - u })));
+      const im = instancier(kit.get('nervure').geo, mat.kit, poutres, (e) => { tmp.position.set(e.x, h - 0.14, e.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(e.ex, 1, 1); }); if (im) g.add(im);
+      for (const [x, s] of [[a + 0.1, 1], [c - 0.1, -1]]) lueurs.push({ x, y: h + 0.32, z: (b + d) / 2, dx: s, dy: -0.4, dz: 0, l: d - b - 0.8, h: 0.04, axe: 'z', nom: 'froide', puissance: 60 });
+    }
+  }
+
   /** La pièce qui contient le point (x, z), ou null. */
   const pieceEn = (x, z) => { for (const p of pieces.values()) { const r = p.rect; if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return p; } return null; };
 
@@ -296,5 +349,5 @@ export function construireArchitecture(plan, mat, kit) {
   const limites = [Infinity, Infinity, -Infinity, -Infinity];
   for (const p of pieces.values()) { limites[0] = Math.min(limites[0], p.rect[0]); limites[1] = Math.min(limites[1], p.rect[1]); limites[2] = Math.max(limites[2], p.rect[2]); limites[3] = Math.max(limites[3], p.rect[3]); }
 
-  return { racine, pieces, zones, portes, lampes, murs, modules, groupesMurs, imAppliques, matBandes, matPlafonniers, matFaisceaux, pieceEn, geometrieNav, limites: [limites[0] - 2, limites[1] - 2, limites[2] + 2, limites[3] + 2], H, EP };
+  return { racine, pieces, zones, portes, lampes, plafonniers, projecteurs: plan.projecteurs || [], lueurs, matLueurs, murs, modules, groupesMurs, imAppliques, matBandes, matFaisceaux, pieceEn, geometrieNav, limites: [limites[0] - 2, limites[1] - 2, limites[2] + 2, limites[3] + 2], H, EP };
 }

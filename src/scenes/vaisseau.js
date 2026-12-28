@@ -8,16 +8,16 @@ import { Ressources } from '../noyau/ressources.js';
 import { attendre, alea, amortir, borner, formatDuree, vibrer } from '../noyau/outils.js';
 import { creerMatieres, CarteLumiere, U, brancher, lueur, reglerLueur } from '../monde/materiaux.js';
 import { construireArchitecture } from '../monde/architecture.js';
-import { Fabrique, creerCaissons } from '../monde/accessoires.js';
+import { Fabrique, creerCaissons, majEcrans } from '../monde/accessoires.js';
 import { PorteEtoiles } from '../monde/porte-etoiles.js';
 import { Joueur } from '../monde/joueur.js';
 import { Navigation, croise } from '../monde/navigation.js';
-import { creerPoussiere, creerVapeur, creerMarqueur } from '../monde/particules.js';
+import { creerPoussiere, creerVapeur, creerMarqueur, creerSouffle } from '../monde/particules.js';
 import { fabriquerCiel } from '../monde/espace.js';
 
 const RAD = Math.PI / 180;
 const MODES = { // éclairage selon l'histoire : secours (au réveil), normal (courant revenu), stable (air réparé)
-  secours: { ambiance: 1.5, exposition: 1.2, carte: 6 }, normal: { ambiance: 1.4, exposition: 1.15, carte: 7.5 }, stable: { ambiance: 1.8, exposition: 1.2, carte: 9 }, plein: { ambiance: 2.1, exposition: 1.22, carte: 10 },
+  secours: { ambiance: 0.16, exposition: 1.25, carte: 2.6 }, normal: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, stable: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, plein: { ambiance: 0.12, exposition: 1.1, carte: 2.4 },
 };
 
 export async function creer(app, options = {}) {
@@ -28,7 +28,7 @@ export async function creer(app, options = {}) {
 class Vaisseau extends Exploration {
   constructor(app) {
     super(app, 'vaisseau');
-    this.bloom = { force: 0.42, rayon: 0.5, seuil: 1.0 }; this.exposition = 1.0; this.vignette = 0.95;
+    this.bloom = { force: 0.42, rayon: 0.5, seuil: 1.0 }; this.exposition = 1.0; this.vignette = 0.95; this.contraste = 1.2; this.sature = 1.1;
     this.objets = new Map(); this.animes = []; this.mode = null; this.declencheurs = plan.declencheurs;
     this.scene3d.background = new THREE.Color(0x020304); this.scene3d.fog = new THREE.FogExp2(0x040609, 0.02);
   }
@@ -70,6 +70,7 @@ class Vaisseau extends Exploration {
     // ----- Particules -----
     this.poussiere = creerPoussiere({ nb: Math.round(380 * p.particules), boite: [20, 3.2, 20], taille: 0.045, opacite: 0.45 }); this.scene3d.add(this.poussiere);
     this.vapeur = creerVapeur(vapeurs); this.scene3d.add(this.vapeur); this._vapeurs = vapeurs;
+    this.souffle = creerSouffle(); this.scene3d.add(this.souffle); for (const p of archi.portes.values()) if (!p.facade) p.surDepart = (q) => { if (this.libre || this.verrous) this.souffle.userData.souffler(q.x, q.z, q.largeur, q.sens); };
     this.indice = creerMarqueur(0x6fe3e1); this.indice.visible = false; this.scene3d.add(this.indice);
 
     // ----- Navigation -----
@@ -156,22 +157,11 @@ class Vaisseau extends Exploration {
     obstacles.push({ x0: def.pos[0] - 4.4, z0: def.pos[1] - 0.4, x1: def.pos[0] + 4.4, z1: def.pos[1] + 0.4, h: 3 });
     this._defPorte = def;
   }
-  /** Plateforme et rampe devant la porte. La porte regarde le sud : la rampe monte vers le nord. */
+  /** L'estrade, sa rampe et ses marches, modélisées dans Blender (porte.py). La porte regarde le sud : la rampe monte vers le nord. */
   _plateforme() {
-    const m = this.mat, g = this.archi.zones.get('embarquement').groupe, X = this._defPorte.pos[0], Z = this._defPorte.pos[1];
-    const zNord = this.archi.pieces.get('embarquement').rect[1], prof = Z + 2.4 - zNord;
-    const plat = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.3, prof), m.sol); plat.position.set(X, 0.15, zNord + prof / 2); plat.receiveShadow = true;
-    const uv = plat.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.35, uv.getY(i) * (prof / 4)); g.add(plat);
-    const f = new THREE.Shape(); f.moveTo(0, 0); f.lineTo(3, 0); f.lineTo(0, 0.3); f.closePath();
-    const rampe = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 4.2, bevelEnabled: false }), m.sol); { const u = rampe.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 4, u.getY(i) / 4); } rampe.rotation.y = -Math.PI / 2; rampe.position.set(X + 2.1, 0, Z + 2.4); rampe.receiveShadow = true; g.add(rampe);
-    // Bordures sombres, et une file de petites balises.
-    const bord = brancher(new THREE.MeshStandardMaterial({ color: 0x4a3a2a, metalness: 0.7, roughness: 0.45 })), feux = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.03, 0.16), lueur('#ffb060', 1.6), 14), o = new THREE.Object3D(); o.rotation.x = Math.atan2(0.3, 3);
-    [-1, 1].forEach((s, k) => {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 3.02), bord); b.position.set(X + s * 2.02, 0.17, Z + 3.9); b.rotation.x = o.rotation.x; b.castShadow = b.receiveShadow = true; g.add(b);
-      for (let i = 0; i < 7; i++) { o.position.set(X + s * 2.02, 0.22 + 0.3 * (3 - i) / 7.2, Z + 3.9 + (i - 3) * 0.42); o.updateMatrix(); feux.setMatrixAt(k * 7 + i, o.matrix); }
-    });
-    g.add(feux);
+    const [X, Z] = this._defPorte.pos, e = new THREE.Mesh(this.fab.kit.get('estrade').geo, this.mat.kit); e.position.set(X, 0, Z); e.castShadow = e.receiveShadow = true; this.archi.zones.get('embarquement').groupe.add(e);
     this.rampe = { x0: X - 4.7, x1: X + 4.7, xr0: X - 2.1, xr1: X + 2.1, zPlat: Z + 2.4, zBas: Z + 5.4 };
+    const [x0, z0, x1, z1] = this.archi.pieces.get('embarquement').rect; U.uPorteBoite.value.set(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1); // la lumière de l'eau reste dans la salle
   }
   solEn(x, z) {
     const r = this.rampe; if (!r || x < r.x0 || x > r.x1 || z > r.zBas) return 0;
@@ -188,6 +178,9 @@ class Vaisseau extends Exploration {
       fragmentShader: 'uniform samplerCube uCiel; uniform float uForce, uEtoile; varying vec3 vP; void main(){ vec3 d = normalize(vP - cameraPosition); d.y = abs(d.y) * 0.6 + 0.12; gl_FragColor = vec4(textureCube(uCiel, normalize(d)).rgb * uForce + vec3(0.004, 0.012, 0.016), 1.0); float f = 0.5 + 0.5 * sin(d.x * 19.0 + sin(d.y * 31.0) * 2.0) * sin(d.y * 23.0 + d.x * 7.0); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(3.4, 1.5, 0.45) * (0.7 + 0.9 * f * f), uEtoile); }',
     }));
     verre.position.set((x0 + x1) / 2, 0.85 + (HB - 0.85) / 2, z0 - 0.05); g.add(verre); this.verreBaie = verre;
+    // La verrière de la salle d'embarquement montre le même ciel, juste au-dessus de ses poutres.
+    const zenith = new THREE.ShaderMaterial({ uniforms: verre.material.uniforms, fog: false, vertexShader: verre.material.vertexShader, fragmentShader: verre.material.fragmentShader.replace('d.y = abs(d.y) * 0.6 + 0.12;', 'd = vec3(d.x * 0.8 - 0.12 * d.y, 0.3 * d.y - d.z * 0.8, -d.y);').replace('* uForce', '* uForce * 1.7') }); // la galaxie est au-dessus de la porte
+    for (const q of this.archi.pieces.values()) if (q.verriere) { const [a, b, c, d] = q.verriere, v = new THREE.Mesh(new THREE.PlaneGeometry(c - a, d - b), zenith); v.rotation.x = Math.PI / 2; v.position.set((a + c) / 2, q.hauteur + 1.08, (b + d) / 2); this.archi.zones.get(q.zone).groupe.add(v); }
     const poutre = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.4, 0.26, 0.5), m.metal); poutre.position.set((x0 + x1) / 2, HB, z0); g.add(poutre);
     const lis = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.05, 0.5), m.laiton); lis.position.set((x0 + x1) / 2, 0.87, z0); g.add(lis);
     for (let x = x0; x <= x1 + 0.01; x += 3) { const men = new THREE.Mesh(new THREE.BoxGeometry(0.16, HB - 0.85, 0.3), m.metal); men.position.set(x, 0.85 + (HB - 0.85) / 2, z0); g.add(men); }
@@ -214,7 +207,7 @@ class Vaisseau extends Exploration {
     if (d.courant) { if (pm.etat !== 'ouverte') { pm.definirEtat('ouverte'); if (premier) { pm.ouverture = 0.999; } } if (pl.etat !== 'auto') pl.definirEtat('auto'); }
     else { if (pm.etat !== 'morte') pm.definirEtat('morte'); if (pl.etat !== 'morte') pl.definirEtat('morte'); }
     if (d.porte_active && !this.porte.active && !this._sequencePorte) { this.porte.ouvrirTout(); this._boucleHorizon = this._boucleHorizon || this.audio.boucle('horizon', { volume: 0.4, bus: 'effets' }); }
-    if (!d.porte_active && this.porte.active && !this._sequencePorte) { this.porte.active = false; this.porte._ouvCible = 0; this.porte.eteindre(); this._boucleHorizon?.arreter(); this._boucleHorizon = null; }
+    if (!d.porte_active && this.porte.active && !this._sequencePorte) { this.porte.couper(); this._boucleHorizon?.arreter(); this._boucleHorizon = null; }
     for (const id of this.partie.etat.caches) this.cacher(id);
     if (premier && (this.partie.numero > 11 || (this.partie.numero === 11 && this.partie.etat.debutFait))) for (const r of this.objets.values()) if (r.def?.tombe) this._glisser(r, 1); // après la secousse
     const res = this.objets.get('module_filtres'); if (res) reglerLueur(res.four, d.air_repare ? 2.2 : 0.15);
@@ -248,9 +241,11 @@ class Vaisseau extends Exploration {
     const c = new THREE.Color();
     a.lampes.forEach((l) => { c.set(l.couleur).multiplyScalar(l.force * 3.4); a.imAppliques.setColorAt(l.indice, c); }); a.imAppliques.instanceColor.needsUpdate = true;
     for (const [zid, m] of a.matBandes) reglerLueur(m, mode === 'secours' ? 0.55 : mode === 'normal' ? 1.2 : 1.5, a.zones.get(zid).lampe);
-    for (const [zid, m] of a.matPlafonniers) reglerLueur(m, mode === 'secours' ? 0.06 : mode === 'normal' ? 0.9 : mode === 'stable' ? 1.5 : 2.4, a.zones.get(zid).lampe);
-    for (const [zid, m] of a.matFaisceaux) { m.uniforms.uC.value.set(a.zones.get(zid).lampe); m.uniforms.uF.value = mode === 'secours' ? 0 : mode === 'normal' ? 0.07 : 0.11; }
-    const M = MODES[mode]; this.hemi.intensity = 1.1 * M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = M.carte;
+    const allume = { mort: [0, 0, 0.35, 1], faible: [0, 0.45, 0.8, 1], bon: [0.02, 1, 1.15, 1.3] }, rang = ['secours', 'normal', 'stable', 'plein'].indexOf(mode);
+    for (const l of a.plafonniers) { l.im.setColorAt(l.i, c.set(a.zones.get(l.zone).clair).multiplyScalar(allume[l.etat][rang] * 2.4)); l.im.instanceColor.needsUpdate = true; }
+    for (const l of a.matLueurs.values()) reglerLueur(l.mat, l.force[rang], l.couleur);
+    for (const [zid, m] of a.matFaisceaux) { m.uniforms.uC.value.set(a.zones.get(zid).clair); m.uniforms.uF.value = mode === 'secours' ? 0 : mode === 'normal' ? 0.07 : 0.11; }
+    const M = MODES[mode]; this.hemi.intensity = M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = M.carte;
     for (const r of this.animes) if (r.ecran) r.ecran.userData.force = mode === 'secours' ? 0.75 : 1;
   }
 
@@ -407,9 +402,13 @@ class Vaisseau extends Exploration {
     if (j.z < Z + 7.6 || Math.abs(j.x - X) > 4) { const p = this.nav.pointProche(X + 1.2, Z + 8, 1.5) || { x: j.x, z: j.z }; j.placer(p.x, p.z, 180); }
     cpt.dessiner(formatDuree(duree), true); this.audio.jouer('alerte_temps', { volume: 0.7 });
     await attendre(1500);
-    j.regarder(X, Z); await this.travelling(this._poseCine(34), { pos: this.vue.pose(this.cam, j).pos, cible: new V(X, 2.7, Z), fov: 64 }, 2.2);
-    const seq = this.porte.sequenceActivation(this.audio, { pas: 880 });
-    this._tourner(new V(X, 2.9, Z), 56, 9);
+    j.regarder(X, Z); await this.travelling(this._poseCine(34), { pos: this.vue.pose(this.cam, j).pos, cible: new V(X, 2.3, Z), fov: 66 }, 2);
+    // L'anneau fait son tour, on le voit en entier ; puis le regard se serre sur les verrous. À l'ouverture, on recule d'un pas, ébloui.
+    const seq = this.porte.sequenceActivation(this.audio, { pas: 1000, jaillit: () => {
+      const p = this._poseCine(this.camera.fov), recul = p.pos.clone(); recul.z += 0.7; recul.y -= 0.12;
+      this.moteur.rendu.toneMappingExposure = this.exposition * 1.7; this.travelling(p, { pos: recul, cible: new V(X, 2.7, Z), fov: 70 }, 0.45);
+    } });
+    attendre(2600).then(() => this._tourner(new V(X, 3.0, Z), 50, 7));
     await seq; this.secousse = 0.8; vibrer([300], this.app.reglages);
     await attendre(600);
     await this.travelling(this._poseCine(56), this.poseJeu(), 1.2);
@@ -477,11 +476,17 @@ class Vaisseau extends Exploration {
   /** Le compagnon suit : il marche, court s'il est loin, et s'arrête à côté. */
   _majCompagnon(dt, t) {
     const c = this.compagnon, j = this.joueur; if (!c) return; c.maj(dt, t);
-    if (c.animForcee || this.verrous) return; const d = Math.hypot(c.x - j.x, c.z - j.z);
+    if (c.animForcee || this.verrous) return; const d = Math.hypot(c.x - j.x, c.z - j.z); this._attention(c, d, t);
     this._suivi = (this._suivi || 0) - dt; if (d < 1.5) { if (c.enMarche) c.arreter(); return; }
     if (d < 2.5 || this._suivi > 0) return; this._suivi = 0.45;
     if (d > 16) { this._poserCompagnon(); return; }
     const ch = this.cheminVers({ x: c.x, z: c.z }, { x: j.x, z: j.z }); if (ch && ch.points.length && !ch.bloque) c.aller(ch.points, { courir: d > 4.5 }); else if (d > 8) this._poserCompagnon();
+  }
+  /** À l'arrêt, un personnage regarde celui qu'on dirige, et jette parfois un œil autour de lui. */
+  _attention(c, d, t) {
+    const j = this.joueur, k = t * 0.16 + (c.qui.length * 0.37 + c.qui.charCodeAt(0) * 0.11), tour = Math.floor(k), ailleurs = k - tour > 0.7, a = Math.sin(tour * 12.9898) * 43758.5453 % 1;
+    if (d > 6) { c.regard = null; return; } const vers = Math.atan2(j.x - c.x, j.z - c.z), but = c._but ||= { cap: c.cap, tangage: 0 };
+    but.cap = ailleurs ? c.cap + a * 0.9 : vers; but.tangage = ailleurs ? a * 0.25 : Math.atan2((c.taille - j.taille) * 0.9, Math.max(d, 0.6)); c.regard = but;
   }
   _etatChapitre2(d, portes) {
     for (const [f, id] of [['infirmerie', 'p_infirmerie'], ['observatoire', 'p_observatoire'], ['serres', 'p_serres']]) { const p = portes.get(id), v = d[f] ? 'auto' : 'verrouillee'; if (p.etat !== v) p.definirEtat(v); }
@@ -561,12 +566,13 @@ class Vaisseau extends Exploration {
   }
   maj(dt, t) {
     const j = this.joueur, a = this.archi;
-    this.majBase(dt, t); this._majCompagnon(dt, t); for (const p of this.equipage) p.maj(dt, t);
+    this.majBase(dt, t); this._majCompagnon(dt, t); for (const p of this.equipage) { p.maj(dt, t); if (!p.animForcee && !p.enMarche && !this.verrous) this._attention(p, Math.hypot(p.x - j.x, p.z - j.z), t); }
     if (!this.compagnon && this.persos.chloe.objet.visible) this.persos.chloe.maj(dt, t);
     for (const p of a.portes.values()) if (p.groupe.visible) p.maj(dt, j, this.audio);
     if (this._zoneVue) { const v = this._zonesVisibles(this._zoneVue); if (v.size !== this._visibles.size || [...v].some((z) => !this._visibles.has(z))) this._visibilite(this._zoneVue, v); }
+    majEcrans(t); this.souffle.userData.maj(dt, this.moteur.hauteur * this.moteur.densite);
     for (const r of this.animes) if (r.maj) r.maj(dt, t);
-    this.porte.maj(dt, t);
+    this.porte.maj(dt, t, this.moteur.hauteur * this.moteur.densite); if (this.porte.secousse) { this.secousse = Math.max(this.secousse, this.porte.secousse); this.porte.secousse = 0; }
     // Marcher dans l'horizon, c'est traverser.
     if (this.porte.active && this.libre) { const [X, Z] = this._defPorte.pos; if (Math.abs(j.x - X) < 2.2 && Math.abs(j.z - Z) < 0.95) this._passerPorte('porte_etoiles', X, Z); }
     this._tRepere = (this._tRepere || 0) - dt; if (this._tRepere <= 0) { this._tRepere = 0.35; this._majRepere(); }
@@ -582,7 +588,8 @@ class Vaisseau extends Exploration {
     j.lampe.castShadow = this.moteur.rendu.shadowMap.enabled;
     this._lumieres(dt, t);
     if (this._pieceId) { const p = this.archi.pieces.get(this._pieceId), [x0, z0, x1, z1] = p.rect, long = z1 - z0 > 14 ? Math.floor((j.z - z0) / 12) : 0; // un long couloir se photographie par tronçons
-      this.reflets.maj(`${p.id}/${this.mode}/${long}`, (x0 + x1) / 2, 1.7, z1 - z0 > 14 ? Math.min(z1 - 2, z0 + 6 + long * 12) : (z0 + z1) / 2); }
+      if (this._salleLum !== p.id + this.mode) { this._salleLum = p.id + this.mode; U.uSalle.value = this.carte.moyenne(p.rect); }
+      this.reflets.maj(`${p.id}/${this.mode}/${long}${p.id === 'embarquement' && this.porte.active && !this.porte.eau.eclat ? '/ouverte' : ''}`, (x0 + x1) / 2, 1.7, z1 - z0 > 14 ? Math.min(z1 - 2, z0 + 6 + long * 12) : (z0 + z1) / 2); }
     this.poussiere.userData.maj(t, this.cam.cible, this.moteur.hauteur * this.moteur.densite);
     this.vapeur.userData.maj(t, this.moteur.hauteur * this.moteur.densite);
     if (this.indice.visible || (this.partie.drapeau('indice_quartiers') && !this.partie.drapeau('courant') && this._zoneId !== 'quartiers' && !this.partie.etat.competences.includes('piratage'))) {
@@ -618,13 +625,12 @@ class Vaisseau extends Exploration {
       const l = p.lampe; p.fondu = amortir(p.fondu ?? 0, l ? 1 : 0, 4, dt);
       let k = l ? l.force : 0;
       if (l?.gresille) { const n = Math.sin(t * 23 + l.phase) * Math.sin(t * 7.3 + l.phase * 2); k *= n > 0.55 ? 0.15 : n < -0.8 ? 0 : 1; c.set(l.couleur).multiplyScalar(k * 3.4); this.archi.imAppliques.setColorAt(l.indice, c); touche = true; }
-      p.l.intensity = k * 17 * p.fondu;
+      p.l.intensity = k * 7 * p.fondu; // la lumière des lampes est déjà dans le calcul de Blender : ici, un éclat et le grésillement
     }
     if (touche) this.archi.imAppliques.instanceColor.needsUpdate = true;
   }
   sortir() { super.sortir(); this._alarmeSon?.arreter(0.3); this._boucleHorizon?.arreter(0.3); this._coeur?.arreter(0.2); this._souffle?.arreter(0.2); this._alerte?.arreter(0.2); this.porte?.liberer(); }
   liberer() {
     this.libererBase(); this.nav?.liberer(); this.carte?.liberer(); this.ciel?.dispose(); this.reflets?.liberer(); this.env?.dispose();
-    U.uCarteLum.value = null;
   }
 }

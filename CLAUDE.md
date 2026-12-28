@@ -16,7 +16,7 @@ Un jeu de fan gratuit, suite imaginée de *Stargate Universe*. Eli Wallace se r�
 
 - Tout le texte du jeu est en **français**. Phrases courtes.
 - Ton : survie, mystère, solitude, avec un peu d'humour.
-- Jeu de fan : pas de vente, pas de visage d'acteur, pas de logo ni d'image de la série. Les designs (porte, glyphes, vaisseau, interface) sont originaux et doivent le rester.
+- Jeu de fan : pas de vente, pas de visage d'acteur, pas de logo ni d'image de la série. Hive veut une porte très proche de celle de la série (décision 49) : c'est permis, mais les dessins des glyphes restent les nôtres et aucun fichier de la série n'entre dans le dépôt.
 - Le code, les commentaires et les noms sont en français.
 
 ## Les règles du code
@@ -58,7 +58,8 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 - `src/donnees/vaisseau.json` : pièces (rectangles), portes, objets. Unités en mètres, x vers l'est, z vers le sud.
 - Ajouter une salle : une pièce, une porte, des objets. Les murs, les lampes et la navigation se font tout seuls.
 - Un objet posé sur un meuble a un `y` : le dessus du meuble (table 0,813 m, caisse 0,436 m). `tombe` dit où il finit quand le vaisseau tremble. `npm test` vérifie que chaque objet surélevé touche vraiment son support.
-- Un `k:nom` dans le plan pose l'objet `nom` du kit Blender. **Après avoir déplacé une pièce, une lampe ou un meuble, refais la carte de lumière** (voir « Blender »).
+- Un `k:nom` dans le plan pose l'objet `nom` du kit Blender. **Après avoir déplacé une pièce, une lampe ou un meuble, refais la lumière** (voir « Blender »).
+- Les grandes formes se demandent dans la pièce : `voute` (couloir), `colonnes` (leurs z), `galerie`, `pylones` (leurs x), `verriere` (son rectangle). `projecteurs` ajoute des lumières calculées, sans objet visible.
 
 ### La vue : à la première personne
 
@@ -71,9 +72,9 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 
 - Objectif : 60 images par seconde sur un téléphone récent, 30 au minimum sur un milieu de gamme.
 - Ce qui se répète se dessine en **instancing**.
-- L'éclairage fixe va dans la **carte de lumière** (`CarteLumiere`, images `public/textures/lumiere-*.webp` calculées par Blender), pas dans des lumières en temps réel.
+- L'éclairage fixe est **calculé par Blender** (`CarteLumiere`), pas fait de lumières en temps réel : `lumiere-*.webp` pour le sol vu de dessus, `volume-*.webp` pour tout le reste, une mesure tous les 50 cm avec la direction d'où vient la lumière. Les lignes de lumière du décor y sont aussi (`lueurs` dans `architecture.js`).
 - **Une seule lumière avec ombres** par scène.
-- Toute nouvelle matière du vaisseau passe par `brancher()` (`src/monde/materiaux.js`), sinon elle ne reçoit ni la carte de lumière ni la coupe des murs.
+- Toute nouvelle matière du vaisseau passe par `brancher()` (`src/monde/materiaux.js`), sinon elle ne reçoit pas la lumière du vaisseau et reste noire. Les personnages y passent aussi.
 - Modèles : GLB compressé Meshopt, par `scripts/kit.mjs`. Un objet du kit = un seul appel de dessin : métal, rugosité et lueur sont rangés dans les sommets. Textures : KTX2, 2048 pixels au maximum.
 - **Tout fichier de `public/` se demande avec son empreinte** (`src/noyau/adresses.js`) : `gestionnaire` pour un chargeur de Three.js, `adresse()` pour le reste. Sinon un téléphone garde l'ancien fichier une journée et le jeu ne démarre plus après une mise à jour.
 - Pas de nouvelle dépendance lourde sans raison. Le premier écran doit se charger en moins de 10 secondes en 4G.
@@ -83,7 +84,7 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 - Acceptées : **CC0**, et **CC-BY** avec crédit. Tout le reste est refusé.
 - Chaque modèle, texture ou son ajouté va dans **CREDITS.md** : nom, auteur, licence, lien.
 - Une source qui demande un compte ne se contourne pas : elle va dans **A-TELECHARGER.md**, pour Hive.
-- Un seul style visuel : bronze sombre, laiton, lumières ambre et sarcelle. Un modèle d'un autre style est repeint ou refusé.
+- Un seul style visuel : acier sombre et froid, un peu de laiton, lampes chaudes, lumières froides près de la porte des étoiles, écrans sarcelle. Un modèle d'un autre style est repeint ou refusé.
 
 ### Interface
 
@@ -110,7 +111,7 @@ Tout le décor est modelé par des scripts, avec Blender 5.3 : pas de fichier `.
 
 | Pour refaire | Script | Puis |
 | --- | --- | --- |
-| Les objets et le décor (avec `relief.py`, `porte.py`, `ruines.py`) | `kit.py` | `node scripts/kit.mjs <kit.glb>` |
+| Les objets et le décor (avec `relief.py`, `salles.py`, `porte.py`, `ruines.py`) | `kit.py` | `node scripts/kit.mjs <kit.glb>` |
 | Eli, Chloé | `personnages.py` (part du fichier de `npm run modeles`) | `node scripts/kit.mjs <x.glb> eli.glb` |
 | Le Destinée vu de l'extérieur | `destinee.py` | `node scripts/kit.mjs <x.glb> destinee.glb` |
 | Les matières du sol et des murs | `surfaces.py` | `node scripts/surfaces.mjs <dossier>` |
@@ -128,6 +129,7 @@ Tout le décor est modelé par des scripts, avec Blender 5.3 : pas de fichier `.
 | Ajouter une commande de script | `src/histoire/partie.js` |
 | Ajouter une cinématique | `_cine_nom()` dans `src/scenes/vaisseau.js` |
 | Ajouter un objet | `scripts/blender/kit.py`, puis `src/monde/accessoires.js` s'il bouge ou s'allume |
+| Changer la porte des étoiles | `scripts/blender/porte.py` (forme), `src/monde/porte-etoiles.js` (séquence, verrous), `src/monde/porte-eau.js` (eau et jaillissement) |
 | Changer un mini-jeu | `src/minijeux/` |
 | Changer un son | `src/noyau/audio.js`, ou un fichier dans `public/audio/effets/` |
 | Changer les couleurs de l'interface | `src/style.css` (variables en haut) |

@@ -70,3 +70,11 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 46. **L'ambiance du vaisseau est réglée pour un haut-parleur de téléphone**, qui ne joue presque rien sous 350 Hz : souffle, machines et appareils, différents dans chaque salle, et des bruits lointains de temps en temps. L'ancien bourdonnement était trop grave pour s'entendre.
 47. **Une matière ne peut plus rendre un point invalide** (`src/monde/materiaux.js`) : un seul noircissait toute l'image, dans le réfectoire.
 48. **Eli dit ce qui manque** quand on examine la porte trop tôt.
+
+## Un vaisseau magnifique (28 décembre 2026)
+
+49. **La porte ressemble franchement à celle de la série.** Demande de Hive : un anneau d'acier qui tourne en entier, des verrous en V, une lumière blanche. Les dessins des glyphes restent les nôtres, et aucun fichier de la série n'est repris.
+50. **Six verrous pour ouvrir** : trois à droite, trois à gauche, puis l'eau jaillit. Demande de Hive. La liste est dans `VERROUS` (`src/monde/porte-etoiles.js`).
+51. **Les bruits de la porte sont fabriqués par le jeu**, dans l'esprit de la série. Les enregistrements d'origine sont protégés, et l'adresse du jeu comme le dépôt sont ouverts à tous.
+52. **La lumière est calculée dans l'espace**, une mesure tous les 50 cm avec sa direction. Avant, une image vue de dessus éclairait un mur pareil du sol au plafond. Le sol garde son image, pour l'ombre nette des meubles.
+53. **De grandes formes avant les détails.** Colonnes courbes, galerie et verrière dans la salle de la porte, voûte dans les couloirs, grandes plaques calmes sur les murs. Le décor passe du tout marron à un acier froid, réchauffé par les lampes.

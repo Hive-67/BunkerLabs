@@ -77,6 +77,22 @@ function geometriePlant() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
+/** Un écran vivant : les lignes de données s'écrivent, se remplacent, et une barre de balayage passe. */
+const T_ECRAN = { value: 0 };
+export function animerEcran(m) {
+  const phase = { value: Math.random() * 50 };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTE = T_ECRAN; sh.uniforms.uPE = phase;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTE, uPE; float hE(float n){ return fract(sin(n * 12.9898) * 43758.5453); }').replace('#include <map_fragment>', `#include <map_fragment>
+      { float t = uTE + uPE, rang = floor(vMapUv.y * 16.0), tour = floor(t * 0.22 + hE(rang) * 3.0), ici = fract(t * 0.22 + hE(rang) * 3.0);
+        float vif = step(0.72, hE(rang * 3.7 + tour)); // une ligne sur quatre se réécrit
+        float bord = ici * 3.0, ecrit = vMapUv.x < bord ? 1.0 : 0.12; diffuseColor.rgb *= mix(1.0, ecrit, vif); diffuseColor.rgb += vif * step(abs(vMapUv.x - bord), 0.012) * vec3(0.5, 0.9, 0.9) * step(bord, 1.0) * 0.6;
+        float b = fract(vMapUv.y + t * 0.16); diffuseColor.rgb *= 0.92 + 0.5 * smoothstep(0.9, 1.0, b); float fin = clamp(1.0 - fwidth(vMapUv.y) * 160.0, 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.22 * fin * (0.5 + 0.5 * sin(vMapUv.y * 620.0)); }`);
+  };
+  m.customProgramCacheKey = () => 'ecran-vivant'; return m;
+}
+export const majEcrans = (t) => { T_ECRAN.value = t; };
+
 export class Fabrique {
   /**
    * @param kit Map des objets modélisés (Ressources.kit)
@@ -102,7 +118,7 @@ export class Fabrique {
     const src = this.kit.get(nom), g = new THREE.Group(), m = {}; if (!src) { console.warn('Objet absent du kit :', nom); return { objet: g, taille: new THREE.Vector3(0.5, 0.5, 0.5), m }; }
     if (src.geo) { const o = new THREE.Mesh(src.geo, coupe ? this.mat.kitCoupe : this.mat.kit); o.castShadow = o.receiveShadow = true; g.add(o); }
     for (const [k, geo] of Object.entries(src.parts)) {
-      m[k] = k === 'ecran' ? new THREE.MeshBasicMaterial({ map: textureEcran(ecran), color: new THREE.Color(forceEcran, forceEcran, forceEcran) }) : k === 'verre' ? this.fiole : lueur({ sarcelle: '#6fe3e1', niveau: '#ff5a3a', four: '#ff7a2a', feu: '#ff8a3a' }[k] || '#ffffff', 1.6, { coupe });
+      m[k] = k === 'ecran' ? (nom === 'compteur' ? (x) => x : animerEcran)(new THREE.MeshBasicMaterial({ map: textureEcran(ecran), color: new THREE.Color(forceEcran, forceEcran, forceEcran) })) : k === 'verre' ? this.fiole : lueur({ sarcelle: '#6fe3e1', niveau: '#ff5a3a', four: '#ff7a2a', feu: '#ff8a3a' }[k] || '#ffffff', 1.6, { coupe });
       g.add(new THREE.Mesh(geo, m[k]));
     }
     return { objet: g, taille: src.taille, m };

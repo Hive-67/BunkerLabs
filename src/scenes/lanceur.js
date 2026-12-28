@@ -7,7 +7,7 @@ import { el, attendre, amortir } from '../noyau/outils.js';
 import { Sauvegarde } from '../noyau/sauvegarde.js';
 import { Ressources } from '../noyau/ressources.js';
 import { creerDestinee, detaillerDestinee, fabriquerCiel, etoilesVives } from '../monde/espace.js';
-import { PorteEtoiles } from '../monde/porte-etoiles.js';
+import { PorteEtoiles, VERROUS } from '../monde/porte-etoiles.js';
 import { matiereKit, lueur, U } from '../monde/materiaux.js';
 import { bouton, montrer, confirmer, basculerPleinEcran } from '../ui/kit.js';
 import { ouvrirReglages } from '../ui/reglages-ui.js';
@@ -65,7 +65,7 @@ export async function creer(app) {
   const etoiles = etoilesVives(200, 700); scene3d.add(etoiles);
 
   // ----- La porte -----
-  const mat = matiereKit(usure), porte = new PorteEtoiles(kit, mat, { coupe: false, pied: CENTRE - 2.5 }); scene3d.add(porte.groupe); porte.matGlyphes.emissiveIntensity = 0.12;
+  const mat = matiereKit(usure), porte = new PorteEtoiles(kit, mat, { coupe: false, pied: CENTRE - 2.5 }); scene3d.add(porte.groupe); porte.veiller(0.12);
   // Deux arceaux géants encadrent le pont : la même forme que l'anneau, noire, à contre-jour.
   const mArceau = new THREE.MeshStandardMaterial({ color: 0x14161a, metalness: 0.85, roughness: 0.45, envMapIntensity: 0.8 });
   const gArceau = arceau(); for (const [z, e] of [[4.6, 2.15], [-3.2, 1.95]]) { const a = new THREE.Mesh(gArceau, mArceau); a.scale.set(e, e, 1.6); a.position.set(0, CENTRE - 1.2, z); scene3d.add(a); }
@@ -118,8 +118,9 @@ export async function creer(app) {
   }
   /** Les verrous s'enclenchent, l'horizon jaillit, et on passe à travers. */
   async function partir(suite) {
-    if (pris) return; pris = true; ecran.classList.add('parti'); porte.matGlyphes.emissiveIntensity = 0.9;
-    for (let i = 0; i < 9; i++) { if (!vivant) return; porte.vitesseAnneau = i % 2 ? -2.6 : 2.6; porte.allumerChevron(i, true); audio.jouer('chevron', { volume: 0.55, hauteur: 0.9 + i * 0.03 }); approche = (i + 1) / 9; await attendre(105); }
+    if (pris) return; pris = true; ecran.classList.add('parti'); porte.veiller(0.7);
+    for (let i = 0; i < 9; i++) porte.allumerChevron(i, false);
+    for (const [k, i] of VERROUS.entries()) { if (!vivant) return; porte.vitesseAnneau = k % 2 ? -2.6 : 2.6; porte.fermerVerrou(i, audio, k); approche = (k + 1) / VERROUS.length; await attendre(170); }
     porte.vitesseAnneau = 0; porte.ouvrir(audio); await attendre(1150); avance = 1; await attendre(650); if (vivant) suite();
   }
   async function credits() {
@@ -166,7 +167,7 @@ export async function creer(app) {
       camera.lookAt(0, 2.05 + (CENTRE - 2.05) * Math.max(zoom, plonge), 0);
       // L'anneau cherche le glyphe du choix regardé.
       if (!pris) porte.anneau.rotation.z = amortir(porte.anneau.rotation.z, cap + Math.sin(k * 0.12) * 0.05, 1.6, dt);
-      porte.maj(dt, t); force = amortir(force, porte.active ? 1 : 0, 3, dt);
+      porte.maj(dt, t, moteur.hauteur * moteur.densite); force = amortir(force, porte.active ? 1 : 0, 3, dt);
       vaisseau.position.set(-1.5 + Math.sin(k * 0.05) * 5.0, 7.6 + Math.sin(k * 0.21) * 0.25, -46); vaisseau.rotation.set(0.62 + Math.sin(k * 0.1) * 0.03, -2.02 + k * 0.004, 0.16 + Math.sin(k * 0.13) * 0.03); vaisseau.visible = !porte.active;
       const u = pont.material.uniforms; u.uPorte.value = force; brume.material.uniforms.uTemps.value = t; brume.material.uniforms.uPorte.value = force;
       etoiles.material.uniforms.uTemps.value = t; etoiles.material.uniforms.uTaille.value = 3 * moteur.densite;

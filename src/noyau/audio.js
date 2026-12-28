@@ -54,6 +54,13 @@ function bruit(c, dest, R, { d = 0.5, t = 0, g = [[0, 0.3], [0.5, 0]], couleur =
   return a;
 }
 
+/** Un choc de métal lourd : le coup sourd, le claquement, et quelques partiels qui ne tombent pas juste, comme une vraie pièce d'acier. */
+function choc(c, o, R, { t = 0, f0 = 100, v = 1 }) {
+  osc(c, o, { fEnv: [[0, f0 * 1.7], [0.05, f0, 'exp'], [0.3, f0 * 0.7, 'exp']], t, g: [[0, 0.62 * v], [0.34, 0]] });
+  bruit(c, o, R, { d: 0.09, t, g: [[0, 1.0 * v], [0.09, 0]], filtre: { type: 'bandpass', f: [[0, 1900], [0.08, 600]], q: 0.8 } });
+  for (const [m, g, d] of [[2.76, 0.30, 0.8], [4.18, 0.34, 0.7], [5.93, 0.28, 0.55], [8.21, 0.18, 0.4], [11.6, 0.10, 0.26]]) osc(c, o, { f: f0 * m * (0.99 + R() * 0.02), t, g: [[0, g * v], [d, 0.0001, 'exp']] });
+}
+
 // ---------- Recettes des bruitages ----------
 // Chaque recette : { d: durée, boucle?: true, f(contexte, sortie, hasard) }
 const RECETTES = {
@@ -113,12 +120,45 @@ const RECETTES = {
   distributeur: { d: 3.0, f: (c, o, R) => { osc(c, o, { type: 'sawtooth', fEnv: [[0, 75], [0.3, 118], [2.2, 118], [2.5, 60]], g: [[0, 0], [0.2, 0.08], [2.2, 0.08], [2.5, 0]] }); bruit(c, o, R, { d: 2.4, couleur: 'rose', g: [[0, 0], [0.3, 0.14], [2.2, 0.14], [2.4, 0]], filtre: { type: 'bandpass', f: 1100, q: 2 } }); for (let i = 0; i < 5; i++) osc(c, o, { fEnv: [[0, 260 - i * 20], [0.09, 120]], t: 0.6 + i * 0.33, g: [[0, 0.22], [0.1, 0]] }); osc(c, o, { type: 'triangle', f: 880, t: 2.6, g: [[0, 0.15], [0.3, 0]] }); } },
   prendre: { d: 0.3, f: (c, o, R) => { bruit(c, o, R, { d: 0.15, couleur: 'rose', g: [[0, 0.3], [0.15, 0]], filtre: { type: 'bandpass', f: 1400, q: 1 } }); osc(c, o, { type: 'triangle', fEnv: [[0.05, 500], [0.2, 800]], t: 0, g: [[0.05, 0.14], [0.28, 0]] }); } },
   grondement: { d: 6, f: (c, o, R) => { bruit(c, o, R, { d: 6, couleur: 'brun', g: [[0, 0], [0.8, 1.0], [3.5, 0.9], [6, 0]], filtre: { type: 'lowpass', f: [[0, 90], [2, 260], [6, 80]] } }); osc(c, o, { type: 'sawtooth', fEnv: [[0, 26], [2, 40], [6, 24]], g: [[0, 0], [1, 0.2], [4, 0.16], [6, 0]] }); for (let i = 0; i < 9; i++) bruit(c, o, R, { d: 0.12, t: 0.5 + R() * 4.5, g: [[0, 0.16], [0.12, 0]], filtre: { type: 'bandpass', f: 500 + R() * 2500, q: 3 } }); } },
-  chevron: { d: 1.3, f: (c, o, R) => { osc(c, o, { f: 58, g: [[0, 0.9], [0.35, 0]] }); bruit(c, o, R, { d: 0.14, g: [[0, 0.4], [0.14, 0]], filtre: { type: 'lowpass', f: 1300 } }); osc(c, o, { type: 'triangle', fEnv: [[0.1, 330], [1.2, 322]], t: 0, g: [[0.1, 0], [0.16, 0.14], [1.25, 0]] }); osc(c, o, { fEnv: [[0.1, 495], [1.2, 489]], t: 0, g: [[0.1, 0], [0.16, 0.07], [1.0, 0]] }); } },
-  anneau: { d: 4, boucle: true, f: (c, o, R) => { bruit(c, o, R, { d: 4.6, couleur: 'brun', g: [[0, 0.8], [4.6, 0.8]], filtre: { type: 'bandpass', f: 180, q: 1.2 } }); osc(c, o, { type: 'sawtooth', f: 37, g: [[0, 0.09], [4.6, 0.09]] }); for (let i = 0; i < 16; i++) bruit(c, o, R, { d: 0.05, t: i * 0.2875, g: [[0, 0.1], [0.05, 0]], filtre: { type: 'bandpass', f: 1500, q: 4 } }); } },
-  vortex: { d: 4.5, f: (c, o, R) => { bruit(c, o, R, { d: 4.4, couleur: 'rose', g: [[0, 0], [0.25, 1.0], [0.9, 0.5], [4.4, 0]], filtre: { type: 'bandpass', f: [[0, 120], [0.3, 2600], [1.2, 700], [4.4, 300]], q: 0.7 } }); osc(c, o, { fEnv: [[0, 40], [0.3, 150], [1.5, 55, 'exp']], g: [[0, 0], [0.25, 0.6], [2.5, 0]] }); bruit(c, o, R, { d: 3, t: 0.3, g: [[0, 0.22], [3, 0]], filtre: { type: 'highpass', f: 2500 } }); } },
-  horizon: { d: 6, boucle: true, f: (c, o, R) => { bruit(c, o, R, { d: 6.6, couleur: 'rose', g: [[0, 0.16], [6.6, 0.16]], filtre: { type: 'bandpass', f: [[0, 600], [3.3, 1100], [6.6, 600]], q: 2.2 } }); osc(c, o, { f: 110, g: [[0, 0.05], [6.6, 0.05]] }); osc(c, o, { f: 164.8, g: [[0, 0.03], [3.3, 0.05], [6.6, 0.03]] }); } },
-  porte_etoiles_ferme: { d: 2.2, f: (c, o, R) => { bruit(c, o, R, { d: 1.6, couleur: 'rose', g: [[0, 0.5], [1.2, 0.2], [1.6, 0]], filtre: { type: 'bandpass', f: [[0, 1500], [1.5, 120]], q: 1 } }); osc(c, o, { fEnv: [[0, 220], [1.4, 40, 'exp']], g: [[0, 0.3], [1.5, 0]] }); osc(c, o, { f: 50, t: 1.5, g: [[0, 0.8], [0.5, 0]] }); } },
-  traversee: { d: 3.6, f: (c, o, R) => { bruit(c, o, R, { d: 3.6, couleur: 'rose', g: [[0, 0], [0.3, 0.8], [3, 0.7], [3.6, 0]], filtre: { type: 'bandpass', f: [[0, 300], [1.8, 2400], [3.6, 200]], q: 1.3 } }); osc(c, o, { fEnv: [[0, 90], [1.8, 320], [3.6, 60]], g: [[0, 0], [0.4, 0.2], [3.2, 0.2], [3.6, 0]] }); osc(c, o, { fEnv: [[0, 91.5], [1.8, 326], [3.6, 61]], g: [[0, 0], [0.4, 0.18], [3.2, 0.18], [3.6, 0]] }); } },
+  // La porte des étoiles. Des sons à nous, faits de zéro : une masse d'acier qui tourne, un verrou qui claque, l'eau qui jaillit.
+  porte_reveil: { d: 3.6, loin: 0.35, f: (c, o, R) => {
+    choc(c, o, R, { f0: 118, v: 0.8 }); osc(c, o, { type: 'sawtooth', fEnv: [[0, 34], [2.6, 92, 'exp'], [3.5, 88]], g: [[0, 0], [0.4, 0.16], [2.6, 0.2], [3.5, 0]] }); osc(c, o, { type: 'triangle', fEnv: [[0, 110], [2.6, 392, 'exp'], [3.5, 380]], g: [[0, 0], [0.8, 0.07], [2.5, 0.15], [3.5, 0]] }); osc(c, o, { type: 'triangle', fEnv: [[0, 111], [2.6, 397, 'exp'], [3.5, 384]], g: [[0, 0], [0.8, 0.05], [2.5, 0.12], [3.5, 0]] });
+    bruit(c, o, R, { d: 2.4, t: 0.1, g: [[0, 0], [0.06, 0.24], [0.5, 0.13], [2.4, 0]], filtre: { type: 'bandpass', f: [[0, 2600], [2.4, 5200]], q: 0.7 } });
+  } },
+  chevron: { d: 1.9, loin: 0.45, f: (c, o, R) => {
+    osc(c, o, { type: 'sawtooth', fEnv: [[0, 210], [0.11, 620, 'exp']], g: [[0, 0], [0.02, 0.10], [0.10, 0.12], [0.115, 0]] }); bruit(c, o, R, { d: 0.12, couleur: 'rose', g: [[0, 0], [0.1, 0.35], [0.12, 0]], filtre: { type: 'bandpass', f: [[0, 700], [0.11, 2200]], q: 2 } });  // le coin avance
+    choc(c, o, R, { t: 0.12, f0: 96, v: 1 }); choc(c, o, R, { t: 0.29, f0: 171, v: 0.42 });                                                                               // il frappe, puis le crochet se ferme
+    for (const [f, v] of [[523, 0.10], [527, 0.08], [784, 0.05]]) osc(c, o, { type: 'triangle', f, t: 0.3, g: [[0, 0], [0.05, v], [1.5, 0]] });                             // la lumière monte
+  } },
+  anneau: { d: 4, boucle: true, f: (c, o, R) => { // l'acier qui glisse sur l'acier, et les dents qui passent
+    bruit(c, o, R, { d: 4.6, couleur: 'brun', g: [[0, 0.9], [4.6, 0.9]], filtre: { type: 'bandpass', f: 210, q: 0.9 } }); bruit(c, o, R, { d: 4.6, couleur: 'rose', g: [[0, 0.34], [1.1, 0.48], [2.3, 0.3], [3.4, 0.46], [4.6, 0.34]], filtre: { type: 'bandpass', f: [[0, 520], [1.3, 640], [2.7, 480], [4.6, 520]], q: 2.6 } });
+    for (const [f, v] of [[58, 0.10], [116.6, 0.07], [174, 0.045], [349, 0.02]]) osc(c, o, { type: 'sawtooth', f, g: [[0, v], [4.6, v]] });
+    for (let i = 0; i < 32; i++) { const t = i * 0.14375, v = 0.10 + (i % 4 === 0 ? 0.09 : 0) + R() * 0.03; bruit(c, o, R, { d: 0.035, t, g: [[0, v], [0.035, 0]], filtre: { type: 'bandpass', f: 1150 + (i % 4) * 90, q: 5 } }); osc(c, o, { type: 'triangle', f: 640 + (i % 4) * 34, t, g: [[0, v * 0.5], [0.07, 0]] }); }
+  } },
+  vortex: { d: 5.6, loin: 0.5, f: (c, o, R) => {
+    bruit(c, o, R, { d: 0.2, couleur: 'rose', g: [[0, 0], [0.17, 0.5], [0.2, 0]], filtre: { type: 'bandpass', f: [[0, 2400], [0.19, 500]], q: 1.4 } });                                                       // l'air est aspiré
+    osc(c, o, { fEnv: [[0, 190], [0.5, 46, 'exp']], t: 0.18, g: [[0, 0.7], [1.0, 0]] }); osc(c, o, { type: 'triangle', fEnv: [[0, 420], [0.6, 120, 'exp']], t: 0.18, g: [[0, 0.5], [0.8, 0]] });                       // le coup
+    bruit(c, o, R, { d: 2.4, t: 0.18, couleur: 'rose', g: [[0, 2.0], [0.35, 1.7], [0.9, 1.2], [1.6, 0.6], [2.4, 0]], filtre: { type: 'bandpass', f: [[0, 900], [0.3, 2100], [0.8, 1200], [1.5, 480], [2.4, 300]], q: 0.7 } }); // la gerbe sort, puis se retire
+    bruit(c, o, R, { d: 1.7, t: 0.2, g: [[0, 0.3], [0.5, 0.22], [1.7, 0]], filtre: { type: 'highpass', f: [[0, 2600], [1.7, 1500]], q: 0.7 } });
+    bruit(c, o, R, { d: 0.9, t: 1.05, couleur: 'rose', g: [[0, 0], [0.62, 0.9], [0.72, 0.2], [0.9, 0]], filtre: { type: 'bandpass', f: [[0, 380], [0.65, 1500], [0.9, 500]], q: 1.8 } });                              // elle rentre d'un coup
+    for (let i = 0; i < 60; i++) { const t = 0.35 + Math.pow(R(), 1.6) * 4.4, f = 260 + R() * 900; osc(c, o, { fEnv: [[0, f], [0.05 + R() * 0.05, f * (1.5 + R() * 0.8), 'exp']], t, g: [[0, 0], [0.008, 0.16 * (1 - t / 5.6)], [0.1, 0]] }); }     // les bulles
+    for (const [f, v] of [[147, 0.14], [220.5, 0.1], [441, 0.05]]) osc(c, o, { type: 'triangle', f, t: 1.4, g: [[0, 0], [0.7, v], [4.1, 0]] });
+  } },
+  horizon: { d: 8, boucle: true, f: (c, o, R) => { // une nappe d'eau qui frémit, et la lumière qui ronronne dessous
+    bruit(c, o, R, { d: 8.6, couleur: 'rose', g: [[0, 0.24], [2, 0.36], [4.3, 0.2], [6.4, 0.34], [8.6, 0.24]], filtre: { type: 'bandpass', f: [[0, 520], [2.2, 820], [4.5, 460], [6.6, 760], [8.6, 520]], q: 2.4 } }); bruit(c, o, R, { d: 8.6, g: [[0, 0.018], [3, 0.03], [8.6, 0.018]], filtre: { type: 'bandpass', f: 3100, q: 0.8 } });
+    for (const [f, v] of [[110, 0.07], [165.3, 0.05], [220.6, 0.045], [331, 0.028], [441.5, 0.016]]) { osc(c, o, { type: 'triangle', f, g: [[0, v], [4.3, v * 0.6], [8.6, v]] }); osc(c, o, { f: f * 1.006, g: [[0, v * 0.5], [4.3, v], [8.6, v * 0.5]] }); }
+    for (let i = 0; i < 34; i++) { const t = 0.1 + R() * 7.6, f = 300 + R() * 620; osc(c, o, { fEnv: [[0, f], [0.09, f * (1.25 + R() * 0.5), 'exp']], t, g: [[0, 0], [0.02, 0.028 + R() * 0.03], [0.13, 0]] }); }
+  } },
+  porte_etoiles_ferme: { d: 3.4, loin: 0.5, f: (c, o, R) => {
+    bruit(c, o, R, { d: 0.75, couleur: 'rose', g: [[0, 0.3], [0.62, 1.3], [0.7, 0.3], [0.75, 0]], filtre: { type: 'bandpass', f: [[0, 420], [0.66, 2600, 'exp']], q: 1.3 } }); osc(c, o, { type: 'triangle', fEnv: [[0, 440], [0.66, 96, 'exp']], g: [[0, 0.2], [0.6, 0.26], [0.7, 0]] });
+    choc(c, o, R, { t: 0.7, f0: 88, v: 1 }); osc(c, o, { fEnv: [[0, 150], [0.4, 48, 'exp']], t: 0.7, g: [[0, 0.34], [0.7, 0]] });
+    bruit(c, o, R, { d: 2.2, t: 1.0, g: [[0, 0], [0.08, 0.2], [0.6, 0.1], [2.2, 0]], filtre: { type: 'bandpass', f: [[0, 2400], [2.2, 4800]], q: 0.7 } });
+  } },
+  traversee: { d: 3.6, f: (c, o, R) => {
+    bruit(c, o, R, { d: 3.6, couleur: 'rose', g: [[0, 0], [0.15, 1.1], [0.7, 0.7], [3, 0.8], [3.4, 1.0], [3.6, 0]], filtre: { type: 'bandpass', f: [[0, 400], [0.2, 1700], [1.0, 700], [2.4, 2500], [3.6, 400]], q: 1.2 } });
+    for (const [a, b, z, v] of [[92, 330, 64, 0.2], [93.6, 336, 65, 0.18], [276, 990, 190, 0.07], [279, 1003, 194, 0.06]]) osc(c, o, { type: 'triangle', fEnv: [[0, a], [1.8, b, 'exp'], [3.6, z, 'exp']], g: [[0, 0], [0.4, v], [3.2, v], [3.6, 0]] });
+    for (let i = 0; i < 40; i++) { const t = R() * 3.2, f = 320 + R() * 1100; osc(c, o, { fEnv: [[0, f], [0.07, f * 1.8, 'exp']], t, g: [[0, 0], [0.008, 0.09], [0.09, 0]] }); }
+  } },
   kino: { d: 0.5, f: (c, o) => { osc(c, o, { f: 1320, g: [[0, 0], [0.02, 0.1], [0.12, 0]] }); osc(c, o, { f: 1760, t: 0.16, g: [[0, 0], [0.02, 0.1], [0.3, 0]] }); } },
   donnees: { d: 0.9, f: (c, o, R) => { for (let i = 0; i < 9; i++) osc(c, o, { type: 'square', f: 900 + Math.floor(R() * 8) * 180, t: i * 0.09, g: [[0, 0.05], [0.05, 0.05], [0.06, 0]] }); } },
   tuile: { d: 0.12, f: (c, o, R) => { bruit(c, o, R, { d: 0.05, g: [[0, 0.25], [0.05, 0]], filtre: { type: 'bandpass', f: 1900, q: 3 } }); osc(c, o, { type: 'triangle', f: 420, g: [[0, 0.12], [0.09, 0]] }); } },
@@ -224,6 +264,7 @@ export class Audio extends Emetteur {
       if (r.loin) { sortie = oc.createGain(); const echo = oc.createConvolver(), part = oc.createGain(); echo.buffer = this._impulsion(2.6, 2.6, oc); part.gain.value = r.loin; sortie.connect(oc.destination); sortie.connect(echo).connect(part).connect(oc.destination); }
       r.f(oc, sortie, alea(graine || 1));
       let b = await oc.startRendering();
+      { const x = b.getChannelData(0); let crete = 0; for (let i = 0; i < x.length; i++) crete = Math.max(crete, Math.abs(x[i])); if (crete > 0.95) for (let i = 0; i < x.length; i++) x[i] *= 0.95 / crete; } // jamais de saturation
       if (r.boucle) {
         // Fondu enchaîné de la queue dans la tête : la boucle n'a pas de couture.
         const n = Math.floor(r.d * TAUX), xf = Math.floor(marge * TAUX) - 2, src = b.getChannelData(0);

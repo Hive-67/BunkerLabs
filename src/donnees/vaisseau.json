@@ -6,70 +6,76 @@
    "vue": [11,0.7],
    "nom": "Salle des stases",
    "fond": "#04070c",
-   "lampe": "#5fa8ff",
+   "lampe": "#5fa8ff", "clair": "#a4c8ff",
    "sombre": 0.35
   },
   "filtres": {
    "vue": [10,0.72],
    "nom": "Salle des filtres",
    "fond": "#040806",
-   "lampe": "#7fd6a0",
+   "lampe": "#7fd6a0", "clair": "#c8ead2",
    "sombre": 0.5
   },
   "couloir": {
    "vue": [9.5,0.66],
    "nom": "Couloir principal",
    "fond": "#070605",
-   "lampe": "#ffb060",
+   "lampe": "#ffc48a", "clair": "#ffdcb0",
    "sombre": 0.55
   },
   "quartiers": {
    "vue": [9.5,0.78],
    "nom": "Quartiers d'équipage",
    "fond": "#050505",
-   "lampe": "#ffc890",
+   "lampe": "#ffc890", "clair": "#ffe0c0",
    "sombre": 0.8
   },
   "controle": {
    "vue": [12.5,0.62],
    "nom": "Salle de contrôle",
    "fond": "#030608",
-   "lampe": "#6fe3e1",
+   "lampe": "#6fe3e1", "clair": "#b0dcec",
    "sombre": 0.45
   },
   "refectoire": {
    "vue": [10.5,0.74],
    "nom": "Réfectoire",
    "fond": "#070605",
-   "lampe": "#ffcf9a",
+   "lampe": "#ffcf9a", "clair": "#ffe4c4",
    "sombre": 0.4
   },
   "armurerie": {
    "vue": [10,0.74],
    "nom": "Armurerie",
    "fond": "#05070a",
-   "lampe": "#bcd8ff",
+   "lampe": "#bcd8ff", "clair": "#d8e6ff",
    "sombre": 0.4
   },
-  "infirmerie": { "nom": "Infirmerie", "vue": [9.5, 0.74], "fond": "#06090a", "lampe": "#bfe8ff", "sombre": 0.4 },
-  "observatoire": { "nom": "Observatoire", "vue": [11.5, 0.62], "fond": "#04060c", "lampe": "#8fa8ff", "sombre": 0.5 },
-  "serres": { "nom": "Serres", "vue": [10, 0.7], "fond": "#040a07", "lampe": "#9fe0b0", "sombre": 0.6 },
+  "infirmerie": { "nom": "Infirmerie", "vue": [9.5, 0.74], "fond": "#06090a", "lampe": "#bfe8ff", "clair": "#dcefff", "sombre": 0.4 },
+  "observatoire": { "nom": "Observatoire", "vue": [11.5, 0.62], "fond": "#04060c", "lampe": "#8fa8ff", "clair": "#b4c4ff", "sombre": 0.5 },
+  "serres": { "nom": "Serres", "vue": [10, 0.7], "fond": "#040a07", "lampe": "#9fe0b0", "clair": "#d2f0d2", "sombre": 0.6 },
   "embarquement": {
    "vue": [14.5,0.5],
    "nom": "Salle d'embarquement",
    "fond": "#060606",
-   "lampe": "#ffb060",
+   "lampe": "#ffb060", "clair": "#cfe2f6",
    "sombre": 0.5
   }
  },
+ "projecteurs": [
+  { "_": "La salle de la porte : deux lumières froides derrière l'anneau, deux depuis la galerie, une chaude sur la console. force : secours, normal, stable, plein", "pos": [18.2, 6.6, -9.4], "vers": [2.6, -4.6, 3.2], "couleur": "#a8ccff", "angle": 70, "force": [60, 420, 460, 520] },
+  { "pos": [25.8, 6.6, -9.4], "vers": [-2.6, -4.6, 3.2], "couleur": "#a8ccff", "angle": 70, "force": [60, 420, 460, 520] },
+  { "pos": [17.4, 6.9, 4.4], "vers": [4.6, -4.4, -11.2], "couleur": "#d6e6ff", "angle": 38, "force": [0, 1150, 1250, 1400] },
+  { "pos": [26.6, 6.9, 4.4], "vers": [-4.6, -4.4, -11.2], "couleur": "#d6e6ff", "angle": 38, "force": [0, 1150, 1250, 1400] }
+ ],
  "pieces": [
   { "id": "stases", "hauteur": 4.4, "zone": "stases", "rect": [ -10, 16, 10, 30 ] },
   { "id": "filtres", "hauteur": 4.2, "zone": "filtres", "rect": [ 10, 18, 20, 28 ] },
-  { "id": "couloir", "zone": "couloir", "rect": [ -2.5, -20, 2.5, 16 ], "bandes": true },
-  { "id": "couloir_est", "zone": "couloir", "rect": [ 2.5, -3, 13, 1 ], "bandes": true },
+  { "id": "couloir", "hauteur": 3.8, "voute": true, "zone": "couloir", "rect": [ -2.5, -20, 2.5, 16 ], "bandes": true },
+  { "id": "couloir_est", "hauteur": 3.8, "voute": true, "zone": "couloir", "rect": [ 2.5, -3, 13, 1 ], "bandes": true },
   { "id": "controle", "hauteur": 5.5, "zone": "controle", "rect": [ -9, -32, 9, -20 ], "baie": "nord" },
-  { "id": "quartiers", "zone": "quartiers", "rect": [ -14, -8, -10, 24 ], "bandes": true },
-  { "id": "liaison", "zone": "quartiers", "rect": [ -10, -8, -2.5, -4 ], "bandes": true },
+  { "id": "quartiers", "hauteur": 3.8, "voute": true, "zone": "quartiers", "rect": [ -14, -8, -10, 24 ], "bandes": true },
+  { "id": "liaison", "hauteur": 3.8, "voute": true, "zone": "quartiers", "rect": [ -10, -8, -2.5, -4 ], "bandes": true },
   { "id": "ch_eli", "zone": "quartiers", "rect": [ -21, 19, -14, 24 ], "gabarit": "chambre", "occupant": "eli" },
   { "id": "ch_rush", "zone": "quartiers", "rect": [ -21, 14, -14, 19 ], "gabarit": "chambre", "occupant": "rush" },
   { "id": "ch_young", "zone": "quartiers", "rect": [ -21, 9, -14, 14 ], "gabarit": "chambre", "occupant": "young" },
@@ -78,7 +84,7 @@
   { "id": "ch_greer", "zone": "quartiers", "rect": [ -21, -6, -14, -1 ], "gabarit": "chambre", "occupant": "greer" },
   { "id": "refectoire", "zone": "refectoire", "rect": [ 2.5, 1, 13, 11 ] },
   { "id": "armurerie", "zone": "armurerie", "rect": [ 2.5, -11, 13, -3 ] },
-  { "id": "embarquement", "hauteur": 7.4, "zone": "embarquement", "rect": [ 13, -10, 31, 8 ] },
+  { "id": "embarquement", "colonnes": [-7.2, -4, 1.9, 4.7], "verriere": [19, -6, 25, 4], "galerie": "sud", "pylones": [17.9, 26.1], "hauteur": 7.4, "zone": "embarquement", "rect": [ 13, -10, 31, 8 ] },
   { "id": "infirmerie", "zone": "infirmerie", "rect": [ -10, 5, -2.5, 13 ] },
   { "id": "observatoire", "hauteur": 5.2, "zone": "observatoire", "rect": [ 2.5, -20, 13, -11 ] },
   { "id": "serres", "hauteur": 4.4, "zone": "serres", "rect": [ -10, -20, -2.5, -10 ] }
