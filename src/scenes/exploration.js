@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { amortir, borner, attendre } from '../noyau/outils.js';
 import { Entrees } from '../noyau/entrees.js';
 import { Hud } from '../ui/hud.js';
-import { U } from '../monde/materiaux.js';
 import { Regard, VUE } from '../monde/regard.js';
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _boite = new THREE.Box3();
@@ -13,14 +12,11 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _boite = new THREE.Bo
 function matiereContour() {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uEp: { value: 0.03 }, uForce: { value: 1 }, uCouleur: { value: new THREE.Color(1.0, 0.72, 0.36) }, uCoupeCentre: U.uCoupeCentre, uCoupeDir: U.uCoupeDir, uCoupeBas: U.uCoupeBas, uCoupeHaut: U.uCoupeHaut, uCoupeActif: U.uCoupeActif },
-    vertexShader: /* glsl */`uniform float uEp; varying vec3 vPosM;
-      void main(){ vec4 pm = modelMatrix * vec4(position, 1.0); vPosM = pm.xyz;
-        vec4 mv = viewMatrix * pm; vec3 n = normalize(normalMatrix * normal);
+    uniforms: { uEp: { value: 0.03 }, uForce: { value: 1 }, uCouleur: { value: new THREE.Color(1.0, 0.72, 0.36) } },
+    vertexShader: /* glsl */`uniform float uEp;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal);
         mv.xyz += n * uEp * (0.6 + 0.05 * -mv.z); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: /* glsl */`uniform float uForce, uCoupeBas, uCoupeHaut, uCoupeActif; uniform vec3 uCouleur; uniform vec2 uCoupeCentre, uCoupeDir; varying vec3 vPosM;
-      void main(){ float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir); float sC = smoothstep(-1.6, 0.9, dC); float hC = mix(uCoupeBas, uCoupeHaut, sC) + step(0.999, sC) * 100.0;
-        if (uCoupeActif > 0.5 && vPosM.y > hC - 0.05) discard; gl_FragColor = vec4(uCouleur * uForce, uForce); }`,
+    fragmentShader: 'uniform float uForce; uniform vec3 uCouleur; void main(){ gl_FragColor = vec4(uCouleur * uForce, uForce); }',
   });
 }
 

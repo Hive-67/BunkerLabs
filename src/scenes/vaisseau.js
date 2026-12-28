@@ -17,7 +17,7 @@ import { fabriquerCiel } from '../monde/espace.js';
 
 const RAD = Math.PI / 180;
 const MODES = { // éclairage selon l'histoire : secours (au réveil), normal (courant revenu), stable (air réparé)
-  secours: { ambiance: 0.6, exposition: 1.35, carte: 5 }, normal: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, stable: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, plein: { ambiance: 0.12, exposition: 1.1, carte: 2.4 },
+  secours: { ambiance: 4, exposition: 1.45, carte: 5, contraste: 1.14, reflet: 0.5 }, normal: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, stable: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, plein: { ambiance: 0.12, exposition: 1.1, carte: 2.4 },
 };
 
 export async function creer(app, options = {}) {
@@ -151,7 +151,7 @@ class Vaisseau extends Exploration {
     }
   }
   _porteEtoiles(def, obstacles) {
-    const m = this.mat, porte = this.porte = new PorteEtoiles(this.fab.kit, m.kitCoupe, { rayon: 2.5, pied: 0.3 });
+    const m = this.mat, porte = this.porte = new PorteEtoiles(this.fab.kit, m.kit, { rayon: 2.5, pied: 0.3 });
     porte.groupe.position.set(def.pos[0], 0.3, def.pos[1]); porte.groupe.rotation.y = (def.rot || 0) * RAD;
     this.archi.zones.get('embarquement').groupe.add(porte.groupe);
     obstacles.push({ x0: def.pos[0] - 4.4, z0: def.pos[1] - 0.4, x1: def.pos[0] + 4.4, z1: def.pos[1] + 0.4, h: 3 });
@@ -179,7 +179,7 @@ class Vaisseau extends Exploration {
     }));
     verre.position.set((x0 + x1) / 2, 0.85 + (HB - 0.85) / 2, z0 - 0.05); g.add(verre); this.verreBaie = verre;
     // La verrière de la salle d'embarquement montre le même ciel, juste au-dessus de ses poutres.
-    const zenith = new THREE.ShaderMaterial({ uniforms: verre.material.uniforms, fog: false, vertexShader: verre.material.vertexShader, fragmentShader: verre.material.fragmentShader.replace('d.y = abs(d.y) * 0.6 + 0.12;', 'd = vec3(d.x * 0.42 - 0.12 * d.y, 0.3 * d.y - (d.z + 1.1 * d.y) * 0.42, -d.y);').replace('* uForce', '* uForce * 1.4') }); // la galaxie est au-dessus de la porte
+    const zenith = new THREE.ShaderMaterial({ uniforms: verre.material.uniforms, fog: false, vertexShader: verre.material.vertexShader, fragmentShader: verre.material.fragmentShader.replace('d.y = abs(d.y) * 0.6 + 0.12;', 'd = vec3(d.x * 0.42 - 0.12 * d.y, 0.3 * d.y - (d.z + 1.1 * d.y) * 0.42, -d.y);').replace('* uForce', '* uForce * 0.7') }); // la galaxie est au-dessus de la porte
     for (const q of this.archi.pieces.values()) if (q.verriere) { const [a, b, c, d] = q.verriere, v = new THREE.Mesh(new THREE.PlaneGeometry(c - a, d - b), zenith); v.rotation.x = Math.PI / 2; v.position.set((a + c) / 2, q.hauteur + 1.08, (b + d) / 2); this.archi.zones.get(q.zone).groupe.add(v); }
     const poutre = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.4, 0.26, 0.5), m.metal); poutre.position.set((x0 + x1) / 2, HB, z0); g.add(poutre);
     const lis = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.05, 0.5), m.laiton); lis.position.set((x0 + x1) / 2, 0.87, z0); g.add(lis);
@@ -245,7 +245,8 @@ class Vaisseau extends Exploration {
     for (const l of a.plafonniers) { l.im.setColorAt(l.i, c.set(a.zones.get(l.zone).clair).multiplyScalar(allume[l.etat][rang] * 2.4)); l.im.instanceColor.needsUpdate = true; }
     for (const l of a.matLueurs.values()) reglerLueur(l.mat, l.force[rang], l.couleur);
     for (const [zid, m] of a.matFaisceaux) { m.uniforms.uC.value.set(a.zones.get(zid).clair); m.uniforms.uF.value = mode === 'secours' ? 0 : mode === 'normal' ? 0.07 : 0.11; }
-    const M = MODES[mode]; this.hemi.intensity = M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = M.carte;
+    const M = MODES[mode]; this.hemi.intensity = M.ambiance; this.exposition = M.exposition; this.moteur.rendu.toneMappingExposure = M.exposition; U.uCarteForce.value = M.carte; U.uRefletMin.value = M.reflet ?? 0.05;
+    this.contraste = M.contraste ?? 1.2; if (this.moteur.sceneJeu === this) this.moteur.image.contraste = this.contraste;
     for (const r of this.animes) if (r.ecran) r.ecran.userData.force = mode === 'secours' ? 0.75 : 1;
   }
 
@@ -558,7 +559,6 @@ class Vaisseau extends Exploration {
 
   // ---------- Boucle ----------
   entrer() {
-    U.uCoupeActif.value = 0; // vue à la première personne : les murs restent entiers
     this.audio.ambiance('vaisseau', { lieu: this._zoneId, airRepare: this.partie.drapeau('air_repare'), courant: this.partie.drapeau('courant') }); this.audio.musique('vaisseau', { fondu: 4 });
     this.audio.preparer(['pas_metal', 'porte_ouvre', 'porte_ferme', 'texte', 'ui_ouvrir', 'grincement', 'alarme']);
     this._alarmeSon = this.audio.boucle('alarme', { volume: 0, bus: 'ambiance' });

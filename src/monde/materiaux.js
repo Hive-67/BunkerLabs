@@ -1,16 +1,12 @@
-// Les matières du vaisseau, et deux astuces de rendu branchées dedans :
-//  - la coupe des murs façon Sims : devant le personnage, les murs sont tranchés à mi-hauteur ;
-//  - l'éclairage précalculé : le sol a sa carte, vue de dessus ; le reste lit la lumière dans l'espace, une mesure tous les 50 cm, avec la direction d'où elle vient.
+// Les matières du vaisseau, et l'éclairage précalculé branché dedans : le sol a sa carte, vue de dessus ; le reste lit la lumière dans l'espace, une mesure tous les 50 cm, avec la direction d'où elle vient.
 import * as THREE from 'three';
 import { gestionnaire, adresse } from '../noyau/adresses.js';
 import grille from '../donnees/grille-lumiere.json';
 
 /** Uniformes partagés par toutes les matières du vaisseau. */
 export const U = {
-  uCoupeCentre: { value: new THREE.Vector2() }, uCoupeDir: { value: new THREE.Vector2(0, -1) },
-  uCoupeBas: { value: 1.05 }, uCoupeHaut: { value: 3.4 }, uCoupeActif: { value: 1 },
   uCarteLum: { value: null }, uCarteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uCarteForce: { value: 1 },
-  uVolC: { value: null }, uVolD: { value: null }, uVolMin: { value: new THREE.Vector3() }, uVolInv: { value: new THREE.Vector3(1, 1, 1) }, uSalle: { value: 1 }, // uSalle : la lumière moyenne de la salle où l'on est
+  uVolC: { value: null }, uVolD: { value: null }, uVolMin: { value: new THREE.Vector3() }, uVolInv: { value: new THREE.Vector3(1, 1, 1) }, uSalle: { value: 1 }, uRefletMin: { value: 0.05 }, // uSalle : la lumière moyenne de la salle où l'on est ; uRefletMin : ce qui reste des reflets dans un coin sombre
   uPortePos: { value: new THREE.Vector3() }, uPorteDir: { value: new THREE.Vector3(0, 0, 1) }, uPorteForce: { value: 0 }, uPorteTemps: { value: 0 }, uPorteBoite: { value: new THREE.Vector4(-1e4, -1e4, 1e4, 1e4) }, // l'eau de la porte des étoiles, qui danse sur les murs
 };
 
@@ -20,12 +16,11 @@ THREE.ShaderChunk.normal_fragment_maps += '\n{ float lN = dot(normal, normal); i
 THREE.ShaderChunk.opaque_fragment += '\n{ float sC = gl_FragColor.r + gl_FragColor.g + gl_FragColor.b; gl_FragColor.rgb = isnan(sC) || isinf(sC) ? vec3(0.0) : min(gl_FragColor.rgb, vec3(500.0)); }';
 
 /**
- * Branche la coupe des murs et/ou la carte de lumière dans une matière standard.
+ * Branche la lumière du vaisseau dans une matière standard.
  * @param {THREE.Material} mat
- * @param {{coupe?: boolean, carte?: boolean, bouchon?: boolean}} options
+ * @param {{carte?: boolean, kit?: boolean, mur?: boolean}} options
  */
-export function brancher(mat, { coupe = false, carte = true, bouchon = false, kit = false, mur = false } = {}) {
-  if (bouchon) mat.side = THREE.DoubleSide;
+export function brancher(mat, { carte = true, kit = false, mur = false } = {}) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
@@ -41,13 +36,9 @@ export function brancher(mat, { coupe = false, carte = true, bouchon = false, ki
           vPosM = (modelMatrix * pm).xyz; vNorM = normalize(mat3(modelMatrix) * nm); }`);
     let f = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vPosM, vNorM; ${kit ? 'varying vec3 vMat;' : ''}
-      uniform vec2 uCoupeCentre, uCoupeDir; uniform float uCoupeBas, uCoupeHaut, uCoupeActif, uCarteForce;
-      uniform sampler2D uCarteLum; uniform sampler3D uVolC, uVolD; uniform vec3 uVolMin, uVolInv; uniform float uSalle; uniform vec4 uCarteRect; uniform vec3 uPortePos, uPorteDir; uniform vec4 uPorteBoite; uniform float uPorteForce, uPorteTemps;
+      uniform float uCarteForce;
+      uniform sampler2D uCarteLum; uniform sampler3D uVolC, uVolD; uniform vec3 uVolMin, uVolInv; uniform float uSalle, uRefletMin; uniform vec4 uCarteRect; uniform vec3 uPortePos, uPorteDir; uniform vec4 uPorteBoite; uniform float uPorteForce, uPorteTemps;
       float ondeP(vec2 p, float t){ float h = 0.0, a = 1.0; for (int i = 0; i < 4; i++) { float an = float(i) * 2.4; h += a * sin(dot(p, vec2(cos(an), sin(an))) * (1.0 + float(i) * 0.55) + t * (0.8 + 0.3 * float(i)) + h * 1.4); a *= 0.7; } return h; }`);
-    if (coupe) f = f.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-      { float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir);
-        float sC = smoothstep(-1.6, 0.9, dC); float hC = mix(uCoupeBas, uCoupeHaut, sC) + step(0.999, sC) * 100.0;
-        if (uCoupeActif > 0.5 && vPosM.y > hC) discard; }`);
     if (kit) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(vMat.y + (roughnessFactor - 0.5) * 0.9, 0.08, 1.0);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= vMat.x;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vMat.z;');
     if (carte) f = f.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
@@ -61,23 +52,21 @@ export function brancher(mat, { coupe = false, carte = true, bouchon = false, ki
         float fV = length(dV); vec3 lD = dV / max(fV, 0.001), vD = inverseTransformDirection(geometryViewDir, viewMatrix), hD = normalize(lD + vD); float rV = max(material.roughness * material.roughness, 0.045), nh = max(dot(nW, hD), 0.0), dG = nh * nh * (rV * rV - 1.0) + 1.0;
         reflectedLight.indirectSpecular += cV * uCarteForce * min(fV, 3.0) * min(rV * rV / (3.1416 * dG * dG), 5.0) * 0.33 * max(dot(nW, lD), 0.0) * material.specularColor;
         // Les reflets de la salle : dans un coin sombre, le métal ne brille pas.
-        radiance *= clamp(lV / max(uSalle, 0.001), 0.05, 1.7); iblIrradiance *= 0.0;
+        radiance *= clamp(lV / max(uSalle, 0.001), uRefletMin, 1.7); iblIrradiance *= 0.0;
       }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       if (uPorteForce > 0.001 && all(greaterThan(vPosM.xz, uPorteBoite.xy)) && all(lessThan(vPosM.xz, uPorteBoite.zw))) { vec3 dP = vPosM - uPortePos; float zP = dot(dP, uPorteDir), lP = length(dP);
         float kP = smoothstep(0.15, 1.2, zP) / (1.0 + lP * lP * 0.045) * max(0.0, dot(vNorM * (gl_FrontFacing ? 1.0 : -1.0), -dP / lP) * 0.85 + 0.15);
         if (kP > 0.002) { vec2 qP = (dP.xz + dP.yy * vec2(0.7, 0.4)) * 1.9; float rP = pow(1.0 - min(1.0, abs(ondeP(qP, uPorteTemps * 1.5) - ondeP(qP * 1.23 + 4.0, -uPorteTemps * 1.2)) * 0.55), 5.0);
           reflectedLight.indirectDiffuse += vec3(0.16, 0.46, 1.0) * uPorteForce * kP * (0.12 + 1.5 * rP) * (material.diffuseColor + material.specularColor * 0.7); } }`);
-    if (bouchon) f = f.replace('#include <opaque_fragment>', `#include <opaque_fragment>
-      if (!gl_FrontFacing) gl_FragColor = vec4(0.010, 0.009, 0.008, 1.0);`);
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => `vaisseau-${coupe ? 1 : 0}${carte ? 1 : 0}${bouchon ? 1 : 0}${kit ? 1 : 0}${mur ? 1 : 0}`;
+  mat.customProgramCacheKey = () => `vaisseau-${carte ? 1 : 0}${kit ? 1 : 0}${mur ? 1 : 0}`;
   return mat;
 }
 
 /** La matière de tous les objets modélisés : couleur, métal et rugosité viennent des sommets, la patine d'une texture. */
-export function matiereKit(usure, { coupe = false } = {}) {
-  return brancher(new THREE.MeshStandardMaterial({ vertexColors: true, map: usure.couleur, normalMap: usure.normale, roughnessMap: usure.orm, metalnessMap: usure.orm, metalness: 1, roughness: 1, envMapIntensity: 1, normalScale: new THREE.Vector2(0.7, 0.7) }), { coupe, bouchon: coupe, kit: true });
+export function matiereKit(usure) {
+  return brancher(new THREE.MeshStandardMaterial({ vertexColors: true, map: usure.couleur, normalMap: usure.normale, roughnessMap: usure.orm, metalnessMap: usure.orm, metalness: 1, roughness: 1, envMapIntensity: 1, normalScale: new THREE.Vector2(0.7, 0.7) }), { kit: true });
 }
 
 /** Les matières principales, à partir des textures chargées. */
@@ -85,15 +74,12 @@ export function creerMatieres({ sol, mur, usure }) {
   const std = (t, extra = {}) => new THREE.MeshStandardMaterial({ map: t.couleur, normalMap: t.normale, roughnessMap: t.orm, metalnessMap: t.orm, aoMap: t.orm, metalness: 1, roughness: 1, envMapIntensity: 0.8, ...extra });
   const m = {
     sol: brancher(std(sol, { normalScale: new THREE.Vector2(1.1, 1.1), color: 0x8f989f, roughness: 0.8, envMapIntensity: 1.25 })),
-    mur: brancher(std(mur, { normalScale: new THREE.Vector2(1.2, 1.2) }), { coupe: true, bouchon: true, mur: true }),
-    kit: matiereKit(usure), kitCoupe: matiereKit(usure, { coupe: true }),
+    mur: brancher(std(mur, { normalScale: new THREE.Vector2(1.2, 1.2) }), { mur: true }),
+    kit: matiereKit(usure),
     // Métal uni du vaisseau, pour tout ce qui est fabriqué par le jeu (cadres, pilastres, socles).
     metal: brancher(new THREE.MeshStandardMaterial({ color: 0x625c54, metalness: 0.72, roughness: 0.5, envMapIntensity: 0.9 })),
-    metalCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x625c54, metalness: 0.72, roughness: 0.5, envMapIntensity: 0.9 }), { coupe: true, bouchon: true }),
     sombre: brancher(new THREE.MeshStandardMaterial({ color: 0x151412, metalness: 0.7, roughness: 0.6 })),
-    sombreCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x151412, metalness: 0.7, roughness: 0.6 }), { coupe: true, bouchon: true }),
     laiton: brancher(new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 0.9, roughness: 0.36, envMapIntensity: 1.1 })),
-    laitonCoupe: brancher(new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 0.9, roughness: 0.36, envMapIntensity: 1.1 }), { coupe: true, bouchon: true }),
     tissu: brancher(new THREE.MeshStandardMaterial({ color: 0x4a4038, metalness: 0, roughness: 0.95 })),
     papier: brancher(new THREE.MeshStandardMaterial({ color: 0xb8ab90, metalness: 0, roughness: 0.9 })),
   };
@@ -101,24 +87,9 @@ export function creerMatieres({ sol, mur, usure }) {
 }
 
 /** Une matière lumineuse (bandes, voyants, écrans) : couleur × intensité, visible par le bloom. */
-export function lueur(couleur, intensite = 2, { coupe = false } = {}) {
+export function lueur(couleur, intensite = 2) {
   const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(couleur).multiplyScalar(intensite), toneMapped: true });
   m.userData.couleur = new THREE.Color(couleur); m.userData.intensite = intensite;
-  if (coupe) {
-    m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, U);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPosM;').replace('#include <project_vertex>', `#include <project_vertex>
-        { vec4 pm = vec4(transformed, 1.0);
-        #ifdef USE_INSTANCING
-          pm = instanceMatrix * pm;
-        #endif
-          vPosM = (modelMatrix * pm).xyz; }`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vPosM; uniform vec2 uCoupeCentre, uCoupeDir; uniform float uCoupeBas, uCoupeHaut, uCoupeActif;`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        { float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir); float sC = smoothstep(-1.6, 0.9, dC); float hC = mix(uCoupeBas, uCoupeHaut, sC) + step(0.999, sC) * 100.0; if (uCoupeActif > 0.5 && vPosM.y > hC) discard; }`);
-    };
-    m.customProgramCacheKey = () => 'lueur-coupe';
-  }
   return m;
 }
 export function reglerLueur(mat, intensite, couleur = null) {

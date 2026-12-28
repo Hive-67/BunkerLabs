@@ -55,8 +55,8 @@ export class Porte {
     if (this.facade) { const p = pieces.get(def.pieces[0]), cx = (p.rect[0] + p.rect[2]) / 2, cz = (p.rect[1] + p.rect[3]) / 2; const cote = this.sens === 'z' ? Math.sign(cx - this.x) : Math.sign(cz - this.z); dec = (this.sens === 'z' ? -cote : cote) * (EP / 2 + 0.03); this.cote = cote; }
     const cadre = new THREE.Group(); cadre.position.z = dec; g.add(cadre);
     // Cadre modélisé : deux montants, un linteau étiré à la largeur, et leurs voyants.
-    this.matVoyant = lueur('#6fe3e1', 2, { coupe: true });
-    const poser = (nom, x, rot, ex) => { const p = kit.get(nom), ez = this.facade ? 0.42 : 1; for (const [geo, m] of [[p.geo, mat.kitCoupe], [p.parts.sarcelle, this.matVoyant]]) { const o = new THREE.Mesh(geo, m); o.position.x = x; o.rotation.y = rot; o.scale.set(ex, 1, ez); o.castShadow = m === mat.kitCoupe; o.receiveShadow = true; cadre.add(o); } };
+    this.matVoyant = lueur('#6fe3e1', 2);
+    const poser = (nom, x, rot, ex) => { const p = kit.get(nom), ez = this.facade ? 0.42 : 1; for (const [geo, m] of [[p.geo, mat.kit], [p.parts.sarcelle, this.matVoyant]]) { const o = new THREE.Mesh(geo, m); o.position.x = x; o.rotation.y = rot; o.scale.set(ex, 1, ez); o.castShadow = m === mat.kit; o.receiveShadow = true; cadre.add(o); } };
     poser('montant', -(L / 2 + 0.13), 0, 1); poser('montant', L / 2 + 0.13, Math.PI, 1); poser('linteau', 0, 0, L + 0.56);
     // Au-dessus du linteau, jusqu'en haut du mur.
     if (!this.facade) { const hb = H - 2.78, b = new THREE.Mesh(new THREE.BoxGeometry(L + 0.5, hb, EP), mat.metal); b.position.y = 2.78 + hb / 2; g.add(b); }
@@ -65,7 +65,7 @@ export class Porte {
     this.battants = [];
     if (this.etat !== 'arche') {
       for (const s of [-1, 1]) {
-        const b = new THREE.Mesh(kit.get('battant').geo, mat.kitCoupe); b.position.set(s * L / 4, 0, dec); b.rotation.y = s < 0 ? Math.PI : 0; b.scale.set(L / 2, 1, 1); b.castShadow = b.receiveShadow = true;
+        const b = new THREE.Mesh(kit.get('battant').geo, mat.kit); b.position.set(s * L / 4, 0, dec); b.rotation.y = s < 0 ? Math.PI : 0; b.scale.set(L / 2, 1, 1); b.castShadow = b.receiveShadow = true;
         b.userData.cote = s; g.add(b); this.battants.push(b);
       }
     }
@@ -171,9 +171,9 @@ export function construireArchitecture(plan, mat, kit) {
     const g = new THREE.Group(); g.name = 'murs:' + lot.zones.join('|');
     const gMur = gMur0.clone(); gMur.setAttribute('aDecal', new THREE.InstancedBufferAttribute(new Float32Array(lot.murs.map((m) => (Math.abs(Math.round(m.x * 7.3 + m.z * 3.7)) % 5 < 2 ? 0.5 : 0))), 1));
     const a = instancier(gMur, mat.mur, lot.murs, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(m.long / MODULE, 1, 1); });
-    const b = instancier(gPil, mat.kitCoupe, lot.pilastres, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(1, 1, 1); });
+    const b = instancier(gPil, mat.kit, lot.pilastres, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(1, 1, 1); });
     const c = instancier(gAllege, mat.metal, lot.baies, (m) => { tmp.position.set(m.x, 0, m.z); tmp.rotation.set(0, m.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(m.long / MODULE, 1, 1); });
-    const d = instancier(gMeneau, mat.metalCoupe, lot.baies, (m) => { tmp.position.set(m.x - m.long / 2, 0, m.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1, 1, 1); });
+    const d = instancier(gMeneau, mat.metal, lot.baies, (m) => { tmp.position.set(m.x - m.long / 2, 0, m.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1, 1, 1); });
     for (const o of [a, b, c, d]) if (o) g.add(o);
     racine.add(g); groupesMurs.push({ groupe: g, zones: lot.zones });
   }
@@ -225,12 +225,12 @@ export function construireArchitecture(plan, mat, kit) {
       }
     }
   }
-  const matApplique = lueur('#ffffff', 1, { coupe: true });
+  const matApplique = lueur('#ffffff', 1);
   const imAppliques = new THREE.InstancedMesh(gApplique, matApplique, appliques.length); imAppliques.frustumCulled = false;
   appliques.forEach((l, i) => { tmp.position.set(l.mx, 2.25, l.mz); tmp.rotation.set(0, l.type === 'h' ? 0 : Math.PI / 2, 0); tmp.scale.set(1, 1, 1); tmp.updateMatrix(); imAppliques.setMatrixAt(i, tmp.matrix); imAppliques.setColorAt(i, new THREE.Color(0, 0, 0)); });
   racine.add(imAppliques);
   // Le boîtier de chaque applique, tourné vers sa pièce.
-  const imBoitiers = instancier(kit.get('applique').geo, mat.kitCoupe, appliques, (l) => { const s = Math.sign(l.type === 'h' ? l.z - l.mz : l.x - l.mx); tmp.position.set(l.mx - (l.type === 'v' ? s * 0.01 : 0), 2.25, l.mz - (l.type === 'h' ? s * 0.01 : 0)); tmp.rotation.set(0, l.type === 'h' ? (s > 0 ? 0 : Math.PI) : s * Math.PI / 2, 0); tmp.scale.set(1, 1, 1); }); imBoitiers.castShadow = false; racine.add(imBoitiers);
+  const imBoitiers = instancier(kit.get('applique').geo, mat.kit, appliques, (l) => { const s = Math.sign(l.type === 'h' ? l.z - l.mz : l.x - l.mx); tmp.position.set(l.mx - (l.type === 'v' ? s * 0.01 : 0), 2.25, l.mz - (l.type === 'h' ? s * 0.01 : 0)); tmp.rotation.set(0, l.type === 'h' ? (s > 0 ? 0 : Math.PI) : s * Math.PI / 2, 0); tmp.scale.set(1, 1, 1); }); imBoitiers.castShadow = false; racine.add(imBoitiers);
   const matBandes = new Map();
   for (const [zid, liste] of bandes) {
     const m = lueur(zones.get(zid).lampe, 0.5); matBandes.set(zid, m);

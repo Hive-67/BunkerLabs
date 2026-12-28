@@ -8,7 +8,9 @@
 - **Lumière** calculée dans l'espace par Blender, une mesure tous les 50 cm : coins sombres, halos, éclat sur le métal. Les personnages la reçoivent aussi.
 - **Animations** : les portes se déverrouillent, soufflent de la vapeur et glissent ; les écrans s'écrivent ; Chloé et l'équipage suivent le joueur des yeux.
 
-Mesuré sur un ordinateur sans carte graphique, à taille égale, contre le lot 11 : même temps par image dans le couloir, 29 % de plus dans la salle de la porte. Triangles et appels de dessin : pareils ou un peu moins.
+- **Plus léger** : l'ancienne coupe des murs, qui datait de la vue de dessus, tournait encore pour rien. Elle est retirée, et les murs ne sont plus dessinés des deux côtés.
+
+Mesuré sur un ordinateur sans carte graphique, à taille égale, contre le lot 11 : 324 millisecondes par image au lieu de 347 dans le couloir, 324 au lieu de 357 dans la salle de la porte. D'une mesure à l'autre, ça bouge d'environ 7 % : c'est donc pareil, ou un peu mieux.
 
 Pas vérifié : un vrai téléphone, Safari, Firefox. Les bruits ont été mesurés (niveau, graves et aigus), pas écoutés par une personne.
 

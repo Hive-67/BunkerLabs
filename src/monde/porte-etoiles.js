@@ -44,7 +44,7 @@ const LUEUR_GLYPHES = {
 
 export class PorteEtoiles {
   /** @param kit objets modélisés ; @param mat matière du kit (matiereKit) */
-  constructor(kit, mat, { rayon = 2.5, pied = 0.3, coupe = true } = {}) {
+  constructor(kit, mat, { rayon = 2.5, pied = 0.3 } = {}) {
     U.uPorteBoite.value.set(-1e4, -1e4, 1e4, 1e4); this.rayon = rayon; this.groupe = new THREE.Group(); this.groupe.name = 'porte_etoiles';
     this.centreY = rayon + pied; const g = this.groupe;
     const pivot = this.pivot = new THREE.Group(); pivot.position.y = this.centreY; g.add(pivot);
@@ -59,7 +59,7 @@ export class PorteEtoiles {
     const berceau = new THREE.Mesh(mergeGeometries([kit.get('berceau').geo.clone(), miroir]), mat); berceau.castShadow = berceau.receiveShadow = true; berceau.position.y = this.centreY - 3.0; g.add(berceau);
     // La couronne de glyphes : elle tourne seule pour composer l'adresse.
     const { image, relief } = texturesGlyphes(), geoGl = couronneGlyphes(rayon);
-    const matGl = brancher(new THREE.MeshStandardMaterial({ map: image, bumpMap: relief, bumpScale: 5, metalness: 0.85, roughness: 0.4 }), { coupe, bouchon: false });
+    const matGl = brancher(new THREE.MeshStandardMaterial({ map: image, bumpMap: relief, bumpScale: 5, metalness: 0.85, roughness: 0.4 }));
     this.anneau = new THREE.Mesh(geoGl, matGl); this.anneau.receiveShadow = true; tournant.add(this.anneau);
     const rotor = new THREE.Mesh(kit.get('porte_rotor').geo, mat); rotor.castShadow = rotor.receiveShadow = true; this.anneau.add(rotor);
     this.matLueur = new THREE.ShaderMaterial({ ...LUEUR_GLYPHES, uniforms: { uTrait: { value: relief }, uCouleur: { value: FROID }, uVeille: { value: 0 }, uAllume: { value: new Array(36).fill(0) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });

@@ -42,7 +42,7 @@ class Planete extends Exploration {
     const { app, moteur } = this, res = Ressources.pour(moteur.rendu), p = moteur.profil;
     app.chargement(0.1, 'Traversée de la porte');
     const [sable, pierre, roche, usure, kit, gEli] = await Ressources.suivre([res.matiere('sable', p.aniso), res.matiere('pierre', p.aniso), res.matiere('roche', p.aniso), res.matiere('usure', 2), res.kit(), res.gltf('modeles/eli.glb')], (k) => app.chargement(0.1 + k * 0.5, 'Traversée de la porte'));
-    U.uCoupeActif.value = 0; U.uCarteForce.value = 0; // pas de murs à couper ni de carte de lumière ici
+    U.uCarteForce.value = 0; // pas de carte de lumière ici
     const sc = this.scene3d, R = alea(31), etat = this.partie.etat;
     etat.zonesFaites = etat.zonesFaites || []; etat.zonesTestees = etat.zonesTestees || [];
 
@@ -105,7 +105,7 @@ class Planete extends Exploration {
     const mMetal = new THREE.MeshStandardMaterial({ color: 0x6a5c4c, metalness: 0.7, roughness: 0.5 }), mSombre = new THREE.MeshStandardMaterial({ color: 0x1a1816, metalness: 0.6, roughness: 0.6 }), mLaiton = new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 0.85, roughness: 0.4 });
     const lire = (c) => app.reglages.lire(c); this.reperes = [{ x: 0, z: 0, nom: T.noms.porte, get but() { return etat.conteneurs >= 4 && lire('jeu.repere'); } }]; // la porte n'est l'objectif qu'au retour
     this.porteeContour = 60; // désert ouvert : on repère de loin
-    this.porte = new PorteEtoiles(kit, mKit, { rayon: 2.5, pied: 0.2, coupe: false }); this.porte.groupe.position.set(0, 0.22, 0); sc.add(this.porte.groupe); this.porte.ouvrirTout();
+    this.porte = new PorteEtoiles(kit, mKit, { rayon: 2.5, pied: 0.2 }); this.porte.groupe.position.set(0, 0.22, 0); sc.add(this.porte.groupe); this.porte.ouvrirTout();
     this.porte.groupe.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     this.ronds = [[-3.2, 0, 1], [3.2, 0, 1]]; // ce qu'on contourne : [x, z, rayon]
     // Les ruines : un cercle de colonnes, deux stèles à l'entrée, des tambours renversés.
@@ -122,7 +122,7 @@ class Planete extends Exploration {
     sc.environment = null;
 
     // ----- Taches blanches : rochers clairs et croûtes -----
-    const fab = this.fab = new Fabrique(kit, { metal: mMetal, sombre: mSombre, laiton: mLaiton, kit: mKit, kitCoupe: mKit });
+    const fab = this.fab = new Fabrique(kit, { metal: mMetal, sombre: mSombre, laiton: mLaiton, kit: mKit });
     const mRoche = matRoche(new THREE.Color(1.95, 1.88, 1.75));
     const modelesRoche = { calcaire: ['roche_a', 'roche_b', 'roche_c'], gypse: ['roche_plate', 'roche_c', 'cristaux'], sel: ['roche_plate', 'cristaux'] };
     for (const zn of monde.zones) {
@@ -224,7 +224,7 @@ class Planete extends Exploration {
   infosJournal() { return {}; }
 
   entrer() {
-    U.uCoupeActif.value = 0; U.uCarteForce.value = 0;
+    U.uCarteForce.value = 0;
     this.audio.ambiance('planete'); this.audio.musique('planete', { fondu: 3 });
     this.audio.preparer(['pas_sable', 'rafale', 'goutte', 'secouer', 'petillement']);
     this._horizon = this.audio.boucle('horizon', { volume: 0, bus: 'effets' });
@@ -246,5 +246,5 @@ class Planete extends Exploration {
     this._tPensee -= dt; if (this._tPensee <= 0 && this.libre) { this._tPensee = 75 + Math.random() * 40; this.hud.pensee(T.pensees_chaleur[this._iPensee++ % T.pensees_chaleur.length]); }
   }
   sortir() { super.sortir(); this._horizon?.arreter(0.3); this.porte.liberer(); this.moteur.effet('chaleur', 0); }
-  liberer() { this.libererBase(); U.uCoupeActif.value = 1; }
+  liberer() { this.libererBase(); }
 }

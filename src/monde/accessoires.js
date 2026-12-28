@@ -100,7 +100,7 @@ export class Fabrique {
    */
   constructor(kit, mat) {
     this.kit = kit; this.mat = mat; this.R = alea(77); this.animes = [];
-    this.verre = brancher(new THREE.MeshStandardMaterial({ color: 0x9fd8ee, emissive: 0x2a6f8a, emissiveIntensity: 0.55, metalness: 0.1, roughness: 0.18, transparent: true, opacity: 0.5, depthWrite: false, alphaMap: this._givre() }), { coupe: true, carte: false });
+    this.verre = brancher(new THREE.MeshStandardMaterial({ color: 0x9fd8ee, emissive: 0x2a6f8a, emissiveIntensity: 0.55, metalness: 0.1, roughness: 0.18, transparent: true, opacity: 0.5, depthWrite: false, alphaMap: this._givre() }), { carte: false });
     this.fiole = new THREE.MeshStandardMaterial({ color: 0xbfe8f0, transparent: true, opacity: 0.55, roughness: 0.1 });
     this.ombreStase = new THREE.MeshBasicMaterial({ color: 0x0a1820 });
     this.caoutchouc = brancher(new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.8, metalness: 0.1 }));
@@ -114,11 +114,11 @@ export class Fabrique {
   }
 
   /** Un objet du kit : { objet, taille, m } ; m = les matières de ses morceaux vivants (ecran, niveau, four...). */
-  piece(nom, { coupe = false, ecran = 'donnees', forceEcran = 1.6 } = {}) {
+  piece(nom, { ecran = 'donnees', forceEcran = 1.6 } = {}) {
     const src = this.kit.get(nom), g = new THREE.Group(), m = {}; if (!src) { console.warn('Objet absent du kit :', nom); return { objet: g, taille: new THREE.Vector3(0.5, 0.5, 0.5), m }; }
-    if (src.geo) { const o = new THREE.Mesh(src.geo, coupe ? this.mat.kitCoupe : this.mat.kit); o.castShadow = o.receiveShadow = true; g.add(o); }
+    if (src.geo) { const o = new THREE.Mesh(src.geo, this.mat.kit); o.castShadow = o.receiveShadow = true; g.add(o); }
     for (const [k, geo] of Object.entries(src.parts)) {
-      m[k] = k === 'ecran' ? (nom === 'compteur' ? (x) => x : animerEcran)(new THREE.MeshBasicMaterial({ map: textureEcran(ecran), color: new THREE.Color(forceEcran, forceEcran, forceEcran) })) : k === 'verre' ? this.fiole : lueur({ sarcelle: '#6fe3e1', niveau: '#ff5a3a', four: '#ff7a2a', feu: '#ff8a3a' }[k] || '#ffffff', 1.6, { coupe });
+      m[k] = k === 'ecran' ? (nom === 'compteur' ? (x) => x : animerEcran)(new THREE.MeshBasicMaterial({ map: textureEcran(ecran), color: new THREE.Color(forceEcran, forceEcran, forceEcran) })) : k === 'verre' ? this.fiole : lueur({ sarcelle: '#6fe3e1', niveau: '#ff5a3a', four: '#ff7a2a', feu: '#ff8a3a' }[k] || '#ffffff', 1.6);
       g.add(new THREE.Mesh(geo, m[k]));
     }
     return { objet: g, taille: src.taille, m };
@@ -233,17 +233,17 @@ export class Fabrique {
 
   // ---------- Salle des filtres ----------
   reservoir() {
-    const { objet: g, m } = this.piece('reservoir', { coupe: true }); g.userData.niveau = m.niveau;
+    const { objet: g, m } = this.piece('reservoir'); g.userData.niveau = m.niveau;
     return { objet: g, obstacle: [0.95, 0.95, 2.6], niveau: m.niveau };
   }
   module_filtres() {
-    const { objet: g, m } = this.piece('module_filtres', { ecran: 'filtres', forceEcran: 1.5, coupe: true }); reglerLueur(m.four, 0.15);
+    const { objet: g, m } = this.piece('module_filtres', { ecran: 'filtres', forceEcran: 1.5 }); reglerLueur(m.four, 0.15);
     return { objet: g, obstacle: [1.5, 0.65, 1.9], ecran: m.ecran, four: m.four };
   }
 
   // ---------- Compteur mural de la salle d'embarquement ----------
   compteur_mural() {
-    const { objet: g, m } = this.piece('compteur', { coupe: true }), cv = document.createElement('canvas'); cv.width = 512; cv.height = 192;
+    const { objet: g, m } = this.piece('compteur'), cv = document.createElement('canvas'); cv.width = 512; cv.height = 192;
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
     m.ecran.map = tex; m.ecran.color.setScalar(1.8);
     const dessiner = (texte, actif) => {
@@ -320,11 +320,11 @@ export function creerCaissons(rangees, fab, mat) {
   const K = fab.kit.get('caisson'), V = fab.kit.get('caisson_verre'), gCoque = K.geo;
   const o = new THREE.Object3D(), fermes = liste.filter((c) => !c.ouvert);
   const inst = (geo, m, l, ombre = true) => { const im = new THREE.InstancedMesh(geo, m, l.length); l.forEach((c, i) => { o.position.set(c.x, 0, c.z); o.rotation.set(0, c.rot * RAD, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = ombre; im.receiveShadow = true; im.frustumCulled = false; groupe.add(im); return im; };
-  inst(gCoque, mat.kitCoupe, liste);
+  inst(gCoque, mat.kit, liste);
   inst(fab.kit.get('dormeur').parts.corps, fab.ombreStase, fermes, false);
   // Couvercles : une seule matière et un seul appel de dessin ; chacun peut s'ouvrir.
   const verre = inst(V.parts.verre, fab.verre, liste, false), cadres = inst(V.geo, mat.kit, liste, false); cadres.instanceMatrix.setUsage(THREE.DynamicDrawUsage); verre.renderOrder = 3; verre.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  const voyants = inst(K.parts.stase, lueur('#ffffff', 1, { coupe: true }), liste, false);
+  const voyants = inst(K.parts.stase, lueur('#ffffff', 1), liste, false);
   const base = new THREE.Matrix4(), tour = new THREE.Matrix4(), nul = new THREE.Matrix4().makeScale(0, 0, 0);
   const corps = groupe.children.filter((c) => c.material === fab.ombreStase);
   liste.forEach((c, i) => { c.indice = i; });

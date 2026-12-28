@@ -58,14 +58,14 @@ function creerBrume() {
 export async function creer(app) {
   const { moteur, audio } = app, res = Ressources.pour(moteur.rendu), p = moteur.profil;
   const [kit, usure, sol] = await Promise.all([res.kit(), res.matiere('usure', 4), res.matiere('sol', p.aniso)]);
-  U.uCoupeActif.value = 0; U.uCarteForce.value = 0;
+  U.uCarteForce.value = 0;
   const scene3d = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 2000);
   const ciel = fabriquerCiel(moteur.rendu, { taille: moteur.mobile ? 512 : 1024, centre: new THREE.Vector3(0.24, 0.2, -1), inclinaison: 0.5, etendue: 0.62, force: 1.15 });
   scene3d.background = ciel; scene3d.environment = ciel; scene3d.environmentIntensity = 1.1;
   const etoiles = etoilesVives(200, 700); scene3d.add(etoiles);
 
   // ----- La porte -----
-  const mat = matiereKit(usure), porte = new PorteEtoiles(kit, mat, { coupe: false, pied: CENTRE - 2.5 }); scene3d.add(porte.groupe); porte.veiller(0.12);
+  const mat = matiereKit(usure), porte = new PorteEtoiles(kit, mat, { pied: CENTRE - 2.5 }); scene3d.add(porte.groupe); porte.veiller(0.12);
   // Deux arceaux géants encadrent le pont : la même forme que l'anneau, noire, à contre-jour.
   const mArceau = new THREE.MeshStandardMaterial({ color: 0x14161a, metalness: 0.85, roughness: 0.45, envMapIntensity: 0.8 });
   const gArceau = arceau(); for (const [z, e] of [[4.6, 2.15], [-3.2, 1.95]]) { const a = new THREE.Mesh(gArceau, mArceau); a.scale.set(e, e, 1.6); a.position.set(0, CENTRE - 1.2, z); scene3d.add(a); }
