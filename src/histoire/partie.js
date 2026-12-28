@@ -52,6 +52,8 @@ export class Partie extends Emetteur {
   /** Change le personnage dirigé (Eli ou Chloé). */
   choisirPerso(p) { if (this.etat.perso === p) return; this.etat.perso = p; this.emettre('etat'); this.scene?.appliquerEtat?.(); }
   drapeau(n) { return !!this.etat.drapeaux[n]; }
+  /** Le lieu de l'objectif (objet ou pièce), si Eli sait où aller. Dans les données : "repere": "nom", ou une liste [{ si, vers }]. */
+  repere() { const r = this.etape.repere; return Array.isArray(r) ? r.find((x) => this.si(x.si))?.vers || null : r || null; }
   possede(n) { return this.etat.inventaire.includes(n); }
 
   // ---------- Branchement à une scène ----------

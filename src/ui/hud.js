@@ -12,7 +12,8 @@ export class Hud extends Emetteur {
     super();
     this.app = app; this.audio = app.audio; this.reglages = app.reglages; this.modales = 0;
     this._file = []; this._enCours = false; this._passer = null;
-    this.eObjectif = el('div.hud-objectif', null, [el('small', { texte: 'Objectif' }), el('span')]);
+    this.eCap = el('em.cap', null, [el('i', { html: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 10.6 11 6 8.4 1.4 11Z" fill="currentColor"/></svg>' }), el('u')]); this.eCap.hidden = true;
+    this.eObjectif = el('div.hud-objectif', null, [el('small', null, ['Objectif', this.eCap]), el('span')]);
     this.eFaim = this._jauge('faim', 'Faim'); this.eAir = this._jauge('air', 'Air');
     this.eJauges = el('div.hud-jauges', null, [this.eFaim.racine, this.eAir.racine]);
     this.eCompte = el('div.hud-compte', null, [el('small', { texte: 'Départ dans' }), el('b', { texte: '00:00' })]);
@@ -132,7 +133,13 @@ export class Hud extends Emetteur {
     const vu = lacet !== null; if (vu !== this._boussVue) { this._boussVue = vu; this.eBouss.classList.toggle('visible', vu); } if (!vu) return;
     const deg = ((-lacet * 180 / Math.PI) % 360 + 360) % 360; if (Math.abs(deg - (this._boussCap ?? -9)) > 0.15) { this._boussCap = deg; this.eRuban.style.transform = `translateX(${-((deg + 360) / 1080) * 100}%)`; }
     reperes?.forEach((p, i) => { let e = this._reperes[i]; if (!e) { e = this._reperes[i] = el('span', null, [el('u'), el('em')]); this.eBouss.append(e); }
-      let da = ((lacet - p.angle) * 180 / Math.PI) % 360; if (da > 180) da -= 360; if (da < -180) da += 360; const g = Math.max(-50, Math.min(50, da / 1.2)); e.style.left = 50 + g * 0.96 + '%'; e.classList.toggle('bord', Math.abs(g) >= 50); const m = Math.round(p.d); if (m !== e._m) { e._m = m; e.lastChild.textContent = `${p.nom} · ${m} m`; } });
+      let da = ((lacet - p.angle) * 180 / Math.PI) % 360; if (da > 180) da -= 360; if (da < -180) da += 360; const g = Math.max(-50, Math.min(50, da / 1.2)); e.style.left = 50 + g * 0.96 + '%'; e.classList.toggle('bord', Math.abs(g) >= 50); const m = Math.round(p.d); if (m !== e._m) { e._m = m; } const tx = `${p.nom} · ${m} m`; if (tx !== e._tx) { e._tx = tx; e.lastChild.textContent = tx; } });
+    this._reperes.forEach((e, i) => { e.hidden = i >= (reperes?.length || 0); });
+  }
+  /** À côté du mot « Objectif » : une flèche vers le chemin à prendre, et la distance qui reste. null pour la cacher. */
+  cap(lacet, but) {
+    if (this.eCap.hidden === !!but) this.eCap.hidden = !but; if (!but) return;
+    const a = Math.round((lacet - but.angle) * 180 / Math.PI), m = Math.round(but.d); if (a !== this._capA) { this._capA = a; this.eCap.firstChild.style.transform = `rotate(${a}deg)`; } if (m !== this._capM) { this._capM = m; this.eCap.lastChild.textContent = m + ' m'; }
   }
   reticule(v) { if (!this.eRet) { this.eRet = el('div.hud-reticule'); this.racine.append(this.eRet); } if (v !== this._ret) { this._ret = v; this.eRet.classList.toggle('visible', v); } }
   /** L'invite d'action au-dessus de l'objet proche : « E · Examiner ». Un bouton au doigt. */
@@ -148,7 +155,7 @@ export class Hud extends Emetteur {
   /** Le joystick au doigt : deux ronds, là où le pouce est posé. */
   stick(e) {
     if (!this.eStick) { this.eStick = el('div.hud-stick', null, [el('i')]); this.racine.append(this.eStick); }
-    this.eStick.classList.toggle('visible', !!e); if (!e) return; this.eStick.style.left = e.x0 + 'px'; this.eStick.style.top = e.y0 + 'px'; this.eStick.firstChild.style.transform = `translate(${e.dx}px,${e.dy}px)`;
+    this.eStick.classList.toggle('visible', !!e); this.eStick.classList.toggle('court', !!e?.court); if (!e) return; this.eStick.style.left = e.x0 + 'px'; this.eStick.style.top = e.y0 + 'px'; this.eStick.firstChild.style.transform = `translate(${e.dx}px,${e.dy}px)`;
   }
 
   /** Le bouton qui montre qui on dirige. noms : { actif, autre }, ou null pour le cacher. */

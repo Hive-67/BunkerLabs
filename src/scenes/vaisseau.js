@@ -118,12 +118,12 @@ class Vaisseau extends Exploration {
     d.push({ type: 'k:lit', piece: id, pos: [x0 + 1.35, z1 - 0.8], rot: 0 });
     d.push({ type: 'k:table', piece: id, pos: [x0 + 1.25, z0 + 0.75], rot: 0 });
     d.push({ type: 'k:armoire', piece: id, pos: [x1 - 0.85, z0 + 0.85], rot: 0 });
-    const surTable = { piece: id, pos: [x0 + 1.25, z0 + 0.8], y: 0.82 };
+    const surTable = { piece: id, pos: [x0 + 1.25, z0 + 0.8], y: 0.813 };
     const o = { tablette: { type: 'tablette', ...surTable, rot: 20 }, carnet: { type: 'carnet', ...surTable, rot: -15 }, carnet_dessins: { type: 'carnet_dessins', ...surTable, rot: 25 }, trousse: { type: 'trousse', ...surTable, rot: 8 },
-      plaque: { type: 'plaque', piece: id, pos: [x0 + 0.75, z1 - 0.8], y: 0.49, rot: 30 }, halteres: { type: 'halteres', piece: id, pos: [x0 + 3.6, z1 - 1.3], rot: 20 } }[c.objet];
+      plaque: { type: 'plaque', piece: id, pos: [x0 + 1.4, z1 - 0.8], y: 0.48, rot: 30 }, halteres: { type: 'halteres', piece: id, pos: [x0 + 3.6, z1 - 1.3], rot: 20 } }[c.objet];
     d.push({ ...o, id: c.interaction, interaction: c.interaction });
     for (const e of c.extras) {
-      if (e === 'photo') d.push({ type: 'photo', piece: id, pos: [x0 + 1.7, z0 + 0.62], y: 0.82, rot: -20, ...(piece.occupant === 'eli' ? { id: 'photo_eli', interaction: 'photo_eli' } : {}) });
+      if (e === 'photo') d.push({ type: 'photo', piece: id, pos: [x0 + 1.7, z0 + 0.62], y: 0.815, rot: -20, ...(piece.occupant === 'eli' ? { id: 'photo_eli', interaction: 'photo_eli' } : {}) });
       if (e === 'calculs') d.push({ type: 'griffonnages', motif: 'calculs', piece: id, pos: [x0, z0], mur: [x0 + 0.18, 1.75, (z0 + z1) / 2], rot: 90 });
       if (e === 'dessins') d.push({ type: 'griffonnages', motif: 'dessins', piece: id, pos: [x0, z0], mur: [(x0 + x1) / 2 - 0.6, 1.75, z0 + 0.18], rot: 0 });
       if (e === 'vetements') d.push({ type: 'k:duvet', piece: id, pos: [x0 + 3.8, z1 - 1.0], rot: 35 });
@@ -216,10 +216,11 @@ class Vaisseau extends Exploration {
     if (d.porte_active && !this.porte.active && !this._sequencePorte) { this.porte.ouvrirTout(); this._boucleHorizon = this._boucleHorizon || this.audio.boucle('horizon', { volume: 0.4, bus: 'effets' }); }
     if (!d.porte_active && this.porte.active && !this._sequencePorte) { this.porte.active = false; this.porte._ouvCible = 0; this.porte.eteindre(); this._boucleHorizon?.arreter(); this._boucleHorizon = null; }
     for (const id of this.partie.etat.caches) this.cacher(id);
+    if (premier && (this.partie.numero > 11 || (this.partie.numero === 11 && this.partie.etat.debutFait))) for (const r of this.objets.values()) if (r.def?.tombe) this._glisser(r, 1); // après la secousse
     const res = this.objets.get('module_filtres'); if (res) reglerLueur(res.four, d.air_repare ? 2.2 : 0.15);
     for (const o of this.objets.values()) if (o.niveau) reglerLueur(o.niveau, 1.6, d.air_repare ? '#8fe39a' : '#ff5a3a');
     this.archi.zones.get('filtres').groupe.traverse((o) => { if (o.userData.niveau) reglerLueur(o.userData.niveau, 1.6, d.air_repare ? '#8fe39a' : '#ff5a3a'); });
-    this.audio.ambiance('vaisseau', { airRepare: !!d.air_repare });
+    this.audio.ambiance('vaisseau', { airRepare: !!d.air_repare, courant: !!d.courant });
     this._majContours();
   }
   cacher(id) {
@@ -271,7 +272,7 @@ class Vaisseau extends Exploration {
     this.moteur.rendu.shadowMap.needsUpdate = true;
   }
   surZone(zoneId) {
-    this._visibilite(zoneId); const z = this.archi.zones.get(zoneId);
+    this._visibilite(zoneId); const z = this.archi.zones.get(zoneId); this.audio.ambiance('vaisseau', { lieu: zoneId });
     if (this._zonesVues?.has(zoneId) !== true) { (this._zonesVues = this._zonesVues || new Set()).add(zoneId); this.hud.notif(z.nom, 'Zone'); }
     if (zoneId === 'quartiers' && this.indice.visible) { this.indice.visible = false; }
   }
@@ -379,12 +380,17 @@ class Vaisseau extends Exploration {
     this._retourCine = async () => { await this.travelling(this._poseCine(46), this.poseJeu(), 2.4); this.camCine = null; this.hud.cinema(false); this.verrouiller(false); this.audio.musique('vaisseau', { fondu: 4 }); };
     setTimeout(() => this._retourCine?.(), 2600);
   }
+  /** Un objet qui quitte sa table : il glisse (k de 0 à 0.6), puis tombe à l'endroit donné par « tombe » dans le plan. À k = 1, il est par terre. */
+  _glisser({ objet: o, def }, k) {
+    const [x, z] = def.tombe, bord = 0.6, chute = borner((k - bord) / (1 - bord), 0, 1), b = new THREE.Box3(); o.rotation.set(chute * 1.35, def.pos[0], chute * 0.5);
+    o.position.set(def.pos[0] + (x - def.pos[0]) * k, 0, def.pos[1] + (z - def.pos[1]) * k); o.updateWorldMatrix(true, true); o.position.y = -b.setFromObject(o, true).min.y * chute + def.y * (1 - chute * chute);
+  }
   async _cine_secousse() {
     this.verrouiller(true);
     this.audio.jouer('grondement', { volume: 1 }); this.secousse = 1.6; vibrer([200, 100, 300, 100, 400], this.app.reglages);
-    // La vaisselle glisse des tables et tombe.
-    const chutes = ['bol_table', 'gobelet_table', 'assiette_table'].map((id) => this.objets.get(id)?.objet).filter(Boolean).map((o, i) => ({ o, y0: o.position.y, x0: o.position.x, z0: o.position.z, dx: 0.5 + i * 0.25, dz: (i - 1) * 0.5, delai: 0.4 + i * 0.5 }));
-    const t0 = performance.now() / 1000, tomber = () => { const t = performance.now() / 1000 - t0; for (const c of chutes) { const k = Math.min(1, Math.max(0, (t - c.delai) / 0.7)); if (k <= 0 || c.fini) continue; c.o.position.set(c.x0 + c.dx * k, c.y0 + (0.04 - c.y0) * k * k, c.z0 + c.dz * k); c.o.rotation.z = k * 1.9; c.o.rotation.x = k * 0.8; if (k >= 1) { c.fini = true; this.audio.jouer('pas_metal', { volume: 0.5, hauteur: 1.6 + Math.random() * 0.6 }); } } };
+    // La vaisselle glisse jusqu'au bord des tables, et tombe à côté.
+    const chutes = ['bol_table', 'gobelet_table', 'assiette_table'].map((id) => this.objets.get(id)).filter(Boolean).map((r, i) => ({ r, delai: 0.4 + i * 0.5 }));
+    const t0 = performance.now() / 1000, tomber = () => { const t = performance.now() / 1000 - t0; for (const c of chutes) { const k = borner((t - c.delai) / 0.95, 0, 1); if (k <= 0 || c.fini) continue; this._glisser(c.r, k); if (k >= 1) { c.fini = true; this.audio.jouer('pas_metal', { volume: 0.5, hauteur: 1.6 + Math.random() * 0.6 }); } } };
     while (performance.now() / 1000 - t0 < 3.4 && this.vivante) { tomber(); this.secousse = Math.max(this.secousse, 0.9); this.moteur.rendu.toneMappingExposure = this.exposition * (0.6 + Math.random() * 0.7); await attendre(50); }
     this.moteur.rendu.toneMappingExposure = this.exposition;
     this._alerte = this.audio.boucle('alarme', { volume: 0.22, bus: 'effets' }); setTimeout(() => this._alerte?.arreter(3), 9000);
@@ -548,7 +554,7 @@ class Vaisseau extends Exploration {
   // ---------- Boucle ----------
   entrer() {
     U.uCoupeActif.value = 0; // vue à la première personne : les murs restent entiers
-    this.audio.ambiance('vaisseau', { airRepare: this.partie.drapeau('air_repare') }); this.audio.musique('vaisseau', { fondu: 4 });
+    this.audio.ambiance('vaisseau', { lieu: this._zoneId, airRepare: this.partie.drapeau('air_repare'), courant: this.partie.drapeau('courant') }); this.audio.musique('vaisseau', { fondu: 4 });
     this.audio.preparer(['pas_metal', 'porte_ouvre', 'porte_ferme', 'texte', 'ui_ouvrir', 'grincement', 'alarme']);
     this._alarmeSon = this.audio.boucle('alarme', { volume: 0, bus: 'ambiance' });
     this.partie.attacher(this, this.hud);
@@ -563,6 +569,7 @@ class Vaisseau extends Exploration {
     this.porte.maj(dt, t);
     // Marcher dans l'horizon, c'est traverser.
     if (this.porte.active && this.libre) { const [X, Z] = this._defPorte.pos; if (Math.abs(j.x - X) < 2.2 && Math.abs(j.z - Z) < 0.95) this._passerPorte('porte_etoiles', X, Z); }
+    this._tRepere = (this._tRepere || 0) - dt; if (this._tRepere <= 0) { this._tRepere = 0.35; this._majRepere(); }
     // Exposition : revient doucement à sa valeur après un éclair.
     const r = this.moteur.rendu; if (Math.abs(r.toneMappingExposure - this.exposition) > 0.005 && !this.verrous) r.toneMappingExposure = amortir(r.toneMappingExposure, this.exposition, 2.5, dt);
     else if (this.verrous && r.toneMappingExposure > this.exposition) r.toneMappingExposure = amortir(r.toneMappingExposure, this.exposition, 1.6, dt);
@@ -586,6 +593,15 @@ class Vaisseau extends Exploration {
     // Sons de vapeur quand on passe près d'un jet.
     this._tVapeur = (this._tVapeur || 0) - dt;
     if (this._tVapeur <= 0) { this._tVapeur = 2.5 + Math.random() * 3; for (const v of this._vapeurs) { const d = Math.hypot(v.x - j.x, v.z - j.z); if (d < 7) { this.audio.jouer('vapeur', { volume: 0.35 * (1 - d / 7), bus: 'ambiance', hasard: 0.2 }); break; } } }
+  }
+  /** Le lieu de l'objectif : par où passer (le prochain virage du chemin) et combien de mètres il reste. */
+  _majRepere() {
+    this.reperes = null; const vers = this.app.reglages.lire('jeu.repere') ? this.partie.repere() : null; if (!vers || !this.libre) return;
+    const it = this.interactifs.get(vers) || [...this.interactifs.values()].find((i) => i.objetId === vers), p = this.archi.pieces.get(vers), j = this.joueur;
+    if ((!it && !p) || (!it && this.dansZone(vers))) return;
+    const but = it ? it.approche || it.position : { x: p.cx, z: p.cz }, points = this.nav.chemin({ x: j.x, z: j.z }, but)?.points || [but]; let l = 0, q = { x: j.x, z: j.z }, cap = null;
+    for (const s of points) { l += Math.hypot(s.x - q.x, s.z - q.z); q = s; if (!cap && l > 1.5) cap = s; }
+    if (cap) this.reperes = [{ but: true, x: cap.x, z: cap.z, d: l, nom: it ? it.nom || this.partie.nomObjet(it.objetId) : this.archi.zones.get(p.zone).nom }];
   }
   /** Quelques lumières en temps réel, déplacées vers les lampes allumées les plus proches d'Eli. */
   _lumieres(dt, t) {

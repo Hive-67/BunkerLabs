@@ -78,6 +78,29 @@ const RECETTES = {
   ventilation_repart: { d: 4, f: (c, o, R) => { bruit(c, o, R, { d: 4, couleur: 'rose', g: [[0, 0], [1.5, 0.3], [4, 0.45]], filtre: { type: 'bandpass', f: [[0, 150], [2.5, 900]], q: 0.7 } }); osc(c, o, { type: 'sawtooth', fEnv: [[0, 30], [3, 120]], g: [[0, 0], [0.5, 0.07], [3.4, 0.05], [4, 0]] }); } },
   grincement: { d: 4.5, f: (c, o, R) => { const f0 = 60 + R() * 50; osc(c, o, { type: 'sawtooth', fEnv: [[0, f0], [1.5, f0 * 1.35], [2.6, f0 * 0.9], [4.2, f0 * 1.1]], g: [[0, 0], [0.8, 0.09], [2.2, 0.04], [3, 0.1], [4.4, 0]] }); const b = bruit(c, o, R, { d: 4.4, couleur: 'brun', g: [[0, 0], [1, 0.5], [4.4, 0]], filtre: { type: 'bandpass', f: [[0, 200], [2, 420], [4.4, 180]], q: 9 } }); void b; } },
   choc_lointain: { d: 2.5, f: (c, o, R) => { osc(c, o, { fEnv: [[0, 70], [0.6, 34, 'exp']], g: [[0, 0.7], [1.6, 0]] }); bruit(c, o, R, { d: 2.2, couleur: 'brun', g: [[0, 0.9], [0.2, 0.3], [2.2, 0]], filtre: { type: 'lowpass', f: 240 } }); } },
+  // Le vaisseau vit : trois couches qui tournent sans fin, chacune d'une durée différente pour que l'oreille ne trouve pas la boucle.
+  // Leur énergie est entre 200 et 2000 Hz : un haut-parleur de téléphone ne joue rien en dessous.
+  souffle: { d: 13, boucle: true, f: (c, o, R) => {
+    bruit(c, o, R, { d: 13.6, couleur: 'rose', g: [[0, 0.5], [3.4, 0.66], [7, 0.42], [10.2, 0.6], [13.6, 0.5]], filtre: { type: 'bandpass', f: [[0, 330], [4, 420], [9, 290], [13.6, 330]], q: 0.6 } });
+    bruit(c, o, R, { d: 13.6, couleur: 'rose', g: [[0, 0.1], [2.5, 0.2], [6, 0.08], [9.5, 0.17], [13.6, 0.1]], filtre: { type: 'bandpass', f: [[0, 900], [5, 1300], [13.6, 900]], q: 0.9 } });
+    for (const [f, v] of [[111, 0.03], [222, 0.034], [223.5, 0.02], [333, 0.016], [444.5, 0.008]]) osc(c, o, { f, g: [[0, v], [13.6, v]] });
+  } },
+  machines: { d: 11.2, boucle: true, f: (c, o, R) => {
+    for (let i = 0; i < 9; i++) { const t = i * 1.4 + 0.02, k = i % 2 ? 0.55 : 1; if (t > 10.9) break;
+      bruit(c, o, R, { d: 1.1, t, couleur: 'rose', g: [[0, 0], [0.2, 0.5 * k], [0.5, 0.2 * k], [1.1, 0]], filtre: { type: 'bandpass', f: [[0, 190], [0.22, 460], [1.1, 210]], q: 2.2 } });
+      osc(c, o, { type: 'triangle', fEnv: [[0, 88], [0.2, 104], [0.9, 86]], t, g: [[0, 0], [0.16, 0.11 * k], [0.9, 0]] }); }
+    bruit(c, o, R, { d: 11.8, couleur: 'rose', g: [[0, 0.1], [11.8, 0.1]], filtre: { type: 'bandpass', f: 640, q: 3 } }); osc(c, o, { type: 'triangle', f: 275, g: [[0, 0.013], [11.8, 0.013]] });
+  } },
+  appareils: { d: 9.7, boucle: true, f: (c, o, R) => {
+    for (const [f, v] of [[1180, 0.009], [1186.6, 0.008], [592, 0.013]]) osc(c, o, { f, g: [[0, v], [10.3, v]] });
+    for (let i = 0; i < 9; i++) { const t = 0.3 + R() * 8.8, f = 700 + Math.floor(R() * 7) * 170, n = 1 + Math.floor(R() * 3); for (let k = 0; k < n; k++) osc(c, o, { f, t: t + k * 0.11, g: [[0, 0], [0.006, 0.05], [0.05, 0.04], [0.07, 0]] }); }
+    for (let i = 0; i < 7; i++) bruit(c, o, R, { d: 0.03, t: 0.2 + R() * 9, g: [[0, 0.22], [0.03, 0]], filtre: { type: 'bandpass', f: 1500 + R() * 1400, q: 3 } });
+  } },
+  // Au loin dans la coque. « loin » : la part d'écho, calculée une fois avec le son.
+  coque: { d: 5, loin: 0.9, f: (c, o, R) => { bruit(c, o, R, { d: 5, couleur: 'rose', g: [[0, 0], [1.2, 1.5], [2.6, 0.6], [3.6, 1.3], [5, 0]], filtre: { type: 'bandpass', f: [[0, 300], [1.7, 540], [3.2, 310], [5, 460]], q: 16 } }); osc(c, o, { type: 'triangle', fEnv: [[0, 150], [1.7, 205], [3.2, 142], [5, 176]], g: [[0, 0], [1.2, 0.09], [2.6, 0.03], [3.6, 0.08], [5, 0]] }); } },
+  tuyau: { d: 1.8, loin: 0.8, f: (c, o, R) => { const f0 = 260 + R() * 80; [0, 0.19, 0.62].forEach((t, i) => { const k = [1, 0.5, 0.7][i]; [[1, 0.2, 1], [2.32, 0.1, 0.6], [3.87, 0.06, 0.35], [5.12, 0.03, 0.2]].forEach(([m, v, d]) => osc(c, o, { f: f0 * m, t, g: [[0, v * k], [d, 0.0001, 'exp']] })); bruit(c, o, R, { d: 0.03, t, g: [[0, 0.2 * k], [0.03, 0]], filtre: { type: 'bandpass', f: 1800, q: 1 } }); }); } },
+  relais: { d: 0.7, loin: 0.6, f: (c, o, R) => { for (const [t, v] of [[0, 0.5], [0.13, 0.35]]) { bruit(c, o, R, { d: 0.05, t, g: [[0, v], [0.05, 0]], filtre: { type: 'bandpass', f: 1250, q: 1.8 } }); osc(c, o, { type: 'triangle', fEnv: [[0, 320], [0.09, 170]], t, g: [[0, v * 0.5], [0.1, 0]] }); } } },
+  sas_lointain: { d: 2.4, loin: 0.9, f: (c, o, R) => { osc(c, o, { type: 'triangle', fEnv: [[0, 180], [0.5, 290], [1.4, 260], [1.7, 170]], g: [[0, 0], [0.2, 0.12], [1.4, 0.1], [1.7, 0]] }); bruit(c, o, R, { d: 1.7, couleur: 'rose', g: [[0, 0], [0.2, 0.3], [1.4, 0.24], [1.7, 0]], filtre: { type: 'bandpass', f: [[0, 500], [0.6, 900], [1.7, 420]], q: 1.4 } }); bruit(c, o, R, { d: 0.4, t: 1.72, couleur: 'brun', g: [[0, 1.6], [0.4, 0]], filtre: { type: 'lowpass', f: 620 } }); } },
   vapeur: { d: 1.8, f: (c, o, R) => { bruit(c, o, R, { d: 1.8, g: [[0, 0], [0.05, 0.3], [0.5, 0.2], [1.8, 0]], filtre: { type: 'highpass', f: [[0, 2500], [1.8, 5200]], q: 0.7 } }); } },
   etincelle: { d: 0.3, f: (c, o, R) => { for (let i = 0; i < 4; i++) bruit(c, o, R, { d: 0.03, t: R() * 0.22, g: [[0, 0.35], [0.03, 0]], filtre: { type: 'highpass', f: 3500 } }); } },
   caisson: { d: 3.6, f: (c, o, R) => { bruit(c, o, R, { d: 3.2, g: [[0, 0], [0.1, 0.5], [0.8, 0.3], [3.2, 0]], filtre: { type: 'highpass', f: [[0, 1800], [3.2, 5200]], q: 0.6 } }); osc(c, o, { type: 'sawtooth', fEnv: [[0.9, 40], [2.6, 75]], t: 0, g: [[0.9, 0], [1.1, 0.12], [2.5, 0.1], [2.7, 0]] }); osc(c, o, { f: 55, t: 2.7, g: [[0, 0.7], [0.5, 0]] }); } },
@@ -115,6 +138,14 @@ const RECETTES = {
   mesure: { d: 0.7, f: (c, o) => { osc(c, o, { fEnv: [[0, 700], [0.5, 1400]], g: [[0, 0.08], [0.6, 0]] }); osc(c, o, { type: 'square', f: 1400, t: 0.52, g: [[0, 0.06], [0.12, 0]] }); } },
 };
 
+// Ce qu'on entend dans chaque lieu du vaisseau : [souffle de l'air et de la coque, machines au loin, appareils], puis les bruits propres au lieu.
+const LIEUX = {
+  stases: [0.62, 0.25, 0.55, ['relais']], filtres: [0.5, 0.95, 0.25, ['vapeur', 'tuyau']], couloir: [0.72, 0.42, 0.16, ['sas_lointain']], quartiers: [0.55, 0.2, 0.1, ['tuyau']],
+  controle: [0.55, 0.28, 0.9, ['relais']], refectoire: [0.58, 0.3, 0.3, ['goutte']], armurerie: [0.55, 0.26, 0.22, ['relais']], infirmerie: [0.52, 0.2, 0.7, ['relais']],
+  observatoire: [0.5, 0.18, 0.6, ['relais']], serres: [0.6, 0.26, 0.16, ['goutte', 'vapeur']], embarquement: [0.8, 0.62, 0.45, ['sas_lointain']],
+};
+const LOINTAINS = ['coque', 'tuyau', 'sas_lointain', 'relais', 'choc_lointain', 'grincement'];
+
 // Ambiances générées quand la musique n'est pas encore déposée.
 const HUMEURS = {
   menu: { base: 110, accords: [[0, 7, 14, 15], [-4, 3, 10, 15], [-7, 0, 7, 12], [-2, 5, 12, 14]], pas: 9, volume: 0.5, clochettes: 0.5, filtre: 900 },
@@ -123,6 +154,12 @@ const HUMEURS = {
   planete: { base: 82.41, accords: [[0, 7, 12, 16], [5, 12, 17, 21], [-3, 7, 12, 16], [2, 9, 14, 19]], pas: 11, volume: 0.42, clochettes: 0.4, filtre: 1500 },
   merveille: { base: 98, accords: [[0, 7, 12, 16, 19], [5, 12, 16, 21], [-3, 4, 12, 19], [0, 7, 14, 19]], pas: 7, volume: 0.6, clochettes: 0.7, filtre: 2200 },
 };
+
+/** Le volume de chaque couche. Sans courant, le vaisseau dort : presque plus de machines. Une fois l'air réparé, la ventilation souffle partout. */
+function niveauxVaisseau({ lieu, courant, airRepare }) {
+  const [souffle, machines, appareils] = LIEUX[lieu] || LIEUX.couloir;
+  return { souffle: souffle * 0.62, machines: machines * (courant ? 2.4 : 1.1), appareils: appareils * (courant ? 1.8 : 0.7), ventilation: airRepare ? 0.3 : 0.05 };
+}
 
 export class Audio extends Emetteur {
   constructor(reglages) {
@@ -157,8 +194,8 @@ export class Audio extends Emetteur {
     this.emettre('pret');
   }
 
-  _impulsion(duree, pente) {
-    const c = this.ctx, n = Math.floor(duree * c.sampleRate), b = c.createBuffer(2, n, c.sampleRate), R = alea(7);
+  _impulsion(duree, pente, c = this.ctx) {
+    const n = Math.floor(duree * c.sampleRate), b = c.createBuffer(2, n, c.sampleRate), R = alea(7);
     for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch); for (let i = 0; i < n; i++) x[i] = (R() * 2 - 1) * Math.pow(1 - i / n, pente) * (i < 400 ? i / 400 : 1); }
     return b;
   }
@@ -179,11 +216,13 @@ export class Audio extends Emetteur {
     const p = (async () => {
       const fichier = await this._fichierEffet(nom);
       if (fichier) { this.tampons.set(nom, fichier); return fichier; }
-      const marge = r.boucle ? 0.6 : 0;
+      const marge = r.boucle ? 0.6 : r.loin ? 2.2 : 0;
       const C = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       const oc = new C(1, Math.ceil((r.d + marge) * TAUX), TAUX);
       let graine = 0; for (const ch of nom) graine = (graine * 31 + ch.charCodeAt(0)) >>> 0;
-      r.f(oc, oc.destination, alea(graine || 1));
+      let sortie = oc.destination;
+      if (r.loin) { sortie = oc.createGain(); const echo = oc.createConvolver(), part = oc.createGain(); echo.buffer = this._impulsion(2.6, 2.6, oc); part.gain.value = r.loin; sortie.connect(oc.destination); sortie.connect(echo).connect(part).connect(oc.destination); }
+      r.f(oc, sortie, alea(graine || 1));
       let b = await oc.startRendering();
       if (r.boucle) {
         // Fondu enchaîné de la queue dans la tête : la boucle n'a pas de couture.
@@ -222,26 +261,27 @@ export class Audio extends Emetteur {
     });
   }
 
-  /** Lance un son en boucle. Retourne { volume(v, t), arreter(t) }. */
-  boucle(nom, { volume = 1, bus = 'ambiance', hauteur = 1, fondu = 1 } = {}) {
-    const etat = { arrete: false, g: null, s: null, volumeVoulu: volume };
+  /** Lance un son en boucle. large : le son vient des deux côtés à la fois. Retourne { volume(v, t), arreter(t) }. */
+  boucle(nom, { volume = 1, bus = 'ambiance', hauteur = 1, fondu = 1, large = false } = {}) {
+    const etat = { arrete: false, g: null, s: [], volumeVoulu: volume };
     const ctl = {
       volume: (v, t = 0.5) => { etat.volumeVoulu = v; if (etat.g) etat.g.gain.setTargetAtTime(v, this.ctx.currentTime, Math.max(0.01, t / 3)); },
-      hauteur: (h, t = 0.5) => { if (etat.s) etat.s.playbackRate.setTargetAtTime(h, this.ctx.currentTime, Math.max(0.01, t / 3)); },
+      hauteur: (h, t = 0.5) => { for (const s of etat.s) s.playbackRate.setTargetAtTime(h, this.ctx.currentTime, Math.max(0.01, t / 3)); },
       arreter: (t = 0.8) => {
         if (etat.arrete) return; etat.arrete = true; this._boucles.delete(ctl);
-        if (etat.g) { const c = this.ctx; etat.g.gain.setTargetAtTime(0, c.currentTime, t / 4); try { etat.s.stop(c.currentTime + t + 0.1); } catch { /* déjà arrêté */ } }
+        if (etat.g) { const c = this.ctx; etat.g.gain.setTargetAtTime(0, c.currentTime, t / 4); for (const s of etat.s) try { s.stop(c.currentTime + t + 0.1); } catch { /* déjà arrêté */ } }
       },
     };
     this._boucles.add(ctl);
     if (!this.ctx) return ctl;
     this.tampon(nom).then((b) => {
       if (!b || etat.arrete) return;
-      const c = this.ctx; etat.s = c.createBufferSource(); etat.g = c.createGain();
-      etat.s.buffer = b; etat.s.loop = true; etat.s.playbackRate.value = hauteur;
-      etat.g.gain.value = 0; etat.g.gain.setTargetAtTime(etat.volumeVoulu, c.currentTime, fondu / 3);
-      etat.s.connect(etat.g).connect(this.bus[bus] || this.bus.ambiance);
-      etat.s.start();
+      const c = this.ctx; etat.g = c.createGain(); etat.g.gain.value = 0; etat.g.gain.setTargetAtTime(etat.volumeVoulu, c.currentTime, fondu / 3); etat.g.connect(this.bus[bus] || this.bus.ambiance);
+      // Large : deux lectures décalées de la même boucle, une de chaque côté.
+      for (const cote of large && c.createStereoPanner ? [-0.75, 0.75] : [0]) {
+        const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = hauteur * (1 + cote * 0.004); let n = s;
+        if (cote) { const p = c.createStereoPanner(); p.pan.value = cote; n = s.connect(p); } n.connect(etat.g); s.start(0, cote > 0 ? b.duration * 0.41 : 0); etat.s.push(s);
+      }
     });
     return ctl;
   }
@@ -310,34 +350,36 @@ export class Audio extends Emetteur {
   }
 
   // ---------- Ambiances de lieu ----------
-  /** 'vaisseau', 'planete' ou null. Boucles de fond + sons lointains au hasard. */
+  /**
+   * 'vaisseau', 'planete' ou null. Boucles de fond + sons lointains au hasard.
+   * Options du vaisseau : lieu (la zone où l'on est), courant, airRepare. Elles s'ajoutent à celles déjà données.
+   */
   ambiance(nom, options = {}) {
-    if (!this.ctx) { this._ambVoulue = nom ? { nom, options } : null; return; }
+    if (!this.ctx) { const v = this._ambVoulue; this._ambVoulue = nom ? { nom, options: { ...(v?.nom === nom ? v.options : null), ...options } } : null; return; }
     if (this._ambiance?.nom === nom) { Object.assign(this._ambiance.options, options); this._ambiance.rafraichir(); return; }
     this._ambiance?.arreter(); this._ambiance = null;
     if (!nom) return;
     const a = { nom, options: { ...options }, boucles: [], minuteur: null };
     const planifier = () => {
-      const d = nom === 'vaisseau' ? 7000 + Math.random() * 14000 : 9000 + Math.random() * 12000;
+      const d = nom === 'vaisseau' ? 3500 + Math.random() * 6500 : 9000 + Math.random() * 12000;
       a.minuteur = setTimeout(() => {
         if (document.hidden) { planifier(); return; }
         if (nom === 'vaisseau') {
-          const r = Math.random();
-          if (r < 0.45) this.jouer('grincement', { bus: 'ambiance', volume: 0.5 + Math.random() * 0.4, hauteur: 0.7 + Math.random() * 0.6, pan: Math.random() * 2 - 1 });
-          else if (r < 0.75) this.jouer('choc_lointain', { bus: 'ambiance', volume: 0.35 + Math.random() * 0.4, hauteur: 0.8 + Math.random() * 0.4, pan: Math.random() * 2 - 1 });
-          else if (!a.options.airRepare) this.jouer('ventilation_toux', { bus: 'ambiance', volume: 0.5, pan: Math.random() * 2 - 1 });
+          // Un bruit du lieu, un bruit de la coque, ou la ventilation qui tousse. Jamais deux fois le même de suite.
+          const r = Math.random(), propres = LIEUX[a.options.lieu]?.[3] || [], liste = (r < 0.4 && propres.length ? propres : r < 0.55 && !a.options.airRepare ? ['ventilation_toux'] : LOINTAINS).filter((x) => x !== a.dernier);
+          const son = liste[Math.floor(Math.random() * liste.length)]; if (son) { a.dernier = son; this.jouer(son, { bus: 'ambiance', volume: (son === 'vapeur' ? 0.25 : 0.5) + Math.random() * 0.35, hauteur: 0.8 + Math.random() * 0.45, pan: Math.random() * 1.8 - 0.9 }); }
         } else this.jouer('rafale', { bus: 'ambiance', volume: 0.5 + Math.random() * 0.4, hauteur: 0.8 + Math.random() * 0.5, pan: Math.random() * 2 - 1 });
         planifier();
       }, d);
     };
     if (nom === 'vaisseau') {
-      a.boucles.push(this.boucle('bourdon', { volume: 0.55 }));
-      a.vent = this.boucle('ventilation', { volume: options.airRepare ? 0.3 : 0.0 });
-      a.boucles.push(a.vent);
+      a.boucles.push(this.boucle('bourdon', { volume: 0.55 })); const niveaux = () => niveauxVaisseau(a.options), v = niveaux();
+      a.couches = { souffle: this.boucle('souffle', { volume: v.souffle, fondu: 3, large: true }), machines: this.boucle('machines', { volume: v.machines, fondu: 3 }), appareils: this.boucle('appareils', { volume: v.appareils, fondu: 3, large: true }), ventilation: this.boucle('ventilation', { volume: v.ventilation, fondu: 3 }) };
+      a.boucles.push(...Object.values(a.couches)); a.rafraichir = () => { const n = niveaux(); for (const k in a.couches) a.couches[k].volume(n[k], 2.4); };
     } else if (nom === 'planete') {
       a.boucles.push(this.boucle('vent', { volume: 0.7 }));
     }
-    a.rafraichir = () => { if (a.vent) a.vent.volume(a.options.airRepare ? 0.3 : 0.0, 3); };
+    a.rafraichir ||= () => {};
     a.arreter = () => { clearTimeout(a.minuteur); a.boucles.forEach((b) => b.arreter(1.5)); };
     planifier();
     this._ambiance = a;

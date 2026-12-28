@@ -244,16 +244,21 @@ fin(f)
 
 # ---------- Rochers de la planète : une boule creusée par du bruit, taillée par des plans ----------
 from mathutils import noise
-def rocher(nom, graine, ech, plans, detail=.14):
-    f = F(nom); bm = f.bm; bmesh.ops.create_icosphere(bm, subdivisions=4, radius=.5); i = f._m('roche'); r = random.Random(graine); d = Vector((graine * 7.1, 3.3, 9.9))
+def rocher(nom, graine, ech, plans, detail=.14, vif=False):
+    # Le rayon se calcule direction par direction : le plan le plus proche gagne, avec une arête adoucie. Les triangles gardent
+    # tous à peu près la même taille : pas de facette écrasée ni de pli. vif : arêtes franches, pour les cristaux.
+    f = F(nom); bm = f.bm; bmesh.ops.create_icosphere(bm, subdivisions=4, radius=.5); i = f._m('roche'); r = random.Random(graine); d = Vector((graine * 7.1, 3.3, 9.9)); k = 60 if vif else 11; face = {}
     coupes = [(Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-.3, 1))).normalized(), r.uniform(.24, .4)) for _ in range(plans)]
     for v in bm.verts:
-        p = v.co.copy()
-        for n, h in coupes: e = p.dot(n) - h; p -= n * max(0, e) * .9
-        p += v.co.normalized() * (noise.fractal(p * 3.2 + d, 1, 2, 5) * detail + abs(noise.noise(p * 9 + d)) * .03); p = Vector((p.x * ech[0], p.y * ech[1], p.z * ech[2])); p.z = max(p.z, -.12); v.co = p + Vector((0, 0, .12))
+        u = v.co.normalized(); rayons = [.5] + [h / max(u.dot(n), .02) for n, h in coupes]; ray = sum((1 / x) ** k for x in rayons) ** (-1 / k); face[v] = min(range(len(rayons)), key=lambda j: rayons[j])
+        ray *= 1 + noise.fractal(u * 1.9 + d, 1, 2, 4) * detail * 2.2 + (abs(noise.noise(u * 5.5 + d)) - .2) * detail * .9 + noise.noise(u * 13 + d) * detail * .16
+        p = Vector((u.x * ray * ech[0], u.y * ray * ech[1], u.z * ray * ech[2])); p.z = max(p.z, -.12); v.co = p + Vector((0, 0, .12))
     for x in bm.faces: x.material_index = i; x.smooth = True
+    if vif:
+        plan = {x: max((face[v] for v in x.verts), key=[face[v] for v in x.verts].count) for x in bm.faces}
+        for e in bm.edges: e.smooth = len({plan[x] for x in e.link_faces}) < 2
     return fin(f, ao=.35, usure=1)
-rocher('roche_a', 1, (1.1, .9, .95), 9); rocher('roche_b', 2, (.8, 1.0, 1.3), 11); rocher('roche_c', 3, (1.4, .9, .6), 9); rocher('roche_plate', 4, (1.4, 1.3, .32), 7, .1); rocher('cristaux', 5, (1.0, 1.1, .5), 22, .05)
+rocher('roche_a', 1, (1.1, .9, .95), 9); rocher('roche_b', 2, (.8, 1.0, 1.3), 11); rocher('roche_c', 3, (1.4, .9, .6), 9); rocher('roche_plate', 4, (1.4, 1.3, .32), 7, .1); rocher('cristaux', 5, (1.0, 1.1, .6), 22, .025, True)
 
 # ---------- La porte des étoiles : anneau dans le plan xz, face à -y, centre à l'origine ----------
 RP = 2.5

@@ -58,6 +58,7 @@
         ]
       ],
       "objectif": "Examiner la console des stases.",
+      "repere": "console_stases",
       "fin_si": [
         "interaction:console_stases:utiliser"
       ],
@@ -93,6 +94,7 @@
         ]
       ],
       "objectif": "Rejoindre la salle de contrôle.",
+      "repere": "controle",
       "fin_si": [
         "zone:devant_porte_morte",
         "interaction:porte_morte"
@@ -164,6 +166,7 @@
       "faim": 0.44,
       "debut": [],
       "objectif": "Utiliser la console au bout des quartiers.",
+      "repere": "console_piratage",
       "fin_si": [
         "interaction:console_piratage:pirater"
       ]
@@ -186,6 +189,7 @@
         ]
       ],
       "objectif": "Pirater la console.",
+      "repere": [{ "si": { "sans": "courant" }, "vers": "console_piratage" }, { "vers": "controle" }],
       "fin_si": [
         "zone:controle"
       ],
@@ -217,6 +221,7 @@
         ]
       ],
       "objectif": "Lire les consoles.",
+      "repere": [{ "si": { "sans": "plan" }, "vers": "console_controle" }],
       "fin_si": [
         "zone:embarquement"
       ],
@@ -318,6 +323,7 @@
       "faim": 0.08,
       "debut": [],
       "objectif": "Manger quelque chose.",
+      "repere": "distributeur",
       "fin_si": [
         "evt:mange"
       ],
@@ -353,6 +359,7 @@
         ]
       ],
       "objectif": "Salle d'embarquement. Vite.",
+      "repere": "porte_etoiles",
       "fin_si": [
         "zone:embarquement"
       ],
@@ -413,6 +420,7 @@
         ]
       ],
       "objectif": "Se préparer.",
+      "repere": [{ "si": { "sans": "pret" }, "vers": "armurerie" }, { "vers": "porte_etoiles" }],
       "fin_si": [
         "evt:traverse"
       ],
@@ -510,6 +518,7 @@
         ]
       ],
       "objectif": "Salle des filtres.",
+      "repere": "module_filtres",
       "fin_si": [
         "interaction:module_filtres:verser"
       ],
@@ -1176,15 +1185,84 @@
           "id": "examiner",
           "texte": "Examiner",
           "si": {
+            "etape_min": 15,
             "sans": "porte_active"
           },
           "script": [
             [
-              "pensee_hasard",
-              [
-                "Un anneau géant, debout. Éteint. Ça sert à quoi ?",
-                "Neuf blocs autour de l'anneau. Comme des verrous."
-              ]
+              "pensee",
+              "L'anneau s'est refermé derrière moi. Juste à temps."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "courant"
+          },
+          "script": [
+            [
+              "pensee",
+              "Un anneau géant, debout. Neuf blocs autour, comme des verrous."
+            ],
+            [
+              "pensee",
+              "Éteint. Sans courant, il ne fera rien."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "plan"
+          },
+          "script": [
+            [
+              "pensee",
+              "Il y a du courant, mais l'anneau dort. Les consoles de la salle de contrôle en savent peut-être plus."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "pas": "kino",
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Toujours éteint. Il y a une sphère sur une caisse, dans cette salle. Je commence par elle."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "etape_max": 9,
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Rien à faire d'ici : c'est le vaisseau qui décide. En attendant, je fouille les chambres."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Rien à faire d'ici : c'est le vaisseau qui décide. En attendant, il faut que je mange."
             ]
           ]
         },
@@ -1238,12 +1316,43 @@
           "id": "examiner",
           "texte": "Examiner",
           "si": {
+            "etape_min": 15,
             "sans": "porte_active"
           },
           "script": [
             [
               "pensee",
+              "L'adresse s'est effacée. On ne reviendra pas sur cette planète."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "courant"
+          },
+          "script": [
+            [
+              "pensee",
               "Des symboles en cercle. Une adresse, peut-être."
+            ],
+            [
+              "pensee",
+              "L'écran est mort. Il faut d'abord du courant."
+            ]
+          ]
+        },
+        {
+          "id": "examiner",
+          "texte": "Examiner",
+          "si": {
+            "sans": "porte_active"
+          },
+          "script": [
+            [
+              "pensee",
+              "Des symboles en cercle. Une adresse, peut-être. Le vaisseau la choisit tout seul."
             ]
           ]
         },

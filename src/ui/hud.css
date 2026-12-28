@@ -10,6 +10,7 @@
 .hud-haut { position: absolute; top: max(1.6cqh, env(safe-area-inset-top)); left: max(1.6cqw, env(safe-area-inset-left)); right: max(1.6cqw, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: flex-start; gap: 1em; pointer-events: none; }
 .hud-objectif { max-width: min(30em, 52cqw); padding: .45em .9em .5em .8em; background: linear-gradient(90deg, rgba(5, 9, 13, .82), rgba(5, 9, 13, .35) 85%, transparent); border-left: 2px solid var(--ambre); }
 .hud-objectif small { display: block; font-size: .62em; letter-spacing: .26em; text-transform: uppercase; color: var(--ambre); opacity: .85; }
+.hud-objectif .cap { margin-left: 1em; letter-spacing: .06em; font-style: normal; text-transform: none; color: var(--sarcelle); } .hud-objectif .cap i { display: inline-block; width: 1.25em; height: 1.25em; margin-right: .45em; vertical-align: -.22em; } .hud-objectif .cap svg { display: block; } .hud-objectif .cap u { text-decoration: none; font-size: 1.15em; }
 .hud-objectif span { display: block; font-size: .98em; color: var(--encre); letter-spacing: .02em; text-shadow: 0 1px 4px #000; }
 .hud-objectif.change { animation: objectif-change 1.6s ease; }
 @keyframes objectif-change { 0% { border-left-color: #fff; background-color: rgba(255, 180, 84, .35); transform: translateX(-8px); opacity: .2; } 30% { transform: none; opacity: 1; } 100% { background-color: transparent; } }
@@ -39,6 +40,7 @@
 
 .hud-boutons { position: absolute; right: max(1.6cqw, env(safe-area-inset-right)); bottom: max(2cqh, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
 .hud-boutons .bouton.rond { color: var(--ambre-clair) !important; }
+#ui .hud-boutons button, #ui .hud-perso, #ui .hud-invite { touch-action: none; } /* un glissé qui part d'ici tourne la tête */
 
 .hud-pensee { position: absolute; left: 50%; bottom: max(3.4cqh, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(40em, 72cqw); text-align: center; pointer-events: none; font-size: calc(1.08em * var(--taille-st, 1)); min-height: 1.4em; }
 .hud-pensee p { display: inline; margin: 0; padding: .16em .6em .22em; background: rgba(3, 5, 8, .72); color: #fff6e4; font-style: italic; font-weight: 400; letter-spacing: .01em; line-height: 1.75; box-decoration-break: clone; -webkit-box-decoration-break: clone; text-shadow: 0 1px 3px #000; }
@@ -160,7 +162,7 @@
 #ui .hud.cinema .hud-invite, .hud.cinema .hud-stick { opacity: 0 !important; pointer-events: none; }
 @media (pointer: coarse) { .hud-invite kbd { display: none; } #ui .hud-invite { padding-left: .8em; } }
 .hud-stick { position: absolute; width: 116px; height: 116px; margin: -58px 0 0 -58px; border: 1px solid rgba(255, 180, 84, .45); border-radius: 50%; background: rgba(7, 12, 17, .35); opacity: 0; pointer-events: none; transition: opacity .15s; }
-.hud-stick.visible { opacity: 1; } .hud-stick i { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 180, 84, .55); }
+.hud-stick.visible { opacity: 1; } .hud-stick.court { border-color: var(--sarcelle); box-shadow: 0 0 0 5px rgba(111, 227, 225, .22); } .hud-stick.court i { background: rgba(111, 227, 225, .7); } .hud-stick i { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 180, 84, .55); }
 
 /* Deux personnages : nom de celui qui parle, bouton de changement, signes de Chloé */
 .hud-pensee [class*="qui-"] { display: inline-block; }

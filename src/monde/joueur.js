@@ -127,7 +127,7 @@ export class Joueur {
         this._bruitPas();
       }
     }
-    this.vitesse = amortir(this.vitesse, voulue, voulue > this.vitesse ? 7 : 10, dt);
+    this.vitesse = amortir(this.vitesse, voulue, voulue > this.vitesse ? 9 : 14, dt);
     // À l'arrêt, le corps se retourne quand la caméra a trop tourné.
     let pivote = false;
     if (this.regard && !this.pilote && !this.chemin && !this.animForcee) { const e = angle(this.regard.cap - this.cap); if (Math.abs(e) > 1.0) this._pivote = true; if (Math.abs(e) < 0.08) this._pivote = false; if (this._pivote) { this.capVoulu = this.regard.cap; pivote = Math.abs(e) > 0.2; } }
@@ -168,7 +168,7 @@ export class Joueur {
   }
   _bruitPas() {
     if (this.saut || this.distPas <= (this.course ? 1.25 : 0.78)) return; this.distPas = 0;
-    this.audio?.jouer(this.sol === 'sable' ? 'pas_sable' : 'pas_metal', { volume: this.course ? 0.42 : 0.3, hasard: 0.12 });
+    this.audio?.jouer(this.sol === 'sable' ? 'pas_sable' : 'pas_metal', { volume: this.course ? 0.55 : 0.42, hasard: 0.12 });
   }
   /** Bloque le personnage pendant une cinématique, avec une animation imposée (ou null pour le libérer). */
   forcer(nom, options) { this.animForcee = !!nom; if (nom) return this.jouer(nom, options); return null; }

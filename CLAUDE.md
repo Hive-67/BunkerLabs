@@ -41,6 +41,7 @@ Une étape :
 - `fin_si` : les événements qui terminent l'étape. Trois formes : `interaction:objet:action`, `zone:nom`, `evt:nom`.
 - `deja` (facultatif) : une condition. Si elle est déjà vraie, l'étape se valide seule. À mettre quand le joueur peut faire en avance ce que l'étape demande.
 - **Le joueur ne suit pas l'ordre.** Pour chaque action qui termine une étape, demande-toi : et s'il l'a faite trois étapes plus tôt ? Une action faite en avance doit quand même compter, ou être refusée avec une pensée d'Eli. Jamais de bouton qui ne fait rien.
+- `repere` (facultatif) : l'objet vers lequel pointe la flèche de l'objectif. Un nom, ou une liste `[{ "si": {…}, "vers": "objet" }]` : la première condition vraie gagne.
 - `acquis` : ce que le joueur a gagné à la fin de l'étape. **À tenir à jour** : le saut d'étape du mode debug et la reprise après un échec s'en servent.
 
 Les commandes existantes (dans `Partie._commande`) : `pensee`, `pensee_hasard`, `attendre`, `son`, `musique`, `drapeau`, `retirer_drapeau`, `donner`, `cacher`, `competence`, `souvenir`, `equipage`, `ecran`, `cinematique`, `objectif`, `objectif_si`, `tuto`, `notif`, `jauge`, `evenement`, `script`, `minijeu`, `verifier`, `liste`, `compte`.
@@ -56,6 +57,7 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 
 - `src/donnees/vaisseau.json` : pièces (rectangles), portes, objets. Unités en mètres, x vers l'est, z vers le sud.
 - Ajouter une salle : une pièce, une porte, des objets. Les murs, les lampes et la navigation se font tout seuls.
+- Un objet posé sur un meuble a un `y` : le dessus du meuble (table 0,813 m, caisse 0,436 m). `tombe` dit où il finit quand le vaisseau tremble. `npm test` vérifie que chaque objet surélevé touche vraiment son support.
 - Un `k:nom` dans le plan pose l'objet `nom` du kit Blender. **Après avoir déplacé une pièce, une lampe ou un meuble, refais la carte de lumière** (voir « Blender »).
 
 ### La vue : à la première personne
@@ -86,6 +88,7 @@ Les conditions (`si`) : `etape_min`, `etape_max`, `drapeau`, `sans`, `a`, `pas`,
 ### Interface
 
 - Boutons tactiles de 48 pixels au minimum.
+- Le numéro d'un doigt peut être **0** : on teste `=== null`, jamais « faux ». Tout l'écran sert à regarder, même un geste qui part d'un bouton (`traverser()` dans `src/noyau/entrees.js`).
 - Les tailles sont en `em` et en unités de conteneur (`cqh`, `cqw`) : le jeu ne remplit pas toute la fenêtre, à cause du bandeau.
 - Rien de provisoire visible par le joueur : pas de « TODO », pas de cube gris.
 

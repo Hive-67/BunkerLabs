@@ -75,7 +75,8 @@ export class Moteur extends Emetteur {
     this._construireComposer();
     this.appliquerQualite();
     reglages.sur('change', (chemin) => { if (chemin.startsWith('graphismes.')) this.appliquerQualite(); });
-    this._obs = new ResizeObserver(() => this.redimensionner());
+    // Changer de taille efface l'image : on la redessine tout de suite, sinon l'écran fait un éclair noir.
+    this._obs = new ResizeObserver(() => { this.redimensionner(); if (this._enMarche) this._rendre(0); });
     this._obs.observe(conteneur);
     document.addEventListener('visibilitychange', () => { this._dernier = performance.now(); });
   }
@@ -175,8 +176,8 @@ export class Moteur extends Emetteur {
       this.ips = amortir(this.ips, 1 / dtReel, 2, Math.min(dtReel, 0.2));
       for (const f of this._majs) f(dt, this.temps);
       this.sceneJeu?.maj?.(dt, this.temps);
+      this._adapter(dtReel, t); // avant le dessin : un changement de résolution efface l'image
       this._rendre(dt);
-      this._adapter(dtReel, t);
     };
     requestAnimationFrame(boucle);
   }

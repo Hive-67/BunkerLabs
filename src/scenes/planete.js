@@ -41,7 +41,7 @@ class Planete extends Exploration {
   async charger() {
     const { app, moteur } = this, res = Ressources.pour(moteur.rendu), p = moteur.profil;
     app.chargement(0.1, 'Traversée de la porte');
-    const [sable, pierre, usure, kit, gEli] = await Ressources.suivre([res.matiere('sable', p.aniso), res.matiere('pierre', p.aniso), res.matiere('usure', 2), res.kit(), res.gltf('modeles/eli.glb')], (k) => app.chargement(0.1 + k * 0.5, 'Traversée de la porte'));
+    const [sable, pierre, roche, usure, kit, gEli] = await Ressources.suivre([res.matiere('sable', p.aniso), res.matiere('pierre', p.aniso), res.matiere('roche', p.aniso), res.matiere('usure', 2), res.kit(), res.gltf('modeles/eli.glb')], (k) => app.chargement(0.1 + k * 0.5, 'Traversée de la porte'));
     U.uCoupeActif.value = 0; U.uCarteForce.value = 0; // pas de murs à couper ni de carte de lumière ici
     const sc = this.scene3d, R = alea(31), etat = this.partie.etat;
     etat.zonesFaites = etat.zonesFaites || []; etat.zonesTestees = etat.zonesTestees || [];
@@ -94,6 +94,8 @@ class Planete extends Exploration {
     this.terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: sable.couleur, normalMap: sable.normale, roughnessMap: sable.orm, aoMap: sable.orm, metalness: 0, roughness: 1, vertexColors: true, normalScale: new THREE.Vector2(1.3, 1.3) }));
     this.terrain.receiveShadow = true; sc.add(this.terrain);
 
+    // La roche naturelle a sa propre matière : celle de la pierre taillée dessine des joints de maçon.
+    const matRoche = (color) => new THREE.MeshStandardMaterial({ map: roche.couleur, normalMap: roche.normale, roughnessMap: roche.orm, metalness: 0, roughness: 1, vertexColors: true, color });
     // ----- La porte, sur sa plateforme de pierre à moitié ensablée -----
     const mPierre = new THREE.MeshStandardMaterial({ map: pierre.couleur, normalMap: pierre.normale, roughnessMap: pierre.orm, aoMap: pierre.orm, metalness: 0, roughness: 1 });
     const mRuine = new THREE.MeshStandardMaterial({ map: pierre.couleur, normalMap: pierre.normale, roughnessMap: pierre.orm, metalness: 0, roughness: 1, vertexColors: true, color: 0xf2cfa2 }), mSable = new THREE.MeshStandardMaterial({ color: 0x3a2716, roughness: 1 });
@@ -101,7 +103,8 @@ class Planete extends Exploration {
     const fond = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.6, 0.3, 48), mSable); fond.position.y = -0.2; fond.receiveShadow = true; sc.add(fond);
     const mKit = matiereKit(usure); mKit.envMapIntensity = 0; mKit.metalness = 0.55;
     const mMetal = new THREE.MeshStandardMaterial({ color: 0x6a5c4c, metalness: 0.7, roughness: 0.5 }), mSombre = new THREE.MeshStandardMaterial({ color: 0x1a1816, metalness: 0.6, roughness: 0.6 }), mLaiton = new THREE.MeshStandardMaterial({ color: 0x8a6430, metalness: 0.85, roughness: 0.4 });
-    this.reperes = [{ x: 0, z: 0, nom: T.noms.porte }]; this.porteeContour = 60; // désert ouvert : on repère de loin
+    const lire = (c) => app.reglages.lire(c); this.reperes = [{ x: 0, z: 0, nom: T.noms.porte, get but() { return etat.conteneurs >= 4 && lire('jeu.repere'); } }]; // la porte n'est l'objectif qu'au retour
+    this.porteeContour = 60; // désert ouvert : on repère de loin
     this.porte = new PorteEtoiles(kit, mKit, { rayon: 2.5, pied: 0.2, coupe: false }); this.porte.groupe.position.set(0, 0.22, 0); sc.add(this.porte.groupe); this.porte.ouvrirTout();
     this.porte.groupe.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     this.ronds = [[-3.2, 0, 1], [3.2, 0, 1]]; // ce qu'on contourne : [x, z, rayon]
@@ -115,19 +118,22 @@ class Planete extends Exploration {
     ruine('ruine_stele', -4.4, 11.4, 0.25, { r: 0.95, incl: 0.05 }); ruine('ruine_stele', 4.6, 11.2, -0.3, { r: 0.95, incl: -0.07 });
     for (let i = 0; i < 9; i++) { const a = R() * 6.28, d = 14 + R() * 22; ruine('ruine_dalle', Math.sin(a) * d, Math.cos(a) * d, R() * 6, { e: 0.8 + R() * 0.7, y: -0.2 - R() * 0.15, incl: (R() - 0.5) * 0.5, r: 1 }); }
     // Au loin, des mesas usées ferment l'horizon.
-    { const o = new THREE.Object3D(), n = 26; for (const nom of ['roche_a', 'roche_b', 'roche_c']) { const im = new THREE.InstancedMesh(kit.get(nom).geo, mRuine, n); for (let i = 0; i < n; i++) { const a = R() * 6.283, d = 285 + R() * 45, e = 14 + R() * 26; o.position.set(Math.sin(a) * d, hauteur(Math.sin(a) * d, Math.cos(a) * d) - 6, Math.cos(a) * d); o.rotation.set(0, R() * 6, 0); o.scale.set(e * (1 + R()), e * (0.5 + R() * 0.7), e * (1 + R())); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.frustumCulled = false; sc.add(im); } }
+    { const o = new THREE.Object3D(), n = 26, mMesa = matRoche(0xf2cfa2); for (const nom of ['roche_a', 'roche_b', 'roche_c']) { const im = new THREE.InstancedMesh(kit.get(nom).geo, mMesa, n); for (let i = 0; i < n; i++) { const a = R() * 6.283, d = 285 + R() * 45, e = 14 + R() * 26; o.position.set(Math.sin(a) * d, hauteur(Math.sin(a) * d, Math.cos(a) * d) - 6, Math.cos(a) * d); o.rotation.set(0, R() * 6, 0); o.scale.set(e * (1 + R()), e * (0.5 + R() * 0.7), e * (1 + R())); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.frustumCulled = false; sc.add(im); } }
     sc.environment = null;
 
     // ----- Taches blanches : rochers clairs et croûtes -----
     const fab = this.fab = new Fabrique(kit, { metal: mMetal, sombre: mSombre, laiton: mLaiton, kit: mKit, kitCoupe: mKit });
-    const mRoche = new THREE.MeshStandardMaterial({ map: pierre.couleur, normalMap: pierre.normale, roughnessMap: pierre.orm, metalness: 0, roughness: 1, vertexColors: true, color: new THREE.Color(2.5, 2.4, 2.2) });
+    const mRoche = matRoche(new THREE.Color(1.95, 1.88, 1.75));
     const modelesRoche = { calcaire: ['roche_a', 'roche_b', 'roche_c'], gypse: ['roche_plate', 'roche_c', 'cristaux'], sel: ['roche_plate', 'cristaux'] };
     for (const zn of monde.zones) {
       const groupe = new THREE.Group(), n = zn.type === 'sel' ? 6 : 9, maillages = [];
       for (let i = 0; i < n; i++) {
         const a = R() * Math.PI * 2, d = Math.sqrt(R()) * zn.rayon * 0.8, x = zn.pos[0] + Math.cos(a) * d, z = zn.pos[1] + Math.sin(a) * d;
         const m = new THREE.Group(); m.add(new THREE.Mesh(kit.get(R.choix(modelesRoche[zn.type])).geo, mRoche)); m.scale.setScalar(zn.type === 'sel' ? 1.0 + R() * 1.4 : 0.8 + R() * 2.0);
-        m.position.set(x, poseSol(x, z, 0.8 * m.scale.x) - 0.1, z); this.ronds.push([x, z, 0.5 * m.scale.x + 0.3]); m.rotation.y = R() * 6; if (zn.type !== 'calcaire') m.scale.y *= 0.7; groupe.add(m);
+        const cap = R() * 6; this.ronds.push([x, z, 0.5 * m.scale.x + 0.3]); if (zn.type !== 'calcaire') m.scale.y *= 0.7; groupe.add(m);
+        // Couché dans la pente, un peu enfoncé dans le sable : ni en l'air, ni enterré.
+        const p = 0.45 * m.scale.x, pente = new THREE.Vector3(solVu(x - p, z) - solVu(x + p, z), 2 * p, solVu(x, z - p) - solVu(x, z + p)).normalize();
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pente).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), cap)); const tour = (solVu(x - p, z) + solVu(x + p, z) + solVu(x, z - p) + solVu(x, z + p)) / 4; m.position.set(x, Math.min(solVu(x, z), tour) - 0.07 * m.scale.y - 0.04, z); // sur une crête, le tour est plus bas que le milieu
         m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; maillages.push(o); } });
       }
       sc.add(groupe);

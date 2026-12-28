@@ -1,4 +1,4 @@
-// Fabrique les textures de la planète (sable, pierre), puis les compresse en KTX2. Le sol et les murs viennent de Blender : scripts/blender/surfaces.py.
+// Fabrique les textures de la planète (sable, pierre, roche), puis les compresse en KTX2. Le sol et les murs viennent de Blender : scripts/blender/surfaces.py.
 //   npm run textures
 // Tout est calculé ici : aucun fichier externe, aucune licence à gérer. Chaque texture se répète sans couture.
 // Sortie : public/textures/<nom>-couleur.ktx2, -normale.ktx2, -orm.ktx2 (R = occlusion, V = rugosité, B = métal).
@@ -45,6 +45,14 @@ const MATIERES = {
     const h = 0.7 * (1 - joint) + (usure - 0.5) * 0.25 - fissure * 0.2, t = fbm(u, v, 6, 5, 13);
     let c = melC([112, 104, 92], [168, 156, 136], t); c = melC(c, [58, 52, 46], sat(joint * 0.85 + fissure * 0.6)); c = melC(c, [190, 172, 140], ss(0.6, 0.9, fbm(u, v, 14, 3, 31)) * 0.35);
     return { h, c, ru: 0.9, me: 0, ao: sat(1 - joint * 0.7 - fissure * 0.4) };
+  } },
+  // Roche naturelle des taches blanches et des mesas : 2 m × 2 m, grain, petits trous et fines fissures. Pas de joints : rien n'est taillé.
+  roche: { taille: 512, relief: 4.5, f(u, v) {
+    const gros = fbm(u, v, 4, 5, 41), fin = fbm(u, v, 24, 4, 57), trou = ss(0.66, 0.8, bruit(u, v, 46, 63)) * ss(0.45, 0.6, fbm(u, v, 5, 2, 71));
+    const veine = Math.abs(fbm(u, v, 4, 5, 83) - 0.5), fissure = ss(0.012, 0.002, veine) * ss(0.42, 0.6, fbm(u, v, 3, 2, 97)), lit = fbm(u, v, 2, 3, 29);
+    const h = gros * 0.55 + fin * 0.28 - trou * 0.16 - fissure * 0.2;
+    let c = melC([124, 116, 104], [170, 160, 142], sat(gros * 1.3 - 0.15)); c = melC(c, [184, 166, 134], ss(0.5, 0.75, lit) * 0.4); c = melC(c, [82, 75, 66], sat(fissure * 0.55 + trou * 0.45));
+    return { h, c, ru: 0.9, me: 0, ao: sat(1 - fissure * 0.45 - trou * 0.4) };
   } },
 };
 

@@ -1,5 +1,6 @@
 // Fabrique les objets du vaisseau à partir du kit modélisé dans Blender (monde/kit.js), et leur ajoute ce qui vit : écrans, voyants, étiquettes.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { alea } from '../noyau/outils.js';
 import { brancher, lueur, reglerLueur } from './materiaux.js';
 import { dessinerGlyphe } from '../ui/glyphes.js';
@@ -110,15 +111,16 @@ export class Fabrique {
   /** Fabrique un objet du plan. Retourne { objet, obstacle, maj } ; obstacle = [demiX, demiZ, hauteur] ou null. */
   creer(def) {
     const t = def.type; let r;
-    if (t.startsWith('k:')) { const { objet: o, taille: s } = this.piece(t.slice(2)); if (def.echelle) o.children.forEach((c) => c.scale.setScalar(def.echelle)); r = { objet: o, obstacle: s.y > 0.5 && def.y === undefined ? [s.x / 2, s.z / 2, s.y] : null }; if (def.couche) o.children[0].rotation.x = Math.PI / 2; }
+    if (t.startsWith('k:')) { const { objet: o, taille: s } = this.piece(t.slice(2)); if (def.echelle) o.children.forEach((c) => c.scale.setScalar(def.echelle)); r = { objet: o, obstacle: s.y > 0.5 && def.y === undefined ? [s.x / 2, s.z / 2, s.y] : null }; }
     else if (PETITS[t]) r = { objet: PETITS[t](this, def), obstacle: null };
     else if (typeof this[t] === 'function') r = this[t](def);
     else { console.warn('Type d\'objet inconnu :', t); r = { objet: new THREE.Group() }; }
     const o = r.objet; o.position.set(def.pos[0], def.y || 0, def.pos[1]); o.rotation.y = (def.rot || 0) * RAD;
-    if (def.incline) o.rotation.x = def.incline * RAD;
     o.name = def.id || t;
     return r;
   }
+  /** Pose un objet penché ou renversé : son point le plus bas touche le sol. */
+  _auSol(o) { o.updateMatrixWorld(true); o.position.y -= new THREE.Box3().setFromObject(o, true).min.y; return o; }
   _boite(l, h, p, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), mat); m.position.set(x, y + h / 2, z); m.castShadow = true; m.receiveShadow = true; return m; }
 
   // ---------- Chapitre 2 : les traces extraterrestres et les nouvelles salles ----------
@@ -172,24 +174,26 @@ export class Fabrique {
   fauteuil() { return { objet: this.piece('fauteuil').objet, obstacle: [0.5, 0.5, 1.3] }; }
   tablee(def) {
     const g = new THREE.Group(), { objet: t, taille: s } = this.piece('table_longue');
-    if (def.renversee) { t.rotation.x = 1.45; t.position.set(0, 0.5, 0.3); } g.add(t);
+    if (def.renversee) { t.rotation.x = 1.476; t.position.z = 0.3; this._auSol(t); } g.add(t); // couchée sur le côté
     for (const [x, z, r] of [[-0.55, 0.85, 180], [0.5, 0.9, 170], [-0.5, -0.85, 0], [0.55, -0.9, 20]]) {
       if (def.renversee && this.R() < 0.5) continue;
       const c = this.piece('chaise').objet; c.position.set(x, 0, z); c.rotation.y = r * RAD + (this.R() - 0.5) * 0.5;
-      if (def.renversee) { c.rotation.x = -1.5; c.position.y = 0.25; } g.add(c);
+      if (def.renversee) { c.rotation.x = -1.5; this._auSol(c); } g.add(c);
     }
     return { objet: g, obstacle: [s.x / 2 + 0.1, s.z / 2 + 0.75, 0.9] };
   }
   ratelier() {
     const { objet: g, taille: s } = this.piece('ratelier');
-    for (const [x, y] of [[-1.5, 1.22], [0.5, 1.22], [1.5, 1.92], [-0.5, 1.92], [0.5, 1.92]]) { const a = this.piece('arme_longue').objet; a.position.set(x, y, 0.06); g.add(a); }
+    // Le dessus des deux tablettes : 1,17 et 1,87 m.
+    for (const [x, y] of [[-1.5, 1.17], [0.5, 1.17], [1.5, 1.87], [-0.5, 1.87], [0.5, 1.87]]) { const a = this.piece('arme_longue').objet; a.position.set(x, y, -0.02); g.add(a); }
     return { objet: g, obstacle: [s.x / 2, 0.35, 2.2] };
   }
   sac() { return { objet: this.piece('sac').objet, obstacle: null }; }
   kit_analyse() { return { objet: this.piece('kit_analyse').objet, obstacle: null }; }
   conteneurs() {
     const g = new THREE.Group();
-    for (const [x, z, y] of [[0, 0, 0], [0.34, 0.05, 0], [0.15, 0.32, 0], [0.18, 0.1, 0.345]]) { const c = this.piece('conteneur_calcaire').objet; c.position.set(x, y, z); c.rotation.y = this.R() - 0.5; g.add(c); }
+    // Trois en triangle, et un quatrième posé au milieu, sur leurs couvercles.
+    for (const [x, z, y] of [[0, 0, 0], [0.33, 0, 0], [0.165, 0.286, 0], [0.165, 0.095, 0.336]]) { const c = this.piece('conteneur_calcaire').objet; c.position.set(x, y, z); c.rotation.y = this.R() - 0.5; g.add(c); }
     return { objet: g, obstacle: [0.35, 0.35, 0.5] };
   }
 
@@ -197,9 +201,10 @@ export class Fabrique {
   kino() { const { objet: g, m } = this.piece('kino'); reglerLueur(m.sarcelle, 2.2); g.userData.lentille = m.sarcelle; return g; }
   kino_caisse() {
     const { objet: g, taille } = this.piece('caisse_large');
-    const h = taille.y, kino = this.kino(); kino.position.set(0, h + 0.15, 0); kino.rotation.y = 0.6; g.add(kino);
+    const h = taille.y, kino = this.kino(); kino.position.set(0, h + 0.144, -0.1); kino.rotation.y = 0.6; // posé sur le couvercle, derrière l'étiquette
+    g.add(kino);
     const et = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.2), new THREE.MeshBasicMaterial({ map: textureTexte(['POUR MOI'], { l: 256, h: 84, taille: 44, couleur: '#f3e6cf', fond: '#2a2118' }), color: new THREE.Color(1.3, 1.3, 1.3) }));
-    et.rotation.x = -Math.PI / 2; et.position.set(0.02, h + 0.006, 0.24); et.rotation.z = 0.08; g.add(et);
+    et.rotation.x = -Math.PI / 2; et.position.set(0.02, h + 0.004, 0.12); et.rotation.z = 0.05; g.add(et);
     return { objet: g, obstacle: [0.7, 0.45, h], kino };
   }
 
@@ -237,16 +242,21 @@ export class Fabrique {
   }
 
   // ---------- Désordre : câbles, panneaux tombés, débris ----------
+  /** Des câbles arrachés, qui traînent par terre. Un seul appel de dessin. */
   cables(def) {
-    const g = new THREE.Group(), R = this.R, L = def.longueur || 2.5;
+    const g = new THREE.Group(), R = this.R, L = def.longueur || 2.5, morceaux = [];
     for (let k = 0; k < 3; k++) {
-      const pts = []; let x = -L / 2, z = (k - 1) * 0.16;
-      for (let i = 0; i <= 7; i++) { pts.push(new THREE.Vector3(x, 0.03 + (i % 2) * 0.015 + (i === 0 ? 0.6 * (k === 1 ? 1 : 0.5) : 0), z)); x += L / 7; z += (R() - 0.5) * 0.5; }
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.022 + R() * 0.014, 5), this.caoutchouc); tube.castShadow = true; g.add(tube);
+      const r = 0.022 + R() * 0.014, pts = []; let x = -L / 2 + (R() - 0.5) * 0.5, z = (k - 1) * 0.16;
+      // Posé au sol ; un câble qui en croise un autre passe un peu au-dessus.
+      for (let i = 0; i <= 7; i++) { pts.push(new THREE.Vector3(x, r + (i > 0 && i < 7 ? k * 0.02 * R() : 0), z)); x += L / 7; z += (R() - 0.5) * 0.5; }
+      const courbe = new THREE.CatmullRomCurve3(pts); morceaux.push(new THREE.TubeGeometry(courbe, 28, r, 6));
+      for (const u of [0, 1]) { const bout = new THREE.SphereGeometry(r, 6, 4); bout.translate(...courbe.getPoint(u).toArray()); morceaux.push(bout); }
     }
+    const m = new THREE.Mesh(mergeGeometries(morceaux), this.caoutchouc); m.castShadow = m.receiveShadow = true; g.add(m);
     return { objet: g, obstacle: null };
   }
-  panneau_tombe() { const { objet: g } = this.piece('panneau'); g.children[0].position.y = 0.2; g.children[0].rotation.set(0.12, 0, 0.26); return { objet: g, obstacle: [0.8, 0.55, 0.4] }; }
+  /** Un panneau tombé d'un mur : à plat, un côté calé sur un morceau de métal. */
+  panneau_tombe() { const { objet: g } = this.piece('panneau'), cale = new THREE.Mesh(this.kit.get('debris').geo, this.mat.kit); g.children[0].rotation.set(0.03, 0, 0.075); this._auSol(g.children[0]); cale.scale.set(1.2, 4.6, 1.2); cale.position.set(0.55, 0, 0.1); this._auSol(cale); cale.castShadow = cale.receiveShadow = true; g.add(cale); return { objet: g, obstacle: [0.8, 0.55, 0.4] }; }
   debris(def) {
     const n = def.nb || 10, R = this.R, im = new THREE.InstancedMesh(this.kit.get('debris').geo, this.mat.kit, n), o = new THREE.Object3D();
     for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * (def.rayon || 1.5); o.position.set(Math.cos(a) * d, 0.03 + R() * 0.03, Math.sin(a) * d); o.rotation.set(R() * 6, R() * 6, R() * 6); o.scale.set(0.5 + R() * 1.8, 0.3 + R() * 0.6, 0.5 + R() * 2.2); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }

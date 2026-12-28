@@ -41,7 +41,7 @@ export class Exploration {
     this.entrees.sur('toucher', (e) => this._toucher(e));
     this.entrees.sur('orbite', (dx, dy) => { if (!this.libre) return; const k = s() * (1 - 0.45 * this.vue.vise); this.cam.lacetVoulu -= dx * k; this.cam.tangageVoulu = borner(this.cam.tangageVoulu + dy * k * 0.85, VUE.tangMin, VUE.tangMax); });
     this.entrees.sur('souris_lachee', () => { if (this.libre) this.pause(); });
-    this.entrees.sur('stick', (e) => this.hud.stick(e));
+    this.entrees.sur('stick', (e) => this.hud.stick(e)); this.entrees.traverser(this.hud.racine, '.hud > *:not(.radial)'); // un glissé qui part d'un bouton tourne aussi la tête
     this.entrees.sur('touche', (code) => {
       if (this.hud.occupe) return;
       if (code === 'KeyE' || code === 'KeyF' || code === 'Enter') { this._agirProche(); return; } if (code === 'KeyC') { this.changerPerso?.(); return; }
@@ -81,11 +81,13 @@ export class Exploration {
   }
   /** L'objet utile à portée de main que le joueur regarde : près du personnage, et vers le milieu de l'écran. */
   _objetProche() {
-    const j = this.joueur, dir = this.vue.direction(this.cam, _v2); let mieux = null, note = Infinity; const L = Math.hypot(dir.x, dir.z) || 1;
+    const dir = this.vue.direction(this.cam, _v2); let mieux = null, note = Infinity; const L = Math.hypot(dir.x, dir.z) || 1;
+    // Seulement ce qui est à l'écran : la moitié de l'angle de vue en largeur, plus une petite marge.
+    const bord = Math.min(0.6, Math.cos(Math.atan(Math.tan(this.camera.fov * Math.PI / 360) * this.camera.aspect)) - 0.04);
     for (const it of this.interactifs.values()) {
       if (!it.visible || !it.utile) continue; const d = this._distanceObjet(it); if (d > (it.portee || 2.1)) continue;
       const vx = it.position.x - this.camera.position.x, vz = it.position.z - this.camera.position.z, l = Math.hypot(vx, vz) || 1, face = (vx * dir.x + vz * dir.z) / (l * L);
-      if (face < 0.1 && !it.portee) continue; const n = d * 0.5 + (1 - face) * 3; if (n < note) { note = n; mieux = it; }
+      if (face < bord && !(it.portee && face > 0) && l > 0.5) continue; const n = d * 0.5 + (1 - face) * 3; if (n < note) { note = n; mieux = it; }
     }
     return mieux;
   }
@@ -210,21 +212,32 @@ export class Exploration {
 
   // ---------- Boucle ----------
   /** Clavier et joystick : on marche dans la direction de l'écran. */
-  _piloter() {
-    const main = this.libre && !this.hud.radialOuvert, a = main ? this.entrees.axe() : { x: 0, y: 0 }, n = Math.hypot(a.x, a.y);
+  _piloter(dt) {
+    const main = this.libre && !this.hud.radialOuvert, a = this._virer(dt, main ? this.entrees.axe({ fleches: false }) : { x: 0, y: 0 }, main), n = Math.hypot(a.x, a.y);
     this.joueur.regard = main && !this._enAction ? { cap: this.cam.lacet + Math.PI, tangage: this.cam.tangage } : null;
     this._cote = a.x; if (n < 0.12) { this.joueur.piloter(null); return; }
     const s = Math.sin(this.cam.lacet), co = Math.cos(this.cam.lacet);
     this.joueur.piloter({ x: a.x * co - a.y * s, z: -a.x * s - a.y * co }, this.entrees.court && a.y > 0.3 && !this.entrees.vise, (p, q) => this.contraindre(p, q));
     if (!this._aBouge) { this._aBouge = true; this.partie.evenement('evt:deplacement'); }
   }
+  /**
+   * Tourner sans deuxième doigt. Au joystick, pousser de côté fait virer la vue, d'autant plus vite qu'on avance ; dès que l'autre pouce
+   * regarde, c'est lui qui commande. Au clavier, les flèches gauche et droite font pareil. Retourne la direction de marche.
+   */
+  _virer(dt, a, main) {
+    const e = this.entrees, pouce = main && !!e.stick && !e.regarde && a.y > -0.3 && this.app.reglages.lire('controles.virage'), cote = borner((Math.abs(a.x) - 0.16) / 0.7, 0, 1);
+    const voulu = pouce ? Math.sign(a.x) * cote ** 1.3 * (0.8 + 0.8 * borner(a.y * 1.7, 0, 1)) : main ? e.tourne * 2.3 : 0;
+    this._virage = amortir(this._virage || 0, voulu, 10, dt); if (Math.abs(this._virage) > 0.003) this.cam.lacetVoulu -= this._virage * dt * this.app.reglages.lire('controles.sensibilite');
+    return pouce ? { x: a.x * (1 - 0.6 * cote), y: a.y } : a;
+  }
   contraindre(p, q) { return q; }
   majBase(dt, t) {
-    this._piloter();
+    this._piloter(dt);
     this.joueur.maj(dt, t);
     this.secousse = amortir(this.secousse, 0, 1.2, dt);
     this._majCamera(dt);
-    this.hud.boussole(this.libre ? this.cam.lacet : null, this.reperes?.map((p) => ({ nom: p.nom, angle: Math.atan2(-(p.x - this.joueur.x), -(p.z - this.joueur.z)), d: Math.hypot(p.x - this.joueur.x, p.z - this.joueur.z) })));
+    const reperes = this.reperes?.map((p) => ({ nom: p.nom, but: p.but, angle: Math.atan2(-(p.x - this.joueur.x), -(p.z - this.joueur.z)), d: p.d ?? Math.hypot(p.x - this.joueur.x, p.z - this.joueur.z) }));
+    this.hud.boussole(this.libre ? this.cam.lacet : null, reperes); this.hud.cap(this.cam.lacet, this.libre && reperes?.find((p) => p.but)); // « but » : ce repère est l'objectif du moment
     this.contours.visible = this.libre; // pas de contour pendant une cinématique ou un écran
     this.hud.reticule(this.libre && !this.camCine && !this.hud.radialOuvert);
     if ((this.verrous || this.hud.occupe) && this.entrees.capture) this.entrees.relacher();

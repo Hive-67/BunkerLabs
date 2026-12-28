@@ -11,6 +11,11 @@ export const U = {
   uCarteLum: { value: null }, uCarteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uCarteForce: { value: 1 },
 };
 
+// Vu presque de profil, un relief (normalMap) peut donner un point invalide. Un seul suffit à noircir toute l'image, par les reflets et le halo.
+// On garde alors la surface lisse, et aucune couleur invalide ne sort d'une matière. Vaut pour toutes les matières du jeu.
+THREE.ShaderChunk.normal_fragment_maps += '\n{ float lN = dot(normal, normal); if (isnan(lN) || isinf(lN) || lN < 0.25) normal = nonPerturbedNormal; }';
+THREE.ShaderChunk.opaque_fragment += '\n{ float sC = gl_FragColor.r + gl_FragColor.g + gl_FragColor.b; gl_FragColor.rgb = isnan(sC) || isinf(sC) ? vec3(0.0) : min(gl_FragColor.rgb, vec3(500.0)); }';
+
 /**
  * Branche la coupe des murs et/ou la carte de lumière dans une matière standard.
  * @param {THREE.Material} mat

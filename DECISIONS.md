@@ -62,3 +62,11 @@ Le prompt demandait de ne poser aucune question et de noter ici chaque choix. Le
 41. **Le balancement des pas peut se couper** dans les réglages, pour ceux à qui il donne mal au cœur.
 42. **Le menu est la porte elle-même.** Chaque choix fait tourner l'anneau ; commencer une partie ouvre la porte et on la traverse.
 43. **L'adresse de chaque modèle, texture, image, vidéo et son porte l'empreinte de son contenu** (`?v=…`). Le navigateur les garde une journée : au lot 9, un téléphone qui avait ouvert le lot 8 mélangeait le nouveau code et les anciens modèles, et le jeu ne démarrait plus.
+
+## Jouer au pouce (28 décembre 2026)
+
+44. **Marcher et tourner en même temps.** Le pouce gauche marche, et tourne quand on le pousse sur le côté ; le pouce droit regarde, d'où qu'il parte, même d'un bouton. On court en poussant hors du rond. « Tourner avec le pouce gauche » se coupe dans les réglages.
+45. **Une flèche et une distance à côté de l'objectif** montrent le chemin. Elles se coupent dans les réglages. Quand le joueur doit chercher par lui-même, il n'y a pas de flèche.
+46. **L'ambiance du vaisseau est réglée pour un haut-parleur de téléphone**, qui ne joue presque rien sous 350 Hz : souffle, machines et appareils, différents dans chaque salle, et des bruits lointains de temps en temps. L'ancien bourdonnement était trop grave pour s'entendre.
+47. **Une matière ne peut plus rendre un point invalide** (`src/monde/materiaux.js`) : un seul noircissait toute l'image, dans le réfectoire.
+48. **Eli dit ce qui manque** quand on examine la porte trop tôt.

@@ -32,7 +32,7 @@ Fabriqué par le code du jeu :
 
 ## Textures
 
-Le sol, le mur et l'usure du vaisseau sont fabriqués dans Blender (`scripts/blender/surfaces.py`). Le sable et la pierre sont calculés par `scripts/textures.mjs`. Aucune image externe.
+Le sol, le mur et l'usure du vaisseau sont fabriqués dans Blender (`scripts/blender/surfaces.py`). Le sable, la pierre et la roche sont calculés par `scripts/textures.mjs`. Aucune image externe.
 
 ## Sons et musique
 

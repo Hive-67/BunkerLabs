@@ -16,9 +16,9 @@ Le jeu se joue en paysage, à la première personne : on voit par les yeux d'Eli
 
 | | Au doigt | Clavier et souris |
 | --- | --- | --- |
-| Regarder | Glisser le doigt à droite | Souris (clique dans le jeu pour la prendre) |
-| Marcher | Pouce à gauche (joystick) | ZQSD ou flèches |
-| Courir | Pousser le joystick à fond | Maj |
+| Regarder | Glisser l'autre doigt, n'importe où | Souris (clique dans le jeu pour la prendre), ou flèches gauche et droite |
+| Marcher | Pouce à gauche (joystick) ; de côté, la vue tourne aussi | ZQSD, ou flèches haut et bas |
+| Courir | Pousser le pouce hors du rond | Maj |
 | Sauter | Bouton flèche | Espace |
 | Agir | Toucher l'invite ou l'objet | E, ou clic |
 | Voir de près | | Clic droit |
@@ -73,7 +73,7 @@ La musique manque encore. Le jeu marche sans, et la prend tout seul dès qu'elle
 | `npm run captures` | Refait les captures d'écran de `captures/`. |
 | `npm run mesures` | Mesure les images par seconde et le chargement. |
 | `npm run modeles` | Prépare le corps d'origine des personnages, pour Blender (voir CLAUDE.md). |
-| `npm run textures` | Refabrique le sable et la pierre. Le sol et les murs viennent de Blender. |
+| `npm run textures` | Refabrique le sable, la pierre et la roche. Le sol et les murs viennent de Blender. |
 
 ## Le mode debug
 
