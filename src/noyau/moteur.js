@@ -19,12 +19,12 @@ const PasseFinale = {
   uniforms: {
     tDiffuse: { value: null }, uTemps: { value: 0 }, uVignette: { value: 0.9 }, uGrain: { value: 0.014 },
     uTrouble: { value: 0 }, uChaleur: { value: 0 }, uDesat: { value: 0 }, uPouls: { value: 0 },
-    uTeinte: { value: new THREE.Vector3(1, 1, 1) }, uAspect: { value: 1 },
+    uTeinte: { value: new THREE.Vector3(1, 1, 1) }, uAspect: { value: 1 }, uContraste: { value: 1 }, uSature: { value: 1 },
   },
   vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: /* glsl */`
     precision highp float;
-    uniform sampler2D tDiffuse; uniform float uTemps, uVignette, uGrain, uTrouble, uChaleur, uDesat, uPouls, uAspect; uniform vec3 uTeinte;
+    uniform sampler2D tDiffuse; uniform float uTemps, uVignette, uGrain, uTrouble, uChaleur, uDesat, uPouls, uAspect, uContraste, uSature; uniform vec3 uTeinte;
     varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
@@ -48,6 +48,9 @@ const PasseFinale = {
       }
       float lum = dot(c, vec3(0.299, 0.587, 0.114));
       c = mix(c, vec3(lum) * vec3(1.02, 1.0, 0.94), uDesat);
+      // Étalonnage, avant la conversion pour l'écran : du contraste autour du gris moyen, des ombres un peu froides, des lumières un peu chaudes.
+      c = 0.18 * pow(max(c, 0.0) / 0.18, vec3(uContraste)); float le = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(mix(vec3(le), c, uSature), 0.0);
+      c *= mix(vec3(0.90, 0.99, 1.12), vec3(1.03, 0.985, 0.955), smoothstep(0.01, 0.35, le));
       c *= uTeinte;
       vec2 d = (vUv - 0.5) * vec2(1.0, 1.0 / max(uAspect, 1.0)) * 1.0;
       float v = smoothstep(0.85, 0.2, length(d) * (1.0 + uPouls * 0.6));
@@ -141,7 +144,7 @@ export class Moteur extends Emetteur {
     const b = s.bloom || {};
     this.passeBloom.strength = b.force ?? 0.55; this.passeBloom.radius = b.rayon ?? 0.6; this.passeBloom.threshold = b.seuil ?? 0.9;
     this.rendu.toneMappingExposure = s.exposition ?? 1;
-    this.effets.vignette = s.vignette ?? 0.9;
+    this.effets.vignette = s.vignette ?? 0.9; this.image = { contraste: s.contraste ?? 1.08, sature: s.sature ?? 1.05 };
   }
 
   /** Change de scène de jeu (lanceur, intro, vaisseau, planète). */
@@ -190,7 +193,7 @@ export class Moteur extends Emetteur {
     for (const k of ['trouble', 'chaleur', 'desat', 'pouls']) e[k] = amortir(e[k], this._cibles[k], 3, dt);
     if (this.post) {
       u.uTemps.value = this.temps; u.uTrouble.value = e.trouble; u.uChaleur.value = e.chaleur; u.uDesat.value = e.desat;
-      u.uPouls.value = e.pouls * (0.6 + 0.4 * Math.sin(this.temps * 7)); u.uVignette.value = e.vignette; u.uTeinte.value.copy(e.teinte);
+      u.uPouls.value = e.pouls * (0.6 + 0.4 * Math.sin(this.temps * 7)); u.uVignette.value = e.vignette; u.uTeinte.value.copy(e.teinte); u.uContraste.value = this.image?.contraste ?? 1; u.uSature.value = this.image?.sature ?? 1;
       this.composer.render(dt);
     } else {
       this.rendu.setRenderTarget(null);

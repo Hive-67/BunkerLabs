@@ -21,6 +21,7 @@ La licence CC0 ne demande pas de crédit ; il est donné ici par politesse.
 - Modelé dans Blender par des scripts (`scripts/blender/`) : murs, sols, portes, pilastres, mobilier, consoles, caissons de stase, porte des étoiles, rochers, le Destinée vu de l'extérieur, les vêtements et les cheveux des personnages.
 - L'intro : dix-sept plans rendus dans Blender (`scripts/blender/film.py`). Des silhouettes seulement, aucun visage d'acteur.
 - Les lumières et les ombres du vaisseau, précalculées dans Blender.
+- Tous les bruits de la porte des étoiles sont fabriqués par le code du jeu (`src/noyau/audio.js`). Aucun enregistrement de la série.
 
 Fabriqué par le code du jeu :
 

@@ -72,6 +72,22 @@ export function creerVapeur(jets, { parJet = 26 } = {}) {
   return p;
 }
 
+/** Une bouffée de vapeur, une seule fois, quand une porte se déverrouille. souffler(x, z, long, sens) */
+export function creerSouffle({ nb = 48 } = {}) {
+  const R = alea(31), pos = new Float32Array(nb * 3), par = new Float32Array(nb * 3); for (let i = 0; i < nb; i++) { pos.set([R() * 2 - 1, R(), i % 2 ? 1 : -1], i * 3); par.set([R(), 0.6 + R() * 0.8, R()], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aPar', new THREE.BufferAttribute(par, 3));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uAge: { value: 9 }, uLong: { value: 1 }, uCarte: { value: tex() }, uEchelle: { value: 600 }, uCouleur: { value: new THREE.Color(0x8d989f) } },
+    vertexShader: /* glsl */`attribute vec3 aPar; uniform float uAge, uLong, uEchelle; varying float vA;
+      void main(){ float a = clamp((uAge - aPar.x * 0.35) / (0.9 * aPar.y), 0.0, 1.0), d = 1.0 - pow(1.0 - a, 3.0); bool haut = aPar.z > 0.55; // d'en haut elle tombe, d'en bas elle roule
+        vec3 p = vec3(position.x * uLong, haut ? 2.45 - d * 0.7 * aPar.y : 0.06 + position.y * 0.15 + d * 0.25, position.z * (0.14 + d * (haut ? 0.45 : 0.95) * aPar.y)); p.x += (aPar.x - 0.5) * d * 0.6;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; vA = (1.0 - a) * smoothstep(0.0, 0.12, a) * 0.3 * smoothstep(0.5, 1.8, -mv.z); gl_PointSize = (0.18 + d * 0.8) * uEchelle / max(-mv.z, 0.5); }`,
+    fragmentShader: /* glsl */`uniform sampler2D uCarte; uniform vec3 uCouleur; varying float vA; void main(){ gl_FragColor = vec4(uCouleur, texture2D(uCarte, gl_PointCoord).a * vA); }` });
+  const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 4; p.visible = false;
+  p.userData.souffler = (x, z, long, sens) => { p.position.set(x, 0, z); p.rotation.y = sens === 'z' ? Math.PI / 2 : 0; m.uniforms.uLong.value = long / 2; m.uniforms.uAge.value = 0; p.visible = true; };
+  p.userData.maj = (dt, hauteurEcran) => { if (!p.visible) return; m.uniforms.uAge.value += dt; m.uniforms.uEchelle.value = hauteurEcran * 0.9; if (m.uniforms.uAge.value > 1.9) p.visible = false; };
+  return p;
+}
+
 /** Anneau lumineux posé au sol : montre où Eli va, ou attire l'œil vers un endroit. */
 export function creerMarqueur(couleur = 0xffb454) {
   const g = new THREE.RingGeometry(0.22, 0.3, 32); g.rotateX(-Math.PI / 2);

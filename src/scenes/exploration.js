@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { amortir, borner, attendre } from '../noyau/outils.js';
 import { Entrees } from '../noyau/entrees.js';
 import { Hud } from '../ui/hud.js';
-import { U } from '../monde/materiaux.js';
 import { Regard, VUE } from '../monde/regard.js';
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _boite = new THREE.Box3();
@@ -13,14 +12,11 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _boite = new THREE.Bo
 function matiereContour() {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uEp: { value: 0.03 }, uForce: { value: 1 }, uCouleur: { value: new THREE.Color(1.0, 0.72, 0.36) }, uCoupeCentre: U.uCoupeCentre, uCoupeDir: U.uCoupeDir, uCoupeBas: U.uCoupeBas, uCoupeHaut: U.uCoupeHaut, uCoupeActif: U.uCoupeActif },
-    vertexShader: /* glsl */`uniform float uEp; varying vec3 vPosM;
-      void main(){ vec4 pm = modelMatrix * vec4(position, 1.0); vPosM = pm.xyz;
-        vec4 mv = viewMatrix * pm; vec3 n = normalize(normalMatrix * normal);
+    uniforms: { uEp: { value: 0.03 }, uForce: { value: 1 }, uCouleur: { value: new THREE.Color(1.0, 0.72, 0.36) } },
+    vertexShader: /* glsl */`uniform float uEp;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal);
         mv.xyz += n * uEp * (0.6 + 0.05 * -mv.z); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: /* glsl */`uniform float uForce, uCoupeBas, uCoupeHaut, uCoupeActif; uniform vec3 uCouleur; uniform vec2 uCoupeCentre, uCoupeDir; varying vec3 vPosM;
-      void main(){ float dC = dot(vPosM.xz - uCoupeCentre, uCoupeDir); float sC = smoothstep(-1.6, 0.9, dC); float hC = mix(uCoupeBas, uCoupeHaut, sC) + step(0.999, sC) * 100.0;
-        if (uCoupeActif > 0.5 && vPosM.y > hC - 0.05) discard; gl_FragColor = vec4(uCouleur * uForce, uForce); }`,
+    fragmentShader: 'uniform float uForce; uniform vec3 uCouleur; void main(){ gl_FragColor = vec4(uCouleur * uForce, uForce); }',
   });
 }
 
@@ -198,6 +194,12 @@ export class Exploration {
     if (!this.camCine) return { pos: this.camera.position.clone(), cible: this.camera.position.clone().addScaledVector(this.camera.getWorldDirection(new THREE.Vector3()), 4), fov: this.camera.fov };
     const c = this.cam; c.lacet = c.lacetVoulu = this.joueur.capVoulu + Math.PI; c.tangage = c.tangageVoulu = 0.05; return this.vue.pose(c, this.joueur);
   }
+  /** La pose actuelle de la caméra de cinématique (ou la pose de jeu s'il n'y en a pas). */
+  _poseCine(fov) { const c = this.camCine; return c ? { pos: c.pos.clone(), cible: c.cible.clone(), fov } : this.poseJeu(); }
+  /** Tourne la tête vers un point, sans bouger les pieds. */
+  _tourner(vers, fov, duree) { const p = this._poseCine(this.camera.fov); return this.travelling(p, { pos: p.pos.clone(), cible: vers, fov }, duree); }
+  /** Joue la cinématique _cine_nom de la scène. */
+  async cinematique(nom) { const f = this['_cine_' + nom]; if (!f) { console.warn('Cinématique inconnue :', nom); return; } return f.call(this); }
 
   // ---------- Journal et pause ----------
   async ouvrirJournal(onglet = null) {

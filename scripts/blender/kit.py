@@ -6,12 +6,12 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 from mathutils.bvhtree import BVHTree
 vider(); R = random.Random(5); pi = math.pi
-NOMS = ['metal', 'clair', 'fonce', 'laiton', 'cuivre', 'cable', 'verre', 'stase', 'ambre', 'sarcelle', 'rouge', 'niveau', 'four', 'tissu', 'tissu2', 'cuir', 'papier', 'ecran', 'corps', 'terre', 'feu', 'roche']
-APERCU = {'metal': '#5d5044', 'clair': '#85725a', 'fonce': '#262320', 'laiton': '#a87a3c', 'cuivre': '#94563a', 'cable': '#151515', 'verre': '#7fc0d8', 'stase': '#3aa0c8', 'ambre': '#ffb060', 'sarcelle': '#6fe3e1', 'rouge': '#ff4a3a', 'niveau': '#ff5a3a', 'four': '#ff7a2a', 'tissu': '#5b5246', 'tissu2': '#38444a', 'cuir': '#4a2f20', 'papier': '#b8ab90', 'ecran': '#103038', 'corps': '#0a1820', 'terre': '#1d140d', 'feu': '#ff8a3a', 'roche': '#cfc6b4'}
+NOMS = ['metal', 'clair', 'fonce', 'laiton', 'cuivre', 'cable', 'verre', 'stase', 'ambre', 'sarcelle', 'rouge', 'niveau', 'four', 'tissu', 'tissu2', 'cuir', 'papier', 'ecran', 'corps', 'terre', 'feu', 'roche', 'acier', 'acier_clair', 'glace']
+APERCU = {'metal': '#5d5044', 'clair': '#85725a', 'fonce': '#262320', 'laiton': '#a87a3c', 'cuivre': '#94563a', 'cable': '#151515', 'verre': '#7fc0d8', 'stase': '#3aa0c8', 'ambre': '#ffb060', 'sarcelle': '#6fe3e1', 'rouge': '#ff4a3a', 'niveau': '#ff5a3a', 'four': '#ff7a2a', 'tissu': '#5b5246', 'tissu2': '#38444a', 'cuir': '#4a2f20', 'papier': '#b8ab90', 'ecran': '#103038', 'corps': '#0a1820', 'terre': '#1d140d', 'feu': '#ff8a3a', 'roche': '#cfc6b4', 'acier': '#3c4147', 'acier_clair': '#6d757e', 'glace': '#bfe0ff'}
 MATS = {}
 for n in NOMS:
-    m = bpy.data.materials.new(n); b = m.node_tree.nodes.get('Principled BSDF'); b.inputs['Base Color'].default_value = (*lin(APERCU[n]), 1); b.inputs['Metallic'].default_value = .8 if n in ('metal', 'clair', 'fonce', 'laiton', 'cuivre') else 0; b.inputs['Roughness'].default_value = .45; MATS[n] = m
-LUMINEUX = {'stase', 'ambre', 'sarcelle', 'rouge', 'niveau', 'four', 'ecran', 'verre', 'feu'}
+    m = bpy.data.materials.new(n); b = m.node_tree.nodes.get('Principled BSDF'); b.inputs['Base Color'].default_value = (*lin(APERCU[n]), 1); b.inputs['Metallic'].default_value = .8 if n in ('metal', 'clair', 'fonce', 'laiton', 'cuivre', 'acier', 'acier_clair') else 0; b.inputs['Roughness'].default_value = .45; MATS[n] = m
+LUMINEUX = {'stase', 'ambre', 'sarcelle', 'rouge', 'niveau', 'four', 'ecran', 'verre', 'feu', 'glace'}
 OBJ = []
 
 def fin(f, ao=.5, sol=True, usure=.6):
@@ -267,6 +267,7 @@ import ruines; ruines.modeles(F, fin)
 
 # ---------- Relief des murs et des plafonds ----------
 import relief; relief.modeles(F, fin, vis, grille)
+import salles; salles.modeles(F, fin, vis, grille)
 
 tri = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in OBJ}; print('KIT', len(OBJ), 'objets', sum(tri.values()), 'triangles'); print(' '.join(f'{k}:{v}' for k, v in sorted(tri.items(), key=lambda t: -t[1])))
 bpy.ops.export_scene.gltf(filepath=ARGS[0], export_format='GLB', export_apply=True, export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_materials='EXPORT', export_animations=False, export_normals=True, export_texcoords=True)

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { clone as clonerSquelette } from 'three/addons/utils/SkeletonUtils.js';
 import { amortir, borner } from '../noyau/outils.js';
+import { brancher } from './materiaux.js';
 
 const TAILLE = 1.76;
 const _qp = new THREE.Quaternion(), _qt = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _haut = new THREE.Vector3(0, 1, 0), _axe = new THREE.Vector3();
@@ -29,7 +30,7 @@ export class Joueur {
       if (!o.isMesh) return;
       o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
-      o.material = mats.map((m) => { const c = m.clone(); const t = teintes[m.name] ?? (m.name === 'Barbe' ? teintes.Skin : undefined); if (t !== undefined) c.color.setHex(t); if (m.name === 'Barbe') c.visible = teintes.Barbe !== undefined; c.side = m.name === 'Hair' || m.name === 'Veste' ? THREE.DoubleSide : THREE.FrontSide; c.roughness = { Skin: 0.6, Barbe: 0.6, Hair: 0.55, Cuir: 0.5, Eyes: 0.25 }[m.name] ?? 0.88; c.metalness = 0; c.envMapIntensity = 0.5; return c; });
+      o.material = mats.map((m) => { const c = m.clone(); const t = teintes[m.name] ?? (m.name === 'Barbe' ? teintes.Skin : undefined); if (t !== undefined) c.color.setHex(t); if (m.name === 'Barbe') c.visible = teintes.Barbe !== undefined; c.side = m.name === 'Hair' || m.name === 'Veste' ? THREE.DoubleSide : THREE.FrontSide; c.roughness = { Skin: 0.6, Barbe: 0.6, Hair: 0.55, Cuir: 0.5, Eyes: 0.25 }[m.name] ?? 0.88; c.metalness = 0; c.envMapIntensity = 0.5; return brancher(c); }); // la peau et les habits reçoivent la même lumière que les murs
       if (o.material.length === 1) o.material = o.material[0];
     });
     const b = new THREE.Box3().setFromObject(modele); this.echelle = taille / (b.max.y - b.min.y);
@@ -52,7 +53,7 @@ export class Joueur {
   }
   _creerLumieres() {
     // Une petite lumière chaude qui suit le personnage : il reste lisible dans le noir.
-    this.halo = new THREE.PointLight(0xffd2a0, 5, 8, 1.6); this.halo.position.set(0, 2.1, 0); this.objet.add(this.halo);
+    this.halo = new THREE.PointLight(0xffd2a0, 1.2, 6, 1.6); this.halo.position.set(0, 2.1, 0); this.objet.add(this.halo);
     // Lampe frontale : un cône de lumière avec ombres, allumé dans les zones sombres.
     this.lampe = new THREE.SpotLight(0xe9e2cf, 0, 13, 0.62, 0.8, 1.4); this.lampe.position.set(0, 1.62, 0.18);
     this.cibleLampe = new THREE.Object3D(); this.cibleLampe.position.set(0, -0.6, 4.2); this.objet.add(this.lampe, this.cibleLampe); this.lampe.target = this.cibleLampe;

@@ -40,6 +40,8 @@
 .hud .bouton.bouton-terrain { position: absolute; left: max(1.6cqw, env(safe-area-inset-left)); bottom: max(2cqh, env(safe-area-inset-bottom)); font-size: .78em !important; background: rgba(7, 12, 17, .82) !important; backdrop-filter: blur(4px); }
 .hud .bouton.bouton-terrain svg { width: 20px; height: 20px; }
 .hud.cinema .bouton-terrain { opacity: 0; pointer-events: none; }
+/* Sur la planète, les paroles passent au-dessus du bouton : une phrase longue irait jusqu'à lui. */
+.hud:not(.cinema):has(.bouton-terrain:not([hidden])) .hud-pensee { bottom: calc(max(2cqh, env(safe-area-inset-bottom)) + 60px); }
 
 /* Déchiffrage : trois anneaux de signes */
 .zone-anneaux { position: relative; width: clamp(240px, 74cqh, 430px); aspect-ratio: 1; background: radial-gradient(circle, #0b2a2a, #050b0d 70%); overflow: hidden; }
