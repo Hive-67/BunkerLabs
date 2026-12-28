@@ -733,6 +733,9 @@
 <script src="graphismes/objets.js"></script>
 <script src="graphismes/persos.js"></script>
 <script src="graphismes/ville.js"></script>
+<script src="graphismes/betes.js"></script>
+<script src="graphismes/creatures.js"></script>
+<script src="graphismes/insectes.js"></script>
 <script>
 (async function () {
   'use strict';
@@ -844,7 +847,7 @@
     try {
       await Promise.all([
         G.charger(renderer, isCoarse || softwareGL, [], function (f) { setProgress(6 + f * 8, 'Matières et modèles…'); }),
-        G.chargerModeles(['porte', 'pyramide', 'ruines', 'vegetal', 'roches', 'camp', 'persos', 'leger', 'armes', 'bati', 'bati2', 'mobilier', 'marche', 'galerie']).catch(function (e) { console.warn('Modèles indisponibles :', e); })
+        G.chargerModeles(['porte', 'pyramide', 'ruines', 'vegetal', 'roches', 'camp', 'persos', 'leger', 'armes', 'bati', 'bati2', 'mobilier', 'marche', 'galerie']).catch(function (e) { console.warn('Modèles indisponibles :', e); }).then(function () { return G.chargerBetes(['betes1', 'betes2', 'betes3', 'oiseaux', 'scorpion', 'cobra', 'ver', 'scarabee']); })
       ]);
       G.preparerPersos(isCoarse || softwareGL);
     } catch (chargeErr) { console.warn('Graphismes v4 indisponibles :', chargeErr); G = null; }
@@ -1780,6 +1783,7 @@
     if (typeof sun !== 'undefined' && sun.shadow.mapSize.x !== shadowSizes[qualityTier]) {
       sun.shadow.mapSize.set(shadowSizes[qualityTier], shadowSizes[qualityTier]);
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      renderer.shadowMap.needsUpdate = true; // sinon une image sans ombre passe à l'écran
     }
     if (typeof sandGeo !== 'undefined' && sandGeo) {
       sandGeo.setDrawRange(0, Math.round(SAND_N * [1, 0.6, 0.35][qualityTier]));
@@ -2420,6 +2424,19 @@
     var g = new THREE.Group();
     scene.add(g);
     var saddleCols = [0x9a4a34, 0x2a4a7a, 0x7a5a2e, 0x5a3a6a];
+    if (G && G.aBete && G.aBete('dromadaire') && G.a('dromadaire_charge')) { // v4 : dromadaires sculptés, bâtés, qui vont l'amble
+      var robes = [0xb98a58, 0xd0ac7e, 0x9a6d42, 0xc29a68], tapis = [0xa8352c, 0x2a4f8a, 0xb8862e, 0x5e3a78], liseres = [0xf0d28a, 0xe8dcc0, 0x7a2a24, 0xf2c14e];
+      for (var n = 0; n < 4; n++) {
+        var bete = G.bete('dromadaire', { couleurs: { poil: robes[n], etoffe: tapis[n], etoffe2: liseres[n] }, echelle: 1.12 - n * 0.05, bat: true });
+        G.charger_bete(bete, G.batDromadaire(tapis[n], liseres[n]));
+        g.add(bete.group);
+        var rond = { x: 0, z: 0, r: 2.3 };
+        dynamicCircles.push(rond);
+        bete.legs = bete.legs.map(function () { return { hip: new THREE.Object3D(), knee: new THREE.Object3D() }; });
+        caravanCamels.push(Object.assign(bete, { dyn: rond, offset: n * 8.5, phase: n * 1.7, x: 0, z: 0, yaw: 0 }));
+      }
+      return;
+    }
     for (var c = 0; c < 4; c++) {
       var camel = new THREE.Group();
       var cm = new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 0.9 });
@@ -2514,7 +2531,22 @@
   /* ================= giant scorpion ================= */
   var scorpion = new THREE.Group();
   var scorpTail, scorpClaws = [], scorpLegs = [], scorpPincers = [], scorpBodyMeshes = [];
+  // monstres sculptés et animés par graphismes/creatures.js ; sinon on garde les anciennes formes
+  function monstreNeuf(nom, groupe) {
+    if (!G || !G.monstre || !G.aBete(nom)) return null;
+    var m = G.monstre(nom); groupe.add(m.group); return m;
+  }
+  var scorpMonstre = null;
   (function buildScorpion() {
+    scorpMonstre = monstreNeuf('scorpion', scorpion);
+    if (scorpMonstre) {
+      scorpMonstre.group.rotation.y = Math.PI / 2; // le jeu regarde vers +x pour lui
+      scorpion.position.set(-46, duneHeight(-30, -26), 2);
+      scorpion.rotation.y = 1.15;
+      scorpion.scale.setScalar(1.22);
+      scene.add(scorpion);
+      return;
+    }
     // segmented body, head and legs merged by shell material
     var shellGeos = [], shell2Geos = [], eyeGeos = [];
     for (var i = 0; i < 5; i++) {
@@ -4050,7 +4082,30 @@
   await nextFrame();
   /* ================= birds (deux volées, plané + battements) ================= */
   var birds = [];
+  (function ibisOasis() { // des ibis sacrés sondent l'eau peu profonde et s'écartent quand on approche
+    if (!G || !G.aBete || !G.aBete('ibis')) return;
+    var sec = function (x, z) { var h = duneHeight(x, z); return h > -0.55 && h < 0.17 && walkGround(x, z, 1, 2) < h + 0.02 && Math.hypot(x - 8, z - 22) < 12; };
+    var zone = { ok: sec, sol: function (x, z) { return duneHeight(x, z); } }, poses = 0;
+    for (var a = 0.4; a < 6.6 && poses < 5; a += 0.33) {
+      for (var r = 8.6; r > 5.2; r -= 0.4) {
+        var x = 8 + Math.cos(a) * r, z = 22 + Math.sin(a) * r; if (!sec(x, z)) continue;
+        var q = G.bete('ibis', { couleurs: { poil: 0xf2ede2, plume: 0xf2ede2, plume2: 0xf2ede2, plume3: 0xe8e0d0 }, echelle: 0.82 + (poses % 3) * 0.07 });
+        q.zone = zone; q.group.position.set(x, duneHeight(x, z), z); q.group.rotation.y = a * 2.3; scene.add(q.group); poses++; a += 0.75; break;
+      }
+    }
+  })();
   (function makeBirds() {
+    if (G && G.aBete && G.aBete('aigle')) { // v4 : aigles des steppes, plumes déployées
+      [{ cx: -14, cz: -42, r: 68, h: 52, speed: 0.052, n: 7 }, { cx: 26, cz: 6, r: 46, h: 40, speed: -0.068, n: 6 }].forEach(function (vol) {
+        for (var i = 0; i < vol.n; i++) {
+          var q = G.bete('aigle', { couleurs: i % 3 ? { poil: 0x4a3322, plume: 0x35261b, plume2: 0x5a412b, plume3: 0x7c5c3a } : { poil: 0x6a4c30, plume: 0x42301f, plume2: 0x8a6844, plume3: 0xb08a58 }, echelle: rr(0.8, 1.25) });
+          q.wings = [{ pivot: new THREE.Object3D(), side: -1 }, { pivot: new THREE.Object3D(), side: 1 }];
+          q.group.userData = { flock: vol, wings: q.wings, rOff: rr(-9, 9), hOff: rr(-5, 6), aOff: rr(-0.22, 0.22) + (i % 3) * 0.05, flap: rr(6.5, 9.5) * 0.8, phase: rr(0, 6.28) };
+          scene.add(q.group); birds.push(q.group);
+        }
+      });
+      return;
+    }
     var mat = new THREE.MeshBasicMaterial({ color: 0x241a2e, side: THREE.DoubleSide });
     var wingGeo = new THREE.PlaneGeometry(2.9, 0.95);
     wingGeo.translate(1.45, 0, 0); // pivot à l'épaule
@@ -4773,6 +4828,16 @@
   }
   function dustPuff(x, y, z, n, spread) {
     burst(x, y + 0.35, z, 0xe3c184, n || 7);
+  }
+  if (G) { // le sable réagit : sabots, griffes, ver qui crève la surface
+    var surSable = function (x, y, z) { return Math.abs(y - duneHeight(x, z)) < 0.6; };
+    G.surSable = function (x, y, z) { dustPuff(x, y, z, 9); };
+    G.surGriffe = function (p) { if (traces && surSable(p.x, p.y, p.z)) traces.poser(p.x, p.z, 0, 0.42, 0.42, 1); };
+    G.surSabot = function (b, L, S, sc) {
+      var g = b.group, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), lx = L.bout.x * sc, lz = (L.bout.z + S * 0.5) * sc;
+      var x = g.position.x + lx * c + lz * s, z = g.position.z - lx * s + lz * c;
+      if (traces && surSable(x, g.position.y, z)) traces.poser(x, z, g.rotation.y, 0.13 * b.sp.h * sc, 0.17 * b.sp.h * sc, 0.8);
+    };
   }
   function updateBursts(dt) {
     for (var i = bursts.length - 1; i >= 0; i--) {
@@ -6127,6 +6192,7 @@
   /* ---- ennemis : vagabonds pirates 1 à 6 + 4 créatures de terreur ---- */
   var enemies = [];
   function registerEnemy(e) {
+    if (e.monstre) e.monstre.source = e;
     e.home = { x: e.x, z: e.z };
     e.y = e.y == null ? duneHeight(e.x, e.z) : e.y; e.movingAmt = 0; e.alerted = false; e.alertT = 0; e.dustT = 0;
     e.hp = e.maxHp; e.dead = false; e.deathT = 0; e.atkCd = 0; e.atkAnim = 0; e.specialCd = 4 + Math.random() * 4; e.chargeT = 0;
@@ -6172,7 +6238,15 @@
   // cobra royal
   var cobraParts = {};
   (function buildCobra() {
-    var g = new THREE.Group();
+    var g = new THREE.Group(), neuf = monstreNeuf('cobra', g);
+    if (neuf) {
+      g.position.set(84, duneHeight(84, 8), 8); scene.add(g);
+      registerEnemy({
+        kind: 'creature', name: '☠ Cobra royal', group: g, monstre: neuf, x: 84, z: 8,
+        maxHp: 340, dmg: 29, speed: 3.9, aggro: 34, atkRange: 7.0, radius: 2.6, barY: 11.6, xp: 220
+      });
+      return;
+    }
     var scaleMat = new THREE.MeshStandardMaterial({ map: scaleTex, bumpMap: scaleTex, bumpScale: 0.120, color: 0xa88a42, roughness: 0.48, metalness: 0.18, envMapIntensity: 0.85 }), bellyMat = matOf(0xd8c49a, 0.7);
     [2.6, 2.1, 1.6].forEach(function (r, i) {
       var coil = shadowed(new THREE.Mesh(new THREE.TorusGeometry(r, 0.62, 10, 26), scaleMat));
@@ -6220,7 +6294,15 @@
   // ver des sables
   var wormSegments = [], wormMouth = null;
   (function buildWorm() {
-    var g = new THREE.Group();
+    var g = new THREE.Group(), neuf = monstreNeuf('ver', g);
+    if (neuf) {
+      g.position.set(-26, duneHeight(-26, -162), -162); scene.add(g);
+      registerEnemy({
+        kind: 'creature', name: '☠ Ver des sables', group: g, monstre: neuf, x: -26, z: -162,
+        maxHp: 400, dmg: 33, speed: 5.2, aggro: 32, atkRange: 6.8, radius: 2.4, barY: 9.4, xp: 240
+      });
+      return;
+    }
     var wormMat = new THREE.MeshStandardMaterial({ map: scaleTex, bumpMap: scaleTex, bumpScale: 0.120, color: 0xc09a68, roughness: 0.58, envMapIntensity: 0.6 }), wormMat2 = new THREE.MeshStandardMaterial({ map: scaleTex, bumpMap: scaleTex, bumpScale: 0.120, color: 0x9a7048, roughness: 0.62, envMapIntensity: 0.55 });
     for (var i = 0; i < 11; i++) {
       var r = 1.75 - Math.abs(i - 2) * 0.11;
@@ -6258,7 +6340,15 @@
   // scarabée blindé
   var scarabLegs = [], scarabWings = [], scarabAntennae = [], scarabGem = null;
   (function buildScarab() {
-    var g = new THREE.Group();
+    var g = new THREE.Group(), neuf = monstreNeuf('scarabee', g);
+    if (neuf) {
+      g.position.set(-70, duneHeight(-70, 74), 74); g.scale.setScalar(0.88); scene.add(g);
+      registerEnemy({
+        kind: 'creature', name: '☠ Scarabée blindé', group: g, monstre: neuf, x: -70, z: 74,
+        maxHp: 380, dmg: 28, speed: 4.6, aggro: 30, atkRange: 7.0, radius: 2.8, barY: 6.8, xp: 230
+      });
+      return;
+    }
     var shellMat = new THREE.MeshStandardMaterial({ map: scaleTex, bumpMap: scaleTex, bumpScale: 0.105, color: 0x2f7a72, roughness: 0.26, metalness: 0.55, envMapIntensity: 1.35 }), shellMat2 = new THREE.MeshStandardMaterial({ map: scaleTex, bumpMap: scaleTex, bumpScale: 0.090, color: 0xd8a44e, roughness: 0.32, metalness: 0.85, envMapIntensity: 1.4 });
     var dome = shadowed(new THREE.Mesh(new THREE.SphereGeometry(3.1, 18, 13), shellMat));
     dome.scale.set(1.05, 0.68, 1.3); dome.position.y = 2.2; g.add(dome);
@@ -6318,7 +6408,7 @@
   scorpion.position.set(-84, duneHeight(-84, 2), 2);
   if (scorpLOD && scorpLOD.silhouette) scorpLOD.silhouette.position.copy(scorpion.position);
   var scorpionEnemy = registerEnemy({
-    kind: 'creature', name: '☠ Scorpion colossal', group: scorpion, x: -84, z: 2,
+    kind: 'creature', name: '☠ Scorpion colossal', group: scorpion, monstre: scorpMonstre, x: -84, z: 2,
     maxHp: 460, dmg: 36, speed: 3.8, aggro: 34, atkRange: 11, radius: 5.5,
     barY: 15.5, xp: 280, yawOffset: -Math.PI / 2
   });
@@ -6892,7 +6982,17 @@
     eventBeacon = grp;
     return grp;
   }
+  /* v4 : vrais animaux sculptés dans Blender ; mêmes poignées qu'avant */
+  function beteNeuve(nom, couleurs, echelle, plus) {
+    if (!G || !G.aBete || !G.aBete(nom)) return null;
+    var b = G.bete(nom, Object.assign({ couleurs: couleurs, echelle: echelle }, plus || {}));
+    scene.add(b.group);
+    return Object.assign(b, { x: 0, z: 0, y: CITY_Y, yaw: 0, phase: 0, tx: 0, tz: 0, wait: 0 });
+  }
   function makeGoat(furColor, scale, woolly) {
+    var neuve = woolly ? beteNeuve('mouton', { laine: furColor || 0xf0e6d2, poil2: scale > 1 ? 0x2e2420 : 0x8a7058 }, (scale || 1) * 1.12)
+      : beteNeuve('chevre', { poil: furColor || 0xe8dcc0, poil2: 0x5a4230 }, (scale || 1) * 1.12);
+    if (neuve) return neuve;
     var g = new THREE.Group();
     var fur = matOf(furColor || 0xe8dcc0, 0.95), dark = matOf(0x6e5232, 0.95);
     var body = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.78, 12, 10), fur));
@@ -6932,6 +7032,8 @@
     return { group: g, head: head, legs: legs, x: 0, z: 0, y: CITY_Y, yaw: 0, phase: 0, tx: 0, tz: 0, wait: 0 };
   }
   function makeCat(furColor) {
+    var neuf = beteNeuve('chat', { poil: furColor === 0xd88a4e ? 0xb98350 : furColor || 0xb98350 }, 1.5);
+    if (neuf) { neuf.group.userData.bete = neuf; return neuf.group; }
     var g = new THREE.Group();
     var fur = matOf(furColor || 0xd88a4e, 0.9);
     var body = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.42, 11, 9), fur));
@@ -6959,6 +7061,8 @@
      chat) : aucun animal libre dans les rues. */
   var cityAnimals = [];
   function makeDog(furColor) {
+    var neuf = beteNeuve('chien', { poil: furColor || 0x9a6a42, etoffe: furColor === 0x4a3a30 ? 0x2a6e6a : 0xa8352c }, 1.12);
+    if (neuf) return neuf;
     var g = new THREE.Group();
     var fur = matOf(furColor || 0x9a6a42, 0.95), dark = matOf(0x4a3420, 0.95);
     var body = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 10), fur));
@@ -6990,6 +7094,8 @@
     return { group: g, head: head, legs: legs, tail: tail, x: 0, z: 0, y: CITY_Y, yaw: 0, phase: 0 };
   }
   function makeCamelMini() {
+    var neuf = beteNeuve('dromadaire', { poil: Math.random() < 0.5 ? 0xb98d5e : 0xcaa57a, etoffe: 0x2a5a7a }, 0.86);
+    if (neuf) return neuf;
     var g = new THREE.Group();
     var fur = matOf(0x8a6238, 0.95), dark = matOf(0x75512e, 0.95);
     var body = shadowed(new THREE.Mesh(new THREE.SphereGeometry(1.15, 13, 10), fur));
@@ -7169,7 +7275,7 @@
         a.y = CITY_Y;
       }
       a.group.position.set(a.x,
-        a.y + (moving > 0 ? Math.abs(Math.sin(a.phase)) * 0.07 : 0), a.z);
+        a.y + (moving > 0 && !a.neuf ? Math.abs(Math.sin(a.phase)) * 0.07 : 0), a.z);
       a.group.rotation.y = a.yaw;
       a.group.visible = dPlayer < 110;
       if (dPlayer < 80) {
@@ -7496,7 +7602,7 @@
         goat.x = Math.max(enc1.x0 + 1.1, Math.min(enc1.x1 - 1.1, gp.x));
         goat.z = Math.max(enc1.z0 + 1.1, Math.min(enc1.z1 - 1.1, gp.z));
         goat.y += (walkGround(goat.x, goat.z, goat.y, NPC_STEP) - goat.y) * Math.min(1, dt * 10);
-        goat.group.position.set(goat.x, goat.y + Math.abs(Math.sin(goat.phase)) * 0.14, goat.z);
+        goat.group.position.set(goat.x, goat.y + (goat.neuf ? 0 : Math.abs(Math.sin(goat.phase)) * 0.14), goat.z);
         goat.group.rotation.y = goat.yaw;
         goat.legs.forEach(function (leg, i) {
           leg.rotation.x = Math.sin(goat.phase + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.75;
@@ -9135,7 +9241,7 @@
           var kdd = Math.exp(-7 * dt); e.kvx *= kdd; e.kvz *= kdd;
           if (Math.abs(e.kvx) + Math.abs(e.kvz) < 0.08) { e.kvx = 0; e.kvz = 0; }
         }
-        e.group.rotation.x = Math.max(-Math.PI / 2, e.group.rotation.x - dt * 3.2);
+        if (!e.monstre) e.group.rotation.x = Math.max(-Math.PI / 2, e.group.rotation.x - dt * 3.2);
         e.group.position.set(e.x, e.y + (e.deathT > 2.6 ? -(e.deathT - 2.6) * 1.4 : 0), e.z);
         if (e.deathT > 4.2) e.group.visible = false;
         return;
@@ -9361,8 +9467,8 @@
       if (egy < e.y - 2.6 && e.y > 3.4 && insideCity(e.x, e.z)) egy = CITY_Y;
       e.y += (egy - e.y) * Math.min(1, dt * 12);
       if (Math.abs(egy - e.y) < 0.02) e.y = egy;
-      var lunge = e.atkAnim > 0 ? Math.sin((1 - e.atkAnim / 0.4) * Math.PI) * 0.9 : 0;
-      var bobY = e === scorpionEnemy ? Math.sin(t * 1.1) * 0.14 + e.movingAmt * Math.abs(Math.sin(e.phase * 2)) * 0.22 : 0;
+      var lunge = !e.monstre && e.atkAnim > 0 ? Math.sin((1 - e.atkAnim / 0.4) * Math.PI) * 0.9 : 0;
+      var bobY = e === scorpionEnemy && !e.monstre ? Math.sin(t * 1.1) * 0.14 + e.movingAmt * Math.abs(Math.sin(e.phase * 2)) * 0.22 : 0;
       e.group.position.set(
         e.x + Math.sin(e.yaw) * lunge,
         e.y + bobY,
@@ -9371,8 +9477,8 @@
       // v2 : sursaut quand il est touché, recul du buste quand il arme
       var flinch = e.hitT > 0 ? Math.sin(e.hitT / 0.22 * Math.PI) : 0;
       var windLean = e.windT > 0 ? 1 - e.windT / (e.windDur || 0.4) : 0;
-      if (!e.yawOffset) e.group.rotation.x = -flinch * 0.2 - windLean * 0.1;
-      if (e.hitT > 0 || e.popOn) {
+      if (!e.yawOffset && !e.monstre) e.group.rotation.x = -flinch * 0.2 - windLean * 0.1;
+      if (!e.monstre && (e.hitT > 0 || e.popOn)) {
         if (!e.baseScale) e.baseScale = e.group.scale.clone();
         var popS = flinch * 0.1;
         e.group.scale.set(e.baseScale.x * (1 + popS), e.baseScale.y * (1 - popS * 0.8), e.baseScale.z * (1 + popS));
@@ -9427,7 +9533,7 @@
     });
     /* animations des créatures (détaillées seulement à portée de vue) */
     var scorpDist = Math.hypot(player.pos.x - scorpionEnemy.x, player.pos.z - scorpionEnemy.z);
-    if (!scorpionEnemy.dead && scorpDist < 130) {
+    if (!scorpionEnemy.monstre && !scorpionEnemy.dead && scorpDist < 130) {
       var sMove = scorpionEnemy.movingAmt;
       scorpTail.rotation.z = Math.sin(t * 0.9) * 0.07 + sMove * Math.sin(scorpionEnemy.phase * 2) * 0.05;
       scorpTail.rotation.y = Math.sin(t * 0.6) * 0.12;
@@ -9451,7 +9557,7 @@
       });
     }
     var cobraEnemy = enemies[6], wormEnemy = enemies[7], scarabEnemy = enemies[8];
-    if (cobraEnemy && !cobraEnemy.dead &&
+    if (cobraEnemy && !cobraEnemy.monstre && !cobraEnemy.dead &&
         Math.hypot(player.pos.x - cobraEnemy.x, player.pos.z - cobraEnemy.z) < 120) {
       var cobraAlert = cobraEnemy.alerted ? 1 : 0.35;
       cobraParts.head.rotation.y = Math.sin(t * 1.3) * 0.3 * cobraAlert;
@@ -9465,7 +9571,7 @@
       cobraParts.tongue.scale.z = flick > 0.82 ? Math.sin((flick - 0.82) / 0.18 * Math.PI) * 1.5 : 0.15;
       cobraParts.tailTip.rotation.y = Math.sin(t * (cobraEnemy.alerted ? 16 : 4)) * 0.5;
     }
-    if (wormEnemy && !wormEnemy.dead &&
+    if (wormEnemy && !wormEnemy.monstre && !wormEnemy.dead &&
         Math.hypot(player.pos.x - wormEnemy.x, player.pos.z - wormEnemy.z) < 120) {
       var wormSpeed = 2.2 + wormEnemy.movingAmt * 3.4;
       wormSegments.forEach(function (seg, i) {
@@ -9482,7 +9588,7 @@
       wormEnemy.group.position.y = wormEnemy.y - (wormEnemy.alerted ? 0.15 : 0.85) +
         Math.sin(t * 1.4) * 0.18;
     }
-    if (scarabEnemy && !scarabEnemy.dead &&
+    if (scarabEnemy && !scarabEnemy.monstre && !scarabEnemy.dead &&
         Math.hypot(player.pos.x - scarabEnemy.x, player.pos.z - scarabEnemy.z) < 120) {
       var scarabCharge = scarabEnemy.alerted && scarabEnemy.movingAmt > 0.6;
       scarabLegs.forEach(function (leg, i) {
@@ -9598,7 +9704,7 @@
   var lifeGroup = new THREE.Group();
   scene.add(lifeGroup);
   var campfire = null, smoke = null, lanterns = [], clouds = [], dragonflies = [],
-      butterflies = [], fishes = [], lilies = [], ripples = [], dustDevils = [],
+      butterflies = [], insectes = null, fishes = [], lilies = [], ripples = [], dustDevils = [],
       portalParticles = null, glyphRing = null, templeMotes = null, templeShaft = null,
       lanternMat = null;
   glyphRing = glyphRingMesh;
@@ -9929,6 +10035,17 @@
       lifeGroup.add(bfly);
       butterflies.push(bfly);
     }
+    if (G && G.Insectes && !softwareGL) { // v4 : papillons nervurés, libellules et lucioles instanciés (graphismes/insectes.js)
+      dragonflies.concat(butterflies).forEach(function (o) { lifeGroup.remove(o); });
+      dragonflies.length = 0; butterflies.length = 0;
+      G.hauteurVue = function () { return renderer.domElement.height; };
+      insectes = new G.Insectes(scene, [
+        { x: 8, z: 22, r: 11, papillons: 14, libellules: 8, lucioles: 46, eau: 0.14 },
+        { x: 33, z: 30, r: 10, papillons: 6, lucioles: 16 },
+        { x: -30, z: -24, r: 6, papillons: 8, lucioles: 14 },
+        { x: -26, z: -117, r: 10, papillons: 9, lucioles: 14 }
+      ], function (x, z) { return z < -14 ? CITY_Y : duneHeight(x, z); }, isCoarse);
+    }
 
     /* ---- nuages dérivants ---- */
     for (var ci = 0; ci < 9; ci++) {
@@ -10095,9 +10212,9 @@
       camel.y = camel.y == null ? cgy : camel.y + (cgy - camel.y) * Math.min(1, dt * 8);
       camel.phase += dt * caravanSpeed * 1.5;
       var g = camel.group;
-      g.position.set(camel.x, camel.y + Math.abs(Math.sin(camel.phase)) * 0.09, camel.z);
+      g.position.set(camel.x, camel.y + (camel.neuf ? 0 : Math.abs(Math.sin(camel.phase)) * 0.09), camel.z);
       g.rotation.y = camel.yaw;
-      g.rotation.z = Math.sin(camel.phase) * 0.028;
+      g.rotation.z = camel.neuf ? 0 : Math.sin(camel.phase) * 0.028;
       camel.dyn.x = camel.x; camel.dyn.z = camel.z;
       g.visible = Math.hypot(px - camel.x, pz - camel.z) < 150;
       if (Math.hypot(px - camel.x, pz - camel.z) < 120) {
@@ -10278,6 +10395,7 @@
     }
     /* papillons autour des fleurs */
     var insectsVisible = qualityTier < 2;
+    if (insectes) insectes.maj(dt, t, px, player.pos.y, pz, nightF);
     butterflies.forEach(function (bfly) {
       bfly.visible = insectsVisible;
       if (!insectsVisible) return;
@@ -10530,6 +10648,8 @@
       if (game.freeCam) controls.update();
       frameCount++;
       if (frameCount % (qualityTier >= 2 || game.underground ? 4 : qualityTier === 0 && G && coutImage < 9 ? 1 : 2) === 0) renderer.shadowMap.needsUpdate = true;
+      if (G && G.animerBetes) G.animerBetes(gdt, t, camera.position);
+      if (G && G.animerMonstres) G.animerMonstres(gdt, t, camera.position);
       if (playerParts.os) G.animerPersos(gdt, t, camera.position, windState.strength + windState.gust * 0.5);
       applyShake(realFrameDt, t);
       if (rendu) rendu.rendre();
@@ -10857,7 +10977,7 @@
   });
 })();
 </script>
-<script type="application/json" id="bl-lots">{"branche": "hive-porte-des-etoiles-v3", "lots": [{"lot": 5, "qui": "Hive", "date": "2026-12-28", "quoi": "La Ville du Portail refaite avec Blender : maisons, marché, fontaines, palais, intérieurs, galeries et lumières de nuit ; chargement presque quatre fois plus rapide et plus de gel en quittant la ville."}, {"lot": 4, "qui": "Hive", "date": "2026-12-28", "quoi": "Graphismes refaits avec Blender : lumière, ciel, eau, sable, portail, pyramides, oasis et camp, et tous les personnages ont maintenant un vrai corps qui marche, court et se bat naturellement."}, {"lot": 3, "qui": "Hive", "date": "2026-12-28", "quoi": "Version améliorée : escaliers et personnages invisibles corrigés, combat en 3 coups, esquive, escalade, écran titre, pause et options."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Porte des Étoiles arrive dans le labo : prototype Abydara 3D."}]}</script>
+<script type="application/json" id="bl-lots">{"branche": "hive-porte-des-etoiles-v3", "lots": [{"lot": 6, "qui": "Hive", "date": "2026-12-28", "quoi": "Tous les animaux et les monstres sont resculptés et bougent pour de vrai : dromadaires, chèvres, chiens, ibis, papillons, scorpion, cobra, ver des sables et scarabée."}, {"lot": 5, "qui": "Hive", "date": "2026-12-28", "quoi": "La Ville du Portail refaite avec Blender : maisons, marché, fontaines, palais, intérieurs, galeries et lumières de nuit ; chargement presque quatre fois plus rapide et plus de gel en quittant la ville."}, {"lot": 4, "qui": "Hive", "date": "2026-12-28", "quoi": "Graphismes refaits avec Blender : lumière, ciel, eau, sable, portail, pyramides, oasis et camp, et tous les personnages ont maintenant un vrai corps qui marche, court et se bat naturellement."}, {"lot": 3, "qui": "Hive", "date": "2026-12-28", "quoi": "Version améliorée : escaliers et personnages invisibles corrigés, combat en 3 coups, esquive, escalade, écran titre, pause et options."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Porte des Étoiles arrive dans le labo : prototype Abydara 3D."}]}</script>
 <!-- Bandeau BunkerLabs : discret, en haut et en bas. Ne pas retirer. Un toucher sur « Dépôt » affiche le dépôt, la branche et l'adresse ; la branche se lit toute seule dans l'adresse.
        En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
