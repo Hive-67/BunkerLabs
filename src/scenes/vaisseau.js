@@ -5,8 +5,8 @@ import { Exploration } from './exploration.js';
 import { Reflets } from '../monde/reflets.js';
 import { VUE } from '../monde/regard.js';
 import { Ressources } from '../noyau/ressources.js';
-import { attendre, alea, amortir, borner, formatDuree, vibrer } from '../noyau/outils.js';
-import { creerMatieres, CarteLumiere, U, brancher, lueur, reglerLueur } from '../monde/materiaux.js';
+import { attendre, amortir, borner, formatDuree, vibrer } from '../noyau/outils.js';
+import { creerMatieres, CarteLumiere, U, reglerLueur } from '../monde/materiaux.js';
 import { construireArchitecture } from '../monde/architecture.js';
 import { Fabrique, creerCaissons, majEcrans } from '../monde/accessoires.js';
 import { PorteEtoiles } from '../monde/porte-etoiles.js';
@@ -17,7 +17,7 @@ import { fabriquerCiel } from '../monde/espace.js';
 
 const RAD = Math.PI / 180;
 const MODES = { // éclairage selon l'histoire : secours (au réveil), normal (courant revenu), stable (air réparé)
-  secours: { ambiance: 0.16, exposition: 1.25, carte: 2.6 }, normal: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, stable: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, plein: { ambiance: 0.12, exposition: 1.1, carte: 2.4 },
+  secours: { ambiance: 0.6, exposition: 1.35, carte: 5 }, normal: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, stable: { ambiance: 0.12, exposition: 1.1, carte: 2.4 }, plein: { ambiance: 0.12, exposition: 1.1, carte: 2.4 },
 };
 
 export async function creer(app, options = {}) {
@@ -179,7 +179,7 @@ class Vaisseau extends Exploration {
     }));
     verre.position.set((x0 + x1) / 2, 0.85 + (HB - 0.85) / 2, z0 - 0.05); g.add(verre); this.verreBaie = verre;
     // La verrière de la salle d'embarquement montre le même ciel, juste au-dessus de ses poutres.
-    const zenith = new THREE.ShaderMaterial({ uniforms: verre.material.uniforms, fog: false, vertexShader: verre.material.vertexShader, fragmentShader: verre.material.fragmentShader.replace('d.y = abs(d.y) * 0.6 + 0.12;', 'd = vec3(d.x * 0.8 - 0.12 * d.y, 0.3 * d.y - d.z * 0.8, -d.y);').replace('* uForce', '* uForce * 1.7') }); // la galaxie est au-dessus de la porte
+    const zenith = new THREE.ShaderMaterial({ uniforms: verre.material.uniforms, fog: false, vertexShader: verre.material.vertexShader, fragmentShader: verre.material.fragmentShader.replace('d.y = abs(d.y) * 0.6 + 0.12;', 'd = vec3(d.x * 0.42 - 0.12 * d.y, 0.3 * d.y - (d.z + 1.1 * d.y) * 0.42, -d.y);').replace('* uForce', '* uForce * 1.4') }); // la galaxie est au-dessus de la porte
     for (const q of this.archi.pieces.values()) if (q.verriere) { const [a, b, c, d] = q.verriere, v = new THREE.Mesh(new THREE.PlaneGeometry(c - a, d - b), zenith); v.rotation.x = Math.PI / 2; v.position.set((a + c) / 2, q.hauteur + 1.08, (b + d) / 2); this.archi.zones.get(q.zone).groupe.add(v); }
     const poutre = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.4, 0.26, 0.5), m.metal); poutre.position.set((x0 + x1) / 2, HB, z0); g.add(poutre);
     const lis = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.05, 0.5), m.laiton); lis.position.set((x0 + x1) / 2, 0.87, z0); g.add(lis);
@@ -573,6 +573,7 @@ class Vaisseau extends Exploration {
     majEcrans(t); this.souffle.userData.maj(dt, this.moteur.hauteur * this.moteur.densite);
     for (const r of this.animes) if (r.maj) r.maj(dt, t);
     this.porte.maj(dt, t, this.moteur.hauteur * this.moteur.densite); if (this.porte.secousse) { this.secousse = Math.max(this.secousse, this.porte.secousse); this.porte.secousse = 0; }
+    if (this.zoneVisible('embarquement')) this._pulserPorte(t);
     // Marcher dans l'horizon, c'est traverser.
     if (this.porte.active && this.libre) { const [X, Z] = this._defPorte.pos; if (Math.abs(j.x - X) < 2.2 && Math.abs(j.z - Z) < 0.95) this._passerPorte('porte_etoiles', X, Z); }
     this._tRepere = (this._tRepere || 0) - dt; if (this._tRepere <= 0) { this._tRepere = 0.35; this._majRepere(); }
@@ -600,6 +601,12 @@ class Vaisseau extends Exploration {
     // Sons de vapeur quand on passe près d'un jet.
     this._tVapeur = (this._tVapeur || 0) - dt;
     if (this._tVapeur <= 0) { this._tVapeur = 2.5 + Math.random() * 3; for (const v of this._vapeurs) { const d = Math.hypot(v.x - j.x, v.z - j.z); if (d < 7) { this.audio.jouer('vapeur', { volume: 0.35 * (1 - d / 7), bus: 'ambiance', hasard: 0.2 }); break; } } }
+  }
+  /** Les piliers de lumière suivent la porte : ils baissent quand elle se réveille, montent d'un cran à chaque verrou, puis respirent avec l'eau. */
+  _pulserPorte(t) {
+    const l = this.archi.matLueurs.get('froide'), rang = Object.keys(MODES).indexOf(this.mode), ch = this.porte.chevrons, n = ch.filter((c) => c.allume).length, choc = Math.max(0, ...ch.map((c) => c.choc || 0));
+    const k = this.porte.active ? 1.25 + 0.2 * Math.sin(t * 1.7) : this._sequencePorte ? 0.18 + n * 0.14 + choc * 0.9 : 1; if (Math.abs(k - (this._kPorte ?? 1)) < 0.004) return;
+    this._kPorte = k; reglerLueur(l.mat, l.force[rang] * k, l.couleur);
   }
   /** Le lieu de l'objectif : par où passer (le prochain virage du chemin) et combien de mètres il reste. */
   _majRepere() {

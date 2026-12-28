@@ -1,5 +1,17 @@
 # Rapport
 
+## Un vaisseau magnifique (lot 12, 28 décembre 2026)
+
+- **Porte des étoiles** refaite : anneau d'acier, glyphes gravés, verrous en V, estrade éclairée. Elle s'ouvre en six verrous, puis l'eau jaillit. L'eau éclaire la salle de reflets qui bougent.
+- **Bruits de la porte** fabriqués par le jeu : réveil, rotation, verrous, jaillissement, eau, fermeture, traversée.
+- **Salle d'embarquement** : colonnes courbes, galerie, verrière sur la galaxie, piliers de lumière qui suivent les verrous. **Couloirs** voûtés, avec deux lignes de lumière.
+- **Lumière** calculée dans l'espace par Blender, une mesure tous les 50 cm : coins sombres, halos, éclat sur le métal. Les personnages la reçoivent aussi.
+- **Animations** : les portes se déverrouillent, soufflent de la vapeur et glissent ; les écrans s'écrivent ; Chloé et l'équipage suivent le joueur des yeux.
+
+Mesuré sur un ordinateur sans carte graphique, à taille égale, contre le lot 11 : même temps par image dans le couloir, 29 % de plus dans la salle de la porte. Triangles et appels de dessin : pareils ou un peu moins.
+
+Pas vérifié : un vrai téléphone, Safari, Firefox. Les bruits ont été mesurés (niveau, graves et aigus), pas écoutés par une personne.
+
 ## Par les yeux (lot 9, 27 décembre 2026)
 
 - **Vue à la première personne**, commandes de jeu de tir : souris ou pouce droit pour regarder, clavier ou pouce gauche pour marcher, courir, sauter, viser. On ne voit jamais son propre corps.

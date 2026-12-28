@@ -84,7 +84,7 @@ export function matiereKit(usure, { coupe = false } = {}) {
 export function creerMatieres({ sol, mur, usure }) {
   const std = (t, extra = {}) => new THREE.MeshStandardMaterial({ map: t.couleur, normalMap: t.normale, roughnessMap: t.orm, metalnessMap: t.orm, aoMap: t.orm, metalness: 1, roughness: 1, envMapIntensity: 0.8, ...extra });
   const m = {
-    sol: brancher(std(sol, { normalScale: new THREE.Vector2(1.1, 1.1), color: 0x959a9f, roughness: 0.82, envMapIntensity: 1.25 })),
+    sol: brancher(std(sol, { normalScale: new THREE.Vector2(1.1, 1.1), color: 0x8f989f, roughness: 0.8, envMapIntensity: 1.25 })),
     mur: brancher(std(mur, { normalScale: new THREE.Vector2(1.2, 1.2) }), { coupe: true, bouchon: true, mur: true }),
     kit: matiereKit(usure), kitCoupe: matiereKit(usure, { coupe: true }),
     // Métal uni du vaisseau, pour tout ce qui est fabriqué par le jeu (cadres, pilastres, socles).
@@ -137,7 +137,7 @@ export class CarteLumiere {
   }
   async _volume(mode) {
     const [nx, ny, nz] = grille.n, col = Math.ceil(Math.sqrt(ny)), r = await fetch(adresse(`textures/volume-${mode}.webp`)); if (!r.ok) throw new Error(`volume-${mode} : ${r.status}`);
-    const im = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const b = await r.blob(), im = await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).catch(() => createImageBitmap(b)), cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
     const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0); im.close(); const px = c.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, demi = nx * col;
     const faire = (dec) => {
       const t = new Uint8Array(nx * ny * nz * 4); for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) { const de = ((Math.floor(y / col) * nz + z) * W + dec + (y % col) * nx) * 4; t.set(px.subarray(de, de + nx * 4), nx * (z + nz * y) * 4); }
