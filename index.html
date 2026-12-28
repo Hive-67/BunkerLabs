@@ -4,7 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#160f1e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Abydara" />
+<link rel="manifest" href="abydara.webmanifest" />
+<link rel="apple-touch-icon" href="graphismes/icone-180.png" />
+<link rel="icon" type="image/png" href="graphismes/icone-192.png" />
 <title>Abydara 3D — prototype</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -488,7 +495,7 @@
     border-bottom: 1px solid rgba(246,234,210,.1); font-size: 15px; color: #efe3cb; }
   .opt-row .t-btn { width: auto; min-width: 140px; min-height: 44px; font-size: 14px; }
   #intro-card { position: fixed; z-index: 9; left: 50%; top: 23%; transform: translate(-50%, 12px); opacity: 0;
-    text-align: center; pointer-events: none; padding: 14px 28px 15px; border-radius: 16px; max-width: 88vw;
+    text-align: center; pointer-events: none; padding: 14px 28px 15px; border-radius: 16px; width: max-content; max-width: min(88vw, 520px);
     background: linear-gradient(170deg, rgba(22,15,38,.9), rgba(16,11,28,.82)); border: 1px solid rgba(240,196,110,.55);
     box-shadow: 0 18px 44px rgba(0,0,0,.5); transition: opacity .6s ease, transform .6s ease; }
   #intro-card.show { opacity: 1; transform: translate(-50%, 0); }
@@ -529,6 +536,68 @@
     .dmg { animation-duration: .01s; }
     body.low-hp #hurt { animation: none; opacity: .3; }
   }
+  /* ---------- plein écran et jeu à l'horizontale ---------- */
+  .i-plein { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 2.4;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .i-ferme, body.plein .i-ouvre { display: none; }
+  body.plein .i-ferme { display: inline; }
+  #btn-plein { min-width: 44px; padding: 8px 12px; display: flex; align-items: center; justify-content: center; }
+  .t-coin { position: absolute; top: calc(max(10px, env(safe-area-inset-top, 0px)) + var(--bl-h));
+    right: max(12px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 9px;
+    min-height: 44px; padding: 8px 15px; font-size: 13px; }
+  body.en-appli .js-plein { display: none; }
+  #tourne { z-index: 28; background: #0e0a18; text-align: center; }
+  #tourne .to-tel { width: 58px; height: 100px; margin: 0 auto 26px; border-radius: 12px; border: 3px solid #ffd98a;
+    position: relative; animation: tourneTel 2.6s ease-in-out infinite; }
+  #tourne .to-tel::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 16px; height: 3px;
+    margin-left: -8px; border-radius: 2px; background: #ffd98a; }
+  @keyframes tourneTel { 0%, 22% { transform: rotate(0); } 55%, 88% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+  #tourne h2 { margin: 0 0 8px; font-size: 23px; color: #ffd98a; }
+  #tourne p { margin: 0 auto 10px; max-width: 300px; font-size: 14.5px; line-height: 1.5; color: #efe3cb; }
+  #tourne .to-aide { font-size: 12.5px; color: rgba(246,234,210,.7); }
+  #tourne button { margin-top: 16px; min-height: 44px; font-size: 13px; }
+  .pas { margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.6; color: #efe3cb; }
+  .pas li { padding: 4px 0; } .pas b { color: #ffd98a; }
+  /* téléphone tenu à l'horizontale : tout se range sur les bords, le centre reste au jeu */
+  @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+    :root { --g: max(12px, env(safe-area-inset-left, 0px)); --d: max(12px, env(safe-area-inset-right, 0px)); }
+    #planet { display: none; }
+    #topright { top: 7px; right: var(--d); gap: 6px; }
+    #topbtns { gap: 7px; }
+    #topbtns button { min-height: 40px; min-width: 46px; padding: 6px 10px; }
+    #btn-journal, #btn-panel { font-size: 0; }
+    #btn-journal::before { content: "✦"; font-size: 17px; }
+    #btn-panel::before { content: "☰"; font-size: 17px; }
+    #level-chip, #inv-line { font-size: 11px; padding: 4px 10px; }
+    #gauges { position: fixed; left: var(--g); top: 7px; right: auto; width: 188px; margin-top: var(--bl-h); padding: 7px 11px; }
+    .gauge { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .gauge .lab { width: 84px; flex: none; margin: 0; font-size: 9px; }
+    .gauge .bar { flex: 1; }
+    #objective { left: var(--g); top: 74px; max-width: min(31vw, 270px); padding: 6px 11px; }
+    #objective .q-kicker { display: none; }
+    #objective .q-title { font-size: 13px; } #objective .q-text { font-size: 11px; line-height: 1.35; }
+    #joystick { left: calc(var(--g) + 4px); bottom: calc(8px + var(--bottom-padding, 0px)); width: 112px; height: 112px; }
+    #actions { right: var(--d); bottom: calc(6px + var(--bottom-padding, 0px)); }
+    #toast { top: calc(var(--bl-h) + 8px); max-width: 42vw; font-size: 12.5px; padding: 7px 15px; }
+    #prompt { bottom: calc(10px + var(--bottom-padding, 0px)); max-width: 40vw; font-size: 12.5px; }
+    #target-chip { bottom: calc(54px + var(--bottom-padding, 0px)); max-width: 40vw; font-size: 11.5px; padding: 6px 12px; }
+    #event-chip { top: 58px; max-width: 40vw; font-size: 11.5px; padding: 6px 12px; }
+    #intro-card { top: 15%; max-width: 36vw; padding: 10px 18px 11px; }
+    #intro-card .ic-t { font-size: 19px; } #intro-card .ic-x { font-size: 12px; }
+    #dialogue { bottom: calc(8px + var(--bottom-padding, 0px)); width: min(640px, 80vw); padding: 11px 16px; }
+    #dlg-text { font-size: 14.5px; line-height: 1.4; margin: 3px 0 8px; }
+    #journal, #panel { top: 54px; right: var(--d); max-height: calc(100dvh - 118px); }
+    body:has(#dialogue.open) #joystick, body:has(#dialogue.open) #actions, body:has(#dialogue.open) #prompt { visibility: hidden; }
+    .t-kicker { font-size: 9.5px; } .t-tag { font-size: 13px; margin: 0 0 6px; } .t-hint { margin-top: 4px; }
+    .t-menu { gap: 7px; } #pause .t-card { padding: 12px 18px 14px; } #pause .t-h { margin-bottom: 8px; }
+    #pause .t-menu { display: grid; grid-template-columns: 1fr 1fr; width: min(460px, 80vw); }
+    #pause .t-menu .primary { grid-column: 1 / -1; }
+  }
+  @media (max-height: 500px) and (min-aspect-ratio: 1/1) and (max-width: 760px) {
+    #toast { top: calc(var(--bl-h) + 54px); max-width: 36vw; font-size: 11.5px; }
+    #prompt { left: 43%; max-width: 41vw; font-size: 11.5px; padding: 8px 13px; }
+    #objective { max-width: 29vw; }
+  }
 </style>
 </head>
 <body>
@@ -557,6 +626,7 @@
 
 <div id="topright">
 <div id="topbtns">
+<button type="button" id="btn-plein" class="js-plein" aria-label="Plein écran"><svg class="i-plein" viewBox="0 0 24 24" aria-hidden="true"><path class="i-ouvre" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i-ferme" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 <button type="button" id="btn-pause" aria-label="Pause">❚❚</button>
 <button type="button" id="btn-journal" aria-expanded="false" aria-controls="journal">✦ Journal</button>
 <button type="button" id="btn-panel" aria-expanded="false" aria-controls="panel">☰ Réglages</button>
@@ -669,6 +739,7 @@
     </nav>
     <div class="t-hint" id="t-hint"></div>
   </div>
+  <button type="button" class="js-plein t-coin"><svg class="i-plein" viewBox="0 0 24 24" aria-hidden="true"><path class="i-ouvre" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i-ferme" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span class="tx-plein">Plein écran</span></button>
 </div>
 <div id="pause" class="screen" role="dialog" aria-modal="true" aria-label="Pause" hidden>
   <div class="t-card">
@@ -680,6 +751,16 @@
       <button type="button" class="t-btn" data-act="restart">↺ Recommencer</button>
       <button type="button" class="t-btn" data-act="quit">⌂ Menu principal</button>
     </nav>
+  </div>
+  <button type="button" class="js-plein t-coin"><svg class="i-plein" viewBox="0 0 24 24" aria-hidden="true"><path class="i-ouvre" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i-ferme" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span class="tx-plein">Plein écran</span></button>
+</div>
+<div id="tourne" class="screen" role="dialog" aria-label="Tourne ton téléphone" hidden>
+  <div>
+    <div class="to-tel" aria-hidden="true"></div>
+    <h2>Tourne ton téléphone</h2>
+    <p>Abydara se joue à l'horizontale.</p>
+    <p class="to-aide">Rien ne se passe ? Désactive le verrouillage de la rotation de l'écran.</p>
+    <button type="button" id="btn-debout">Jouer debout quand même</button>
   </div>
 </div>
 <div id="sheet" class="screen" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
@@ -10788,7 +10869,7 @@
      transition caméra jusqu'au personnage, carte de quête, pause (Échap, P,
      Start, bouton ❚❚, ou quand l'appli passe en arrière-plan), commandes et
      options mémorisées. Clavier, tactile et manette partout. */
-  var opts = { sound: true, shake: true, sens: 1, tv: false };
+  var opts = { sound: true, shake: true, sens: 1, tv: false, plein: true };
   try {
     var savedOpts = JSON.parse(localStorage.getItem('abydara.options') || 'null');
     if (savedOpts) for (var sok in savedOpts) opts[sok] = savedOpts[sok];
@@ -10799,6 +10880,16 @@
   var menu = { state: 'title', sheet: null, started: false, orbitT: 0, introT: 0,
     fromPos: new THREE.Vector3(), fromLook: new THREE.Vector3() };
   var INTRO_TIME = 2.4;
+  var demandePlein = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  var pleinPossible = !!demandePlein && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+  var enAppli = navigator.standalone === true || (!!window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches ||
+    (isCoarse && window.matchMedia('(display-mode: fullscreen)').matches))); // ouvert depuis l'icône de l'écran d'accueil
+  var sortieVoulue = false, debout = false, pauseSens = false;
+  var PLEIN_HTML = /iPhone|iPod|iPad/.test(navigator.userAgent)
+    ? '<ol class="pas"><li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche <b>Partager</b>, puis <b>Sur l\'écran d\'accueil</b>.</li>' +
+      '<li>Lance le jeu depuis sa nouvelle <b>icône</b> : il s\'ouvre en plein écran.</li></ol>' +
+      '<p class="ctl-tip">Apple ne laisse pas un site passer tout seul en plein écran sur iPhone.</p>'
+    : '<ol class="pas"><li>Ce navigateur bloque le plein écran.</li><li>Ouvre la page dans <b>Chrome</b>, <b>Edge</b> ou <b>Firefox</b> : le bouton marchera.</li></ol>';
   var titleEl = document.getElementById('title'), pauseEl = document.getElementById('pause');
   var sheetEl = document.getElementById('sheet'), sheetBody = document.getElementById('sheet-body');
   var sheetTitle = document.getElementById('sheet-title'), introCard = document.getElementById('intro-card');
@@ -10841,6 +10932,8 @@
     if (menu.state !== 'title') return;
     if (fresh) { resetGame(); menu.started = false; }
     menu.state = 'intro'; menu.introT = 0;
+    if (opts.plein) entrerPlein();
+    setTimeout(verifSens, 900);
     menu.fromPos.copy(camera.position); menu.fromLook.copy(_mLook);
     titleEl.classList.add('leaving');
     setTimeout(function () { titleEl.hidden = true; titleEl.classList.remove('leaving'); }, 650);
@@ -10860,6 +10953,7 @@
         if (menu.state === 'play') say('Astuce : enchaîne 3 coups · roule pour esquiver · pousse contre un rebord pour grimper', 2);
       }, 4300);
     }
+    verifSens();
   }
   function showIntroCard() {
     document.getElementById('ic-t').textContent = document.getElementById('q-title').textContent;
@@ -10882,6 +10976,7 @@
       if (menu.state !== 'pause') return;
       closeSheet(true);
       menu.state = 'play'; game.inMenu = false; pauseEl.hidden = true;
+      if (opts.plein) entrerPlein();
       blip(520, 0.1, 'sine', 0.04);
     }
   }
@@ -10892,7 +10987,7 @@
     toggleJournal(false);
     menu.state = 'title'; game.inMenu = true; menu.orbitT = 0;
     document.body.classList.add('in-menu');
-    showTitle();
+    showTitle(); verifSens();
   }
   var CONTROLS_HTML =
     '<div class="ctl-grid">' +
@@ -10929,6 +11024,7 @@
     var qb = document.getElementById('btn-quality');
     var sensLabel = opts.sens <= 0.7 ? 'Lente' : opts.sens >= 1.4 ? 'Rapide' : 'Normale';
     sheetBody.innerHTML =
+      (pleinPossible && !enAppli ? optRow('Plein écran', 'plein', opts.plein ? 'Oui' : 'Non') : '') +
       optRow('Son', 'sound', opts.sound ? 'Activé' : 'Coupé') +
       optRow('Secousses de caméra', 'shake', opts.shake ? 'Oui' : 'Non') +
       optRow('Sensibilité de la caméra', 'sens', sensLabel) +
@@ -10944,6 +11040,7 @@
       if (audioCtx) { if (opts.sound) audioCtx.resume(); else audioCtx.suspend(); }
       if (opts.sound) { startAmbience(); blip(660, 0.1, 'sine', 0.05); }
     } else if (k === 'shake') { opts.shake = !opts.shake; if (!opts.shake) juice.trauma = 0; else addTrauma(0.35); }
+    else if (k === 'plein') { opts.plein = !opts.plein; if (opts.plein) entrerPlein(); else sortirPlein(); }
     else if (k === 'sens') { opts.sens = opts.sens <= 0.7 ? 1 : opts.sens >= 1.4 ? 0.6 : 1.5; }
     else if (k === 'quality') { document.getElementById('btn-quality').click(); }
     else if (k === 'tv') { document.getElementById('btn-tv').click(); opts.tv = document.body.classList.contains('tv-mode'); }
@@ -10953,8 +11050,8 @@
   });
   function openSheet(kind) {
     menu.sheet = kind;
-    sheetTitle.textContent = kind === 'controls' ? 'Commandes' : 'Options';
-    if (kind === 'controls') sheetBody.innerHTML = CONTROLS_HTML; else renderOptions();
+    sheetTitle.textContent = kind === 'controls' ? 'Commandes' : kind === 'plein' ? 'Plein écran' : 'Options';
+    if (kind === 'controls') sheetBody.innerHTML = CONTROLS_HTML; else if (kind === 'plein') sheetBody.innerHTML = PLEIN_HTML; else renderOptions();
     sheetEl.hidden = false;
     sheetEl.querySelector('.t-card').scrollTop = 0;
     setTimeout(focusPrimary, 30);
@@ -11012,6 +11109,63 @@
     });
   });
   document.getElementById('btn-pause').addEventListener('click', function () { setPause(true); });
+  /* ---------- plein écran et jeu à l'horizontale ----------
+     « Jouer » et « Reprendre » passent tout seuls en plein écran, et un
+     téléphone Android bascule à l'horizontale. L'iPhone ne laisse aucun site le
+     faire : le bouton explique comment installer le jeu, et l'écran « Tourne ton
+     téléphone » prend le relais. Quitter le plein écran met en pause. */
+  document.addEventListener('fullscreenchange', pleinChange);
+  document.addEventListener('webkitfullscreenchange', pleinChange);
+  Array.prototype.forEach.call(document.querySelectorAll('.js-plein'), function (b) {
+    b.addEventListener('click', function () {
+      if (!pleinPossible) { setPause(true); openSheet('plein'); return; }
+      opts.plein = !estPlein(); saveOpts();
+      if (opts.plein) entrerPlein(); else sortirPlein();
+      b.blur(); // sinon Espace ou Entrée le rappuierait en pleine partie
+    });
+  });
+  document.getElementById('btn-debout').addEventListener('click', function () { debout = true; verifSens(); });
+  window.addEventListener('resize', verifSens);
+  if (enAppli) document.body.classList.add('en-appli');
+  function estPlein() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function entrerPlein() {
+    if (enAppli || !pleinPossible || estPlein()) { coucher(); return; }
+    if (navigator.userActivation && !navigator.userActivation.isActive) return; // le navigateur exige un vrai geste
+    try {
+      var p = demandePlein.call(document.documentElement, { navigationUI: 'hide' });
+      if (p && p.then) p.then(coucher, function () {}); else setTimeout(coucher, 400);
+    } catch (e) { /* refusé : on joue dans la page */ }
+  }
+  function sortirPlein() {
+    if (!estPlein()) return;
+    sortieVoulue = true;
+    var p = (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (p && p.catch) p.catch(function () {});
+  }
+  function coucher() {
+    if (!isCoarse) return;
+    try {
+      var p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape');
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) { /* pas de verrouillage ici : l'écran « Tourne ton téléphone » suffit */ }
+  }
+  function pleinChange() {
+    var on = estPlein();
+    document.body.classList.toggle('plein', on);
+    Array.prototype.forEach.call(document.querySelectorAll('.js-plein'), function (b) {
+      b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+      var tx = b.querySelector('.tx-plein'); if (tx) tx.textContent = on ? 'Quitter le plein écran' : 'Plein écran';
+    });
+    if (!on && !sortieVoulue) setPause(true);
+    if (!on) sortieVoulue = false;
+    verifSens();
+  }
+  function verifSens() {
+    var voir = isCoarse && !debout && menu.state !== 'title' && window.innerHeight > window.innerWidth;
+    document.getElementById('tourne').hidden = !voir;
+    if (voir && menu.state === 'play') { setPause(true); pauseSens = true; }
+    else if (!voir && pauseSens) { pauseSens = false; if (!menu.sheet) setPause(false); }
+  }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && menu.state === 'play') setPause(true); // appli en arrière-plan : pause
   });
@@ -11075,7 +11229,7 @@
   });
 })();
 </script>
-<script type="application/json" id="bl-lots">{"branche": "hive-porte-des-etoiles-v3", "lots": [{"lot": 7, "qui": "Hive", "date": "2026-12-28", "quoi": "Les objets ont une vraie physique : jarres et caisses qui se cassent, paniers qui se renversent, objets qui flottent, bannières et lanternes qui bougent, et l'eau reflète le décor"}, {"lot": 6, "qui": "Hive", "date": "2026-12-28", "quoi": "Tous les animaux et les monstres sont resculptés et bougent pour de vrai : dromadaires, chèvres, chiens, ibis, papillons, scorpion, cobra, ver des sables et scarabée."}, {"lot": 5, "qui": "Hive", "date": "2026-12-28", "quoi": "La Ville du Portail refaite avec Blender : maisons, marché, fontaines, palais, intérieurs, galeries et lumières de nuit ; chargement presque quatre fois plus rapide et plus de gel en quittant la ville."}, {"lot": 4, "qui": "Hive", "date": "2026-12-28", "quoi": "Graphismes refaits avec Blender : lumière, ciel, eau, sable, portail, pyramides, oasis et camp, et tous les personnages ont maintenant un vrai corps qui marche, court et se bat naturellement."}, {"lot": 3, "qui": "Hive", "date": "2026-12-28", "quoi": "Version améliorée : escaliers et personnages invisibles corrigés, combat en 3 coups, esquive, escalade, écran titre, pause et options."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Porte des Étoiles arrive dans le labo : prototype Abydara 3D."}]}</script>
+<script type="application/json" id="bl-lots">{"branche": "hive-porte-des-etoiles-v3", "lots": [{"lot": 8, "qui": "Hive", "date": "2026-12-28", "quoi": "Le jeu passe tout seul en plein écran et à l'horizontale, avec un bouton pour en sortir, et l'interface est rangée sur les bords sur téléphone"}, {"lot": 7, "qui": "Hive", "date": "2026-12-28", "quoi": "Les objets ont une vraie physique : jarres et caisses qui se cassent, paniers qui se renversent, objets qui flottent, bannières et lanternes qui bougent, et l'eau reflète le décor"}, {"lot": 6, "qui": "Hive", "date": "2026-12-28", "quoi": "Tous les animaux et les monstres sont resculptés et bougent pour de vrai : dromadaires, chèvres, chiens, ibis, papillons, scorpion, cobra, ver des sables et scarabée."}, {"lot": 5, "qui": "Hive", "date": "2026-12-28", "quoi": "La Ville du Portail refaite avec Blender : maisons, marché, fontaines, palais, intérieurs, galeries et lumières de nuit ; chargement presque quatre fois plus rapide et plus de gel en quittant la ville."}, {"lot": 4, "qui": "Hive", "date": "2026-12-28", "quoi": "Graphismes refaits avec Blender : lumière, ciel, eau, sable, portail, pyramides, oasis et camp, et tous les personnages ont maintenant un vrai corps qui marche, court et se bat naturellement."}, {"lot": 3, "qui": "Hive", "date": "2026-12-28", "quoi": "Version améliorée : escaliers et personnages invisibles corrigés, combat en 3 coups, esquive, escalade, écran titre, pause et options."}, {"lot": 2, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Relance de la mise en ligne, dépôt public."}, {"lot": 1, "qui": "Kiddy", "date": "2026-12-22", "quoi": "Porte des Étoiles arrive dans le labo : prototype Abydara 3D."}]}</script>
 <!-- Bandeau BunkerLabs : discret, en haut et en bas. Ne pas retirer. Un toucher sur « Dépôt » affiche le dépôt, la branche et l'adresse ; la branche se lit toute seule dans l'adresse.
        En haut, l'étiquette « v1.0 · lot 3 » se lit dans le bloc bl-lots de la page ; un toucher ouvre les dix derniers lots. -->
 <style>
