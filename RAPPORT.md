@@ -3,6 +3,7 @@
 ## Un vaisseau magnifique (lot 12, 28 décembre 2026)
 
 - **Porte des étoiles** refaite : anneau d'acier, glyphes gravés, verrous en V, estrade éclairée. Elle s'ouvre en six verrous, puis l'eau jaillit. L'eau éclaire la salle de reflets qui bougent.
+- **Aller et retour** : la porte s'éteint dès qu'on l'a passée. Sur la planète, on la rouvre avec la télécommande du kino, dont les six cases s'allument avec les six chevrons.
 - **Bruits de la porte** fabriqués par le jeu : réveil, rotation, verrous, jaillissement, eau, fermeture, traversée.
 - **Salle d'embarquement** : colonnes courbes, galerie, verrière sur la galaxie, piliers de lumière qui suivent les verrous. **Couloirs** voûtés, avec deux lignes de lumière.
 - **Lumière** calculée dans l'espace par Blender, une mesure tous les 50 cm : coins sombres, halos, éclat sur le métal. Les personnages la reçoivent aussi.

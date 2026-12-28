@@ -189,7 +189,17 @@
         ]
       ],
       "objectif": "Pirater la console.",
-      "repere": [{ "si": { "sans": "courant" }, "vers": "console_piratage" }, { "vers": "controle" }],
+      "repere": [
+        {
+          "si": {
+            "sans": "courant"
+          },
+          "vers": "console_piratage"
+        },
+        {
+          "vers": "controle"
+        }
+      ],
       "fin_si": [
         "zone:controle"
       ],
@@ -221,7 +231,14 @@
         ]
       ],
       "objectif": "Lire les consoles.",
-      "repere": [{ "si": { "sans": "plan" }, "vers": "console_controle" }],
+      "repere": [
+        {
+          "si": {
+            "sans": "plan"
+          },
+          "vers": "console_controle"
+        }
+      ],
       "fin_si": [
         "zone:embarquement"
       ],
@@ -257,7 +274,8 @@
       ],
       "acquis": {
         "inventaire": [
-          "kino"
+          "kino",
+          "telecommande"
         ],
         "drapeaux": [
           "message_kino"
@@ -420,7 +438,17 @@
         ]
       ],
       "objectif": "Se préparer.",
-      "repere": [{ "si": { "sans": "pret" }, "vers": "armurerie" }, { "vers": "porte_etoiles" }],
+      "repere": [
+        {
+          "si": {
+            "sans": "pret"
+          },
+          "vers": "armurerie"
+        },
+        {
+          "vers": "porte_etoiles"
+        }
+      ],
       "fin_si": [
         "evt:traverse"
       ],
@@ -447,16 +475,16 @@
       "faim": 0.9,
       "debut": [
         [
-          "attendre",
-          1.2
+          "cinematique",
+          "arrivee"
         ],
         [
           "pensee",
-          "Du sable. À perte de vue."
+          "La porte s'est éteinte. Il me faudra la télécommande du kino pour rentrer."
         ],
         [
           "pensee",
-          "Les taches blanches. C'est par là qu'il faut chercher."
+          "Du sable. À perte de vue. Les taches blanches : c'est là qu'il faut chercher."
         ]
       ],
       "objectif": "Trouver du calcaire. Remplir 4 conteneurs.",
@@ -482,10 +510,15 @@
           "Quatre sur quatre. On rentre."
         ]
       ],
-      "objectif": "Retourner à la porte.",
+      "objectif": "Rouvrir la porte avec la télécommande du kino.",
       "fin_si": [
         "evt:retour"
-      ]
+      ],
+      "acquis": {
+        "retire": [
+          "porte_planete"
+        ]
+      }
     },
     {
       "id": "filtres",
@@ -721,6 +754,10 @@
     "kino": {
       "nom": "Kino",
       "texte": "Une petite sphère volante avec une caméra. À envoyer avant de traverser une porte."
+    },
+    "telecommande": {
+      "nom": "Télécommande du kino",
+      "texte": "Un petit boîtier à six cases. Elle compose une adresse et rouvre une porte à distance."
     },
     "sac": {
       "nom": "Sac",
@@ -1145,6 +1182,10 @@
               "kino"
             ],
             [
+              "donner",
+              "telecommande"
+            ],
+            [
               "cacher",
               "kino"
             ],
@@ -1204,7 +1245,7 @@
           "script": [
             [
               "pensee",
-              "Un anneau géant, debout. Neuf blocs autour, comme des verrous."
+              "Un anneau géant, debout. Six verrous autour, trois de chaque côté."
             ],
             [
               "pensee",
@@ -1867,6 +1908,9 @@
           "voix": "Il te dira si l'air est respirable. La température. Les dangers."
         },
         {
+          "voix": "La télécommande va avec. Une porte s'éteint dès que tu l'as passée. C'est elle qui la rouvre, pour rentrer."
+        },
+        {
           "voix": "Et quand la porte s'ouvre, le temps est compté. Ne traîne pas."
         },
         {
@@ -1930,13 +1974,13 @@
     "fin_chapitre": {
       "titre": "DESTINÉ",
       "sous_titre": "Chapitre 1 terminé",
-   "souvenirs": 2,
+      "souvenirs": 2,
       "suite": "Mais quelque chose vient de bouger dans la salle des stases.",
       "bouton": "Continuer"
     },
     "echec_planete": {
       "titre": "Le Destinée est reparti sans toi.",
-      "texte": "La porte s'est refermée. Le sable a tout recouvert.",
+      "texte": "La télécommande cherche son adresse. Plus personne ne répond.",
       "bouton": "Reprendre avant l'ouverture de la porte"
     },
     "echec_vaisseau": {
@@ -1991,6 +2035,71 @@
       "tache": "Tache blanche",
       "porte": "La porte",
       "kino": "Kino ensablé"
+    },
+    "telecommande": {
+      "bouton": "Télécommande",
+      "action": "Utiliser la télécommande",
+      "titre": "Télécommande du kino",
+      "consigne": "Choisis une adresse, puis compose-la.",
+      "adresses": [
+        {
+          "nom": "Le Destinée",
+          "etat": "À portée",
+          "glyphes": [
+            14,
+            31,
+            7,
+            20,
+            3,
+            28
+          ],
+          "portee": true
+        },
+        {
+          "nom": "Adresse effacée",
+          "etat": "Hors de portée",
+          "glyphes": [
+            9,
+            1,
+            22,
+            16,
+            33,
+            12
+          ]
+        },
+        {
+          "nom": "Adresse inconnue",
+          "etat": "Hors de portée",
+          "glyphes": [
+            27,
+            18,
+            4,
+            35,
+            10,
+            24
+          ]
+        }
+      ],
+      "refus": "Rien. Trop loin pour cette porte.",
+      "composer": "Composer",
+      "ranger": "Ranger",
+      "composition": "Composition",
+      "ouverte": "Porte ouverte",
+      "trop_loin": "Trop loin. Il faut que je voie la porte.",
+      "fin": [
+        [
+          "drapeau",
+          "porte_planete"
+        ],
+        [
+          "objectif",
+          "Traverser la porte."
+        ],
+        [
+          "pensee",
+          "Six sur six. On rentre."
+        ]
+      ]
     }
   }
 }

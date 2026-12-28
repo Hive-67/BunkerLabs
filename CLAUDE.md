@@ -130,6 +130,7 @@ Tout le décor est modelé par des scripts, avec Blender 5.3 : pas de fichier `.
 | Ajouter une cinématique | `_cine_nom()` dans `src/scenes/vaisseau.js` |
 | Ajouter un objet | `scripts/blender/kit.py`, puis `src/monde/accessoires.js` s'il bouge ou s'allume |
 | Changer la porte des étoiles | `scripts/blender/porte.py` (forme), `src/monde/porte-etoiles.js` (séquence, verrous), `src/monde/porte-eau.js` (eau et jaillissement) |
+| Changer la télécommande du kino | `planete.telecommande` dans `src/donnees/chapitre1.json` (textes, adresses), `src/ui/telecommande.js` (boîtier), `telecommande()` dans `src/scenes/planete.js` (mise en scène) |
 | Changer un mini-jeu | `src/minijeux/` |
 | Changer un son | `src/noyau/audio.js`, ou un fichier dans `public/audio/effets/` |
 | Changer les couleurs de l'interface | `src/style.css` (variables en haut) |

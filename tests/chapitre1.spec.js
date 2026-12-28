@@ -135,7 +135,13 @@ test('le chapitre 1 se joue en entier, sans erreur', async ({ page }) => {
   // --- 14. Le retour ---
   await attendreEtape(page, 14); await attendreLibre(page);
   expect(await page.evaluate(() => window.__debug.etat().conteneurs)).toBe(4);
-  await tp(page, 0, 1.8);
+  // La porte s'est éteinte à l'aller : on la rouvre avec la télécommande du kino.
+  expect(await page.evaluate(() => window.__destine.scene.porte.active)).toBe(false);
+  await tp(page, 2, 14);
+  await page.evaluate(() => { window.__destine.scene.interactifs.get('porte').surAction('telecommande'); });
+  await page.locator('.tc-composer').click({ timeout: 30000 });
+  await page.waitForFunction(() => window.__debug.etat().drapeaux.porte_planete, null, { timeout: 180000 });
+  await attendreLibre(page); await tp(page, 0, 1.8);
   await page.evaluate(() => window.__destine.scene.interactifs.get('porte').surAction('traverser'));
   // --- 15. Les filtres ---
   await page.waitForFunction(() => window.__destine.scene?.nom === 'vaisseau', null, { timeout: 120000 });

@@ -194,6 +194,12 @@ export class Exploration {
     if (!this.camCine) return { pos: this.camera.position.clone(), cible: this.camera.position.clone().addScaledVector(this.camera.getWorldDirection(new THREE.Vector3()), 4), fov: this.camera.fov };
     const c = this.cam; c.lacet = c.lacetVoulu = this.joueur.capVoulu + Math.PI; c.tangage = c.tangageVoulu = 0.05; return this.vue.pose(c, this.joueur);
   }
+  /** La pose actuelle de la caméra de cinématique (ou la pose de jeu s'il n'y en a pas). */
+  _poseCine(fov) { const c = this.camCine; return c ? { pos: c.pos.clone(), cible: c.cible.clone(), fov } : this.poseJeu(); }
+  /** Tourne la tête vers un point, sans bouger les pieds. */
+  _tourner(vers, fov, duree) { const p = this._poseCine(this.camera.fov); return this.travelling(p, { pos: p.pos.clone(), cible: vers, fov }, duree); }
+  /** Joue la cinématique _cine_nom de la scène. */
+  async cinematique(nom) { const f = this['_cine_' + nom]; if (!f) { console.warn('Cinématique inconnue :', nom); return; } return f.call(this); }
 
   // ---------- Journal et pause ----------
   async ouvrirJournal(onglet = null) {

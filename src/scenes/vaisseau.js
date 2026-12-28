@@ -313,13 +313,8 @@ class Vaisseau extends Exploration {
   }
 
   // ---------- Cinématiques ----------
-  /** La pose actuelle de la caméra de cinématique (ou la pose de jeu s'il n'y en a pas). */
-  _poseCine(fov) { const c = this.camCine; return c ? { pos: c.pos.clone(), cible: c.cible.clone(), fov } : this.poseJeu(); }
   /** Une pose de caméra à la place des yeux : cap en degrés comme les personnages, bas > 0 regarde le sol. */
   _yeux(x, z, cap, { h = 1.62, bas = 0, roulis = 0, fov = VUE.fov } = {}) { const a = cap * RAD, c = Math.cos(bas); return { pos: new THREE.Vector3(x, h, z), cible: new THREE.Vector3(x + Math.sin(a) * c * 4, h - Math.sin(bas) * 4, z + Math.cos(a) * c * 4), fov, roulis }; }
-  /** Tourne la tête vers un point, sans bouger les pieds. */
-  _tourner(vers, fov, duree) { const p = this._poseCine(this.camera.fov); return this.travelling(p, { pos: p.pos.clone(), cible: vers, fov }, duree); }
-  async cinematique(nom) { const f = this['_cine_' + nom]; if (!f) { console.warn('Cinématique inconnue :', nom); return; } return f.call(this); }
   async _cine_reveil_ouverture() {
     const c = this.caissons.ouvert, j = this.joueur, V = THREE.Vector3;
     this.verrouiller(true); this.hud.cinema(true); this._effetForce = true;

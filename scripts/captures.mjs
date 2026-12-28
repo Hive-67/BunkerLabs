@@ -16,6 +16,7 @@ const GROUPES = [
   { etape: 10, vues: [['06-refectoire', tp(8, 6)], ['09-journal', `(() => { __destine.scene.ouvrirJournal('equipage'); })()`]] },
   { etape: 12, attente: 4000, vues: [['07-salle-d-embarquement-porte-ouverte', tp(22, 1.2, 0)], ['06-armurerie', tp(7.5, -7)]] },
   { etape: 13, attente: 6000, vues: [['10-planete-arrivee', tp(3, 13, 0.2)], ['11-planete-tache-blanche', tp(36, 57)], ['12-planete-dunes', tp(-60, 90, 2.2)]] },
+  { etape: 14, attente: 6000, vues: [['12-telecommande-du-kino', `(() => { __debug.tp(2, 14); const s = __destine.scene; s.cam.lacetVoulu = s.cam.lacet = 0.14; s.telecommande(); })()`]] },
   { etape: 16, attente: 9000, vues: [['08-salle-des-filtres-air-repare', `(() => { document.querySelector('.fin-chapitre .bouton')?.click(); })()`]] },
   { etape: 6, attente: 5000, vues: [['13-mini-jeu-piratage', '(() => {})()']] },
   { etape: 19, attente: 4000, vues: [['15-chloe-et-les-signes', '(() => {})()']] },

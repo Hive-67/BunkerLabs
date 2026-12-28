@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import monde from '../donnees/planete.json';
 import { Exploration } from './exploration.js';
 import { Ressources } from '../noyau/ressources.js';
-import { attendre, alea, fbm2, lisseEntre, borner } from '../noyau/outils.js';
+import { attendre, alea, fbm2, lisseEntre, borner, vibrer } from '../noyau/outils.js';
 import { U, matiereKit } from '../monde/materiaux.js';
 import { Fabrique } from '../monde/accessoires.js';
 import { PorteEtoiles } from '../monde/porte-etoiles.js';
@@ -12,6 +12,7 @@ import { Joueur } from '../monde/joueur.js';
 import { creerPoussiere } from '../monde/particules.js';
 import { CHAPITRE } from '../histoire/partie.js';
 import { bouton } from '../ui/kit.js';
+import { Telecommande } from '../ui/telecommande.js';
 import '../minijeux/minijeux.css';
 
 const T = CHAPITRE.planete;
@@ -26,6 +27,9 @@ export function hauteur(x, z) {
 
 /** Le sol sous les pieds : le sable, ou les marches de pierre devant la porte. */
 const solMarche = (x, z) => { const d = Math.hypot(x, z); return d < 7 ? 0.22 : d < 8.2 ? 0.07 : Math.max(hauteur(x, z), d < 9.4 ? -0.08 : -99); };
+
+/** La télécommande du kino marche quand on voit la porte de près : en mètres. */
+const PORTEE_TELECOMMANDE = 26;
 
 export async function creer(app, options = {}) {
   if (!app.partie) { const { Partie } = await import('../histoire/partie.js'); app.partie = new Partie(app, null); app.partie.allerEtape(13); }
@@ -154,8 +158,8 @@ class Planete extends Exploration {
     // ----- La porte, pour rentrer -----
     this.ajouterInteractif({ id: 'porte', nom: T.noms.porte, objet3D: this.porte.groupe, contour: [this.porte.corps], position: new THREE.Vector3(0, 2.8, 0), approche: { x: 0, z: 1.6 },
       boite: new THREE.Box3(new THREE.Vector3(-3.2, 0, -0.7), new THREE.Vector3(3.2, 6, 0.7)),
-      actions: () => (etat.conteneurs >= 4 ? [{ id: 'traverser', texte: 'Traverser', icone: 'traverser' }] : [{ id: 'examiner', texte: 'Examiner', icone: 'examiner' }]),
-      surAction: (id) => (id === 'traverser' ? this.partie.evenement('evt:retour') : this.hud.pensee(T.porte_sans_calcaire)) });
+      actions: () => (this.porte.active && etat.drapeaux.porte_planete ? [{ id: 'traverser', texte: 'Traverser', icone: 'traverser' }] : etat.conteneurs >= 4 ? [{ id: 'telecommande', texte: T.telecommande.action, icone: 'kino' }] : [{ id: 'examiner', texte: 'Examiner', icone: 'examiner' }]),
+      surAction: (id) => (id === 'traverser' ? this.partie.evenement('evt:retour') : id === 'telecommande' ? this.telecommande() : this.hud.pensee(T.porte_sans_calcaire)) });
 
     // ----- Sable porté par le vent -----
     this.sable = creerPoussiere({ nb: Math.round(520 * p.particules), boite: [70, 2.4, 70], couleur: 0xf3dcae, taille: 0.085, opacite: 0.55, vent: new THREE.Vector3(7.5, 0.0, 2.8), etire: 1.4, additif: false }); sc.add(this.sable);
@@ -165,9 +169,13 @@ class Planete extends Exploration {
     this.joueur = new Joueur(gEli, { audio: this.audio, sol: 'sable' }); this.joueur.hauteurSol = solMarche; this.joueur.halo.intensity = 0; this.joueur.lampe.visible = false; sc.add(this.joueur.objet);
     this.joueur.placer(monde.arrivee[0], monde.arrivee[1], monde.arrivee[2]);
     this.boutonPrelever = bouton(T.bouton_prelever, { classe: 'bouton-terrain', icone: 'analyser', action: () => { if (this.libre) this.analyser(this._zoneSous()); } });
-    this.hud.racine.append(this.boutonPrelever);
+    this.boutonTelecommande = bouton(T.telecommande.bouton, { classe: 'bouton-terrain', icone: 'kino', action: () => { if (this.libre) this.telecommande(); } }); this.boutonTelecommande.hidden = true;
+    this.hud.racine.append(this.boutonPrelever, this.boutonTelecommande);
+    if (!etat.inventaire.includes('telecommande')) etat.inventaire.push('telecommande'); // une partie commencée avant le lot 12
     this.calerCamera(); this._majObjectif(true);
     moteur.rendu.compile(sc, this.camera);
+    // La porte n'est ouverte qu'à l'arrivée (elle s'éteint sous nos yeux), ou une fois rouverte à la télécommande.
+    if (!etat.drapeaux.porte_planete && (this.partie.numero !== 13 || etat.debutFait)) this.porte.couper();
     app.chargement(1, 'Prêt');
   }
   _fanion(zone) {
@@ -218,15 +226,49 @@ class Planete extends Exploration {
     } finally { this._enAnalyse = false; this.verrouiller(false); }
   }
   async minijeu() { return false; }
-  async cinematique() { /* aucune cinématique propre à la planète dans la V1 */ }
+
+  // ---------- La porte s'éteint, puis on la rouvre ----------
+  /** On vient de sortir de la porte : les dunes, puis Eli se retourne, et la porte s'éteint. */
+  async _cine_arrivee() {
+    const V = THREE.Vector3, j = this.joueur; this.verrouiller(true); this.hud.cinema(true);
+    await attendre(1100);
+    const cap0 = this.cam.lacet, capJ = j.cap * 180 / Math.PI, tourner = async (de, vers, duree) => { const t0 = performance.now(); while (this.vivante) { const k = Math.min(1, (performance.now() - t0) / (duree * 1000)); this.cam.lacet = this.cam.lacetVoulu = de + (vers - de) * k * k * (3 - 2 * k); this.cam.tangage = this.cam.tangageVoulu = 0.05 - 0.3 * (vers > de ? k : 1 - k); if (k >= 1) break; await attendre(16); } };
+    await tourner(cap0, cap0 + Math.PI, 1.5); j.regarder(0, 0); await attendre(500);
+    this.porte.fermer(this.audio); this.secousse = 0.4; vibrer([120], this.app.reglages);
+    await this._tourner(new V(0, 2.8, 0), 64, 2.6); this.camCine = null;
+    await attendre(200); await tourner(cap0 + Math.PI, cap0, 1.4); j.placer(j.x, j.z, capJ);
+    this.hud.cinema(false); this.verrouiller(false);
+  }
+  /** La télécommande du kino : on choisit l'adresse, six verrous se ferment, la porte s'ouvre. Le compte à rebours attend pendant ce temps. */
+  async telecommande() {
+    const T = CHAPITRE.planete.telecommande, V = THREE.Vector3, j = this.joueur; if (this._compose || this.porte.active) return;
+    if (Math.hypot(j.x, j.z) > PORTEE_TELECOMMANDE) return void this.hud.pensee(T.trop_loin);
+    this._compose = this.compteSuspendu = true; this.verrouiller(true); this.entrees.relacher(); const tc = new Telecommande(this.app, T);
+    try {
+      const adresse = await tc.choisir(); if (!adresse || !this.vivante) return;
+      // Trop près, ou derrière l'anneau, on recule : le jaillissement avance de plusieurs mètres.
+      this.hud.cinema(true);
+      if (Math.hypot(j.x, j.z) < 8 || j.z < 3) j.placer(1.2, 9, 187);
+      j.regarder(0, 0); this.calerCamera(); const loin = Math.hypot(j.x, j.z), large = borner(Math.atan(5.2 / loin) * 115, 26, 68), serre = large * 0.94, centre = new V(0, 2.4, 0); // la porte un peu haut dans l'image : le boîtier est en bas
+      tc.suivre(adresse); await this._tourner(centre, large, 1);
+      const seq = this.porte.sequenceActivation(this.audio, { adresse, verrou: (k) => { tc.allumer(k); vibrer(40, this.app.reglages); }, jaillit: () => { const p = this._poseCine(this.camera.fov), recul = p.pos.clone(); recul.addScaledVector(new V(j.x, 0, j.z).normalize(), 0.7); this.travelling(p, { pos: recul, cible: centre, fov: large }, 0.45); } });
+      attendre(2600).then(() => { if (!this.porte.active) this._tourner(new V(0, 2.5, 0), serre, 7); });
+      await seq; tc.ouverte(); this.secousse = 0.6; vibrer([300], this.app.reglages);
+      this.porte._boucle?.arreter(0.8); this.porte._boucle = null; // le bruit de l'eau suit la distance, comme à l'arrivée
+      await attendre(1200); tc.ranger(); await this.travelling(this._poseCine(this.camera.fov), this.poseJeu(), 1); this.camCine = null;
+      await this.partie.executer(T.fin); this.partie.sauver();
+    } finally { tc.ranger(); this.camCine = null; this.compteSuspendu = false; this._compose = false; this.hud.cinema(false); this.verrouiller(false); this._majContours(); this._reprendreSouris(); }
+  }
   appliquerEtat() {}
   surEchec() { this.verrouiller(true); this.porte.fermer(this.audio); }
+  /** De loin, on peut agir sur la porte tant qu'elle attend la télécommande. */
+  _majPorte() { const attend = this.partie.etat.conteneurs >= 4 && !this.porte.active; this.interactifs.get('porte').portee = attend ? PORTEE_TELECOMMANDE : undefined; this.boutonTelecommande.hidden = !this.libre || !attend; }
   infosJournal() { return {}; }
 
   entrer() {
     U.uCarteForce.value = 0;
     this.audio.ambiance('planete'); this.audio.musique('planete', { fondu: 3 });
-    this.audio.preparer(['pas_sable', 'rafale', 'goutte', 'secouer', 'petillement']);
+    this.audio.preparer(['pas_sable', 'rafale', 'goutte', 'secouer', 'petillement', 'porte_etoiles_ferme', 'porte_reveil', 'chevron', 'vortex']);
     this._horizon = this.audio.boucle('horizon', { volume: 0, bus: 'effets' });
     this.moteur.effet('chaleur', 1);
     this.partie.attacher(this, this.hud).then(() => this._majObjectif(true));
@@ -235,12 +277,12 @@ class Planete extends Exploration {
     this.majBase(dt, t);
     const j = this.joueur;
     this.porte.maj(dt, t, this.moteur.hauteur * this.moteur.densite);
-    if (this.libre && Math.abs(j.x) < 2.2 && Math.abs(j.z) < 0.95) this._passerPorte('porte', 0, 0); // marcher dans l'horizon, c'est traverser
+    if (this.libre && this.porte.active && Math.abs(j.x) < 2.2 && Math.abs(j.z) < 0.95) this._passerPorte('porte', 0, 0); // marcher dans l'horizon, c'est traverser
     // L'ombre du soleil suit Eli.
     this.soleil.target.position.set(j.x, hauteur(j.x, j.z), j.z); this.soleil.position.copy(this.soleil.target.position).addScaledVector(this.dirSoleil, 130);
     this.ciel.position.copy(this.camera.position);
     this.sable.userData.maj(t, this.cam.cible, this.moteur.hauteur * this.moteur.densite);
-    this._horizon?.volume(borner(1 - Math.hypot(j.x, j.z) / 40, 0, 1) * 0.4, 0.4);
+    this._horizon?.volume(this.porte.active ? borner(1 - Math.hypot(j.x, j.z) / 40, 0, 1) * 0.4 : 0, 0.4); if (this.porte.secousse) { this.secousse = Math.max(this.secousse, this.porte.secousse); this.porte.secousse = 0; } this._majPorte();
     this.boutonPrelever.hidden = !this.libre || this.partie.numero > 13 && this.partie.etat.conteneurs >= 4;
     // Quelques pensées sous le soleil.
     this._tPensee -= dt; if (this._tPensee <= 0 && this.libre) { this._tPensee = 75 + Math.random() * 40; this.hud.pensee(T.pensees_chaleur[this._iPensee++ % T.pensees_chaleur.length]); }

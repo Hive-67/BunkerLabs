@@ -12,15 +12,17 @@ import { dessinerGlyphe } from '../ui/glyphes.js';
  * Six suffisent : trois à droite, trois à gauche. Les trois autres (en haut, et les deux du bas) restent éteints. Pour un septième, ajouter 0 à la fin.
  */
 export const VERROUS = [1, 2, 3, 8, 7, 6];
-/** L'adresse composée : un glyphe (0 à 35) par verrou. */
-const ADRESSE = [5, 23, 11, 30, 2, 17, 26, 9, 33];
+/** L'adresse que compose le vaisseau : un glyphe (0 à 35) par verrou. La télécommande du kino donne la sienne. */
+const ADRESSE = [5, 23, 11, 30, 2, 17];
+/** Le dessin du glyphe n de l'anneau, dans src/ui/glyphes.js. */
+export const dessinDuGlyphe = (n) => (n * 7 + 3) % 40;
 const FROID = new THREE.Color('#cfe5ff'), TOUR = Math.PI * 2, PAS = TOUR / 36;
 
 /** Les 36 glyphes : une image de couleur, et une image de relief qui sert aussi à les allumer. */
 function texturesGlyphes() {
   const L = 4096, H = 128, pas = L / 36, creer = (fond, trait, ep) => {
     const cv = document.createElement('canvas'); cv.width = L; cv.height = H; const c = cv.getContext('2d'); c.fillStyle = fond; c.fillRect(0, 0, L, H); c.strokeStyle = c.fillStyle = trait;
-    for (let i = 0; i < 36; i++) dessinerGlyphe(c, (i * 7 + 3) % 40, (i + 0.5) * pas - 27, 26, 76, ep);
+    for (let i = 0; i < 36; i++) dessinerGlyphe(c, dessinDuGlyphe(i), (i + 0.5) * pas - 27, 26, 76, ep);
     const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   };
   const image = creer('#15181b', '#7d8994', 1.9); image.colorSpace = THREE.SRGBColorSpace; return { image, relief: creer('#000', '#fff', 1.7) };
@@ -86,15 +88,15 @@ export class PorteEtoiles {
   /** Fait tourner la couronne (ou tout l'anneau) jusqu'à un angle, avec l'élan et le freinage d'une masse de plusieurs tonnes. */
   _tournerVers(objet, vers, duree) { return new Promise((fini) => { this._rotation?.fini(); this._rotation = { objet, de: objet.rotation.z, vers, duree, t: 0, fini }; }); }
   /** La séquence complète : l'anneau se réveille et fait un tour, six verrous se ferment, l'eau jaillit. */
-  async sequenceActivation(audio, { pas = 1000, jaillit = null } = {}) {
+  async sequenceActivation(audio, { pas = 1000, jaillit = null, adresse = ADRESSE, verrou = null } = {}) {
     const s = pas / 1000, roule = this._roule = audio?.boucle('anneau', { volume: 0.6, bus: 'effets', fondu: 0.35 });
     this._veille = 0.16; audio?.jouer('porte_reveil', { volume: 0.9 }); this.eau.souffler(2.6, 0.26);
     await this._tournerVers(this.tournant, this.tournant.rotation.z + TOUR, s * 2.7); this.tournant.rotation.z %= TOUR;
     let sens = -1;
     for (const [k, i] of VERROUS.entries()) {
-      const but = (ADRESSE[k] + 0.5) * PAS, ici = this.anneau.rotation.z; let d = (((but - ici) % TOUR) + TOUR) % TOUR; if (sens < 0) d -= TOUR; if (Math.abs(d) < 1.2) d += sens * TOUR; // jamais moins d'un cinquième de tour
+      const but = (adresse[k] + 0.5) * PAS, ici = this.anneau.rotation.z; let d = (((but - ici) % TOUR) + TOUR) % TOUR; if (sens < 0) d -= TOUR; if (Math.abs(d) < 1.2) d += sens * TOUR; // jamais moins d'un cinquième de tour
       await this._tournerVers(this.anneau, ici + d, s * 0.8); this.anneau.rotation.z = but; sens = -sens;
-      this.fermerVerrou(i, audio, k); this._glyphe(ADRESSE[k]);
+      this.fermerVerrou(i, audio, k); this._glyphe(adresse[k]); verrou?.(k);
       await attendre(pas * 0.3);
     }
     roule?.arreter(0.5);
