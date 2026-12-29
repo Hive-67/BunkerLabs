@@ -469,3 +469,14 @@ main::after {
   from { transform: translateY(-14%); }
   to { transform: translateY(14%); }
 }
+/* Grésillement cyberpunk sur les titres d'articles uniquement */
+html .th-carte__titre, html .une-titre {
+  animation: steez-gresille 4.2s steps(1, end) infinite;
+}
+@keyframes steez-gresille {
+  0%, 91%, 100% { text-shadow: none; transform: translate(0, 0); }
+  92% { text-shadow: 2px 0 rgba(0,240,255,.9), -2px 0 rgba(255,0,229,.9); transform: translate(1px, 0); }
+  94% { text-shadow: -3px 0 rgba(252,238,10,.9), 3px 0 rgba(0,240,255,.9); transform: translate(-2px, 1px); }
+  96% { text-shadow: 2px 0 rgba(255,0,60,.9), -2px 0 rgba(0,240,255,.9); transform: translate(2px, -1px); }
+  98% { text-shadow: none; transform: translate(0, 0); }
+}
