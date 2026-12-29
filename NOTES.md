@@ -35,3 +35,4 @@
 - 27/12 : fait (lot 44) : particules invisibles après l'ouverture (remplissage both).
 - 29/12 : fait (lot 45) : thème Cyberpunk 2077, grille holographique permanente discrète.
 - 29/12 : fait (lot 46) : brasier supprimé, ouverture piratage Cyberpunk.
+- 29/12 : fait (lot 47) : puce néon, pluie de code en fond.
