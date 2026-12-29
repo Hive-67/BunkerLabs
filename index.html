@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="appli.webmanifest">
 <link rel="preconnect" href="https://formation-news--bunkerwebb.netlify.app" crossorigin>
-<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=45">
+<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=46">
 <script>
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
@@ -26,7 +26,7 @@
     } catch (e) {}
     if (themes.indexOf(t) < 0) t = "steez"; /* branche de Steez : son thème par défaut */
     if (mode !== "clair" && mode !== "sombre") mode = t === "atchoum" ? "clair" : "sombre";
-    document.getElementById("theme-css").href = "theme-" + t + ".css?v=45";
+    document.getElementById("theme-css").href = "theme-" + t + ".css?v=46";
     document.documentElement.dataset.appTheme = t;
     document.documentElement.dataset.theme = mode === "clair" ? "light" : "dark";
   })();
@@ -346,7 +346,6 @@
     @keyframes clignote { 50% { opacity: .55; } }
   }
 </style>
-<link rel="preload" as="image" href="brasier-anime.webp">
 </head>
 <body class="th-page">
 
@@ -590,7 +589,7 @@
   /* ---------- Thèmes ---------- */
   var enAttente = null; /* feuille de style en cours de chargement */
   function appliquerTheme(t) {
-    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=45";
+    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=46";
     root.dataset.appTheme = t;
     /* le mode jour/nuit choisi reste le même quand on change de thème */
     if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
@@ -1190,6 +1189,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 46,
+   "qui": "Steez",
+   "date": "29/12/2026",
+   "quoi": "Ouverture piratage Cyberpunk : terminal, progression, scan et logo en glitch."
+  },
+  {
    "lot": 45,
    "qui": "Steez",
    "date": "29/12/2026",
@@ -1242,12 +1247,6 @@
    "qui": "Steez",
    "date": "27/12/2026",
    "quoi": "Ouverture dragon : vrai jet de feu en image et particules qui s'envolent puis retombent."
-  },
-  {
-   "lot": 36,
-   "qui": "Steez",
-   "date": "27/12/2026",
-   "quoi": "Ouverture dragon recentrée : gueule et flammes restent à l'écran."
   }
  ]
 }
