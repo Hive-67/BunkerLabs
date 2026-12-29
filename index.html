@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="appli.webmanifest">
 <link rel="preconnect" href="https://formation-news--bunkerwebb.netlify.app" crossorigin>
-<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=49">
+<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=50">
 <script>
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
@@ -26,7 +26,7 @@
     } catch (e) {}
     if (themes.indexOf(t) < 0) t = "steez"; /* branche de Steez : son thème par défaut */
     if (mode !== "clair" && mode !== "sombre") mode = t === "atchoum" ? "clair" : "sombre";
-    document.getElementById("theme-css").href = "theme-" + t + ".css?v=49";
+    document.getElementById("theme-css").href = "theme-" + t + ".css?v=50";
     document.documentElement.dataset.appTheme = t;
     document.documentElement.dataset.theme = mode === "clair" ? "light" : "dark";
   })();
@@ -589,7 +589,7 @@
   /* ---------- Thèmes ---------- */
   var enAttente = null; /* feuille de style en cours de chargement */
   function appliquerTheme(t) {
-    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=49";
+    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=50";
     root.dataset.appTheme = t;
     /* le mode jour/nuit choisi reste le même quand on change de thème */
     if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
@@ -1189,6 +1189,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 50,
+   "qui": "Steez",
+   "date": "29/12/2026",
+   "quoi": "Fond animé permanent bien visible, titre Les News de Night City forcé."
+  },
+  {
    "lot": 49,
    "qui": "Steez",
    "date": "29/12/2026",
@@ -1241,12 +1247,6 @@
    "qui": "Steez",
    "date": "27/12/2026",
    "quoi": "Ouverture brasier refaite de A à Z en animation image par image, particules conservées."
-  },
-  {
-   "lot": 40,
-   "qui": "Steez",
-   "date": "27/12/2026",
-   "quoi": "Ouverture brasier fluidifiée : images allégées, fondus doux, sans saccades."
   }
  ]
 }
