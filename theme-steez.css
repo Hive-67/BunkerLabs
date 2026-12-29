@@ -470,7 +470,7 @@ main::after {
   to { transform: translateY(14%); }
 }
 /* Grésillement cyberpunk sur les titres d'articles uniquement */
-html .th-carte__titre, html .une-titre {
+html .th-carte__titre, html .th-titre-une {
   animation: steez-gresille 4.2s steps(1, end) infinite;
 }
 @keyframes steez-gresille {

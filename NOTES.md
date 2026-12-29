@@ -50,3 +50,4 @@
 - 29/12 : fait (lot 59) : lignes de code derrière encarts.
 - 29/12 : fait (lot 60) : Night City Steez seulement.
 - 29/12 : fait (lot 61) : grésillement titres articles.
+- 29/12 : fait (lot 62) : grésillement titre à la une.
