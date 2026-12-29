@@ -37,3 +37,4 @@
 - 29/12 : fait (lot 46) : brasier supprimé, ouverture piratage Cyberpunk.
 - 29/12 : fait (lot 47) : puce néon, pluie de code en fond.
 - 29/12 : fait (lot 48) : puce retravaillée, dragon masqué, code visible.
+- 29/12 : fait (lot 49) : fond animé déplacé hors de main, visible.
