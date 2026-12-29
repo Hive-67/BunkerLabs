@@ -261,6 +261,7 @@ main::before {
 }
 @keyframes steez-grille {
   to { background-position: 0 44px, 44px 0, 0 120px; }
+}
 
 /* Fond animé permanent, accroché au pied de page (hors de main, qui
    isole et rogne ses couches) : pluie de code verticale en boucle */
