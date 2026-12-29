@@ -268,8 +268,8 @@ main::before {
   content: "01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT";
   position: fixed; inset: -70% 0 auto 0; height: 240%; z-index: 3; pointer-events: none;
   writing-mode: vertical-rl;
-  font: 22px/2.6 "Share Tech Mono", monospace; letter-spacing: .3em;
-  color: rgba(0,240,255,.55); text-shadow: 0 0 7px rgba(0,240,255,.4);
+  font: 34px/2.2 "Share Tech Mono", monospace; font-weight: 700; letter-spacing: .3em;
+  color: rgba(0,240,255,.85); text-shadow: 0 0 7px rgba(0,240,255,.4);
   white-space: pre-wrap; overflow: hidden;
   animation: steez-code-rain 30s linear infinite;
 }

@@ -40,3 +40,4 @@
 - 29/12 : fait (lot 49) : fond animé déplacé hors de main, visible.
 - 29/12 : fait (lot 50) : fond permanent visible, titre Night City forcé.
 - 29/12 : fait (lot 51) : thème forcé, code en très grand.
+- 29/12 : fait (lot 52) : code énorme, titre Night City en dur.
