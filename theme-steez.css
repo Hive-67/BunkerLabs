@@ -263,34 +263,6 @@ main::before {
   to { background-position: 0 44px, 44px 0, 0 120px; }
 }
 
-/* Fond animé permanent, accroché au pied de page (hors de main, qui
-   isole et rogne ses couches) : pluie de code verticale en boucle */
-.pied::before {
-  content: "01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT  01001100  ICE//BREAK  0xFCEE0A  NETRUN  01110011  DAEMON  0x00F0FF  UPLOAD  10110100  GHOST  0xFF003C  PROXY  00101101  CYBER  0x2077  DECRYPT";
-  position: fixed; inset: -70% 0 auto 0; height: 240%; z-index: -1; pointer-events: none;
-  writing-mode: vertical-rl;
-  font: 26px/2.4 "Share Tech Mono", monospace; font-weight: 700; letter-spacing: .3em;
-  color: rgba(0,240,255,.60); text-shadow: 0 0 7px rgba(0,240,255,.4);
-  white-space: pre-wrap; overflow: hidden;
-  animation: steez-code-rain 30s linear infinite;
-}
-@keyframes steez-code-rain {
-  from { transform: translateY(-16%); }
-  to { transform: translateY(16%); }
-}
-/* Halo néon qui respire lentement en fond */
-.pied::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(55% 38% at 18% 12%, rgba(0,240,255,.13), transparent 70%),
-    radial-gradient(50% 36% at 85% 78%, rgba(255,0,229,.10), transparent 70%),
-    radial-gradient(42% 30% at 70% 18%, rgba(252,238,10,.08), transparent 70%);
-  animation: steez-halo 9s ease-in-out infinite alternate;
-}
-@keyframes steez-halo {
-  from { opacity: .55; transform: scale(1); }
-  to { opacity: 1; transform: scale(1.06); }
-}
 .monde-tete h1 {
   background: linear-gradient(100deg, var(--couleur-texte) 25%, var(--couleur-accent-texte), var(--couleur-accent-2), var(--couleur-texte) 78%);
   background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -454,7 +426,7 @@ body::after {
   body::before, body::after, html::before, html::after,
   .etat-ligne::before, .etat-ligne::after, .th-grille::before, .th-grille::after { display: none; }
   .th-carte, .th-carte__media img, .th-bouton { transition: none; }
-  .pied::before, .pied::after { animation: none; }
+  
 }
 /* Encarts de lecture : fond sombre translucide derrière les textes,
    l'animation reste visible autour sans gêner la lecture */
