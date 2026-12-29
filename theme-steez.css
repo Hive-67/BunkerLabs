@@ -456,3 +456,14 @@ body::after {
   .th-carte, .th-carte__media img, .th-bouton { transition: none; }
   .pied::before, .pied::after { animation: none; }
 }
+/* Encarts de lecture : fond sombre translucide derrière les textes,
+   l'animation reste visible autour sans gêner la lecture */
+html .th-carte, html .une-texte, html .monde-tete, html .section-tete,
+html .etat-ligne, html .pied, html .presse-bunker, html .jour {
+  background: rgba(5, 8, 14, .82);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border: 1px solid rgba(0, 240, 255, .18);
+  padding-left: 14px; padding-right: 14px;
+}
+html .monde-tete, html .section-tete { padding-top: 14px; padding-bottom: 14px; }
+html .etat-ligne { padding-top: 8px; padding-bottom: 8px; }

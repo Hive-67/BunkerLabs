@@ -43,3 +43,4 @@
 - 29/12 : fait (lot 52) : code énorme, titre Night City en dur.
 - 29/12 : fait (lot 53) : accolade corrigée, fond et ouverture de retour.
 - 29/12 : fait (lot 54) : code en arrière-plan, lisible.
+- 29/12 : fait (lot 55) : encarts de lecture.
