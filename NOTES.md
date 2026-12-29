@@ -44,3 +44,4 @@
 - 29/12 : fait (lot 53) : accolade corrigée, fond et ouverture de retour.
 - 29/12 : fait (lot 54) : code en arrière-plan, lisible.
 - 29/12 : fait (lot 55) : encarts de lecture.
+- 29/12 : fait (lot 56) : animation derrière encarts translucides.

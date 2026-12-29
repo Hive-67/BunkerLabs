@@ -270,7 +270,7 @@ main::before {
   position: fixed; inset: -70% 0 auto 0; height: 240%; z-index: -1; pointer-events: none;
   writing-mode: vertical-rl;
   font: 26px/2.4 "Share Tech Mono", monospace; font-weight: 700; letter-spacing: .3em;
-  color: rgba(0,240,255,.38); text-shadow: 0 0 7px rgba(0,240,255,.4);
+  color: rgba(0,240,255,.60); text-shadow: 0 0 7px rgba(0,240,255,.4);
   white-space: pre-wrap; overflow: hidden;
   animation: steez-code-rain 30s linear infinite;
 }
@@ -460,7 +460,7 @@ body::after {
    l'animation reste visible autour sans gêner la lecture */
 html .th-carte, html .une-texte, html .monde-tete, html .section-tete,
 html .etat-ligne, html .pied, html .presse-bunker, html .jour {
-  background: rgba(5, 8, 14, .82);
+  background: rgba(5, 8, 14, .55);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   border: 1px solid rgba(0, 240, 255, .18);
   padding-left: 14px; padding-right: 14px;
