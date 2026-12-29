@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="appli.webmanifest">
 <link rel="preconnect" href="https://formation-news--bunkerwebb.netlify.app" crossorigin>
-<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=59">
+<link rel="stylesheet" id="theme-css" href="theme-steez.css?v=60">
 <script>
   /* Avant l'affichage : on remet le thème choisi la dernière fois. */
   (function () {
@@ -26,7 +26,7 @@
     } catch (e) {}
     if (themes.indexOf(t) < 0) t = "steez"; /* branche de Steez : son thème par défaut */
     if (mode !== "clair" && mode !== "sombre") mode = t === "atchoum" ? "clair" : "sombre";
-    document.getElementById("theme-css").href = "theme-" + t + ".css?v=59";
+    document.getElementById("theme-css").href = "theme-" + t + ".css?v=60";
     document.documentElement.dataset.appTheme = t;
     document.documentElement.dataset.theme = mode === "clair" ? "light" : "dark";
   })();
@@ -380,7 +380,7 @@
 
 <main class="th-conteneur">
   <section class="monde-tete" id="monde-tete" hidden>
-    <h1 class="th-titre-une">Les News de Night City</h1>
+    <h1 class="th-titre-une">Les News de Rasputine</h1>
     <p id="monde-sous"></p>
   </section>
 
@@ -441,7 +441,7 @@
   <div class="plus"><button type="button" class="th-bouton th-bouton--secondaire" id="plus" hidden>Afficher plus</button></div>
 
   <footer class="pied th-etiquette">
-    <p>Jeux : Bungie, Steam et Jeuxvideo.com, via le relais de la formation. Bunker : les articles écrits pour nous. Monde, France, Tech, Sciences, Culture et Sport : Les News de Night City (fichier monde.json), des synthèses avec le lien de chaque source ; l’avis n’engage que lui.</p>
+    <p>Jeux : Bungie, Steam et Jeuxvideo.com, via le relais de la formation. Bunker : les articles écrits pour nous. Monde, France, Tech, Sciences, Culture et Sport : Les News de Rasputine (fichier monde.json), des synthèses avec le lien de chaque source ; l’avis n’engage que lui.</p>
     <p>Thèmes : Qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News), Hive (rouge et noir), Steez (Game of Thrones). Résumés complets Bungie écrits chaque matin à 6 h, lisibles dans l’appli. Aucune clé dans ce code.</p>
   </footer>
 </main>
@@ -589,7 +589,7 @@
   /* ---------- Thèmes ---------- */
   var enAttente = null; /* feuille de style en cours de chargement */
   function appliquerTheme(t) {
-    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=59";
+    var actuel = $("theme-css"), href = "theme-" + t + ".css?v=60";
     root.dataset.appTheme = t;
     /* le mode jour/nuit choisi reste le même quand on change de thème */
     if (enAttente) { enAttente.remove(); enAttente = null; } /* clics rapides : seul le dernier compte */
@@ -1189,6 +1189,12 @@
  "branche": "steez-bunker-news",
  "lots": [
   {
+   "lot": 60,
+   "qui": "Steez",
+   "date": "29/12/2026",
+   "quoi": "Night City uniquement sur le thème Steez, Rasputine sur les autres thèmes."
+  },
+  {
    "lot": 59,
    "qui": "Steez",
    "date": "29/12/2026",
@@ -1241,12 +1247,6 @@
    "qui": "Steez",
    "date": "29/12/2026",
    "quoi": "Thème Steez Cyberpunk forcé au chargement, pluie de code en très grand."
-  },
-  {
-   "lot": 50,
-   "qui": "Steez",
-   "date": "29/12/2026",
-   "quoi": "Fond animé permanent bien visible, titre Les News de Night City forcé."
   }
  ]
 }
