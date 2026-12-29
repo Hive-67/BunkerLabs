@@ -1,59 +1,58 @@
 /* ==========================================================================
-   Thème « Steez » : esthétique Game of Thrones
-   Pierre sombre et fer noir, parchemin, or ancien, rouge sang et glace.
-   Titres gravés en Cinzel, texte en Spectral, coins presque droits,
-   bordures dorées, un trône forgé d'épées et un dragon à la place du spectre.
+   Thème « Steez » : esthétique Cyberpunk 2077
+   Noir profond, jaune électrique, cyan et magenta néon, coins coupés,
+   bordures lumineuses, grille holographique permanente en arrière-plan.
    Mêmes variables et mêmes classes que les autres thèmes.
    ========================================================================== */
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Spectral:ital,wght@0,400;0,600;0,700;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap");
 
 :root {
   color-scheme: dark;
 
   /* ---------- Couleurs : la nuit, la pierre, l'or ---------- */
-  --couleur-fond: #0d0f12;
-  --couleur-fond-2: #12151a;
-  --couleur-surface: #171b21;
-  --couleur-surface-2: #20262f;
-  --couleur-texte: #ece5d3;
-  --couleur-texte-doux: #c9bfa8;
-  --couleur-texte-discret: #9d937c;
-  --couleur-bordure: rgba(201,162,39,.16);
-  --couleur-bordure-forte: #4d4632;
-  --couleur-accent: #c9a227;
-  --couleur-accent-2: #7fb3c8;
-  --couleur-accent-texte: #dcbc55;
-  --couleur-sur-accent: #171207;
-  --couleur-alerte: #8e1f1f;
-  --couleur-sur-alerte: #f3e9d2;
-  --couleur-inverse-fond: #ece5d3;
-  --couleur-inverse-texte: #14161a;
+  --couleur-fond: #05060a;
+  --couleur-fond-2: #090b12;
+  --couleur-surface: #0d1018;
+  --couleur-surface-2: #141926;
+  --couleur-texte: #f2f4f8;
+  --couleur-texte-doux: #c3cad8;
+  --couleur-texte-discret: #8b94a8;
+  --couleur-bordure: rgba(0,240,255,.18);
+  --couleur-bordure-forte: #2a3350;
+  --couleur-accent: #fcee0a;
+  --couleur-accent-2: #00f0ff;
+  --couleur-accent-texte: #fcee0a;
+  --couleur-sur-accent: #0a0a00;
+  --couleur-alerte: #ff003c;
+  --couleur-sur-alerte: #ffffff;
+  --couleur-inverse-fond: #fcee0a;
+  --couleur-inverse-texte: #05060a;
 
   /* Catégories : or, glace, sang, mousse, brume */
-  --couleur-cat-1: #c9a227;
-  --couleur-cat-2: #7fb3c8;
-  --couleur-cat-3: #a63a2e;
-  --couleur-cat-4: #7d8c5c;
-  --couleur-cat-5: #9a8fb5;
-  --hachures: radial-gradient(90% 90% at 80% 10%, rgba(201,162,39,.22), transparent 60%);
-  --degrade-cat-1: var(--hachures), linear-gradient(150deg, #4d3d10, #14100a);
-  --degrade-cat-2: var(--hachures), linear-gradient(150deg, #274b5c, #0c1418);
-  --degrade-cat-3: var(--hachures), linear-gradient(150deg, #5c1d16, #170b09);
-  --degrade-cat-4: var(--hachures), linear-gradient(150deg, #3d4a2a, #10130c);
-  --degrade-cat-5: var(--hachures), linear-gradient(150deg, #413a5c, #12101c);
-  --degrade-accent: linear-gradient(100deg, #a8841c, #dcbc55 55%, #a8841c);
+  --couleur-cat-1: #fcee0a;
+  --couleur-cat-2: #00f0ff;
+  --couleur-cat-3: #ff003c;
+  --couleur-cat-4: #00ff9d;
+  --couleur-cat-5: #ff00e5;
+  --hachures: radial-gradient(90% 90% at 80% 10%, rgba(252,238,10,.20), transparent 60%);
+  --degrade-cat-1: var(--hachures), linear-gradient(150deg, #4a4503, #0d0c02);
+  --degrade-cat-2: var(--hachures), linear-gradient(150deg, #043a42, #02090c);
+  --degrade-cat-3: var(--hachures), linear-gradient(150deg, #4d0012, #12020a);
+  --degrade-cat-4: var(--hachures), linear-gradient(150deg, #04402a, #02120a);
+  --degrade-cat-5: var(--hachures), linear-gradient(150deg, #42003d, #120212);
+  --degrade-accent: linear-gradient(100deg, #fcee0a, #00f0ff 55%, #ff00e5);
   --voile-image: linear-gradient(0deg, rgba(10,11,14,.85), transparent 60%);
-  --fond-entete: rgba(13,15,18,.9);
+  --fond-entete: rgba(5,6,10,.92);
   --texture-fond:
-    radial-gradient(760px 430px at 85% -5%, rgba(127,179,200,.14), transparent 65%),
-    radial-gradient(640px 520px at -10% 28%, rgba(142,31,31,.12), transparent 65%),
-    radial-gradient(560px 420px at 110% 82%, rgba(201,162,39,.1), transparent 65%);
+    radial-gradient(760px 430px at 85% -5%, rgba(0,240,255,.13), transparent 65%),
+    radial-gradient(640px 520px at -10% 28%, rgba(255,0,60,.11), transparent 65%),
+    radial-gradient(560px 420px at 110% 82%, rgba(252,238,10,.09), transparent 65%);
   --taille-texture: 100% 100%;
 
   /* ---------- Polices : gravé pour les titres, parchemin pour le texte ---------- */
-  --police-titre: "Cinzel", "Spectral", Georgia, serif;
-  --police-texte: "Spectral", Georgia, serif;
-  --police-etiquette: "Cinzel", "Spectral", Georgia, serif;
+  --police-titre: "Orbitron", "Rajdhani", sans-serif;
+  --police-texte: "Rajdhani", "Segoe UI", sans-serif;
+  --police-etiquette: "Share Tech Mono", monospace;
   --graisse-titre: 700;
   --graisse-texte: 400;
   --casse-titre: uppercase;
@@ -69,27 +68,27 @@
   --interligne-texte: 1.58;
 
   /* ---------- Rayons et formes : presque droits, comme taillés ---------- */
-  --rayon-carte: 4px;
+  --rayon-carte: 0;
   --rayon-media: 0;
-  --rayon-bouton: 2px;
-  --rayon-pastille: 2px;
-  --rayon-grand: 4px;
-  --forme-carte: none;
+  --rayon-bouton: 0;
+  --rayon-pastille: 0;
+  --rayon-grand: 0;
+  --forme-carte: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
   --forme-bouton: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   --forme-pastille: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 
   /* ---------- Bordures ---------- */
-  --bordure-carte: 1px solid #3d3826;
+  --bordure-carte: 1px solid #26304d;
   --bordure-carte-gauche: var(--bordure-carte);
-  --bordure-carte-survol: #c9a227;
-  --bordure-section: 1px solid #3d3826;
+  --bordure-carte-survol: #fcee0a;
+  --bordure-section: 1px solid #26304d;
 
   /* ---------- Ombres et lueurs ---------- */
   --ombre-carte: 0 14px 34px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(236,229,211,.05);
-  --ombre-carte-survol: 0 18px 40px -16px rgba(0,0,0,.9), 0 0 0 1px rgba(201,162,39,.35);
+  --ombre-carte-survol: 0 18px 40px -16px rgba(0,0,0,.9), 0 0 0 1px rgba(252,238,10,.45);
   --ombre-bouton: 0 8px 20px -10px rgba(0,0,0,.8);
   --ombre-flottante: 0 16px 38px rgba(0,0,0,.55);
-  --lueur-accent: 0 0 0 3px rgba(201,162,39,.28);
+  --lueur-accent: 0 0 0 3px rgba(0,240,255,.35);
   --lueur-texte: none;
   --flou-verre: blur(10px);
 
@@ -110,25 +109,19 @@
   --largeur-carte-min: 300px;
 }
 
-/* Variante de jour : parchemin clair, encre brune, or plus sombre */
+/* Variante de jour : blanc cassé, jaune électrique, cyan sombre */
 html[data-theme="light"] {
   color-scheme: light;
-  --couleur-fond: #e9dfc8; --couleur-fond-2: #ded0ae;
-  --couleur-surface: #f4ecd9; --couleur-surface-2: #e7dbc0;
-  --couleur-texte: #241d12; --couleur-texte-doux: #4d4230; --couleur-texte-discret: #6f6249;
-  --couleur-bordure: rgba(120,92,28,.22); --couleur-bordure-forte: #b3a077;
-  --couleur-accent: #8a6d1f; --couleur-accent-2: #33657c; --couleur-accent-texte: #755c16; --couleur-sur-accent: #fff8e6;
-  --couleur-alerte: #7c1d1d; --couleur-sur-alerte: #f7ecd4;
-  --couleur-inverse-fond: #241d12; --couleur-inverse-texte: #f4ecd9;
-  --degrade-accent: linear-gradient(100deg, #755c16, #a8841c 55%, #755c16);
-  --fond-entete: rgba(233,223,200,.92);
-  --texture-fond:
-    radial-gradient(760px 430px at 85% -5%, rgba(51,101,124,.16), transparent 65%),
-    radial-gradient(640px 520px at -10% 28%, rgba(124,29,29,.1), transparent 65%),
-    radial-gradient(560px 420px at 110% 82%, rgba(138,109,31,.16), transparent 65%);
-  --bordure-carte: 1px solid #c4b28a; --bordure-carte-survol: #8a6d1f; --bordure-section: 1px solid #c4b28a;
-  --ombre-carte: 0 12px 28px -16px rgba(74,58,28,.5);
-  --ombre-carte-survol: 0 16px 34px -16px rgba(74,58,28,.55), 0 0 0 1px rgba(138,109,31,.4);
+  --couleur-fond: #f4f2e4; --couleur-fond-2: #e9e6d2;
+  --couleur-surface: #fffdf2; --couleur-surface-2: #efead2;
+  --couleur-texte: #10121c; --couleur-texte-doux: #333a4d; --couleur-texte-discret: #5d6579;
+  --couleur-bordure: rgba(0,120,140,.25); --couleur-bordure-forte: #b9b294;
+  --couleur-accent: #d8c800; --couleur-accent-2: #00798a; --couleur-accent-texte: #8a7d00; --couleur-sur-accent: #10121c;
+  --couleur-alerte: #c40030; --couleur-sur-alerte: #ffffff;
+  --couleur-inverse-fond: #10121c; --couleur-inverse-texte: #fcee0a;
+  --degrade-accent: linear-gradient(100deg, #d8c800, #00a8bd 55%, #c400a8);
+  --fond-entete: rgba(244,242,228,.94);
+  --bordure-carte: 1px solid #cfc9a4; --bordure-carte-survol: #00798a; --bordure-section: 1px solid #cfc9a4;
 }
 
 .th-page, .th-page *, .th-page *::before, .th-page *::after { box-sizing: border-box; }
@@ -223,36 +216,28 @@ html[data-theme="light"] {
 
 /* ---------- Le visuel Steez : trône d'épées, dragon et neige lente ---------- */
 .th-page { background-repeat: no-repeat; overflow-x: clip; }
-/* En haut des sections : le trône forgé d'épées (trone-steez.webp, image
-   générée pour ce thème, fond découpé : juste le trône et les épées). */
-.une::before, .monde-tete::before {
-  content: ""; display: block; width: min(64vw, 300px); aspect-ratio: 4 / 5; margin: 18px auto 26px; grid-column: 1 / -1;
-  background: url("trone-steez.webp") center / contain no-repeat;
-  filter: drop-shadow(0 22px 34px rgba(0,0,0,.7));
-  animation: steez-trone 1s cubic-bezier(.23, 1, .32, 1) 3.45s backwards,
-             steez-flotte 7s ease-in-out 4.45s infinite;
-}
+/* Plus de trône : le visuel est la grille holographique en fond. */
+.une::before, .monde-tete::before { display: none; }
 /* Le dragon remplace le spectre sur la barre de progression, un peu plus grand */
 .progres-spectre { width: 46px; height: 41px; top: -20px; }
 html:not([data-section="jeux"]):not([data-section="bunker"]) .une::before { display: none; }
 @keyframes steez-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-/* Derrière : un mur de pierre en lignes fines, et la neige qui tombe doucement */
+/* Fond permanent : grille holographique et lignes de scan qui défilent
+   lentement derrière le contenu, sans gêner la lecture */
 main { position: relative; isolation: isolate; overflow-x: clip; }
 main::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -30px; height: 460px; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
   background-image:
-    radial-gradient(3.4px 3.4px at 18% 12%, rgba(236,229,211,.75), transparent 70%),
-    radial-gradient(2.7px 2.7px at 42% 34%, rgba(236,229,211,.55), transparent 70%),
-    radial-gradient(3.7px 3.7px at 68% 8%, rgba(236,229,211,.65), transparent 70%),
-    radial-gradient(2.5px 2.5px at 86% 42%, rgba(236,229,211,.5), transparent 70%),
-    linear-gradient(rgba(201,162,39,.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(201,162,39,.1) 1px, transparent 1px);
-  background-size: 340px 340px, 280px 280px, 420px 420px, 300px 300px, 92px 46px, 92px 46px;
-  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 92%); mask-image: radial-gradient(closest-side, #000 30%, transparent 92%);
-  animation: steez-neige 26s linear infinite;
+    linear-gradient(rgba(0,240,255,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,.045) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(252,238,10,.028) 0 1px, transparent 1px 4px);
+  background-size: 44px 44px, 44px 44px, 100% 4px;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 40%, transparent 100%);
+          mask-image: radial-gradient(120% 90% at 50% 0%, #000 40%, transparent 100%);
+  animation: steez-grille 14s linear infinite;
 }
-@keyframes steez-neige {
-  to { background-position: 24px 340px, -18px 280px, 30px 420px, -22px 300px, 0 0, 0 0; }
+@keyframes steez-grille {
+  to { background-position: 0 44px, 44px 0, 0 120px; }
 }
 .monde-tete h1 {
   background: linear-gradient(100deg, var(--couleur-texte) 25%, var(--couleur-accent-texte), var(--couleur-accent-2), var(--couleur-texte) 78%);
@@ -267,7 +252,7 @@ main::before {
   text-shadow: none; background: none; animation: none;
 }
 .monde-tete h1::after {
-  content: "Les News des Sept Couronnes"; display: block; line-height: 1.12; text-shadow: none;
+  content: "Les News de Night City"; display: block; line-height: 1.12; text-shadow: none;
   font-size: clamp(34px, 9vw, 68px); padding-bottom: .08em;
   background: linear-gradient(100deg, var(--couleur-texte) 25%, var(--couleur-accent-texte), var(--couleur-accent-2), var(--couleur-texte) 78%);
   background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -347,8 +332,8 @@ body::after {
   content: "BUNKER NEWS"; position: fixed; left: 50%; top: 50%; z-index: 206; pointer-events: none;
   padding-top: min(34vw, 170px); width: min(52vw, 260px); text-align: center;
   background: url("logo-bunker.webp") top center / min(34vw, 170px) auto no-repeat;
-  font: 700 clamp(20px, 6vw, 34px)/1.1 Cinzel, Georgia, serif; letter-spacing: .34em; text-indent: .34em;
-  color: #e8cf8a; text-shadow: 0 0 24px rgba(255,160,60,.65), 0 2px 10px rgba(0,0,0,.8);
+  font: 700 clamp(20px, 6vw, 34px)/1.1 Orbitron, sans-serif; letter-spacing: .34em; text-indent: .34em;
+  color: #fcee0a; text-shadow: 0 0 24px rgba(252,238,10,.65), 2px 0 rgba(0,240,255,.8), -2px 0 rgba(255,0,229,.8);
   animation: steez-ouverture-logo 3s cubic-bezier(.23, 1, .32, 1) forwards;
 }
 @keyframes steez-ouverture-fond {

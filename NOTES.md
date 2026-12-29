@@ -33,3 +33,4 @@
 - 27/12 : fait (lot 42) : brasier HD, flammes plus réalistes, préchargement.
 - 27/12 : fait (lot 43) : particules terminées avant la fin de l'ouverture.
 - 27/12 : fait (lot 44) : particules invisibles après l'ouverture (remplissage both).
+- 29/12 : fait (lot 45) : thème Cyberpunk 2077, grille holographique permanente discrète.
