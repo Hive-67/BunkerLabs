@@ -47,3 +47,4 @@
 - 29/12 : fait (lot 56) : animation derrière encarts translucides.
 - 29/12 : fait (lot 57) : fond animé toute la page.
 - 29/12 : fait (lot 58) : couche pied supprimée, fond partout.
+- 29/12 : fait (lot 59) : lignes de code derrière encarts.
