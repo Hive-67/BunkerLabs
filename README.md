@@ -45,10 +45,11 @@ En ligne : **https://bunker-news--atelie-staff.netlify.app** (nom de la branche,
 
 ## Les catégories (lot 15)
 
-En haut de la page, neuf onglets : Jeux, Bunker, Monde, France, Tech, Sciences, Culture, Sport, Détente. On touche, ou on glisse le doigt à gauche ou à droite. Adresse directe : `#` et le nom en minuscules au bout du lien (`#sport`, `#monde`…).
+En haut de la page, dix onglets : Jeux, Bunker, IA, Monde, France, Tech, Sciences, Culture, Sport, Détente. On touche, ou on glisse le doigt à gauche ou à droite. Adresse directe : `#` et le nom en minuscules au bout du lien (`#sport`, `#monde`…).
 
 - **Jeux** : Bungie, Steam et Jeuxvideo.com, par le relais.
 - **Bunker** : les articles de la branche `bunker-news` (`actus.json`), lus tout seuls par la ligne de `_redirects`, plus l'article de la Presse Bunker.
+- **IA** (lot 16) : vide pour l'instant, rien n'y écrit. Il s'affiche quand même, avec le mot écrit dans son champ `attente`. Un article de `monde.json` avec la `categorie` « IA » y va tout seul. La suite est dans `DEMANDES-HIVE.md`.
 - **Monde, France, Tech, Sciences, Culture, Sport** : le fichier `monde.json`. Le champ `categorie` de l'article choisit l'onglet. Un onglet sans article ne s'affiche pas.
 - **Détente** : les phrases du jour et l'horoscope.
 

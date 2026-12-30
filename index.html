@@ -440,7 +440,7 @@
   <div class="plus"><button type="button" class="th-bouton th-bouton--secondaire" id="plus" hidden>Afficher plus</button></div>
 
   <footer class="pied th-etiquette">
-    <p>Jeux : Bungie, Steam et Jeuxvideo.com, via le relais de la formation. Bunker : les articles écrits pour nous. Monde, France, Tech, Sciences, Culture et Sport : Les News de Rasputine (fichier monde.json), des synthèses avec le lien de chaque source ; l’avis n’engage que lui.</p>
+    <p>Jeux : Bungie, Steam et Jeuxvideo.com, via le relais de la formation. Bunker : les articles écrits pour nous. IA (bientôt), Monde, France, Tech, Sciences, Culture et Sport : Les News de Rasputine (fichier monde.json), des synthèses avec le lien de chaque source ; l’avis n’engage que lui.</p>
     <p>Thèmes : Qamar (RUNNER//FEED), Kiddy (Bungie News), Atchoum (Bunker News), Hive (rouge et noir). Résumés complets Bungie écrits chaque matin à 6 h, lisibles dans l’appli. Aucune clé dans ce code.</p>
   </footer>
 </main>
@@ -507,6 +507,9 @@
   var CATEGORIES = [
     { id: "jeux",     nom: "Jeux",     liste: "Dernières news" },
     { id: "bunker",   nom: "Bunker",   liste: "Les articles du Bunker" },
+    /* Rien n'écrit encore dans l'onglet IA : « attente » le montre quand même, avec ce mot, tant qu'il est vide. */
+    { id: "ia",       nom: "IA",       liste: "Aussi en IA",         sous: "L’intelligence artificielle en court, sans jargon.",
+      attente: { titre: "La section IA arrive", texte: "L’essentiel de l’IA, résumé, avec les liens et les sources. Les premières news ne sont pas encore là." } },
     { id: "monde",    nom: "Monde",    liste: "Aussi dans le monde", sous: "Le monde en court. Les faits d’abord, le sarcasme ensuite." },
     { id: "france",   nom: "France",   liste: "Aussi en France",     sous: "Le pays en court. On râle, mais avec les sources." },
     { id: "tech",     nom: "Tech",     liste: "Aussi dans la tech",  sous: "Les machines vont bien. Leurs prix aussi." },
@@ -742,9 +745,10 @@
     $("une").classList.toggle("une--texte", m.hidden);
     etat.une = n || null;
     if (!n) {
-      $("une-titre").textContent = "Aucune news pour le moment";
-      $("une-meta").replaceChildren(el("span", "th-pastille th-pastille--alerte", "À la une"));
-      $("une-resume").textContent = "Touchez « Actualiser » pour réessayer.";
+      var attente = (categorie(etat.section) || {}).attente;
+      $("une-titre").textContent = attente ? attente.titre : "Aucune news pour le moment";
+      $("une-meta").replaceChildren(el("span", "th-pastille th-pastille--alerte", attente ? "Bientôt" : "À la une"));
+      $("une-resume").textContent = attente ? attente.texte : "Touchez « Actualiser » pour réessayer.";
       $("une-lien").hidden = true;
       return;
     }
@@ -818,6 +822,10 @@
       liste = liste.filter(function (n) { return n !== etat.une; });
       $("actus-titre").hidden = !liste.length;
       if (!liste.length) { g.replaceChildren(); $("plus").hidden = true; return; }
+    }
+    $("actus-titre").hidden = false;
+    if (!liste.length && !newsSection().length && categorie(etat.section).attente) { /* le mot d'attente suffit */
+      $("actus-titre").hidden = true; g.replaceChildren(); $("plus").hidden = true; return;
     }
     if (!liste.length) {
       var v = el("div", "vide");
@@ -915,7 +923,7 @@
   /* ---------- Les catégories ---------- */
   function visibles() {
     return CATEGORIES.filter(function (c) {
-      return !c.sous || c.id === "detente" || c.id === etat.section || !etat.majA || etat.news.some(function (n) { return n.categorie === c.id; });
+      return !c.sous || c.attente || c.id === "detente" || c.id === etat.section || !etat.majA || etat.news.some(function (n) { return n.categorie === c.id; });
     });
   }
   function afficherCategories() {
@@ -1144,6 +1152,12 @@
  "branche": "hive-resume-bungie",
  "lots": [
   {
+   "lot": 16,
+   "qui": "Hive",
+   "date": "30/12/2026",
+   "quoi": "Nouvel onglet IA, encore vide : il attend ses premières news."
+  },
+  {
    "lot": 15,
    "qui": "Hive",
    "date": "25/12/2026",
@@ -1196,12 +1210,6 @@
    "qui": "Hive",
    "date": "21/12/2026",
    "quoi": "Bouton Thème à côté du jour/nuit : les trois prénoms sortent au toucher pour choisir le thème."
-  },
-  {
-   "lot": 6,
-   "qui": "Hive",
-   "date": "21/12/2026",
-   "quoi": "Image officielle DokeV de Pearl Abyss sur l'article Presse Bunker, carte et panneau."
   }
  ]
 }
